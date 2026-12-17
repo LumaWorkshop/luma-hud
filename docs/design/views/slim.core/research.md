@@ -26,7 +26,7 @@ Every rating is Undetermined: the catalog research has not been done yet.
 | 5-hour usage | Undetermined | Undetermined | Yes | How much of the short window is used |
 | 7-day usage | Undetermined | Undetermined | Candidate | Only worth showing when off pace |
 | Git branch | Undetermined | Undetermined | Candidate | Wanted, last on the line; needs Git, phase 3, or `worktree.branch` in a harness worktree |
-| Worktree | Undetermined | Undetermined | Candidate | With branch, when a worktree is in play; how they share a segment is to research |
+| Worktree | Undetermined | Undetermined | After the MVP | With branch, when a worktree is in play; options in *Worktree with branch* |
 | Worktree branch | Undetermined | Undetermined | Candidate | The branch inside a harness worktree, native |
 | Estimated API cost | Undetermined | Undetermined | Yes | In the five-hour window's place on API-key accounts only |
 | Project/repository | Undetermined | Undetermined | Candidate | Before branch, capped at 16; live in research-hud.md |
@@ -291,6 +291,114 @@ Open. Suggested: the tag if one points here, otherwise the short commit.
 ### Outside a repository
 
 The segment hides. No other option seemed sensible.
+
+## Worktree with branch
+
+Weighed on 2026-12-17. **Deferred until after the MVP release**, by the
+maintainer's call; recorded here to come back to. Until then the branch
+segment shows the branch as it is, which is option 1 below.
+
+**What the harness gives.** When Claude Code makes a worktree, the harness
+snapshot carries `worktree.name`, `worktree.branch` and
+`worktree.original_branch`, the branch the session started from. Claude
+Code names the branch `worktree-<name>` by default. For a Git worktree made
+another way, `workspace.git_worktree` says the session is in one. See
+*Evidence* under *Truncating long branch names*.
+
+Each option is shown in three situations:
+
+- **A**: a Claude Code worktree named `feature-auth`, on its default branch
+  `worktree-feature-auth`.
+- **B**: the same worktree, switched to `fix/login-timeout`.
+- **C**: not in a worktree, on `main`.
+
+`wt:` stands in for the mark in these examples; the mark itself is open,
+below.
+
+**1. Ignore worktrees: the branch only.** The MVP's behavior.
+
+```
+A  … | 5h 37% | worktree-feature-auth*
+B  … | 5h 37% | fix/login-timeout*
+C  … | 5h 37% | main*
+```
+
+Simplest. Spends 9 columns on `worktree-`, and in B nothing says the
+session is in a worktree.
+
+**2. A mark in a worktree, the branch as it is.**
+
+```
+A  … | 5h 37% | wt:worktree-feature-auth*
+B  … | 5h 37% | wt:fix/login-timeout*
+C  … | 5h 37% | main*
+```
+
+Always says "worktree". Still redundant in A, with more columns of
+overhead.
+
+**3. A mark, and the default prefix stripped.**
+
+```
+A  … | 5h 37% | wt:feature-auth*
+B  … | 5h 37% | wt:fix/login-timeout*
+C  … | 5h 37% | main*
+```
+
+When the branch is exactly `worktree-<name>`, show only the name: the mark
+already says "worktree". Otherwise show the branch. Compact, and nothing is
+lost. The suggestion when this was weighed.
+
+**4. The worktree name and the branch, both, when they differ.**
+
+```
+A  … | 5h 37% | wt:feature-auth*
+B  … | 5h 37% | wt:feature-auth@fix/login-timeout*
+C  … | 5h 37% | main*
+```
+
+The most informative: B says which worktree as well as which branch. The
+longest, so the branch cap bites more often.
+
+**5. Where it came from.**
+
+```
+A  … | 5h 37% | wt:feature-auth* ←main
+```
+
+Adds `original_branch`. Useful, but rarely what a glance needs: a candidate
+for `full.git` rather than `slim.core`.
+
+### The worktree mark
+
+Open. The maintainer likes `@` best so far, is not keen on `wt:`, and
+wonders about a single-character mark, the way `*` marks uncommitted
+changes. A mark could sit before the name, as a prefix, or after it, as a
+suffix beside `*`.
+
+| Mark | Example | Width | Note |
+|---|---|---|---|
+| `@` prefix | `@feature-auth*` | 1, ASCII | The favorite so far. Reads as "at", fitting "at this worktree"; also reads as an email or a mention. |
+| `wt:` prefix | `wt:feature-auth*` | 3, ASCII | Plain and readable, but not liked, and the widest. |
+| `+` suffix | `feature-auth*+` | 1, ASCII | Pairs with `*` as a state mark. `+` often means "added". |
+| `^` suffix | `feature-auth*^` | 1, ASCII | Pairs with `*`. Reads as "up" or "parent". |
+| `~` prefix | `~feature-auth*` | 1, ASCII | Short, but reads as the home directory. |
+| `⎇` prefix | `⎇ feature-auth*` | 1 or 2 | The conventional branch symbol in powerline-style prompts. Ambiguous width; missing from some fonts. |
+| `⑂` prefix | `⑂feature-auth*` | 1 or 2 | Looks like a fork. Poor font coverage. |
+| `⋔` prefix | `⋔feature-auth*` | 1 | "Pitchfork", reads as a fork. In most math-capable fonts. |
+| `↳` prefix | `↳feature-auth*` | 1 | "Branched off from". Common in fonts. |
+| `◇` prefix | `◇feature-auth*` | 1 or 2 | A neutral marker. Ambiguous width. |
+| Nerd Font icon | a worktree or tree glyph | 1 or 2 | Needs a patched font; emoji-style icons were rejected in prior-art.md. |
+| No mark: color or emphasis | `feature-auth*` styled | 0 | Invisible under `NO_COLOR`, and breaks "color means a threshold". |
+
+Glyphs outside ASCII share the gauge's ambiguous-width risk
+([research-gauge.md](../../research-gauge.md)), and fall back to an ASCII
+mark under the plain-text charset. `@` may also be "too long" in one sense:
+it lengthens every worktree branch by a column that the 30-column cap then
+takes from the name.
+
+**To decide after the MVP:** which option, which mark, and whether the
+mark is a prefix or a suffix beside `*`.
 
 ## Open questions
 

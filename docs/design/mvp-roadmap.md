@@ -105,7 +105,7 @@ permission mode off because the harness shows them.
   building a demo command.
 - Default thresholds and the seven-day pace margin, to be set from phase 2's
   logs, not guessed.
-- Worktree and branch sharing a segment (phase 3).
+- Worktree and branch sharing a segment: after the MVP release.
 
 **Next, in order:**
 
@@ -275,7 +275,8 @@ readable in Terminal.app with a stock font (R4).
 The first collected segment, and the pattern every later collection follows.
 
 **Agree first:**
-- What the Git segment shows: branch, dirty mark, ahead and behind, worktree.
+- What the Git segment shows: branch and dirty mark. Worktree is after the
+  MVP.
 - The deadline for `git`, and the cache: keyed by session, invalidated by
   `.git/HEAD` and `.git/index` modification times, removed when stale.
 - Whether Git is in `slim.core`.
@@ -391,6 +392,15 @@ pieces, prove it.
 A `full.cost` view. Cost in the usage slot for API-key accounts was moved
 here and then back into the MVP by the maintainer on 2026-12-17; it is in
 `slim.core`.
+
+### Worktrees
+
+How the branch segment shows a worktree: whether to mark it, strip Claude
+Code's default `worktree-` prefix, or show the worktree name and the branch
+together, and which mark to use. Deferred from phase 3 by the maintainer on
+2026-12-17. Five options and a table of marks are in
+[views/slim.core/research.md](views/slim.core/research.md), *Worktree with
+branch*. Parallel agents in worktrees are where it matters most.
 
 ### A second harness
 
