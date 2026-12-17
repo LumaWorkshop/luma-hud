@@ -1,0 +1,62 @@
+# For maintainers
+
+How to run Luma HUD from your clone, check a change, and work on the project.
+To install a released version instead, see [setup.md](setup.md).
+
+## Run your clone's build, once
+
+```sh
+scripts/dev-install
+```
+
+This builds your working folder into `bin/luma-hud`, which Git ignores, and
+puts two links in Go's bin folder: `luma-hud` to that build, and `hud` to
+`luma-hud`. It refuses to replace a real file there, so a released version
+installed with `go install` must be moved aside first.
+
+**From then on there is nothing to reinstall.** `scripts/check` rebuilds
+`bin/luma-hud` at its end, and only when every check has passed, so the
+installed command, and Claude Code's status line, follow your working tree
+and never run a change that failed.
+
+Point Claude Code at it as a user would: `luma-hud install`, or the entry it
+prints, in a dotfiles manager's source if one owns your settings. See
+[setup.md](setup.md), step 3.
+
+To go back to a released version, delete the two links and follow
+[setup.md](setup.md).
+
+## Check a change
+
+```sh
+scripts/check
+```
+
+Everything that must pass before a change lands: the build, `go vet`, the
+tests, `golangci-lint` and `gofmt`; then the refresh of `bin/luma-hud`.
+Install the linter once, at the version the script names:
+
+```sh
+go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
+```
+
+The script finds it on your `PATH` or in Go's bin folder.
+
+## Before every commit
+
+- **Commits are authored as Luma Founder.** This clone's Git configuration
+  sets it; check with `git config user.name` before the first commit in a
+  new clone.
+- **Run the privacy check** on what is staged, on its own, and read what it
+  prints, as [CLAUDE.md](../CLAUDE.md) describes. Nothing about the
+  maintainer, their machines or their setup is ever committed.
+
+## Working on the project
+
+- What is next: the [roadmap](design/mvp-roadmap.md), *Where we are*, and
+  the [release plan](design/release-plan.md).
+- Decisions are recorded in [docs/decisions](decisions/README.md); terms in
+  the [glossary](glossary.md); every view is mocked up before it is built,
+  in [docs/design/views](design/views/README.md) (ADR-0011).
+- [CLAUDE.md](../CLAUDE.md) holds the rules agents follow here, the privacy
+  rule included, which applies to people too.

@@ -356,7 +356,9 @@ meets and which wait. Claude Code only.
 **Pieces:**
 - 6a. Release builds for macOS and Linux on both architectures, and Windows
   if phase 2's fixtures covered it.
-- 6b. Install: a download and a settings entry, and a Homebrew tap if cheap.
+- 6b. Install, by every front door in the release plan's *How people
+  install Luma HUD*: a one-line installer, Homebrew, later a Claude Code
+  plugin, and `go install`.
 - 6c. The README.
 
 **Proof:** a tagged release that someone new installs from the README alone,

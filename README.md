@@ -29,23 +29,9 @@ and it stays out of the way until something needs your attention.
 
 ## Getting started
 
-**Install** (needs Go 1.27 or later)
-
-```sh
-go install github.com/lumaworkshop/luma-hud/cmd/luma-hud@latest
-luma-hud install     # points Claude Code's status line at Luma HUD
-luma-hud doctor      # checks the setup
-```
-
-`luma-hud install` changes `~/.claude/settings.json`, naming `luma-hud`
-by its path relative to your home folder, so no username is written; it
-also prints the entry, to paste into a dotfiles manager's source if one
-owns that file. `--project` or `--local` set it up for one project
-instead. If you already have a status
-line, it leaves it alone unless you say to replace it, and `luma-hud
-uninstall` puts it back.
-
 **Using Luma HUD**
+- [Setup](docs/setup.md): install it and show it in Claude Code's status
+  line.
 - [Design principles](docs/design/design-principles.md): what Luma HUD is
   for, and how it decides what to show.
 - [`slim.core`](docs/design/views/slim.core/mockup-v1.md): the default line,
@@ -53,6 +39,8 @@ uninstall` puts it back.
 - [Requirements](docs/requirements.md): what it promises to do.
 
 **Working on Luma HUD**
+- [For maintainers](docs/maintainers.md): run your clone's build, check a
+  change, and work on the project.
 - [Documents index](docs/README.md): every document and its job.
 - [MVP roadmap](docs/design/mvp-roadmap.md): where we are and what is next.
 - [Glossary](docs/glossary.md): the words we use, and the ones we don't.

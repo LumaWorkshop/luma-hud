@@ -5,6 +5,8 @@ question, and follow its links.
 
 | Document | Job |
 |---|---|
+| [setup.md](setup.md) | For users: install Luma HUD and show it in Claude Code's status line. |
+| [maintainers.md](maintainers.md) | For maintainers: run your clone's build without reinstalling, check a change, work on the project. |
 | [design/design-principles.md](design/design-principles.md) | The vision, the design goals and the nine guiding principles. Why Luma HUD exists and how to judge a design choice. |
 | [requirements.md](requirements.md) | What has to be true for Luma HUD to have done its job, numbered R1 onward, with a check for each. |
 | [glossary.md](glossary.md) | The words for Luma HUD's concepts, with a status for each. Use a term only once it's here. Agents change it only with approval. |

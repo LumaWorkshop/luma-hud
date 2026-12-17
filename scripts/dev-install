@@ -1,0 +1,42 @@
+#!/bin/sh
+# Install this clone's build for a maintainer, once. Puts symlinks in Go's
+# bin folder: luma-hud to bin/luma-hud in this clone, and hud to luma-hud.
+# From then on scripts/check refreshes bin/luma-hud whenever every check
+# passes, so the installed command follows the working tree with no
+# reinstall. See docs/maintainers.md.
+set -e
+
+root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
+cd "$root"
+
+gobin=$(go env GOBIN)
+if [ -z "$gobin" ]; then
+	gobin="$(go env GOPATH)/bin"
+fi
+
+go build -o bin/luma-hud ./cmd/luma-hud
+mkdir -p "$gobin"
+
+for name in luma-hud hud; do
+	target="$gobin/$name"
+	if [ -e "$target" ] && [ ! -L "$target" ]; then
+		echo "$target is a file, not a link this script made" >&2
+		echo "  move it aside, then run scripts/dev-install again" >&2
+		exit 1
+	fi
+done
+
+ln -sf "$root/bin/luma-hud" "$gobin/luma-hud"
+ln -sf luma-hud "$gobin/hud"
+
+echo "luma-hud and hud run this clone's build"
+echo "  $gobin/luma-hud -> bin/luma-hud"
+echo "  $gobin/hud -> luma-hud"
+case ":$PATH:" in
+	*":$gobin:"*) ;;
+	*)
+		echo
+		echo "$gobin is not on your PATH. Add it with:"
+		echo "  export PATH=\"\$PATH:$gobin\""
+		;;
+esac
