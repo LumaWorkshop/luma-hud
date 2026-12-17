@@ -65,7 +65,7 @@ itself off the line. It arrives with Git in phase 3; inside a worktree the
 harness made, `worktree.branch` is native and needs no Git.
 
 **Chosen for the first version:** the name with `*` when there are
-uncommitted changes; long names cut to 24 columns by default, the cap a
+uncommitted changes; long names cut to 30 columns by default, the cap a
 setting, by the rule in *Truncating long branch names* below.
 
 ### What it shows
@@ -89,12 +89,12 @@ For `feature/LUMA-1234-make-the-gauge-adapt`:
 
 ```
 … | 5h 37% | feature/LUMA-1234-make-the-gauge-adapt     no cap (38 columns)
-… | 5h 37% | feature/LUMA-1234-make…                    keep the start, cap ~24
+… | 5h 37% | feature/LUMA-1234-make…                    keep the start, cap 24 (an early option)
 … | 5h 37% | feature/…-the-gauge-adapt                  cut the middle
 … | 5h 37% | LUMA-1234-make-the-gauge-adapt             drop the prefix before the last /
 ```
 
-Cut at 24 columns by default; the cap is configurable. Since branch is
+Cut at 30 columns by default; the cap is configurable. Since branch is
 last, even no cap only pushes branch itself off the edge, but a cap keeps
 the line predictable. Which part to keep is the next section.
 
@@ -104,7 +104,7 @@ Analysed on 2026-12-17. The question: when a branch name is longer than
 its cap, which part is most useful to keep?
 
 **Where the distinguishing part sits.** Each style fails a different cut,
-at 24 columns:
+at 24 columns, the stress-test width; the default cap is 30:
 
 | Style | Example (length) | Cut the end | Cut the middle |
 |---|---|---|---|
@@ -125,26 +125,70 @@ tools and bots are under *Evidence* below.
 - **The middle cut's weakness** is a ticket number just after a long
   prefix.
 
-**The rule, chosen by the maintainer:**
+**The rule**, agreed with the maintainer on 2026-12-17 as good enough for
+now:
 
-1. **A Jira-style key wins.** If the name holds a key such as `WORK-1234`
-   or `work-1234`, the key is always shown, and the cut is made around it:
-   the end is cut if the key fits from the start; otherwise what comes
-   before the key is dropped. Upper or lower case: people often lowercase
-   branch names. The pattern is under *The key pattern* below.
-2. **Otherwise, cut the middle.** Picked for now, to be re-evaluated: it
-   keeps agent suffixes and bot package names, which the end cut loses.
+1. **Cut the middle.** Keep the start and the end, with `…` between. It
+   keeps agent suffixes, dependency names and the last words of a
+   description, which the end cut loses.
+2. **Never cut through the first Jira-style key.** If the middle cut would
+   split it, the cut moves to just after the key. If the key sits too far
+   right, what comes before it is dropped behind a leading `…`; on a very
+   long name, a second `…` follows the key. Upper or lower case counts:
+   people often lowercase branch names. Only the first key is protected.
+   The pattern is under *The key pattern* below.
+3. **The cap is 30 columns by default**, and configurable. 30 is the
+   largest that fits R2's 76 in `slim.core`'s longest state: 40 columns,
+   the separator, 30 for branch and 1 for `*`.
+
+**Examples at 24 columns.** A stress test, not the default: **the default
+cap is 30.** 24 is deliberately shorter, to see the worst the rule does. At
+30 the same names keep more of their middle. Varied on purpose: keys at the
+start, middle and end, no prefix, underscores, dates, several keys, agent
+and bot names.
 
 ```
-feature/LUMA-1234-make-the-gauge-adapt             → feature/LUMA-1234-make-…
-users/jdoe/hotfix/WORK-56-fix-render-deadline      → …WORK-56-fix-render-dea…
-release/2026-12/PROJ-123456-ship-it-now-please     → …PROJ-123456-ship-it-no…
-jdoe/gauge-adapt-for-narrow-terminals              → jdoe/gauge-…ow-terminals
-claude/fix-render-deadline-a1b2c3                  → claude/fix-…dline-a1b2c3
-dependabot/npm_and_yarn/lodash-4.17.21             → dependabot/…dash-4.17.21
-feature/luma-1234-lowercase-key-now-found          → feature/luma-1234-lower…
-users/jdoe/hotfix/work-56-fix-render-deadline      → …work-56-fix-render-dea…
+add-retry-logic-to-the-webhook-consumer-PAY-4471                     → add-retry-l…mer-PAY-4471
+refactor_the_whole_render_pipeline_LUMA-88                           → refactor_th…line_LUMA-88
+fix-login-redirect-loop-when-session-expires                         → fix-login-r…sion-expires
+update-readme-with-install-steps-for-windows                         → update-read…-for-windows
+LUMA-1234-make-the-gauge-adapt-to-width                              → LUMA-1234-m…apt-to-width
+2026-12-17-holiday-banner-and-promo-codes                            → 2026-12-17-…-promo-codes
+wip-do-not-merge-experimental-cache-layer                            → wip-do-not-…-cache-layer
+spike/evaluate-sqlite-vs-bolt-for-state-OPS-12                       → spike/evalu…state-OPS-12
+Jane.Doe/try-a-new-separator-style-today                             → Jane.Doe/tr…-style-today
+users/jdoe/2026/q4/infra-cost-review-FIN-778                         → users/jdoe/…view-FIN-778
+feature/very/deeply/nested/path/for/no/reason                        → feature/ver…or/no/reason
+hotfix-urgent-prod-down-INC-902341-rollback                          → …own-INC-902341-rollback
+please-review-carefully-the-ENG-31337-change-to-the-billing-service  → …ENG-31337…lling-service
+v2-rewrite-of-the-context-segment-and-gauge                          → v2-rewrite-…nt-and-gauge
+ABC-1-ABC-2-ABC-3-combined-fixes-for-release                         → ABC-1-ABC-2…-for-release
+JIRA-1234-JIRA-1235-two-tickets-one-branch-oops                      → JIRA-1234-J…-branch-oops
+release-candidate-2026.12.17-final-final-v3                          → release-can…nal-final-v3
+merge-upstream-main-into-our-long-running-fork                       → merge-upstr…running-fork
+renderer-perf-improvements-part-3-of-5                               → renderer-pe…-part-3-of-5
+worktree-bright-running-fox-refactor-renderer                        → worktree-br…tor-renderer
+feature/PROJ-4821-add-oauth-login-flow                               → feature/PROJ-4821…n-flow
+claude/project-thread-8jsza4                                         → claude/proj…hread-8jsza4
+cursor/brand-click-id-param-9b1a                                     → cursor/bran…d-param-9b1a
+dependabot/npm_and_yarn/typescript-eslint/parser-8.19.1              → dependabot/…arser-8.19.1
 ```
+
+What the examples show:
+
+- **Keys at the end** survive without help, since the middle cut keeps the
+  tail.
+- **Keys deep in the middle** stay whole, behind a leading `…`.
+- **Several keys:** only the first is protected; later ones survive only
+  if the cut spares them. Two tickets on one branch is rare.
+- **Claude Code worktree branches** spend 9 columns on `worktree-`, a case
+  for handling worktree branches specially; see the worktree question.
+
+A first version of the rule, the end cut when a key was found and the
+middle cut otherwise, was dropped the same day: lowercase matching caught
+`thread-8jsza4`, `param-9b1a` and `parser-8.19.1` as keys and then cut away
+the parts that told branches apart, and a late key left the cut shorter
+than its cap.
 
 **Considered, not chosen:** shortening the prefix before cutting, as fish
 shell abbreviates directories: `feature/LUMA-1234-make-the-gauge-adapt`
@@ -166,23 +210,20 @@ at the cost of one more rule. A refinement if real names show the need.
 - No Atlassian regex for finding keys in branch names was found.
 
 So Luma HUD matches, ignoring case: a letter, then 1 to 9 letters, digits
-or underscores, a hyphen, then 1 to 7 digits, standing alone:
+or underscores, a hyphen, then 1 to 7 digits, followed by `-`, `/`, `_` or
+the end of the name. The last condition rules out random suffixes and
+versions such as `8jsza4`, `9b1a` and `8.19.1`:
 
 ```
-(?i)(?:^|[^a-z0-9])([a-z][a-z0-9_]{1,9}-[0-9]{1,7})(?:[^0-9]|$)
+(?i)(?:^|[^a-z0-9])([a-z][a-z0-9_]{1,9}-[0-9]{1,7})(?:[-/_]|$)
 ```
 
 Go's regular expressions have no lookbehind, so the boundaries are matched
 and the key taken from the capture group. The first key wins.
 
-**False positives are harmless.** Ignoring case also matches `fix-42` and
-`node-18`. The only effect is that those characters stay visible, which is
-rarely worse than the middle cut:
-
-```
-fix-42-typo-in-the-long-readme-file       → fix-42-typo-in-the-long…
-chore/node-18-upgrade-for-the-whole-repo  → chore/node-18-upgrade-f…
-```
+**False positives are mild.** Ignoring case still matches words such as
+`part-3`, `node-20` or `utf-8` when a separator follows. The only effect is
+that the middle cut shifts to keep them whole.
 
 **Evidence: default branch names of agent tools and bots.** Gathered
 2026-12-17 from documentation, source and a small sample of real pull

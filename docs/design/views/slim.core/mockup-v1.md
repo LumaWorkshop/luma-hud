@@ -108,7 +108,7 @@ it is about spending, not the session's engine.
 
 | Candidate | Where it would go | Notes |
 |---|---|---|
-| Branch | Last, so a long name is cut first instead of pushing the rest off the line | Wanted, and its shape is chosen: the name with `*` when dirty, cut at 24 columns, the cap a setting; a Jira-style key is always kept, otherwise the middle is cut. Arrives with Git in phase 3; inside a worktree the harness made, `worktree.branch` is native. See [research.md](research.md). |
+| Branch | Last, so a long name is cut first instead of pushing the rest off the line | Wanted, and its shape is chosen: the name with `*` when dirty, cut at 30 columns by the middle, never through the first Jira-style key, the cap a setting. Arrives with Git in phase 3; inside a worktree the harness made, `worktree.branch` is native. See [research.md](research.md). |
 | Worktree with branch | In the branch segment | When a worktree is in play, how the two share it. research-hud.md's first guess: a mark when a worktree is active, and the worktree name when it differs from the branch. To research. |
 | Seven-day window | After the five-hour window | Only worth showing when off pace. |
 | Project | Before branch, capped at 16 columns | A live candidate in research-hud.md. |
