@@ -26,9 +26,10 @@ a person types it and `luma-hud` where a machine runs it.
 | Settings | `hud set <key> <value>` | Sets any setting, by the key written in the file | v0.3 |
 | | `hud unset <key>` | Back to the built-in default | v0.3 |
 | | `hud settings` | Every effective setting, and the file each came from | v0.3 |
-| Views, the core loop | `hud full [name \| next \| prev]` | Shows a full view | v0.4 |
+| Views, the core loop | `hud toggle` | Flips between slim and full, whichever is showing | v0.4 |
+| | `hud full [name \| next \| prev]` | Shows a full view | v0.4 |
 | | `hud slim [name \| next \| prev]` | Back to a slim view | v0.4 |
-| | `hud views` | Lists the views, their kind, and which are defaults | v0.4 |
+| | `hud views` | Lists every view, its kind, and which are defaults | v0.4 |
 | | `hud print [view]` | Prints a view here, once; the one now showing by default | v0.4 |
 
 v0.1 is deliberately small: render, install, uninstall, doctor and help.
@@ -72,6 +73,25 @@ hud slim minimal        slim.minimal, for this session
   the default.
 - **Reserved view names:** `next`, `prev` and `default`, so no view is
   named `full.next`.
+- **`hud toggle` flips**, whichever is showing: from a slim view to the
+  full view last open in this session (`full.default` if none), and from a
+  full view back to the slim view in use. Its goal differs from `full` and
+  `slim`, which say where to go: it is the command to bind to a key, where
+  you cannot know which is up. Likely the most used of all. Added at the
+  maintainer's suggestion.
+- **`hud views` is the one list**: every view, its kind, and which are
+  defaults. Not `hud slim views`: `views` would become another reserved
+  name, and `hud slim <name>` would read as opening a view called "views".
+  A filter, `hud views --kind slim`, can come if the list grows long.
+
+  ```
+  $ hud views
+    slim.core       slim   default
+    slim.minimal    slim
+    full.overview   full   default
+    full.git        full
+    full.context    full
+  ```
 - **Per-session state** lives in the state directory (ADR-0008), removed
   when the session ends.
 
@@ -179,3 +199,5 @@ Weighed and dropped on 2026-12-17.
 | `set-default` | `hud set-default slim minimal` | A compound verb for one kind of setting |
 | `settings set` | `hud settings set slim.default …` | Longer than needed; the key already says what is set |
 | `hud full` always opening the default | | Re-navigating every time; resuming the last view in the session is what people want |
+| `hud slim views`, `hud full views` | A list per kind | `views` would become a reserved name; five views fit one list |
+| `switch` | `hud switch` to flip, `hud switch full git` to jump | One more word on the most-typed commands; a bare `switch` reads as "switch to what?", and in `git switch` it is an error; verb then noun then verb breaks the noun-then-verb shape |
