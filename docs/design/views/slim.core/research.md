@@ -22,7 +22,7 @@ Ratings set in the catalog on 2026-12-17 from this research and the view's mocku
 |---|---|---|---|---|
 | Model and version | Essential | Essential | Yes | Without it, the wrong model for the job wastes tokens or gives work to redo |
 | Reasoning effort | Essential | Essential | Yes | Without it, max effort burns tokens on simple edits; low effort gives shallow work |
-| Context percentage | Essential | Essential | Yes | Without it, compaction surprises you mid-task, or quality drops in a crowded context |
+| Context percentage | Essential | Essential | Yes | Without it, you keep going past the point where the model works well, and miss a bloated start |
 | 5-hour usage | Essential | Essential | Yes | Without it, you hit the limit mid-task and are locked out until reset |
 | 7-day usage | Conditional | High | Candidate | Only worth showing when off pace |
 | Git branch | High | Essential | Candidate | Wanted, last on the line; needs Git, phase 3, or `worktree.branch` in a harness worktree |
@@ -399,6 +399,41 @@ takes from the name.
 
 **To decide after the MVP:** which option, which mark, and whether the
 mark is a prefix or a suffix beside `*`.
+
+## What context used is for
+
+Recorded 2026-12-17, from the maintainer. Compaction is a small part of why
+context used matters:
+
+1. **The baseline.** Context used before the first task shows how much the
+   setup costs: the system prompt, CLAUDE.md, skills, MCP servers. A high
+   start is a bloated setup, and something to fix.
+2. **Usefulness drops before compaction.** Models and sessions become less
+   reliable past some threshold well below the auto-compact point. The
+   decision context used informs is *when to reset and start fresh*.
+3. **Compaction is the fallback.** It is costly and less effective than
+   resetting with a good memory system in place. Needing it often suggests
+   sessions run too long.
+
+**Consequences:**
+
+- **The thresholds are compaction-oriented.** The placeholders, warn 70 and
+  error 85 from claude-hud, aim at compaction, and Claude Code measures
+  context used against the auto-compact threshold, not the full window
+  (prior-art.md). If quality drops much earlier, warn belongs much lower,
+  and perhaps the measure should be the full window instead.
+- **The baseline may deserve its own signal**: context used at the first
+  update of a session, shown or remembered.
+
+**To research:**
+
+- Evidence on how model quality changes with context length, for current
+  models: at what share of the window, or what absolute token count,
+  reliability measurably drops. Published long-context evaluations are the
+  place to start.
+- What a typical baseline is, and what counts as bloated.
+- Whether thresholds should be absolute tokens rather than a percentage,
+  since a 1M window and a 200k one differ.
 
 ## Open questions
 

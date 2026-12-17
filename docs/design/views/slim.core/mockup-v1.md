@@ -91,9 +91,12 @@ Three things, each tied to a decision a person makes during a session:
 
 - **Model and effort**: which model is doing the work, and how hard it is
   thinking. Informs whether to switch model or lower effort.
-- **Context used**, as a gauge and a percentage: how close the session is
-  to compaction. Informs when to compact or start fresh. The gauge is read
-  at a glance; the percent is there when the exact figure matters.
+- **Context used**, as a gauge and a percentage. Informs when to reset and
+  start fresh: models work less well past a point well before compaction.
+  Also shows how much context is gone before the first task, a sign of a
+  bloated setup. Compaction is the late, costly fallback. The gauge is read
+  at a glance; the percent is there when the exact figure matters. See
+  [research.md](research.md), *What context used is for*.
 - **The five-hour window**: how much of the subscription's short window is
   used. Informs whether to slow down or hand work off.
 - **Session cost**, on API-key accounts only, in the five-hour window's
@@ -186,3 +189,6 @@ logs set them.
    agree-first item.
 6. How the five-hour window is labelled. Leaning `5h 37%`, a best guess;
    `5h: 37%` and `5h (37%)` remain. Weighed in [research.md](research.md).
+7. Where context used's warn and error thresholds belong, if quality drops
+   well before compaction; the placeholders are compaction-oriented. See
+   [research.md](research.md), *What context used is for*.

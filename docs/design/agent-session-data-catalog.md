@@ -151,7 +151,7 @@ References: [Context window fields][context], [Hooks][hooks], [Monitoring][otel]
 
 **Why these ratings.** Draft, set 2026-12-17; only rated rows are listed.
 
-- **Context percentage** (slim Essential, full Essential): Without it, compaction arrives mid-task and summarizes away detail you needed, or you keep working in a crowded context and quality quietly drops. It tells you when to compact, or to start fresh. Source: [views/slim.core](views/slim.core/README.md) mockup.
+- **Context percentage** (slim Essential, full Essential): Without it, you do not see when a session has grown past the point where the model works well, which comes well before compaction, so you keep going when you should reset and start fresh. Nor do you see how much context is gone before the first task, which tells you the setup is bloated. Compaction is the late, costly fallback, not what this is for. Sources: [views/slim.core](views/slim.core/README.md) research, *What context used is for*.
 - **Context remaining percentage** (slim Low, full Low): Nothing is missed: it is context used, inverted, and showing both invites misreading. Luma HUD says used, never remaining; the [glossary](../glossary.md).
 - **Context capacity** (slim Undetermined, full High): Without it, 42% means very different things in a 200k window and a 1M one, and you misjudge how much room is left. Source: the `full.overview` sketch in research-segment.md.
 - **Context composition** (slim Low, full High): Without it, you can see context is full but not why: a huge tool result, too many skills or MCP servers, a long file. You cannot fix what you cannot see. Too detailed for a glance, so `full.context`. Source: [research-lines.md](research-lines.md), the `full.context` view.

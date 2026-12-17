@@ -16,8 +16,9 @@ All *(proposed)*: inferred from research-hud.md and the requirements,
 awaiting the maintainer.
 
 - "Which model is doing this work, and how hard is it thinking?"
-- "How close is this session to compaction? Should I compact or start
-  fresh?"
+- "Has this session grown past the point where the model works well? Is
+  it time to reset and start fresh?"
+- "How much context is gone before I have even started?"
 - "Am I about to run out of my five-hour window?"
 - On an API-key account: "What has this session cost so far?"
 
