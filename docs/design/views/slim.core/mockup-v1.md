@@ -2,7 +2,7 @@
 type: mockup
 view: slim.core
 version: 1
-status: draft
+status: accepted
 date: 2026-12-17
 supersedes: none
 ---
@@ -183,6 +183,13 @@ phase 2's logs.
 - The gauge is drawn by the renderer: eight cells, shade on shade, with the
   glyphs and increment breaks of [research-gauge.md](../../research-gauge.md).
 - Percentages are whole numbers, as the harness reports them.
+- **Five-hour pace is stateless in this version, on purpose.** v0.1
+  compares used against time elapsed, with no memory between updates.
+  **Stateful pace is wanted later**, planned for v0.5: a small cache of
+  recent samples, so yellow comes before red on a steady climb, a fast burn
+  gives time to act, and a slow overrun turns red before it runs out. It
+  needs a record on the new state (R12, ADR-0002) and a new version of this
+  mockup. See [research.md](research.md), *v0.1: stateless pace*.
 
 **Width**
 

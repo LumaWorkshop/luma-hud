@@ -38,7 +38,7 @@ mocked up and accepted before code (ADR-0011).
 | **v0.2** | Branch and `*` in `slim.core`: the middle cut, a 30-column cap | The first collected value, Git, under a deadline and a cache; the most wanted addition. | 3 | `slim.core` v2 |
 | **v0.3** | Settings: thresholds, the separator, the branch cap, segment parts on or off, a muted color scheme, `slim.minimal` | By now real use shows which settings people reach for (R19). | 4 | `slim.minimal` v1 |
 | **v0.4** | Full views: `full.overview`, `full.git`, `full.context`; `hud view use`, `hud view print`, tabbing | The largest piece, built once the slim side is settled. | 5 and 8 | The three full views |
-| **v0.5** | Pace with memory: yellow before red, recovery, smoothing; the seven-day window when off pace | Needs a small cache of samples; by then real data shows whether stateless pace was enough. | Part of 2's pace work | `slim.core` with pace colors |
+| **v0.5** | Pace with memory, stateful: yellow before red, a fast burn warned in time, a slow overrun turned red before it runs out, smoothing; the seven-day window when off pace. Wanted: v0.1's stateless pace is a first step, not the goal. | Needs a small cache of samples; by then real data shows whether stateless pace was enough. | Part of 2's pace work | `slim.core` with pace colors |
 | **v0.x, MVP complete** | Formative hints, and whatever the goal still lacks | What the roadmap calls the MVP. Still v0.x. | 7 and 9 | As needed |
 | Later | Worktrees, `full.cost`, `full.agents`, a second harness, trends | Already in the roadmap's *After the MVP*. | | |
 
@@ -46,7 +46,7 @@ mocked up and accepted before code (ADR-0011).
 
 | # | Decision | Status |
 |---|---|---|
-| 1 | Accept the `slim.core` mockup (ADR-0011) | Open: the maintainer accepts it once 2 to 6 are in it |
+| 1 | Accept the `slim.core` mockup (ADR-0011) | Decided 2026-12-17: `slim.core` v1 accepted |
 | 2 | The fallback line | Decided 2026-12-17: whatever can still be shown; when nothing can, `[Error] run: luma-hud doctor` |
 | 3 | The gauge | Decided 2026-12-17: `▓` on `░`, eight cells; to revisit |
 | 4 | The separator | Decided 2026-12-17: `\|` by default, set by `layout.separator.default` |

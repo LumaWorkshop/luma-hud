@@ -7,7 +7,7 @@ much of the five-hour window is used, at a glance, all session.
 |---|---|
 | Kind | Slim view, the default (`slim.default`) |
 | Current mockup | [mockup-v1.md](mockup-v1.md) |
-| Status | `draft` |
+| Status | `accepted`, 2026-12-17: the version v0.1 implements |
 | Implemented | No |
 
 ## Problems it solves
@@ -56,6 +56,13 @@ All *(proposed)*.
   no segment has a color of its own.
 Candidates not yet added, branch among them, are listed in the mockup's
 explainer and in [research.md](research.md).
+
+## Planned
+
+- **Stateful five-hour pace**, in v0.5: v1 is stateless on purpose; the
+  full goal needs memory between updates. See the mockup's *Other rules*
+  and [research.md](research.md), *v0.1: stateless pace*.
+- **Branch and `*`**, in v0.2, as `slim.core` v2.
 
 ## Files
 

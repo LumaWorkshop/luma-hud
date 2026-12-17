@@ -5,6 +5,9 @@ Dates are when the version was written; a status change gets its own line.
 
 ## v1, 2026-12-17
 
+- Accepted by the maintainer: the version v0.1 implements. Stateful
+  five-hour pace is wanted later, in v0.5.
+
 - First version: phase 0's first candidate, candidate B of research-hud.md
   without branch or cost. Model and context share a segment group; the
   five-hour window follows the separator.
