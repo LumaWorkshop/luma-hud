@@ -75,14 +75,16 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 
 ## Where we are
 
-*Updated 2026-12-17, end of the first session: v0.1.1 is released.* If this date is far behind the latest commit, this section
+*Updated 2026-12-17, end of the first session: v0.1.2 is released.* If this date is far behind the latest commit, this section
 is stale: check the release plan's *Last checked* and the commit log before
 trusting it.
 
-**v0.1.1 is released**
-([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.1.1)),
+**v0.1.2 is released**
+([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.1.2)),
 installed with `go install …@latest`. v0.1.1 fixed cost flashing for
-subscribers when the five-hour window resets. Releases follow
+subscribers when the five-hour window resets. v0.1.2 implements `slim.core`
+v3: context never hides, shown as a dim empty gauge and `--%` until the
+harness reports it. Releases follow
 [release-plan.md](release-plan.md): v0.1 is `slim.core` alone, each later
 release adds one thing, and everything stays v0.x well past the MVP
 (ADR-0012). The phases below are the work inside those releases; where a
@@ -90,7 +92,7 @@ phase's own release wording disagrees, the release plan wins.
 
 | What v0.1 has | Where |
 |---|---|
-| `luma-hud render`: `slim.core` v2 from the harness snapshot, about 3 ms a render | `internal/`, `cmd/luma-hud/render.go` |
+| `luma-hud render`: `slim.core` v3 from the harness snapshot, about 3 ms a render | `internal/`, `cmd/luma-hud/render.go` |
 | The accepted mockup it implements: color on the value in amber, an eight-cell gauge, context colors by window size, stateless five-hour pace | [views/slim.core/mockup.md](views/slim.core/mockup.md) |
 | `install`, `uninstall`: a `$HOME`-relative command with a not-installed fallback; `--replace`, `--project`, `--local`; `install.json` to restore | `cmd/luma-hud/setup.go` |
 | `doctor`, in the Luma family's shape | `cmd/luma-hud/doctor.go` |
