@@ -75,12 +75,13 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 
 ## Where we are
 
-*Updated 2026-12-17, end of the first session: v0.1 is built, in use, and
-not yet tagged.* If this date is far behind the latest commit, this section
+*Updated 2026-12-17, end of the first session: v0.1.0 is released.* If this date is far behind the latest commit, this section
 is stale: check the release plan's *Last checked* and the commit log before
 trusting it.
 
-**v0.1 is built** and in use, not yet tagged. Releases follow
+**v0.1.0 is released**
+([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.1.0)),
+installed with `go install …@v0.1.0`. Releases follow
 [release-plan.md](release-plan.md): v0.1 is `slim.core` alone, each later
 release adds one thing, and everything stays v0.x well past the MVP
 (ADR-0012). The phases below are the work inside those releases; where a
@@ -107,10 +108,9 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
    real use: the gauge, the context thresholds, pace, the `5h` label, how
    far color reaches.
 2. **The maintainer reviews** ADR-0013 to ADR-0016, still drafts.
-3. **Tag v0.1.0**, the maintainer's call.
-4. **Release binaries, then the one-line installer and Homebrew**, the
+3. **Release binaries, then the one-line installer and Homebrew**, the
    front doors in the release plan's *How people install Luma HUD*.
-5. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v3:
+4. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v3:
    Git under a deadline and a cache, the middle cut, the `*` mark.
 
 **To revisit.** Choices made on today's best evidence, each to be
