@@ -137,9 +137,11 @@ now:
    long name, a second `…` follows the key. Upper or lower case counts:
    people often lowercase branch names. Only the first key is protected.
    The pattern is under *The key pattern* below.
-3. **The cap is 30 columns by default**, and configurable. 30 is the
-   largest that fits R2's 76 in `slim.core`'s longest state: 40 columns,
-   the separator, 30 for branch and 1 for `*`.
+3. **The cap is 30 columns by default for now**, and configurable. 30 is
+   the largest that fits R2's 76 in `slim.core`'s longest state: 40
+   columns, the separator, 30 for branch and 1 for `*`. It is a starting
+   point, not settled: the default may change once branch is used for real,
+   or when other segments join `slim.core` and take some of the room.
 
 **Examples at 24 columns.** A stress test, not the default: **the default
 cap is 30.** 24 is deliberately shorter, to see the worst the rule does. At
