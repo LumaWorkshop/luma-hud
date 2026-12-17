@@ -1,0 +1,141 @@
+package collect
+
+import (
+	"time"
+
+	"github.com/lumaworkshop/luma-hud/internal/snapshot"
+)
+
+// Kind names a collected value a segment can declare it needs.
+type Kind string
+
+// Clock is the current time. In v0.1 it is the only collected value.
+const Clock Kind = "clock"
+
+// Level is how a value stands against its thresholds.
+type Level int
+
+// The levels, plainest first.
+const (
+	Plain Level = iota
+	Warn
+	Error
+)
+
+// Values is what the renderer collected and derived for one render. Segments
+// are handed it and never fetch for themselves (ADR-0013, ADR-0015).
+type Values struct {
+	// Now is the current time, or zero when the clock was not needed.
+	Now time.Time
+	// Context is where context used stands.
+	Context Level
+	// FiveHour is where the five-hour window's pace stands.
+	FiveHour Level
+}
+
+// Gather collects the values the segments that are on need, then works out
+// the derived values from them and the normalized snapshot. In v0.1 the only
+// collector is the clock, which cannot miss its deadline.
+func Gather(needs []Kind, clock func() time.Time, s snapshot.Snapshot, ct ContextThresholds, p Pace) Values {
+	var v Values
+	for _, k := range needs {
+		if k == Clock {
+			v.Now = clock()
+		}
+	}
+	v.Context = ContextLevel(s.Context, ct)
+	if !v.Now.IsZero() {
+		v.FiveHour = FiveHourLevel(s.FiveHour, v.Now, p)
+	}
+	return v
+}
+
+// ContextThresholds says when context used turns yellow and red. See
+// docs/design/views/slim.core/research.md, What context used is for.
+type ContextThresholds struct {
+	// WarnTokens and WarnShare: yellow at this many tokens, or this share of
+	// the auto-compact window, whichever comes first.
+	WarnTokens int
+	WarnShare  float64
+	// WrapUpTokens and WrapUpShare: red when fewer than this many tokens, or
+	// this share of the window, whichever is larger, remain before compaction.
+	WrapUpTokens int
+	WrapUpShare  float64
+	// CompactBuffer is how far below the auto-compact window compaction
+	// fires, in tokens.
+	CompactBuffer int
+}
+
+// ContextLevel says whether the session has started to degrade (Warn) or is
+// close enough to compaction to wrap up (Error). The auto-compact window is
+// worked out from tokens used and the harness's percentage of it.
+func ContextLevel(c snapshot.Context, t ContextThresholds) Level {
+	if !c.Known || c.UsedPercent <= 0 || c.Tokens <= 0 {
+		return Plain
+	}
+	tokens := float64(c.Tokens)
+	window := tokens / (c.UsedPercent / 100)
+	compactAt := window - float64(t.CompactBuffer)
+	if compactAt-tokens < max(float64(t.WrapUpTokens), t.WrapUpShare*window) {
+		return Error
+	}
+	if tokens >= min(float64(t.WarnTokens), t.WarnShare*window) {
+		return Warn
+	}
+	return Plain
+}
+
+// Pace says how far ahead of time elapsed the five-hour window's use may run.
+// See docs/design/views/slim.core/research.md, v0.1: stateless pace.
+type Pace struct {
+	// The tolerance, in points over pace, is U-shaped across the window:
+	// Start at the beginning, falling to Floor at FloorFrom percent elapsed,
+	// Floor until FloorUntil, rising to End at the reset.
+	Start, Floor, FloorFrom, FloorUntil, End float64
+	// Red is over pace by more than the tolerance, capped at RedCap, plus
+	// RedMargin: the red line does not loosen near the end.
+	RedCap, RedMargin float64
+}
+
+// fiveHourWindow is the length of the five-hour window.
+const fiveHourWindow = 5 * time.Hour
+
+// Tolerance is how many points over pace usage may run at a given share of
+// the window elapsed, 0 to 100.
+func (p Pace) Tolerance(elapsed float64) float64 {
+	switch {
+	case elapsed < p.FloorFrom:
+		return p.Start - (p.Start-p.Floor)*elapsed/p.FloorFrom
+	case elapsed <= p.FloorUntil:
+		return p.Floor
+	default:
+		return p.Floor + (p.End-p.Floor)*(elapsed-p.FloorUntil)/(100-p.FloorUntil)
+	}
+}
+
+// FiveHourLevel compares used against time elapsed. It keeps no memory
+// between updates: stateful pace is planned for v0.5.
+func FiveHourLevel(w *snapshot.Window, now time.Time, p Pace) Level {
+	if w == nil {
+		return Plain
+	}
+	if w.UsedPercent >= 100 {
+		return Error
+	}
+	if w.ResetsAt.IsZero() {
+		return Plain
+	}
+	// Multiplied before dividing, in whole durations, so a share that falls
+	// exactly on a minute comes out exact.
+	gone := fiveHourWindow - w.ResetsAt.Sub(now)
+	elapsed := min(max(100*float64(gone)/float64(fiveHourWindow), 0), 100)
+	gap := w.UsedPercent - elapsed
+	tol := p.Tolerance(elapsed)
+	if gap > min(tol, p.RedCap)+p.RedMargin {
+		return Error
+	}
+	if gap > tol {
+		return Warn
+	}
+	return Plain
+}

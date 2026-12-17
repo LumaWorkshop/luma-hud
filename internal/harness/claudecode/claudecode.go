@@ -1,0 +1,103 @@
+package claudecode
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"regexp"
+	"strings"
+	"time"
+
+	"github.com/lumaworkshop/luma-hud/internal/snapshot"
+)
+
+// raw mirrors the fields Luma HUD reads from Claude Code's harness snapshot.
+// Pointers tell a field that is absent or null from one that is zero.
+type raw struct {
+	SessionID string `json:"session_id"`
+	Model     *struct {
+		ID          string `json:"id"`
+		DisplayName string `json:"display_name"`
+	} `json:"model"`
+	Effort *struct {
+		Level string `json:"level"`
+	} `json:"effort"`
+	ContextWindow *struct {
+		UsedPercentage    *float64 `json:"used_percentage"`
+		TotalInputTokens  int      `json:"total_input_tokens"`
+		ContextWindowSize int      `json:"context_window_size"`
+	} `json:"context_window"`
+	RateLimits *struct {
+		FiveHour *struct {
+			UsedPercentage float64 `json:"used_percentage"`
+			ResetsAt       int64   `json:"resets_at"`
+		} `json:"five_hour"`
+	} `json:"rate_limits"`
+	Cost *struct {
+		TotalCostUSD *float64 `json:"total_cost_usd"`
+	} `json:"cost"`
+}
+
+// errEmpty means the harness sent nothing.
+var errEmpty = errors.New("the harness snapshot is empty")
+
+// Parse reads one harness snapshot from Claude Code and returns the
+// normalized snapshot.
+func Parse(r io.Reader) (snapshot.Snapshot, error) {
+	data, err := io.ReadAll(r)
+	if err != nil {
+		return snapshot.Snapshot{}, fmt.Errorf("reading the harness snapshot: %w", err)
+	}
+	if strings.TrimSpace(string(data)) == "" {
+		return snapshot.Snapshot{}, errEmpty
+	}
+	var in raw
+	if err := json.Unmarshal(data, &in); err != nil {
+		return snapshot.Snapshot{}, fmt.Errorf("decoding the harness snapshot: %w", err)
+	}
+
+	out := snapshot.Snapshot{SessionID: in.SessionID}
+	if in.Model != nil {
+		out.Model = modelName(in.Model.DisplayName, in.Model.ID)
+	}
+	if in.Effort != nil {
+		out.Effort = in.Effort.Level
+	}
+	if cw := in.ContextWindow; cw != nil && cw.UsedPercentage != nil {
+		out.Context = snapshot.Context{
+			Known:       true,
+			UsedPercent: *cw.UsedPercentage,
+			Tokens:      cw.TotalInputTokens,
+			WindowSize:  cw.ContextWindowSize,
+		}
+	}
+	if rl := in.RateLimits; rl != nil && rl.FiveHour != nil {
+		w := &snapshot.Window{UsedPercent: rl.FiveHour.UsedPercentage}
+		if rl.FiveHour.ResetsAt > 0 {
+			w.ResetsAt = time.Unix(rl.FiveHour.ResetsAt, 0)
+		}
+		out.FiveHour = w
+	}
+	if in.Cost != nil && in.Cost.TotalCostUSD != nil {
+		out.Cost = &snapshot.Cost{USD: *in.Cost.TotalCostUSD}
+	}
+	return out, nil
+}
+
+// modelVersion finds the version in a model id such as "claude-opus-5-5" or
+// "claude-sonnet-4-5-20250929".
+var modelVersion = regexp.MustCompile(`^claude-[a-z]+-(\d+)-(\d{1,2})(?:-|$)`)
+
+// modelName is the display name without a "Claude " prefix, with the version
+// from the model id added when the display name carries none.
+func modelName(display, id string) string {
+	name := strings.TrimSpace(strings.TrimPrefix(display, "Claude "))
+	if name == "" || strings.ContainsAny(name, "0123456789") {
+		return name
+	}
+	if m := modelVersion.FindStringSubmatch(id); m != nil {
+		return name + " " + m[1] + "." + m[2]
+	}
+	return name
+}

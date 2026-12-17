@@ -1,0 +1,47 @@
+package snapshot
+
+import "time"
+
+// Snapshot is the normalized snapshot for one update. A zero or nil field is
+// a value the harness did not supply: segments hide what they cannot read
+// rather than guess it.
+type Snapshot struct {
+	// Model is the model's name with its version, such as "Opus 5.5".
+	Model string
+	// Effort is the reasoning effort, such as "high", or empty.
+	Effort string
+	// Context is how full the context window is.
+	Context Context
+	// FiveHour is the five-hour usage window, nil when the account has none.
+	FiveHour *Window
+	// Cost is the session's cost, nil when unknown.
+	Cost *Cost
+	// SessionID identifies the session.
+	SessionID string
+}
+
+// Context is how full the context window is.
+type Context struct {
+	// Known is false when the harness has not reported context used yet.
+	Known bool
+	// UsedPercent is context used as a share of the auto-compact window, 0
+	// to 100, as the harness reports it.
+	UsedPercent float64
+	// Tokens is the input tokens of the last response.
+	Tokens int
+	// WindowSize is the model's full context window in tokens.
+	WindowSize int
+}
+
+// Window is one usage window.
+type Window struct {
+	// UsedPercent is the share of the window used, 0 to 100.
+	UsedPercent float64
+	// ResetsAt is when the window resets; zero when unknown.
+	ResetsAt time.Time
+}
+
+// Cost is what the session has cost, as the harness reports it.
+type Cost struct {
+	USD float64
+}

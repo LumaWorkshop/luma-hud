@@ -1,0 +1,86 @@
+package segment
+
+import (
+	"fmt"
+	"math"
+
+	"github.com/lumaworkshop/luma-hud/internal/collect"
+)
+
+// Model shows which model is working and how hard it is thinking. The
+// effort part, parentheses included, hides when effort is unknown.
+func Model() Segment {
+	return Segment{
+		Name: "model",
+		Render: func(in Input) Output {
+			s := in.Snapshot
+			if s.Model == "" {
+				return Output{}
+			}
+			parts := []Part{{Name: "name", Text: s.Model}}
+			if s.Effort != "" {
+				parts = append(parts, Part{Name: "effort", Text: "(" + s.Effort + ")"})
+			}
+			return Output{Parts: parts}
+		},
+	}
+}
+
+// Context shows context used as a gauge and a percentage. The gauge carries
+// the color: yellow once the session starts to degrade, red when compaction
+// is close.
+func Context(cells int) Segment {
+	return Segment{
+		Name: "context",
+		Render: func(in Input) Output {
+			c := in.Snapshot.Context
+			if !c.Known {
+				return Output{}
+			}
+			used := min(max(c.UsedPercent, 0), 100)
+			return Output{Parts: []Part{
+				{Name: "gauge", Gauge: &Gauge{Percent: used, Cells: cells}, Class: ClassFor(in.Values.Context)},
+				{Name: "percent", Text: percent(used)},
+			}}
+		},
+	}
+}
+
+// FiveHour shows the five-hour usage window. Its percent carries the color,
+// by pace: whether you will make it to the reset.
+func FiveHour() Segment {
+	return Segment{
+		Name:  "five_hour",
+		Needs: []collect.Kind{collect.Clock},
+		Render: func(in Input) Output {
+			w := in.Snapshot.FiveHour
+			if w == nil {
+				return Output{}
+			}
+			return Output{Parts: []Part{
+				{Name: "label", Text: "5h"},
+				{Name: "percent", Text: percent(w.UsedPercent), Class: ClassFor(in.Values.FiveHour)},
+			}}
+		},
+	}
+}
+
+// Cost shows the session's cost, on accounts without usage windows only:
+// for subscribers it is not their bill.
+func Cost() Segment {
+	return Segment{
+		Name: "cost",
+		Render: func(in Input) Output {
+			s := in.Snapshot
+			if s.FiveHour != nil || s.Cost == nil {
+				return Output{}
+			}
+			return Output{Parts: []Part{{Name: "amount", Text: fmt.Sprintf("$%.2f", s.Cost.USD)}}}
+		},
+	}
+}
+
+// percent is a whole-number percentage.
+func percent(v float64) string {
+	return fmt.Sprintf("%d%%", int(math.Round(v)))
+}

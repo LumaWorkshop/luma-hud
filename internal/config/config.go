@@ -1,0 +1,62 @@
+package config
+
+import (
+	"errors"
+	"path/filepath"
+
+	"github.com/lumaworkshop/luma-hud/internal/collect"
+)
+
+// Settings is every setting the renderer reads.
+type Settings struct {
+	// Separator is layout.separator.default: the glyph between segment
+	// groups on one line.
+	Separator string
+	// GaugeCells is how many cells the context gauge has.
+	GaugeCells int
+	// Context is when context used turns yellow and red.
+	Context collect.ContextThresholds
+	// Pace is when the five-hour window turns yellow and red.
+	Pace collect.Pace
+}
+
+// Defaults are the built-in settings. Every number is a proposal to revisit
+// with real use; see the roadmap's To revisit.
+func Defaults() Settings {
+	return Settings{
+		Separator:  "|",
+		GaugeCells: 8,
+		Context: collect.ContextThresholds{
+			WarnTokens:    120_000,
+			WarnShare:     0.5,
+			WrapUpTokens:  40_000,
+			WrapUpShare:   0.1,
+			CompactBuffer: 33_000,
+		},
+		Pace: collect.Pace{
+			Start: 15, Floor: 3, FloorFrom: 20, FloorUntil: 50, End: 10,
+			RedCap: 5, RedMargin: 5,
+		},
+	}
+}
+
+// Resolve returns the effective settings, lowest layer to highest
+// (ADR-0008). In v0.1 the built-in defaults are the only layer.
+func Resolve() Settings {
+	return Defaults()
+}
+
+// errNoHome means neither XDG_STATE_HOME nor HOME is set.
+var errNoHome = errors.New("neither XDG_STATE_HOME nor HOME is set")
+
+// StateDir is where Luma HUD keeps state, such as the last failure:
+// $XDG_STATE_HOME/luma/luma-hud, or ~/.local/state/luma/luma-hud (ADR-0008).
+func StateDir(getenv func(string) string) (string, error) {
+	if dir := getenv("XDG_STATE_HOME"); dir != "" {
+		return filepath.Join(dir, "luma", "luma-hud"), nil
+	}
+	if home := getenv("HOME"); home != "" {
+		return filepath.Join(home, ".local", "state", "luma", "luma-hud"), nil
+	}
+	return "", errNoHome
+}

@@ -632,14 +632,20 @@ come in v0.5.
 0.8x + 1 big burst       yellow at 101, plain at 108
 early burst, then 0.8x   plain throughout
 0.99x, ends at 99%       plain throughout
-1.0x steady              plain throughout
+1.0x steady              red at 300                      (out exactly at the reset)
 1.1x steady              yellow at 90, red at 273        (runs out at 273)
 1.2x steady              yellow at 57, red at 121        (runs out at 250)
 speeds up 0.6x→1.6x      yellow at 235, red at 251       (runs out at 263)
-hot start, slows         yellow at 33, red at 38, yellow at 196, plain at 223
+hot start, slows         yellow at 33, red at 38, yellow at 195, plain at 223
 late surge 0.7x→2x       red at 293                      (runs out at 293)
 2x steady                yellow at 29, red at 31         (runs out at 150)
 ```
+
+Checked by the tests in `internal/collect`, which use exact arithmetic.
+The first simulation used floating point, which moved two events by a
+minute: the return to yellow after a hot start (195, not 196), and 1.0x,
+which reaches exactly 100% at the reset and so shows red for that last
+minute.
 
 **What it meets of the goal:** bursts, on pace and the near end stay
 plain; recovery shows, since the gap between used and elapsed shrinks when

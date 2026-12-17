@@ -1,0 +1,102 @@
+package main
+
+import (
+	"bytes"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+// fixedNow is the clock every fixture's reset times are written against.
+func fixedNow() time.Time { return time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC) }
+
+// renderFixture runs luma-hud render on one fixture, as the harness would.
+func renderFixture(t *testing.T, name string, noColor bool) string {
+	t.Helper()
+	in, err := fs.ReadFile(os.DirFS(filepath.Join("..", "..", "testdata", "claudecode")), name+".json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out, errOut bytes.Buffer
+	state := t.TempDir()
+	code := run([]string{"render"}, env{
+		stdin:  bytes.NewReader(in),
+		stdout: &out,
+		stderr: &errOut,
+		getenv: func(k string) string {
+			switch k {
+			case "NO_COLOR":
+				if noColor {
+					return "1"
+				}
+			case "XDG_STATE_HOME":
+				return state
+			}
+			return ""
+		},
+		now: fixedNow,
+	})
+	if code != exitOK {
+		t.Fatalf("render exited %d: %s", code, errOut.String())
+	}
+	return strings.TrimSuffix(out.String(), "\n")
+}
+
+// TestSlimCoreVariants checks each variant of the accepted slim.core mockup
+// (docs/design/views/slim.core/mockup-v1.md), as ADR-0011 asks.
+func TestSlimCoreVariants(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		fixture string
+		want    string
+	}{
+		{"standard", "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%"},
+		{"past-best-over-pace", "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 61%"},
+		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93% | 5h 52%"},
+		{"api-key", "Opus 4.5 (high) ▓▓▓░░░░░ 42% | $1.84"},
+		{"api-key-cost-unknown", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
+		{"effort-unknown", "Opus 4.5 ▓▓▓░░░░░ 42% | 5h 37%"},
+		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% | 5h 100%"},
+		{"nothing-readable", "[Error] run: luma-hud doctor"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.fixture, func(t *testing.T) {
+			t.Parallel()
+			if got := renderFixture(t, tt.fixture, true); got != tt.want {
+				t.Errorf("got  %q\nwant %q", got, tt.want)
+			}
+		})
+	}
+}
+
+// TestSlimCoreStyles checks the style rules: which segment parts take which
+// style class in each variant.
+func TestSlimCoreStyles(t *testing.T) {
+	t.Parallel()
+	const (
+		yellow = "\x1b[33m"
+		red    = "\x1b[31m"
+		reset  = "\x1b[0m"
+	)
+	tests := []struct {
+		fixture string
+		want    string
+	}{
+		{"standard", "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%"},
+		{"past-best-over-pace", "Opus 4.5 (high) " + yellow + "▓▓▓░░░░░" + reset + " 42% | 5h " + red + "61%" + reset},
+		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) " + red + "▓▓▓▓▓▓▓░" + reset + " 93% | 5h " + yellow + "52%" + reset},
+		{"longest", "Sonnet 4.5 (medium) " + red + "▓▓▓▓▓▓▓▓" + reset + " 100% | 5h " + red + "100%" + reset},
+		{"nothing-readable", red + "[Error]" + reset + " run: luma-hud doctor"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.fixture, func(t *testing.T) {
+			t.Parallel()
+			if got := renderFixture(t, tt.fixture, false); got != tt.want {
+				t.Errorf("got  %q\nwant %q", got, tt.want)
+			}
+		})
+	}
+}
