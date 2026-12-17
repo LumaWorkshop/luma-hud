@@ -168,7 +168,7 @@ func TestDoctor(t *testing.T) {
 	t.Parallel()
 	s := newSandbox(t, false)
 	out, code := s.run("doctor")
-	if code != exitRefused || !strings.Contains(out, "Luma HUD has 1 problem") || !strings.Contains(out, "Set it up with:\n  luma-hud install\n") {
+	if code != exitRefused || !strings.Contains(out, "[problem]  status line          not set up\n") || !strings.Contains(out, "Fix it with: luma-hud install\n") || !strings.HasSuffix(out, "1 problem found, and 0 warnings.\n") {
 		t.Errorf("exit %d: %s", code, out)
 	}
 
@@ -177,7 +177,7 @@ func TestDoctor(t *testing.T) {
 		t.Fatal("install failed")
 	}
 	out, code = s.run("doctor")
-	if code != exitOK || !strings.HasPrefix(out, "Luma HUD is set up\n") {
+	if code != exitOK || !strings.HasPrefix(out, "RESULT     CHECK                FOUND\n") || !strings.HasSuffix(out, "All checks passed.\n") {
 		t.Errorf("exit %d: %s", code, out)
 	}
 }
@@ -189,7 +189,7 @@ func TestDoctorExplainsTheLastFailure(t *testing.T) {
 		t.Fatalf("render did not fall back: %s", out)
 	}
 	out, _ := s.run("doctor")
-	if !strings.Contains(out, "last failure") || !strings.Contains(out, "the harness snapshot is empty") {
+	if !strings.Contains(out, "[warning]  last render") || !strings.Contains(out, "the harness snapshot is empty") {
 		t.Errorf("got %s", out)
 	}
 }
@@ -199,7 +199,7 @@ func TestDoctorFindsAMovedBinary(t *testing.T) {
 	s := newSandbox(t, true)
 	s.write(s.userSettings(), `{"statusLine": {"type": "command", "command": "~/gone/luma-hud render"}}`)
 	out, code := s.run("doctor")
-	if code != exitRefused || !strings.Contains(out, "runs ~/gone/luma-hud, which is not there") {
+	if code != exitRefused || !strings.Contains(out, "~/gone/luma-hud is not there") {
 		t.Fatalf("exit %d: %s", code, out)
 	}
 	// Installing again points it at this luma-hud.
@@ -217,7 +217,21 @@ func TestDoctorChecksPathForABareName(t *testing.T) {
 	s := newSandbox(t, false)
 	s.write(s.userSettings(), `{"statusLine": {"type": "command", "command": "luma-hud render"}}`)
 	out, code := s.run("doctor")
-	if code != exitRefused || !strings.Contains(out, "luma-hud is not on PATH") {
+	if code != exitRefused || !strings.Contains(out, "not on PATH, so Claude Code cannot run it") {
 		t.Errorf("exit %d: %s", code, out)
+	}
+}
+
+func TestDoctorColorsOnlyATerminal(t *testing.T) {
+	t.Parallel()
+	var plainOut bytes.Buffer
+	writeDoctor(&plainOut, []checkResult{{name: "status line", status: checkOK, detail: "Luma HUD"}}, 0, 0, false)
+	if strings.Contains(plainOut.String(), "\x1b[") {
+		t.Errorf("color without a terminal: %q", plainOut.String())
+	}
+	var colored bytes.Buffer
+	writeDoctor(&colored, []checkResult{{name: "status line", status: checkProblem, detail: "not set up", fix: "luma-hud install"}}, 1, 0, true)
+	if !strings.Contains(colored.String(), "\x1b[31m[problem]\x1b[0m") {
+		t.Errorf("no red [problem]: %q", colored.String())
 	}
 }

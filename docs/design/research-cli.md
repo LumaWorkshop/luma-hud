@@ -171,6 +171,29 @@ No *Core* group yet: nothing in v0.1 is used often. Core arrives with
 `full`, `slim` and `print` in v0.4. The tagline is the README's, word for
 word, as the style guide asks.
 
+## What doctor prints
+
+The Luma family's doctor shape, so every tool's reads the same:
+
+```
+RESULT     CHECK                FOUND
+[problem]  status line          not set up
+                                Fix it with: luma-hud install
+[skipped]  luma-hud command     no Luma HUD status line to check
+[ok]       last render          no failure recorded
+
+1 problem found, and 0 warnings.
+```
+
+- **Results are bracketed words**: `[ok]` green, `[warning]` yellow (it
+  matters, but Luma HUD still works), `[problem]` red (it cannot work
+  properly), `[skipped]` dim (could not be checked, with why). Color only
+  on a terminal, never under `NO_COLOR`.
+- **A fix sits under the row it fixes**, as a command that runs as written.
+- **One summary line**: "N problems found, and M warnings.", "All checks
+  passed, with N warnings." or "All checks passed."
+- **It exits 1 when there are problems** (the exit codes below).
+
 ## Exit codes
 
 One set for the tool, per the exit-codes policy:

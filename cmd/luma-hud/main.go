@@ -18,6 +18,7 @@ func main() {
 		now:        time.Now,
 		getwd:      os.Getwd,
 		executable: os.Executable,
+		isTerminal: func() bool { return isTerminal(os.Stdout) },
 	}))
 }
 
@@ -30,6 +31,13 @@ type env struct {
 	now            func() time.Time
 	getwd          func() (string, error)
 	executable     func() (string, error)
+	isTerminal     func() bool
+}
+
+// isTerminal reports whether f is a terminal rather than a pipe or file.
+func isTerminal(f *os.File) bool {
+	info, err := f.Stat()
+	return err == nil && info.Mode()&os.ModeCharDevice != 0
 }
 
 // Exit codes, one set for the tool: 0 fine; 1 refused, or problems found;
