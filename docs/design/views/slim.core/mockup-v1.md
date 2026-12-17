@@ -27,25 +27,26 @@ Opus 4.5 (high) ▓▓░░░ 42% | 5h 37%
 
 ## Variants
 
-**Context filling up, five-hour nearly used**
+**Session past its best, five-hour over pace**
 
 ```
-Opus 4.5 (high) ▓▓▓▓░ 84% | 5h 91%
+Opus 4.5 (high) ▓▓░░░ 42% | 5h 61%
 ```
 
-Context used is past its warn threshold, 70 by default, so the gauge is
-`warn`. The five-hour window is past its error threshold, 90 by default, so
-its percent is `error`. Everything else is plain.
+Context is past 120K tokens, here 168K of a 400K auto-compact window, where
+the model starts to work less well, so the gauge is `warn`: think about
+resetting. The five-hour window is over pace and on course to stay over,
+61% used with 40% of the window gone, so its percent is `error`.
 
-**Context nearly full, five-hour filling up**
+**Compaction close, five-hour recovering**
 
 ```
-Opus 4.5 (high) ▓▓▓▓▓ 93% | 5h 78%
+Opus 4.5 (high) ▓▓▓▓▓ 93% | 5h 52%
 ```
 
-Context used is past its error threshold, 85 by default, so the gauge is
-`error`. The five-hour window is past its warn threshold, 75 by default, so
-its percent is `warn`.
+Context is past 90% of the auto-compact window, so compaction is close and
+the gauge is `error`. The five-hour window is over pace but slowing, on
+course to make it to the reset, so its percent is `warn`.
 
 **API-key account**
 
@@ -81,9 +82,9 @@ parentheses included.
 Sonnet 4.5 (medium) ▓▓▓▓▓ 100% | 5h 100%
 ```
 
-The longest model name and effort, with both values at their widest. Both
-are past their error thresholds, so the gauge and the five-hour percent are
-`error`. 40 columns, well inside 76.
+The longest model name and effort, with both values at their widest.
+Compaction is close and the five-hour window is used up, so the gauge and
+the five-hour percent are `error`. 40 columns, well inside 76.
 
 ## Explainer
 
@@ -141,23 +142,24 @@ never both.
 
 | Segment part | Class | Emphasis | When |
 |---|---|---|---|
-| `context.gauge` | `warn` | | `context.used >= context.thresholds.warn` |
+| `context.gauge` | `warn` | | `context.tokens >= context.thresholds.warn_tokens` |
 | `context.gauge` | `error` | | `context.used >= context.thresholds.error` |
-| `five_hour.percent` | `warn` | | `five_hour.used >= five_hour.thresholds.warn` |
-| `five_hour.percent` | `error` | | `five_hour.used >= five_hour.thresholds.error` |
+| `five_hour.percent` | `warn` | | `five_hour.pace is warn`: see research.md, *The five-hour window: pace* |
+| `five_hour.percent` | `error` | | `five_hour.pace is error` |
 
 **Settings read**
 
 | Setting | Default |
 |---|---|
-| `context.thresholds.warn` | 70 |
-| `context.thresholds.error` | 85 |
-| `five_hour.thresholds.warn` | 75 |
-| `five_hour.thresholds.error` | 90 |
+| `context.thresholds.warn_tokens` | 120,000 |
+| `context.thresholds.error` | 90, a share of the auto-compact window |
+| `five_hour.pace.*` | Open: the formula is still being chosen |
 | `layout.separator.default` | `\|` |
 
-The threshold defaults are placeholders from claude-hud until phase 2's
-logs set them.
+Yellow for context means effectiveness is dropping, in absolute tokens;
+red means compaction is close. Five-hour colors are about pace, not level.
+All numbers are proposals from [research.md](research.md), to tune with
+phase 2's logs.
 
 **Other rules**
 
@@ -170,8 +172,8 @@ logs set them.
 | Line | Columns |
 |---|---|
 | Standard look | 34 |
-| Context filling up, five-hour nearly used | 34 |
-| Context nearly full, five-hour filling up | 34 |
+| Session past its best, five-hour over pace | 34 |
+| Compaction close, five-hour recovering | 34 |
 | API-key account | 33 |
 | API-key account, cost unknown | 25 |
 | Effort unknown | 27 |
@@ -189,6 +191,9 @@ logs set them.
    agree-first item.
 6. How the five-hour window is labelled. Leaning `5h 37%`, a best guess;
    `5h: 37%` and `5h (37%)` remain. Weighed in [research.md](research.md).
-7. Where context used's warn and error thresholds belong, if quality drops
-   well before compaction; the placeholders are compaction-oriented. See
-   [research.md](research.md), *What context used is for*.
+7. Context thresholds: proposed yellow at 120K tokens and red at 90% of
+   the auto-compact window, from the evidence in [research.md](research.md),
+   *What context used is for*. To tune in phase 2.
+8. The five-hour pace formula: average pace, or position and direction
+   with a small shared cache. See [research.md](research.md), *The
+   five-hour window: pace*.

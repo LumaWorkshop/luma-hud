@@ -33,6 +33,13 @@ All *(proposed)* unless they restate a requirement.
 - Fits 76 columns in every variant (R2).
 - Shows the harness's own figures, never its own estimates (R14, R33).
 - Color only where a threshold is crossed; plain otherwise. *(proposed)*
+- The five-hour window's color says whether you will make it to the reset,
+  not how much you have used. Yellow: you might still make it, but it is
+  questionable; it helps you stay on track. Red: you will not make it
+  unless you change your behavior now. Bursts do not count. See
+  [research.md](research.md), *The goal* under the five-hour window.
+- Context used's color says how well the session is working: yellow when
+  the model is past its best, red when compaction is close.
 - Hides any value it cannot read, rather than guessing from an earlier
   update or showing a placeholder such as `5h --`. *(proposed)*
 - Always prints something: the status line is never blank (R9).

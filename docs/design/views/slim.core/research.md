@@ -425,15 +425,291 @@ context used matters:
 - **The baseline may deserve its own signal**: context used at the first
   update of a session, shown or remembered.
 
-**To research:**
+**Evidence**, gathered 2026-12-17 from published evaluations and vendor
+documentation. [M] measured; [G] guidance.
 
-- Evidence on how model quality changes with context length, for current
-  models: at what share of the window, or what absolute token count,
-  reliability measurably drops. Published long-context evaluations are the
-  place to start.
-- What a typical baseline is, and what counts as bloated.
-- Whether thresholds should be absolute tokens rather than a percentage,
-  since a 1M window and a 200k one differ.
+- **Quality falls as context grows, with no cliff at a fixed share of the
+  window.** [M] Chroma's *Context Rot* (July 2025, 18 models): every model
+  loses reliability with length, unevenly; focused prompts of about 300
+  tokens beat full prompts of about 113K for every model. NoLiMa (2025):
+  at 32K tokens, 11 of 13 models score below half their short-context
+  score on retrieval without literal overlap. Du et al. (2025): 14 to 85
+  percent drops within the claimed window, including code (HumanEval),
+  even with whitespace padding. RULER: many models claiming 128K to 1M are
+  effective only to 16K to 64K.
+- **Current frontier models hold longer on retrieval, then bend.** [M]
+  Opus 4.6 about 93% at 256K and 76% at 1M on 8-needle MRCR; Sonnet 4.6
+  about 90% and 66%; GPT-5.4 slides to about 79% by 128K to 256K, then
+  falls hard. Reasoning and multi-turn reliability likely drop earlier than
+  retrieval; no current-model measurement was found.
+- **Multi-turn hurts on its own.** [M] Laban et al. (2025, 15 models): an
+  average 39% drop from single-turn to multi-turn, from models committing
+  early to wrong assumptions.
+- **Agentic coding runs that succeed stay short.** [M] On SWE-bench with
+  small models, successful runs typically stay under 20K to 30K tokens.
+  Correlation, small models only.
+- **Measured in absolute tokens, not share of the window.** Every benchmark
+  reports at fixed token counts, and the same window size behaves very
+  differently across models.
+- **Anthropic's guidance agrees.** [G] "As token count grows, accuracy and
+  recall degrade, a phenomenon known as context rot" (Claude API docs).
+  "The model is at its least intelligent point when compacting"; "when you
+  start a new task, you should also start a new session" (Claude Code
+  session management article, April 2026). Best practices now favor
+  `/clear` between tasks for focus and cost.
+- **The baseline.** [M, illustrative] Claude Code's documented example uses
+  about 7,850 tokens before the first prompt; real `/context` readings show
+  about 20K, and heavy MCP setups add tens of thousands, past 80K in one
+  report. About 8K to 25K is normal.
+- **How `used_percentage` is computed.** [Docs] Input tokens from the last
+  response as a percentage of the auto-compact window, or of the full
+  window when auto-compact is off. On current 1M models the default
+  auto-compact window is 400K, and compaction runs at about 367K. So the
+  placeholder 70% is already about 280K tokens.
+
+Sources: [Context Rot](https://www.trychroma.com/research/context-rot),
+[NoLiMa](https://arxiv.org/abs/2502.05167),
+[RULER](https://github.com/nvidia/RULER),
+[Context length alone hurts](https://arxiv.org/abs/2510.05381),
+[Lost in multi-turn](https://arxiv.org/abs/2505.06120),
+[Agentic bug fixing](https://arxiv.org/abs/2602.16069),
+[Claude Opus 4.6](https://www.anthropic.com/news/claude-opus-4-6),
+[Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents),
+[Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows),
+[Session management and 1M context](https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context),
+[Best practices](https://code.claude.com/docs/en/best-practices.md),
+[Context window](https://code.claude.com/docs/en/context-window.md),
+[Status line](https://code.claude.com/docs/en/statusline.md),
+[Model configuration](https://code.claude.com/docs/en/model-config.md).
+No study measures quality against tokens for the newest Claude models or
+for real Claude Code sessions; uncertainty is high.
+
+**Proposed thresholds**, by the maintainer's meanings, to tune in phase 2:
+
+| Color | Means | Proposed |
+|---|---|---|
+| Yellow | Session effectiveness is dropping: think about resetting | 120K tokens used, absolute, whatever the window |
+| Red | Compaction is close | 90% of the auto-compact window, `used_percentage` 90 |
+
+Yellow is absolute because quality loss is; red is a share because
+compaction is. On a 400K auto-compact window, yellow is at 30% and red at
+about 360K.
+
+## The five-hour window: pace
+
+### The goal
+
+Agreed with the maintainer on 2026-12-17. This is the vision; the numbers
+below serve it and may change without changing it.
+
+**Color says whether you will make it to the reset, not how much you have
+used.** A high number is fine if you are on course to last; a low number is
+a problem if you are burning too fast.
+
+- **Plain**: you will make it. Under pace, on pace, or near the end with
+  nothing left to run out in.
+- **Yellow**: you might still make it, but it is questionable. Yellow helps
+  you stay on track: a nudge to watch your pace, while there is still room
+  to correct gently. It comes first, so a steady climb never jumps straight
+  to red, and it stays while you are recovering.
+- **Red**: you will not make it unless you change something. Red says you
+  must change your behavior now: slow down, switch to a cheaper model,
+  hand work off, or stop.
+
+How it should feel:
+
+- **Bursts do not count.** One big request or a fan-out of subagents does
+  not color the line; only a trend does.
+- **Yellow means something.** It neither shows most of the time nor flashes
+  just before red; there is time to act on it.
+- **Sensitivity follows the value of a warning.** Loose at the start, when
+  a few points swing the reading and it cannot be trusted yet; tightest
+  when the reading is trustworthy and there is still plenty of time to act;
+  loose again near the end, when there is little time left to run out in.
+- **Recovery shows.** Slowing down is visible, red easing to yellow and
+  then to plain.
+
+### Deriving the numbers
+
+A warning is worth most when the pace reading can be trusted and there is
+time left to act. Trust grows as the window goes on and early bursts
+average out, settling over a time τ; time to act falls to nothing at the
+reset. Their product, trust × time left, peaks early:
+
+| Reading settles in about | Peak at | Within 85% of peak |
+|---|---|---|
+| 25 minutes (τ 8%) | 19% elapsed | 9% to 37% |
+| 30 minutes (τ 10%) | 22% | 11% to 40% |
+| 45 minutes (τ 15%) | 27% | 14% to 46% |
+| 1 hour (τ 20%) | 30% | 16% to 50% |
+
+So the tolerance is tightest from about 15% to 45% elapsed, and can be
+derived from the curve: tightest at its peak, looser in proportion where a
+warning is worth less. That leaves two numbers to tune with real usage: τ,
+and the tightest tolerance. The maintainer's first guess was 20% to 50%.
+
+### How the model was found
+
+Weighed 2026-12-17. The maintainer's meanings: color is about pace, not
+level.
+
+- **Under, and on course to stay under**: plain.
+- **Over, and on course to stay over**: red.
+- **Over, but on course to make it**: yellow.
+- Yellow should not appear so early, or so briefly before red, that it
+  means nothing; and going straight to red would annoy.
+
+Here *over* means more of the window used than time elapsed, and *on
+course* means where the current rate leads by the reset.
+
+**A first formula, dropped.** Yellow within 10 points of pace, red over
+pace, from 10% used. Simulated across the window, an early burst that
+settles was red for 40 minutes, 0.8x pace was yellow for an hour, and
+exact pace was red throughout.
+
+```
+                          5    10    15    20    30    45    60    90   120   180   240   minutes
+0.8x pace                 .     .     .     .     .   yel   yel   yel   yel     .     .
+1.0x pace                 .     .     .     .   RED   RED   RED   RED   RED   RED   RED
+burst then 0.8x           .     .     .   RED   RED   RED   RED   yel   yel   yel     .
+burst then 1.2x           .     .   RED   RED   RED   RED   RED   RED   RED   RED   RED
+2.5x pace                 .     .   RED   RED   RED   RED   RED   RED   RED   RED   RED
+```
+
+**A second formula, average pace.** Projected use at reset = used ÷
+max(elapsed, 20%); yellow at 95% projected, red at 110%, red at 90% used
+regardless. The 20% minimum treats the first hour as at least an hour, so
+one early burst colors nothing.
+
+```
+                          5    10    15    20    30    45    60    90   120   180   240   280
+0.8x pace                 .     .     .     .     .     .     .     .     .     .     .     .
+1.0x pace                 .     .     .     .     .     .   yel   yel   yel   yel   yel   RED
+1.2x pace                 .     .     .     .     .     .   RED   RED   RED   RED   RED   RED
+burst then 0.8x           .     .     .     .     .     .   yel   yel     .     .     .     .
+burst then 1.2x           .     .     .     .     .   RED   RED   RED   RED   RED   RED   RED
+1.5x pace                 .     .     .     .     .   RED   RED   RED   RED   RED   RED   RED
+2.5x pace                 .     .     .     .   RED   RED   RED   RED   RED   RED   RED   RED
+```
+
+Better, but 1.2x goes straight to red, and it cannot tell "over but
+slowing" from "over and staying over": average pace knows only the
+position, not the direction.
+
+**Position and direction.** The maintainer's meanings need both: where
+usage is against time, and where the *recent* rate leads.
+
+| | On course to stay under | On course to go over |
+|---|---|---|
+| **Under pace now** | plain | yellow: accelerating; warns before red |
+| **Over pace now** | yellow: slowing, recovering | red |
+
+This gives yellow before red when usage accelerates, and yellow after red
+when it slows, so red is never the first warning for a steady climb. The
+cost: the recent rate needs earlier samples, which the harness snapshot
+does not carry. Luma HUD would keep a few samples of the window's used
+percentage with their times, a small cache keyed by the window's reset
+time and shared by every session, since usage windows are per account.
+That is new state, to weigh against R12 and ADR-0002.
+
+**Smoothing, so small bursts do not hurt.** The maintainer's requirement:
+one big request or a subagent fan-out should not color the line. Three
+smoothing measures, simulated together:
+
+- **A smoothed recent rate**: an exponential moving average of the burn
+  rate with a 20-minute half-life, so a burst spreads out instead of
+  spiking.
+- **Blended with the window's average rate**, three quarters recent and one
+  quarter average, the average taken over at least the first hour. The
+  average damps bursts; the recent rate sees speeding up and slowing down.
+- **A 5-point tolerance** both ways: over pace means more than 5 points
+  over; on course to go over means projected past 105%. Exact pace stays
+  plain. No color in the first 20 minutes; red at 100% used.
+
+```
+                           10   20   30   45   60   90  120  150  180  210  240  270  299   minutes
+0.8x steady                 .    .    .    .    .    .    .    .    .    .    .    .    .
+0.8x + small bursts         .    .    .    .    .    .    .    .    .    .    .    .    .
+0.8x + 1 big burst          .    .    .    .    .    .  yel    .    .    .    .    .    .
+early burst, then 0.8x      .  yel    .    .    .    .    .    .    .    .    .    .    .
+1.0x steady                 .    .    .    .    .    .    .    .    .    .    .    .    .
+speeds up 0.6x→1.6x         .    .    .    .    .    .    .    .  yel  yel  RED  RED  RED
+1.2x steady                 .    .    .  yel  yel  RED  RED  RED  RED  RED  RED  RED  RED
+hot start, slows            .  RED  RED  RED  RED  RED  RED  RED  yel  yel    .    .    .
+2x steady                   .  RED  RED  RED  RED  RED  RED  RED  RED  RED  RED  RED  RED
+```
+
+- **Bursts:** small ones never color; a 12-point burst gives a brief
+  yellow; an early burst, one flash.
+- **Speeding up** gets about an hour of yellow before red.
+- **Slowing after a hot start** goes red, then yellow about an hour after
+  slowing, then plain.
+- **On pace or under** stays plain.
+
+Two blends were tried first. Recent rate alone (30-minute half-life)
+flickered on exact pace and gave yellow for 25 minutes after an early
+burst. Half recent and half average smoothed bursts fully but held red for
+about 90 minutes after slowing. Three quarters recent is the balance.
+
+This blend was superseded the same day by the model below.
+
+**The maintainer's refinements:**
+
+- **Near the end, nothing to warn about.** At 99% used with one minute to
+  go, the line is plain: there is no time left to run out in.
+- **Yellow means over pace**, such as more than 20% used at 20% of the
+  window.
+- **Red means staying wrong too long**: over pace, and not slowing, for a
+  sustained time, not on the first sign.
+- **Sensitivity follows the window.** Loose at the start, where a few
+  points swing the ratio; tightest from 20% to 50% elapsed; loose again
+  toward the end.
+
+**The current model:**
+
+- **Tolerance, U-shaped:** 15 points over pace at the start, falling to 3
+  by 20% elapsed, 3 until 50%, rising to 10 by the reset.
+- **Yellow** after 10 minutes either over pace past the tolerance, or
+  heading over: at the smoothed recent rate (20-minute half-life), running
+  out more than 20 minutes before the reset, from 20% elapsed.
+- **Red** after 30 minutes over pace past the tolerance while not slowing
+  down, or at 100% used.
+- **Back to yellow** when the smoothed rate falls below pace; **plain** when
+  usage is back within the tolerance.
+
+```
+0.8x steady              plain throughout
+0.8x + small bursts      plain throughout
+0.8x + 1 big burst       yellow at 110, plain at 136
+early burst, then 0.8x   plain throughout
+0.99x, ends at 99%       plain throughout
+1.0x steady              plain throughout
+1.1x steady              yellow at 69, red at 119      (runs out at 273)
+1.2x steady              yellow at 66, red at 86       (runs out at 250)
+speeds up 0.6x→1.6x      yellow at 171, red at 263     (runs out at 263)
+hot start, slows         yellow at 42, red at 62, yellow at 125, plain at 223
+late surge 0.7x→2x       red at 293                    (runs out at 293)
+2x steady                yellow at 38, red at 58       (runs out at 150)
+```
+
+Minutes into a 300-minute window. What it does:
+
+- **Under pace, on pace, bursts and the near end stay plain.** A 12-point
+  burst gives 26 minutes of yellow.
+- **Every run-out but one is warned well ahead**: 1.1x gets 3 hours of
+  yellow and red, 2x gets yellow at 38 minutes.
+- **Recovery shows**: a hot start that slows goes red, then yellow, then
+  plain.
+- **A late surge is not warned**: it runs out 7 minutes before the reset,
+  which by the near-end rule matters little.
+- **Speeding up from under pace** gets 90 minutes of yellow but red only
+  when it runs out, since it never sits far over pace. A rule for red when
+  heading over for too long would catch it; not yet tried.
+
+**Proposed, to tune with phase 2's logs:** the tolerance curve 15, 3, 3,
+10; yellow after 10 minutes; red after 30; a 20-minute half-life; heading
+over means 20 minutes early. The usage is synthetic; real usage will
+decide.
 
 ## Open questions
 
