@@ -1,0 +1,154 @@
+---
+type: decision
+title: The segment contract - data in, segment parts out
+decided: 2026-12-17
+stage: draft
+reopen_trigger: A segment needs to fetch for itself, to know its neighbors or the line's width, or a segment part needs more than one style class.
+---
+
+# ADR-0013: The segment contract: data in, segment parts out
+
+## Summary
+
+A segment is like a React component, highly simplified. It is handed the
+normalized snapshot, the collected values it needs and the settings about
+its value, and it returns segment parts: named pieces of text, each with at
+most one style class and an emphasis. It never fetches anything. Everything
+else, from turning segments on and off to color and joining, is the
+renderer's.
+
+Turned into a record from
+[research-segment.md](../design/research-segment.md), where each point was
+agreed with the maintainer on 2026-12-17.
+
+## Problem
+
+Every segment in every release is written to this contract, so it is the
+code most often copied and the costliest to change. The release plan names
+it the first seam v0.1 must build, so that later releases add segments
+rather than reshape them. An earlier attempt, ADR-0010, was withdrawn
+unreviewed because it fixed rules before they were understood: one style
+per segment, four fixed styles, no say over width. This record holds only
+what has since been agreed.
+
+## Decision
+
+**What a segment is given**
+
+- The normalized snapshot (ADR-0009).
+- The collected values it declares it needs, gathered by the renderer
+  first. The current time is one. Values derived from collected data, such
+  as the five-hour pace, are computed outside the segment and handed in.
+- The settings about its value, such as a threshold table, keyed by part
+  path. Never settings about whether it or its parts are on.
+
+**What a segment does**
+
+- **Decorates, never fetches.** It reads no files, runs no commands and
+  checks no clock. Given the same inputs it returns the same output, so a
+  saved harness snapshot and a fixed time are all a test needs.
+- **Knows nothing of other segments**, nor of the line's width.
+
+**What a segment returns: segment parts**
+
+Each segment part has:
+
+| Field | Meaning |
+|---|---|
+| Name | Its name within the segment, such as `effort`. With the segment's name it forms the part path, `model.effort`, which is also the settings key for it. |
+| Text | What it shows, with its own decoration: the parentheses of `(high)` belong to `effort` and vanish with it. Plain text: never escape codes. |
+| Style class | At most one, or none. Named for an outcome, never an element: `warn`, `error`. Never combined. |
+| Emphasis | Dim, normal or strong; normal when not given. |
+| Kind | Text, the default; or a gauge, which the renderer draws from props: `Percent`, required, and `Cells`, optional. |
+
+A sketch, not code to copy:
+
+```go
+{Name: "name",   Text: "Opus 4.5"}
+{Name: "effort", Text: "(max)", Class: "warn"}
+{Name: "gauge",  Gauge: Gauge{Percent: 93, Cells: 8}, Class: "error", Emphasis: Strong}
+```
+
+- **A segment may set a default class and emphasis**; a segment part with
+  none takes the segment's. It replaces, never merges.
+- **Returning no segment parts hides the segment.** A segment part with
+  empty text is hidden. An unknown value hides its segment part, or its
+  segment, rather than being guessed.
+- **Width caps belong to the segment part that needs one**, applied by the
+  segment from a setting, such as branch's 30-column cut by the middle.
+
+**What the renderer does**
+
+- **Calls only the segments that are on**, and drops the segment parts
+  that are off. A segment always returns all its segment parts.
+- **Maps style classes and emphasis to a color scheme**, or to nothing
+  under `NO_COLOR`. A style class the scheme does not define renders plain.
+- **Strips control characters from every segment part's text**, so text
+  from outside, such as a branch name, cannot recolor or hide the line.
+  Since segments never emit escape codes, nothing legitimate is lost.
+- **Recovers from a segment that crashes**: hides it, logs the reason in
+  the state directory, and renders the rest.
+- **Joins segments** into the view's view layout of segment groups.
+
+**Not decided here**
+
+- How the whole line shortens when it does not fit; open in
+  research-segment.md.
+- Which style classes exist beyond `warn` and `error`, and the vocabulary
+  a color scheme uses to describe their look.
+- Whether every segment uses the same few setting keys.
+- Code shape: a struct or an interface, left to the implementer.
+
+## Why
+
+- **Color in one place.** Segments name outcomes; the color scheme decides
+  how they look. Color schemes, `NO_COLOR` and light or dark backgrounds
+  change one table, not every segment.
+- **Pure segments are testable** from fixtures alone, and each mockup
+  variant becomes a test (ADR-0011).
+- **Collection by the renderer** puts every slow or failing source under
+  one deadline (R8), and keeps Git, the clock and later sources out of
+  segment code.
+- **Segment parts** let one piece of a segment be styled, hidden, turned
+  off or cut without the others, which every view so far has needed.
+- **Inheritance and one class per part** keep the common case short: most
+  segment parts name nothing.
+- **Stripping control characters** closes a real hole: a branch name can
+  carry escape codes.
+
+## Alternatives
+
+- **Segments return colored strings**, as most status lines do. Rejected:
+  every segment would handle color schemes and `NO_COLOR`, and could not be
+  styled per part.
+- **ADR-0010's shape**: one style per segment, four fixed styles, no
+  width. Withdrawn: each limit was a rule made too early.
+- **Combined classes**, as in CSS. Rejected: order-dependent merges; bold
+  and dim are emphasis, not outcomes.
+- **Segments fetch lazily for themselves.** Rejected: no shared deadline,
+  and impure.
+- **Marking only some text untrusted**, as Starship does. Rejected for
+  stripping every part: simpler, and nothing is lost.
+
+## Tradeoffs
+
+**Cons**
+- A segment needing a value computed from collected data waits for a
+  producer outside it, one more piece to write.
+- One style class per segment part means a genuinely new combination of
+  outcomes needs a new style class.
+
+## Revisit When
+
+A segment needs to fetch for itself, to know its neighbors or the line's
+width, or a segment part needs more than one style class.
+
+## References
+
+- [research-segment.md](../design/research-segment.md): every point here,
+  with the alternatives weighed and the dead ends.
+- [release-plan.md](../design/release-plan.md), *Building without cutting
+  corners*.
+- ADR-0008, ADR-0009, ADR-0011.
+- [glossary](../glossary.md): *Segment*, *Segment part*, *Part path*,
+  *Style class*, *Color scheme*, *Untrusted text*.

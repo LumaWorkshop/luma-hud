@@ -68,6 +68,7 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 - [ADR-0009](../decisions/ADR-0009-package-layout.md) Package layout, with each harness behind its own package
 - [ADR-0011](../decisions/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
 - [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
+- [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
 
 ## Where we are
 
@@ -81,7 +82,7 @@ release adds one thing; everything stays v0.x well past the MVP
 (ADR-0012). The phases below are the work inside those releases; where a
 phase's own release wording disagrees, the release plan wins.
 
-**Done:** principles; requirements R1 to R36; the glossary; eleven draft
+**Done:** principles; requirements R1 to R36; the glossary; twelve draft
 decision records; ten adopted policies; prior art; the data catalog, with
 23 rows rated and a reason for each; the research documents; views, with
 `slim.core` v1 mocked up (ADR-0011); a privacy rule in CLAUDE.md; the
@@ -181,6 +182,7 @@ predates context used being about resetting rather than compacting.
 - [ADR-0009](../decisions/ADR-0009-package-layout.md) Package layout, with each harness behind its own package
 - [ADR-0011](../decisions/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
 - [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
+- [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
 
 **Pieces:**
 - 0a. Glossary and requirements updated with what phase 0 agreed.

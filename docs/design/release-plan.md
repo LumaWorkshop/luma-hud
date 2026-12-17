@@ -64,7 +64,7 @@ then add code rather than reshape it.
 | Seam | If v0.1 cuts the corner | What later pays | What v0.1 does instead |
 |---|---|---|---|
 | **Harness to normalized snapshot** | Segments read Claude Code's JSON | Every segment, when a second harness comes | Decided: ADR-0009 |
-| **Segment contract** | Segments return colored strings | Every segment, when segment parts, emphasis and the gauge come | Segments return segment parts: a name, text, a style class, emphasis, and a gauge kind with props, per [research-segment.md](research-segment.md). Needs a record first. |
+| **Segment contract** | Segments return colored strings | Every segment, when segment parts, emphasis and the gauge come | Segments return segment parts: a name, text, a style class, emphasis, and a gauge kind with props, per [research-segment.md](research-segment.md). Recorded as ADR-0013, draft. |
 | **Collection** | Segments read the clock or call Git | All of v0.2 | The renderer gathers collected values under a deadline. v0.1 has one, the clock, which pace needs. Git joins it in v0.2. |
 | **Views and view layouts** | One hard-coded line | The renderer, when `slim.minimal` and full views come | The renderer draws a view definition: a view layout of segment groups and the separator. `slim.core` ships as data. |
 | **Styling** | Colors inside segments | Every segment, when color schemes come | A style class and emphasis, mapped by one color scheme; `NO_COLOR` means none. |
