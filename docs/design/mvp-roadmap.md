@@ -75,13 +75,14 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 
 ## Where we are
 
-*Updated 2026-12-17, end of the first session: v0.1.0 is released.* If this date is far behind the latest commit, this section
+*Updated 2026-12-17, end of the first session: v0.1.1 is released.* If this date is far behind the latest commit, this section
 is stale: check the release plan's *Last checked* and the commit log before
 trusting it.
 
-**v0.1.0 is released**
-([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.1.0)),
-installed with `go install …@v0.1.0`. Releases follow
+**v0.1.1 is released**
+([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.1.1)),
+installed with `go install …@latest`. v0.1.1 fixed cost flashing for
+subscribers when the five-hour window resets. Releases follow
 [release-plan.md](release-plan.md): v0.1 is `slim.core` alone, each later
 release adds one thing, and everything stays v0.x well past the MVP
 (ADR-0012). The phases below are the work inside those releases; where a
