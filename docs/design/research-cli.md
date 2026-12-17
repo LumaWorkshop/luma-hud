@@ -134,8 +134,8 @@ update.
 - **Another status line already set:** `hud install` refuses rather than
   overwriting, and prints the command that replaces it, `hud install
   --replace`, which keeps a copy of the old entry for `hud uninstall` to
-  restore. *Proposed*, following the style guide's "refuse rather than
-  warn".
+  restore. Agreed with the maintainer on 2026-12-17, following the style
+  guide's "refuse rather than warn".
 - `hud install` never creates `.luma/` in a project (ADR-0008).
 
 ## Help in v0.1
@@ -200,4 +200,5 @@ Weighed and dropped on 2026-12-17.
 | `settings set` | `hud settings set slim.default …` | Longer than needed; the key already says what is set |
 | `hud full` always opening the default | | Re-navigating every time; resuming the last view in the session is what people want |
 | `hud slim views`, `hud full views` | A list per kind | `views` would become a reserved name; five views fit one list |
+| `--force` for replacing a status line | `hud install --force` | Says nothing about what is forced, tends to grow into "skip every check", and promises danger where the act is safe: the old entry is kept and `uninstall` restores it |
 | `switch` | `hud switch` to flip, `hud switch full git` to jump | One more word on the most-typed commands; a bare `switch` reads as "switch to what?", and in `git switch` it is an error; verb then noun then verb breaks the noun-then-verb shape |
