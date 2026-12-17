@@ -33,6 +33,7 @@ type raw struct {
 			UsedPercentage float64 `json:"used_percentage"`
 			ResetsAt       int64   `json:"resets_at"`
 		} `json:"five_hour"`
+		SevenDay *struct{} `json:"seven_day"`
 	} `json:"rate_limits"`
 	Cost *struct {
 		TotalCostUSD *float64 `json:"total_cost_usd"`
@@ -71,6 +72,9 @@ func Parse(r io.Reader) (snapshot.Snapshot, error) {
 			Tokens:      cw.TotalInputTokens,
 			WindowSize:  cw.ContextWindowSize,
 		}
+	}
+	if rl := in.RateLimits; rl != nil && (rl.FiveHour != nil || rl.SevenDay != nil) {
+		out.UsageWindows = true
 	}
 	if rl := in.RateLimits; rl != nil && rl.FiveHour != nil {
 		w := &snapshot.Window{UsedPercent: rl.FiveHour.UsedPercentage}

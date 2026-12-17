@@ -3,7 +3,14 @@
 Each version of the view's mockup, newest first: what changed and why.
 Dates are when the version was written; a status change gets its own line.
 
-## v2, 2026-12-17
+## v2, 2026-12-17, fixed in v0.1.1
+
+- Fixed: cost flashed for a subscriber at the moment the five-hour window
+  reset, when the harness briefly sends no five-hour window. Any usage
+  window, seven-day included, now marks a subscription, and $0.00 shows
+  nothing. Still open: a resumed session with a cost, before its first
+  response, can flash it; closing that needs memory between updates (v0.5).
+
 
 - Accepted by the maintainer: the version v0.1 implements.
 - Color moves from the gauge to the value: the percent takes the

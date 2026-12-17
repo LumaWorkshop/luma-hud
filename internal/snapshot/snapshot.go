@@ -12,8 +12,14 @@ type Snapshot struct {
 	Effort string
 	// Context is how full the context window is.
 	Context Context
-	// FiveHour is the five-hour usage window, nil when the account has none.
+	// FiveHour is the five-hour usage window, nil when the harness sent none.
+	// That happens for a moment when the window resets, not only on accounts
+	// without usage windows.
 	FiveHour *Window
+	// UsageWindows is true when the harness reported any usage window, five-
+	// hour or seven-day: a subscription account, for which session cost is
+	// not the bill.
+	UsageWindows bool
 	// Cost is the session's cost, nil when unknown.
 	Cost *Cost
 	// SessionID identifies the session.

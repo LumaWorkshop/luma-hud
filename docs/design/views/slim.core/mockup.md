@@ -149,7 +149,7 @@ never both.
 | `model` | `name` "Opus 4.5"; `effort` "(high)" | Never; `model.effort` hides when `model.effort is unknown` |
 | `context` | `gauge`, a gauge part with `Percent = context.used` and eight cells; `percent` "42%" | `context.used is unknown` |
 | `five_hour` | `label` "5h"; `percent` "37%" | `five_hour is absent` |
-| `cost` | `amount` "$1.84", two decimals | `five_hour is present`, or `cost is unknown` |
+| `cost` | `amount` "$1.84", two decimals | `usage_windows are reported` (a subscription, even while its five-hour window resets), or `cost is unknown`, or `cost is 0` |
 
 **Style rules**
 

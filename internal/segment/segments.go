@@ -66,13 +66,16 @@ func FiveHour() Segment {
 }
 
 // Cost shows the session's cost, on accounts without usage windows only:
-// for subscribers it is not their bill.
+// for subscribers it is not their bill. A subscriber's five-hour window
+// vanishes for a moment when it resets, so any usage window, seven-day
+// included, marks a subscription; and $0.00, as before a session's first
+// response, shows nothing.
 func Cost() Segment {
 	return Segment{
 		Name: "cost",
 		Render: func(in Input) Output {
 			s := in.Snapshot
-			if s.FiveHour != nil || s.Cost == nil {
+			if s.FiveHour != nil || s.UsageWindows || s.Cost == nil || s.Cost.USD <= 0 {
 				return Output{}
 			}
 			return Output{Parts: []Part{{Name: "amount", Text: fmt.Sprintf("$%.2f", s.Cost.USD), Value: true}}}

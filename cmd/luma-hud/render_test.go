@@ -67,6 +67,12 @@ func TestSlimCoreVariants(t *testing.T) {
 		{"effort-unknown", "Opus 4.5 ▓▓▓░░░░░ 42% | 5h 37%"},
 		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% | 5h 100%"},
 		{"nothing-readable", "[Error] run: luma-hud doctor"},
+		// A subscriber's five-hour window vanishes for a moment at its reset:
+		// the seven-day window still marks a subscription, so no cost.
+		{"five-hour-just-reset", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
+		// Before the first response there are no usage windows yet, and $0.00
+		// shows nothing.
+		{"session-start", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.fixture, func(t *testing.T) {
