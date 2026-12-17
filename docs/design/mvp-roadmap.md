@@ -75,13 +75,14 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 
 ## Where we are
 
-*Updated 2026-12-17, end of the first session: v0.1.2 is released.* If this date is far behind the latest commit, this section
+*Updated 2026-12-17, end of the first session: v0.1.3 is released.* If this date is far behind the latest commit, this section
 is stale: check the release plan's *Last checked* and the commit log before
 trusting it.
 
-**v0.1.2 is released**
-([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.1.2)),
-installed with `go install …@latest`. v0.1.1 fixed cost flashing for
+**v0.1.3 is released**
+([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.1.3)),
+installed with one line, no Go needed ([setup.md](../setup.md)): the first
+release with attested binaries and the one-line installer. v0.1.1 fixed cost flashing for
 subscribers when the five-hour window resets. v0.1.2 implements `slim.core`
 v3: context never hides, shown as a dim empty gauge and `--%` until the
 harness reports it. Releases follow
@@ -123,9 +124,9 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
    anyone can check it came from this repository's workflow (approved
    2026-12-17). Immutable releases moved to *After the MVP*; see
    [research-checksums.md](research-checksums.md). **The one-line
-   installer is built** ([research-installer.md](research-installer.md)),
-   and ships with v0.1.3, the first release with binaries; `setup.md`
-   leads with it from then.
+   installer shipped in v0.1.3**
+   ([research-installer.md](research-installer.md)); `setup.md` leads with
+   it. Still to try: Linux, and a shell under Rosetta.
 3. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v4:
    Git under a deadline and a cache, the middle cut, the `*` mark.
 

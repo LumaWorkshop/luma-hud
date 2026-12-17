@@ -165,5 +165,9 @@ built by a GoReleaser dry run, in a temporary home folder:
 
 ## Open
 
-- **Not yet tried:** Linux, a shell under Rosetta on Apple silicon, and
-  `install.sh` attached by a real release. All three with v0.1.3.
+- **Tried with v0.1.3, the first real release:** the release carried the
+  four archives, `checksums.txt` and `install.sh`; the line above
+  installed v0.1.3 from GitHub into a temporary home folder on macOS; an
+  archive's attestation verified, naming `release.yml` at the tag and
+  its commit, and a copy one byte off failed.
+- **Not yet tried:** Linux, and a shell under Rosetta on Apple silicon.
