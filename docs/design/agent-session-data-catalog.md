@@ -8,7 +8,7 @@ Reference inventory, reviewed December 16, 2026.
 
 Claude Code's custom status line can display session data supplied to a local command as JSON, as well as data collected independently from Git, hooks, telemetry, task trackers, operating-system utilities and Luma integrations. This document is a catalog of possible information, not a recommendation to show it all at once.
 
-Every row has two priorities, one for slim views and one for full views, and both are **Undetermined** as of December 17, 2026. The first-pass guesses were cleared so that each priority is set by research, starting with the rows Luma HUD cares about first. The guesses are in Git history before that date.
+Every row has two priorities, one for slim views and one for full views. The first-pass guesses were cleared on December 17, 2026, so that each priority is set by research; rows not yet researched are **Undetermined**. Each table is followed by **Why these ratings**: for every rated row, what you would miss without it: the decision it helps with or the mistake it prevents, or, for a low rating, why nothing is missed. Then the research it came from. A description of what the row is does not count as a reason. A rating without a reason is not set.
 
 Research flows both ways between this catalog and each view's
 `research.md` in [views/](views/README.md). Whichever is newer and better
@@ -48,24 +48,24 @@ References: [Status-line fields][native], [Git status][git-status], [Git worktre
 | Current working directory | Undetermined | Undetermined | Draft | Native | `workspace.current_dir` (preferred); `cwd` |
 | Launch/project directory | Undetermined | Undetermined | Draft | Native | `workspace.project_dir` |
 | Additional accessible directories | Undetermined | Undetermined | Draft | Native | `workspace.added_dirs`; count or names |
-| Git branch | Undetermined | Undetermined | Draft | Git / Native | `git branch --show-current`; native `worktree.branch` only in applicable worktree sessions |
+| Git branch | High | Essential | Draft | Git / Native | `git branch --show-current`; native `worktree.branch` only in applicable worktree sessions |
 | Worktree | Undetermined | Undetermined | Draft | Native / Git | `workspace.git_worktree`; `worktree.name` |
 | Worktree path | Undetermined | Undetermined | Draft | Native / Git | `worktree.path`; Git worktree list |
 | Worktree branch | Undetermined | Undetermined | Draft | Native / Git | `worktree.branch` |
 | Original directory before worktree | Undetermined | Undetermined | Draft | Native | `worktree.original_cwd` |
 | Original branch before worktree | Undetermined | Undetermined | Draft | Native | `worktree.original_branch` |
-| Clean/dirty repository | Undetermined | Undetermined | Draft | Git | Porcelain status |
-| Uncommitted files | Undetermined | Undetermined | Draft | Git | Count distinct changed paths |
+| Clean/dirty repository | High | High | Draft | Git | Porcelain status |
+| Uncommitted files | Low | High | Draft | Git | Count distinct changed paths |
 | Staged changes | Undetermined | Undetermined | Draft | Git | Staged file count |
 | Unstaged changes | Undetermined | Undetermined | Draft | Git | Modified file count |
 | Untracked files | Undetermined | Undetermined | Draft | Git | Untracked file count |
 | Merge conflicts | Undetermined | Undetermined | Draft | Git | Unmerged paths |
-| Ahead/behind upstream | Undetermined | Undetermined | Draft | Git | Upstream divergence; last fetched state |
+| Ahead/behind upstream | Low | High | Draft | Git | Upstream divergence; last fetched state |
 | Upstream branch | Undetermined | Undetermined | Draft | Git | Tracking branch |
 | Commit SHA | Undetermined | Undetermined | Draft | Git | Short HEAD hash |
-| Detached HEAD | Undetermined | Undetermined | Draft | Git | Detect branch absence and valid HEAD |
+| Detached HEAD | Conditional | Conditional | Draft | Git | Detect branch absence and valid HEAD |
 | Last commit | Undetermined | Undetermined | Draft | Git | Subject, age, author |
-| Stashes | Undetermined | Undetermined | Draft | Git | Stash count |
+| Stashes | Low | Medium | Draft | Git | Stash count |
 | Remote synchronization | Undetermined | Undetermined | Draft | Git / Calculated | Last fetch or push observation; do not imply live remote status |
 | Merge/rebase/cherry-pick in progress | Undetermined | Undetermined | Draft | Git | Repository operation state |
 | Lines added/removed | Undetermined | Undetermined | Draft | Native / Git | `cost.total_lines_added`, `cost.total_lines_removed`; separately label Git diff counts |
@@ -73,21 +73,30 @@ References: [Status-line fields][native], [Git status][git-status], [Git worktre
 | Current diff size | Undetermined | Undetermined | Draft | Git | Staged/unstaged additions and deletions |
 | Commits and PRs created | Undetermined | Undetermined | Draft | OTel / Git / Integration | Session counters or explicit tool results |
 
+**Why these ratings.** Draft, set 2026-12-17; only rated rows are listed.
+
+- **Git branch** (slim High, full Essential): Without it, you or an agent can work and commit on the wrong branch, and with several agents in parallel you lose track of which is where; you find out when the pull request is wrong. Sources: [views/slim.core](views/slim.core/README.md) research, *The branch segment*; [research-lines.md](research-lines.md).
+- **Clean/dirty repository** (slim High, full High): Without it, you switch branches, start a new task or hand work to an agent with uncommitted changes lying around, and they get tangled with the next change or lost. Source: [views/slim.core](views/slim.core/README.md) research, *What it shows*.
+- **Uncommitted files** (slim Low, full High): In a full view, it tells you how big the pending change is before you start something new or ask for a commit. At a glance the `*` already prompts the decision; the count adds nothing there. Source: [research-lines.md](research-lines.md), the `full.git` view.
+- **Ahead/behind upstream** (slim Low, full High): Without it, you work on a stale base and meet conflicts late, or forget to push. Low in slim views because it is only as fresh as the last fetch, which Luma HUD never does (R10), so a glance could mislead. Sources: [views/slim.core](views/slim.core/README.md) research; [research-lines.md](research-lines.md).
+- **Detached HEAD** (slim Conditional, full Conditional): Without it, you or an agent commit on a detached HEAD and the work is orphaned when you switch away. Shown only when it happens. Source: [views/slim.core](views/slim.core/README.md) research, *Detached HEAD*.
+- **Stashes** (slim Low, full Medium): Without it, stashed work is forgotten and eventually lost. It rarely changes a decision mid-session, so it belongs in `full.git`. Source: the `full.git` sketch in research-segment.md.
+
 ## 2. Model, runtime and session identity
 
 References: [Status-line fields][native], [Claude Code settings][settings], [Hooks][hooks], [Monitoring][otel].
 
 | Information | Slim | Full | Status | Data source | Field or collection method |
 | --- | --- | --- | --- | --- | --- |
-| Model and version | Undetermined | Undetermined | Draft | Native | `model.display_name`, `model.id` |
-| Reasoning effort | Undetermined | Undetermined | Draft | Native | `effort.level`; session setting, not necessarily a subagent's effort |
+| Model and version | Essential | Essential | Draft | Native | `model.display_name`, `model.id` |
+| Reasoning effort | Essential | Essential | Draft | Native | `effort.level`; session setting, not necessarily a subagent's effort |
 | Extended thinking enabled | Undetermined | Undetermined | Draft | Native | `thinking.enabled` |
 | Fast mode enabled | Undetermined | Undetermined | Draft | Native | `fast_mode` |
 | Session name/ID | Undetermined | Undetermined | Draft | Native | `session_name`, `session_id`; display short ID if name absent |
 | Prompt/turn identifier | Undetermined | Undetermined | Draft | Native | `prompt_id` |
 | Claude Code version | Undetermined | Undetermined | Draft | Native | `version`; distinct from model version |
 | Output style | Undetermined | Undetermined | Draft | Native | `output_style.name` |
-| Vim mode | Undetermined | Undetermined | Draft | Native | `vim.mode` |
+| Vim mode | Low | Low | Draft | Native | `vim.mode` |
 | Main configured agent/persona | Undetermined | Undetermined | Draft | Native | `agent.name`; not the list of active subagents |
 | Transcript location | Undetermined | Undetermined | Draft | Native | `transcript_path`; optionally a local link |
 | Session duration | Undetermined | Undetermined | Draft | Native | `cost.total_duration_ms`; runtime accumulated across resumes |
@@ -102,8 +111,15 @@ References: [Status-line fields][native], [Claude Code settings][settings], [Hoo
 | Account/profile | Undetermined | Undetermined | Draft | Configuration / Integration | Configured identity label; not a native status-line field |
 | Authentication/provider | Undetermined | Undetermined | Draft | Configuration / OTel | Subscription vs API/cloud provider; never expose credentials |
 | Organization/team | Undetermined | Undetermined | Draft | Configuration / OTel | Approved non-secret metadata |
-| Permission mode | Undetermined | Undetermined | Draft | Hooks / OTel | Hook input where supplied; permission-mode change telemetry |
+| Permission mode | Low | Low | Draft | Hooks / OTel | Hook input where supplied; permission-mode change telemetry |
 | Sandbox or isolation policy | Undetermined | Undetermined | Draft | Configuration / Integration | Configured sandbox, remote or container mode; distinguish configured from enforced |
+
+**Why these ratings.** Draft, set 2026-12-17; only rated rows are listed.
+
+- **Model and version** (slim Essential, full Essential): Without it, you use the wrong model for the job: a large model on a trivial task wastes tokens and money, and a small one on a hard task produces work you redo. Sources: [views/slim.core](views/slim.core/README.md) mockup; [research-hud.md](research-hud.md).
+- **Reasoning effort** (slim Essential, full Essential): Without it, effort left at max for a simple edit burns tokens and time, and effort left low for hard reasoning gives shallow work. Hidden when unknown. Source: [views/slim.core](views/slim.core/README.md) mockup.
+- **Vim mode** (slim Low, full Low): Nothing is missed: the harness already shows it. Source: [research-hud.md](research-hud.md).
+- **Permission mode** (slim Low, full Low): Nothing is missed: the harness already shows it. Source: [research-hud.md](research-hud.md).
 
 ## 3. Context, tokens and compaction
 
@@ -111,9 +127,9 @@ References: [Context window fields][context], [Hooks][hooks], [Monitoring][otel]
 
 | Information | Slim | Full | Status | Data source | Field or collection method |
 | --- | --- | --- | --- | --- | --- |
-| Context percentage | Undetermined | Undetermined | Draft | Native | `context_window.used_percentage` |
-| Context remaining percentage | Undetermined | Undetermined | Draft | Native | `context_window.remaining_percentage` |
-| Context capacity | Undetermined | Undetermined | Draft | Native | `context_window.context_window_size` |
+| Context percentage | Essential | Essential | Draft | Native | `context_window.used_percentage` |
+| Context remaining percentage | Low | Low | Draft | Native | `context_window.remaining_percentage` |
+| Context capacity | Undetermined | High | Draft | Native | `context_window.context_window_size` |
 | Context input tokens | Undetermined | Undetermined | Draft | Native | `context_window.total_input_tokens` |
 | Context output tokens | Undetermined | Undetermined | Draft | Native | `context_window.total_output_tokens` |
 | Latest uncached input tokens | Undetermined | Undetermined | Draft | Native | `context_window.current_usage.input_tokens` |
@@ -131,7 +147,14 @@ References: [Context window fields][context], [Hooks][hooks], [Monitoring][otel]
 | Total session input/output tokens | Undetermined | Undetermined | Draft | OTel / Transcript | Aggregate usage across requests; not native context totals |
 | Per-model token consumption | Undetermined | Undetermined | Draft | OTel | Token metrics grouped by model |
 | Token generation speed | Undetermined | Undetermined | Draft | Calculated / OTel | Output token delta / measured generation interval; request-average proxy otherwise |
-| Context composition | Undetermined | Undetermined | Draft | Integration | Optional explicit context inspection; not a native status-line breakdown |
+| Context composition | Low | High | Draft | Integration | Optional explicit context inspection; not a native status-line breakdown |
+
+**Why these ratings.** Draft, set 2026-12-17; only rated rows are listed.
+
+- **Context percentage** (slim Essential, full Essential): Without it, compaction arrives mid-task and summarizes away detail you needed, or you keep working in a crowded context and quality quietly drops. It tells you when to compact, or to start fresh. Source: [views/slim.core](views/slim.core/README.md) mockup.
+- **Context remaining percentage** (slim Low, full Low): Nothing is missed: it is context used, inverted, and showing both invites misreading. Luma HUD says used, never remaining; the [glossary](../glossary.md).
+- **Context capacity** (slim Undetermined, full High): Without it, 42% means very different things in a 200k window and a 1M one, and you misjudge how much room is left. Source: the `full.overview` sketch in research-segment.md.
+- **Context composition** (slim Low, full High): Without it, you can see context is full but not why: a huge tool result, too many skills or MCP servers, a long file. You cannot fix what you cannot see. Too detailed for a glance, so `full.context`. Source: [research-lines.md](research-lines.md), the `full.context` view.
 
 Native context percentages can be relative to the auto-compaction boundary rather than the entire model window in newer versions. Preserve that semantic distinction. The latest request's token counts are not cumulative session consumption.
 
@@ -141,11 +164,11 @@ References: [Status-line fields][native], [Rate limit example][rate], [Spend lim
 
 | Information | Slim | Full | Status | Data source | Field or collection method |
 | --- | --- | --- | --- | --- | --- |
-| 5-hour usage | Undetermined | Undetermined | Draft | Native | `rate_limits.five_hour.used_percentage` |
-| 7-day usage | Undetermined | Undetermined | Draft | Native | `rate_limits.seven_day.used_percentage` |
+| 5-hour usage | Essential | Essential | Draft | Native | `rate_limits.five_hour.used_percentage` |
+| 7-day usage | Conditional | High | Draft | Native | `rate_limits.seven_day.used_percentage` |
 | Usage reset countdowns | Undetermined | Undetermined | Draft | Native / Calculated | `rate_limits.five_hour.resets_at`, `rate_limits.seven_day.resets_at` minus current time |
-| Absolute reset times | Undetermined | Undetermined | Draft | Native | Same reset timestamps, formatted in local time |
-| Remaining subscription allowance | Undetermined | Undetermined | Draft | Calculated | 100 minus each available used percentage |
+| Absolute reset times | Undetermined | High | Draft | Native | Same reset timestamps, formatted in local time |
+| Remaining subscription allowance | Low | Low | Draft | Calculated | 100 minus each available used percentage |
 | Usage burn rate | Undetermined | Undetermined | Draft | Calculated | Percentage-point change per hour, sampled within same window |
 | Projected limit exhaustion | Undetermined | Undetermined | Draft | Calculated | Estimate from recent positive burn rate; not an entitlement forecast |
 | Usage pace vs reset | Undetermined | Undetermined | Draft | Calculated | Compare remaining allowance and time; avoid assuming uniform quota consumption |
@@ -155,7 +178,7 @@ References: [Status-line fields][native], [Rate limit example][rate], [Spend lim
 | Gateway estimated USD spend | Undetermined | Undetermined | Draft | Native | `rate_limits.spend_limit.used_usd` |
 | Gateway USD limit | Undetermined | Undetermined | Draft | Native | `rate_limits.spend_limit.limit_usd` |
 | Gateway budget period | Undetermined | Undetermined | Draft | Native | `rate_limits.spend_limit.period` |
-| Estimated API cost | Undetermined | Undetermined | Draft | Native | `cost.total_cost_usd`; list-price-style estimate unless pricing overridden; not subscription billing |
+| Estimated API cost | Conditional | High | Draft | Native | `cost.total_cost_usd`; list-price-style estimate unless pricing overridden; not subscription billing |
 | Estimated remaining gateway budget | Undetermined | Undetermined | Draft | Calculated | Limit minus spend when both exist |
 | Cost by model | Undetermined | Undetermined | Draft | OTel | Model-attributed cost counters |
 | Cost per task / turn | Undetermined | Undetermined | Draft | Calculated / Integration | Attribute measured usage to a work item or turn |
@@ -163,6 +186,14 @@ References: [Status-line fields][native], [Rate limit example][rate], [Spend lim
 | Time to first token | Undetermined | Undetermined | Draft | OTel / Integration | Only where measured by tracing/provider instrumentation |
 | API retries / failed requests | Undetermined | Undetermined | Draft | OTel / Hooks | API error and retry-exhaustion events |
 | Multi-session account usage | Undetermined | Undetermined | Draft | Calculated / Integration | Shared quota observations; do not sum identical percentages |
+
+**Why these ratings.** Draft, set 2026-12-17; only rated rows are listed.
+
+- **5-hour usage** (slim Essential, full Essential): Without it, you hit the limit mid-task and are locked out until the window resets. Seen in time, you slow down, switch to a cheaper model, or hand work off first. Source: [views/slim.core](views/slim.core/README.md) mockup and research.
+- **7-day usage** (slim Conditional, full High): Without it, you spend the week early and lose days at the end of it. In slim views only when off pace, because when the week is on track there is nothing to do. Sources: [research-hud.md](research-hud.md); [views/slim.core](views/slim.core/README.md) mockup, candidates.
+- **Absolute reset times** (slim Undetermined, full High): Without it, you cannot plan around a limit: whether to wait for the reset or switch to other work. Source: the `full.overview` sketch in research-segment.md.
+- **Remaining subscription allowance** (slim Low, full Low): Nothing is missed: it is the usage windows, inverted. Luma HUD says used, never remaining; the [glossary](../glossary.md).
+- **Estimated API cost** (slim Conditional, full High): On an API-key account, without it spend accumulates unnoticed, and a runaway session costs real money before you look. Never shown to subscribers: their figure is not their bill, and would mislead. Sources: [views/slim.core](views/slim.core/README.md) mockup; [research-hud.md](research-hud.md).
 
 Usage windows may not be supplied for every account/provider; an expired window can disappear until new data arrives. The spend-limit fields are gateway-specific, with some dollar amounts arriving less frequently.
 
@@ -265,8 +296,8 @@ References: [Native PR fields][native], [GitHub CLI PR view][gh], [Git status][g
 | Build status | Undetermined | Undetermined | Draft | Integration | Build runner or CI |
 | Lint/format/typecheck status | Undetermined | Undetermined | Draft | Integration | Validator results |
 | Security/dependency scan status | Undetermined | Undetermined | Draft | Integration | Scanner summary |
-| PR/review status | Undetermined | Undetermined | Draft | Native / Integration | `pr.review_state` |
-| PR/MR number | Undetermined | Undetermined | Draft | Native | `pr.number` |
+| PR/review status | Low | Undetermined | Draft | Native / Integration | `pr.review_state` |
+| PR/MR number | Low | Undetermined | Draft | Native | `pr.number` |
 | PR/MR URL | Undetermined | Undetermined | Draft | Native | `pr.url` |
 | PR vs merge request | Undetermined | Undetermined | Draft | Native | `pr.kind` (GitLab MR marker when present) |
 | CI checks / pipeline state | Undetermined | Undetermined | Draft | Integration | GitHub/GitLab/CI provider |
@@ -275,16 +306,21 @@ References: [Native PR fields][native], [GitHub CLI PR view][gh], [Git status][g
 | Release/deployment state | Undetermined | Undetermined | Draft | Integration | Release or deployment system |
 | Target environment | Undetermined | Undetermined | Draft | Integration | Development/staging/production etc. |
 
+**Why these ratings.** Draft, set 2026-12-17; only rated rows are listed.
+
+- **PR/review status** (slim Low, full Undetermined): Nothing is missed: the harness already shows the pull request. Source: [research-hud.md](research-hud.md).
+- **PR/MR number** (slim Low, full Undetermined): Nothing is missed: the harness already shows the pull request. Source: [research-hud.md](research-hud.md).
+
 ## 9. Skills, tools, configuration and extensions
 
 References: [Skills][skills], [MCP][mcp], [Settings][settings], [Hooks][hooks], [Monitoring][otel].
 
 | Information | Slim | Full | Status | Data source | Field or collection method |
 | --- | --- | --- | --- | --- | --- |
-| Loaded skills | Undetermined | Undetermined | Draft | OTel / Hooks / Integration | Skill activation events and supported tool observations; not every discoverable skill is loaded |
+| Loaded skills | Undetermined | High | Draft | OTel / Hooks / Integration | Skill activation events and supported tool observations; not every discoverable skill is loaded |
 | Available skills | Undetermined | Undetermined | Draft | Configuration | Discoverable skills, distinct from activated skills |
 | Active skill / command | Undetermined | Undetermined | Draft | OTel / Hooks | Skill activation/prompt-expansion observations |
-| MCP servers | Undetermined | Undetermined | Draft | Configuration / OTel | Configured server names plus observed connection states |
+| MCP servers | Undetermined | High | Draft | Configuration / OTel | Configured server names plus observed connection states |
 | MCP connected/disconnected/error count | Undetermined | Undetermined | Draft | OTel / Integration | Server connection telemetry or supported status integration |
 | MCP tool activity | Undetermined | Undetermined | Draft | Hooks / OTel | Tool names and completion status |
 | Installed / loaded plugins | Undetermined | Undetermined | Draft | Configuration / OTel | Plugin inventory and load events |
@@ -293,6 +329,11 @@ References: [Skills][skills], [MCP][mcp], [Settings][settings], [Hooks][hooks], 
 | Effective settings sources | Undetermined | Undetermined | Draft | Configuration | Supported settings resolution and precedence; do not show raw secrets |
 | Policy / access restrictions | Undetermined | Undetermined | Draft | Configuration / OTel | Relevant enforced policy observations where available |
 | Telemetry export health | Undetermined | Undetermined | Draft | Integration / OTel | Collector health and last successful observation |
+
+**Why these ratings.** Draft, set 2026-12-17; only rated rows are listed.
+
+- **Loaded skills** (slim Undetermined, full High): Without it, you do not notice skills crowding context, or that the skill you expected is not loaded and the agent is working without it. Source: [research-lines.md](research-lines.md), the `full.context` view.
+- **MCP servers** (slim Undetermined, full High): Without it, you learn a server has disconnected only when a tool call fails, and you do not see idle servers taking context. Source: the `full.context` sketch in research-segment.md.
 
 ## 10. Host, environment and resources
 

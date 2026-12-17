@@ -16,19 +16,19 @@ for this view. Research flows both ways: when this research sets or
 corrects a rating, update the catalog row and cite this document; when the
 catalog's rating is newer, update this table and cite the catalog.
 
-Every rating is Undetermined: the catalog research has not been done yet.
+Ratings set in the catalog on 2026-12-17 from this research and the view's mockup; see its *Why these ratings* lists. Project and worktree remain Undetermined.
 
 | Catalog row | Slim | Full | In this view | Why |
 |---|---|---|---|---|
-| Model and version | Undetermined | Undetermined | Yes | Which model is working |
-| Reasoning effort | Undetermined | Undetermined | Yes | How hard it is thinking |
-| Context percentage | Undetermined | Undetermined | Yes | How close to compaction |
-| 5-hour usage | Undetermined | Undetermined | Yes | How much of the short window is used |
-| 7-day usage | Undetermined | Undetermined | Candidate | Only worth showing when off pace |
-| Git branch | Undetermined | Undetermined | Candidate | Wanted, last on the line; needs Git, phase 3, or `worktree.branch` in a harness worktree |
+| Model and version | Essential | Essential | Yes | Without it, the wrong model for the job wastes tokens or gives work to redo |
+| Reasoning effort | Essential | Essential | Yes | Without it, max effort burns tokens on simple edits; low effort gives shallow work |
+| Context percentage | Essential | Essential | Yes | Without it, compaction surprises you mid-task, or quality drops in a crowded context |
+| 5-hour usage | Essential | Essential | Yes | Without it, you hit the limit mid-task and are locked out until reset |
+| 7-day usage | Conditional | High | Candidate | Only worth showing when off pace |
+| Git branch | High | Essential | Candidate | Wanted, last on the line; needs Git, phase 3, or `worktree.branch` in a harness worktree |
 | Worktree | Undetermined | Undetermined | After the MVP | With branch, when a worktree is in play; options in *Worktree with branch* |
-| Worktree branch | Undetermined | Undetermined | Candidate | The branch inside a harness worktree, native |
-| Estimated API cost | Undetermined | Undetermined | Yes | In the five-hour window's place on API-key accounts only |
+| Worktree branch | Undetermined | Undetermined | After the MVP | The branch inside a harness worktree, native |
+| Estimated API cost | Conditional | High | Yes | In the five-hour window's place on API-key accounts only |
 | Project/repository | Undetermined | Undetermined | Candidate | Before branch, capped at 16; live in research-hud.md |
 
 ## How the five-hour window is labelled
