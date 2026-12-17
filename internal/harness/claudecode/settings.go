@@ -40,6 +40,17 @@ func (s Scope) String() string {
 // found on each person's PATH (ADR-0016).
 const RenderCommand = "luma-hud render"
 
+// notInstalled follows every command install writes: when luma-hud cannot be
+// started, the status line says so and where to get it, instead of going
+// blank. luma-hud render itself always exits 0, so this runs only when
+// luma-hud is missing, and Claude Code's input is still there for it.
+const notInstalled = " 2>/dev/null || echo 'luma-hud not installed: github.com/LumaWorkshop/luma-hud'"
+
+// WithFallback is a render command followed by the not-installed fallback.
+func WithFallback(command string) string {
+	return command + notInstalled
+}
+
 // SettingsPath is the settings file for a scope. The user's file honors
 // CLAUDE_CONFIG_DIR; the project and local files are in the working
 // directory's .claude folder.
@@ -194,14 +205,17 @@ func (s *Settings) Write(path string) error {
 
 // OurStatusLine is the statusLine entry that runs command.
 func OurStatusLine(command string) json.RawMessage {
-	v, err := json.Marshal(struct {
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	// Written as people type it: > stays >, not \u003e.
+	enc.SetEscapeHTML(false)
+	if err := enc.Encode(struct {
 		Type    string `json:"type"`
 		Command string `json:"command"`
-	}{"command", command})
-	if err != nil {
+	}{"command", command}); err != nil {
 		return nil
 	}
-	return v
+	return bytes.TrimSpace(b.Bytes())
 }
 
 // IsOurs reports whether a statusLine entry runs luma-hud render, by any
@@ -221,7 +235,10 @@ func ExecutableOf(entry json.RawMessage) (string, bool) {
 	if json.Unmarshal(entry, &v) != nil {
 		return "", false
 	}
-	exe, found := strings.CutSuffix(strings.TrimSpace(v.Command), " render")
+	// Only the first command counts: a fallback after || is left alone.
+	first, _, _ := strings.Cut(v.Command, "||")
+	first = strings.TrimSuffix(strings.TrimSpace(first), "2>/dev/null")
+	exe, found := strings.CutSuffix(strings.TrimSpace(first), " render")
 	if !found {
 		return "", false
 	}

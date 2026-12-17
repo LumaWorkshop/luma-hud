@@ -29,6 +29,9 @@ func TestExecutableOf(t *testing.T) {
 		{"~/go/bin/luma-hud render", "~/go/bin/luma-hud", true},
 		{`"$HOME/my tools/luma-hud" render`, "$HOME/my tools/luma-hud", true},
 		{"~/bin/other.sh", "", false},
+		{WithFallback("$HOME/.local/bin/luma-hud render"), "$HOME/.local/bin/luma-hud", true},
+		{"luma-hud render 2>/dev/null || bash ~/.claude/statusline.sh", "luma-hud", true},
+		{"bash ~/.claude/statusline.sh || luma-hud render", "", false},
 		{"luma-hud", "", false},
 	}
 	for _, tt := range tests {

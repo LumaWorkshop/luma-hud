@@ -91,7 +91,7 @@ func install(e env, w io.Writer, scope claudecode.Scope, replace bool) error {
 		return err
 	}
 	shown := tilde(e, path)
-	command := statusCommand(e, scope)
+	command := claudecode.WithFallback(statusCommand(e, scope))
 	entry := claudecode.OurStatusLine(command)
 	current := s.StatusLine()
 
@@ -125,7 +125,7 @@ func install(e env, w io.Writer, scope claudecode.Scope, replace bool) error {
 		_, _ = fmt.Fprintf(w, "  replaced %s, kept for uninstall to restore\n", claudecode.Command(current))
 	}
 	if scope == claudecode.Project {
-		_, _ = fmt.Fprintln(w, "\nThis file is shared: teammates need Luma HUD installed too, or Claude Code shows them an error.")
+		_, _ = fmt.Fprintln(w, "\nThis file is shared: teammates without Luma HUD see where to get it.")
 		warnIfNotOnPath(e, w)
 		return nil
 	}

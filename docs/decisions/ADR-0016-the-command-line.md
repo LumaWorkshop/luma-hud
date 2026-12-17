@@ -66,7 +66,14 @@ library is chosen.
   that may be kept in a dotfiles repository. The shared project file names
   `luma-hud render` alone, found on each person's PATH. Running `install`
   again updates a path that has gone stale, and `doctor` checks the path
-  still resolves. The Luma family's tools write their own path the same
+  still resolves.
+- **The command ends with a fallback**: `2>/dev/null || echo 'luma-hud not
+  installed: github.com/LumaWorkshop/luma-hud'`. Where `luma-hud` is
+  missing, such as a machine sharing the same dotfiles, the status line
+  says so and where to get it instead of going blank. `render` always
+  exits 0, so the fallback runs only when `luma-hud` cannot start.
+  `doctor`, `install` and `uninstall` read only the command before `||`,
+  so any fallback, such as an old status line, is left alone. The Luma family's tools write their own path the same
   way for programs that run them. If another status line is set, it refuses
   and prints `hud install --replace`, which keeps the old entry for
   `uninstall` to restore. It never creates `.luma/` in a project.
