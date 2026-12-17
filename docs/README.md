@@ -16,6 +16,7 @@ question, and follow its links.
 | [design/mvp-roadmap.md](design/mvp-roadmap.md) | The plan: phases to the MVP, each with what to agree first, the pieces, and the proof. The live document. |
 | [design/research-cli.md](design/research-cli.md) | The command line: every command, its release, install scopes, help and exit codes, and the alternatives weighed. Research: dead ends are recorded. |
 | [design/research-gauge.md](design/research-gauge.md) | How to draw a gauge: every glyph candidate, what each fails, and what to test in real terminals. Research: dead ends are recorded. |
+| [design/research-homebrew.md](design/research-homebrew.md) | How Luma HUD installs through Homebrew: the tap per organization, cask or formula, macOS and unsigned binaries, what other projects do, and `hud`. Research: dead ends are recorded. |
 | [design/research-hud.md](design/research-hud.md) | What goes on the line: every candidate segment scored, the research, and the candidate lines. Research: dead ends are recorded. |
 | [design/research-lines.md](design/research-lines.md) | One line or several: what is decided, the evidence, and the open questions for the full view. Research: dead ends are recorded. |
 | [design/research-segment.md](design/research-segment.md) | How a segment is shaped: segment parts and part paths, style classes and color schemes, shortening. What is agreed and what is open. Research: dead ends are recorded. |

@@ -70,9 +70,31 @@ silicon and Intel, built automatically when a version is tagged.
 
 **Order:** release binaries first, since the rest depend on them; then the
 one-line installer, the default in [setup.md](../setup.md) for anyone;
-Homebrew alongside it; the Claude Code plugin after both have proven out.
+the Claude Code plugin after it has proven out. Homebrew comes after the
+MVP, moved there by the maintainer on 2026-12-17; the roadmap's *After the
+MVP* says what is agreed and open.
 `go install` stays, listed last. Which of these the v0.1.0 tag waits for is
 the maintainer's call.
+
+**Release binaries** are built by GoReleaser in GitHub Actions, on version
+tags only, from v0.1.3 on. Agreed with the maintainer on 2026-12-17.
+
+**The Homebrew tap is per organization**: Luma HUD's is
+`LumaWorkshop/homebrew-tap`, and each organization in the Luma family that
+ships a tool keeps its own. Agreed with the maintainer on 2026-12-17, over
+one shared tap for the whole family:
+
+| | A tap per organization | One shared tap |
+|---|---|---|
+| The install command | Names the organization the tool lives in | Names one organization for every tool |
+| A leaked release token | Reaches that organization's tools only | Reaches every tool's formula, unless a GitHub App issues short-lived tokens |
+| Every tool at once | No single list; a page would list them | One `brew tap` lists them all |
+| A tool moving organization | Its cask moves taps, with a `tap_migrations` entry | Nothing changes |
+
+Neither is final: Homebrew moves a cask between taps with `tap_migrations`,
+and existing installs follow it.
+What goes in the tap, and how macOS treats it, is in
+[research-homebrew.md](research-homebrew.md).
 
 **Maintainers** run their clone's build instead, kept current by
 `scripts/check` with nothing to reinstall

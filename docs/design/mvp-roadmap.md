@@ -110,8 +110,9 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
 1. **Use v0.1** for a while. Most of the *To revisit* list below waits on
    real use: the gauge, the context thresholds, pace, the `5h` label, how
    far color reaches.
-2. **Release binaries, then the one-line installer and Homebrew**, the
-   front doors in the release plan's *How people install Luma HUD*.
+2. **Release binaries, then the one-line installer**, the front doors in
+   the release plan's *How people install Luma HUD*. Homebrew moved to
+   *After the MVP* on 2026-12-17.
    **Before branch, on purpose:** v0.1 works, but only Go developers can
    install it; this is the largest gap between Luma HUD and its first
    users, and it lets real use of v0.1 build up before the line grows.
@@ -141,6 +142,7 @@ where the research lives.
 | The gauge: eight cells, shade on shade | After a few weeks of using v0.1 | The same, and [research-gauge.md](research-gauge.md) |
 | Five-hour colors: stateless pace in v0.1, and every pace number | With v0.1's real usage, before v0.5 adds memory | The same, *The five-hour window: pace* |
 | Unknown context shown as a dim empty gauge and `--%` (`slim.core` v3) | When someone new reads the line (R3's two-second test), or a harness never reports context and `--%` stays all session | [views/slim.core](views/slim.core/mockup.md), *Before the first response* |
+| A Homebrew tap per organization, over one shared tap for the Luma family | When tools move between organizations, or people ask for every Luma tool in one place | [release-plan.md](release-plan.md), *How people install Luma HUD* |
 | The five-hour label, `5h 37%` | When someone new reads the line (R3's two-second test) | The same, *How the five-hour window is labelled* |
 | The branch cap, 30 columns, now 29 fits with eight cells | When branch ships, in v0.2 | The same, *Truncating long branch names* |
 | The middle cut when a branch has no key | With real branch names from active repositories | The same |
@@ -383,8 +385,8 @@ meets and which wait. Claude Code only.
 - 6a. Release builds for macOS and Linux on both architectures, and Windows
   if phase 2's fixtures covered it.
 - 6b. Install, by every front door in the release plan's *How people
-  install Luma HUD*: a one-line installer, Homebrew, later a Claude Code
-  plugin, and `go install`.
+  install Luma HUD*: a one-line installer, later a Claude Code plugin, and
+  `go install`. Homebrew comes after the MVP.
 - 6c. The README.
 
 **Proof:** a tagged release that someone new installs from the README alone,
@@ -429,6 +431,15 @@ from the README alone.
 
 Planned for after the MVP is complete, in the same way: agree first, build in
 pieces, prove it.
+
+### Homebrew
+
+Moved here from the releases before the MVP by the maintainer on
+2026-12-17: the one-line installer covers macOS and Linux first. Agreed
+already: a tap per organization, `LumaWorkshop/homebrew-tap`. Still open:
+a cask or a formula, how macOS treats an unsigned binary, how `hud` is
+created, and Linux. Everything learned is in
+[research-homebrew.md](research-homebrew.md).
 
 ### A cost view
 
