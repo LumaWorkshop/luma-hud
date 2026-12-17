@@ -2,6 +2,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -10,11 +11,13 @@ import (
 
 func main() {
 	os.Exit(run(os.Args[1:], env{
-		stdin:  os.Stdin,
-		stdout: os.Stdout,
-		stderr: os.Stderr,
-		getenv: os.Getenv,
-		now:    time.Now,
+		stdin:      os.Stdin,
+		stdout:     os.Stdout,
+		stderr:     os.Stderr,
+		getenv:     os.Getenv,
+		now:        time.Now,
+		getwd:      os.Getwd,
+		executable: os.Executable,
 	}))
 }
 
@@ -25,22 +28,36 @@ type env struct {
 	stdout, stderr io.Writer
 	getenv         func(string) string
 	now            func() time.Time
+	getwd          func() (string, error)
+	executable     func() (string, error)
 }
 
 // Exit codes, one set for the tool: 0 fine; 1 refused, or problems found;
 // 2 could not run (ADR-0016).
 const (
 	exitOK      = 0
+	exitRefused = 1
 	exitCouldNt = 2
 )
+
+// exitError ends a command with a code after it has printed its own message.
+type exitError int
+
+func (c exitError) Error() string { return fmt.Sprintf("exit %d", int(c)) }
 
 // run executes one command line and returns its exit code.
 func run(args []string, e env) int {
 	root := newRootCommand(e)
 	root.SetArgs(args)
-	if err := root.Execute(); err != nil {
+	err := root.Execute()
+	var code exitError
+	switch {
+	case err == nil:
+		return exitOK
+	case errors.As(err, &code):
+		return int(code)
+	default:
 		_, _ = fmt.Fprintln(e.stderr, "luma-hud: "+err.Error())
 		return exitCouldNt
 	}
-	return exitOK
 }

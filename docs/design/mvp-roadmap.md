@@ -125,6 +125,7 @@ where the research lives.
 | The branch cap, 30 columns, now 29 fits with eight cells | When branch ships, in v0.2 | The same, *Truncating long branch names* |
 | The middle cut when a branch has no key | With real branch names from active repositories | The same |
 | The renderer stripping control characters from every segment part's text | If stripping ever removes something legitimate | [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) |
+| `install` editing a settings file a dotfiles manager generates | When someone's manager reverts the change. `install` and `doctor` could detect a managed file, such as with `chezmoi source-path`, and say to add the entry to its source instead. | [research-cli.md](research-cli.md) |
 | A missed read hides the value, even when a good one was cached | When a slow-changing collected value arrives, or a missed deadline hides something that had not changed. Never for fast-changing values such as branch. Needs a staleness limit, a not-fresh mark, or a choice per value, since it bends the glossary's *Unknown*. | [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) |
 
 

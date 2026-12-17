@@ -10,7 +10,8 @@ quiet line at the bottom of Claude Code.
 
 ## What this is
 
-> **Status: planning.** No code yet. The design is in [docs/](docs/README.md).
+> **Status: early.** v0.1 is in progress: the default slim view, for Claude
+> Code. The design is in [docs/](docs/README.md).
 
 Luma HUD is a status line for Claude Code: a small, fast program the harness
 runs on every update. One line shows the model and its effort, a gauge of
@@ -27,6 +28,22 @@ already reports instead of guessing, so the numbers are the harness's own,
 and it stays out of the way until something needs your attention.
 
 ## Getting started
+
+**Install** (needs Go 1.27 or later)
+
+```sh
+go install github.com/lumaworkshop/luma-hud/cmd/luma-hud@latest
+luma-hud install     # points Claude Code's status line at Luma HUD
+luma-hud doctor      # checks the setup
+```
+
+`luma-hud install` changes `~/.claude/settings.json`, naming `luma-hud`
+by its path relative to your home folder, so no username is written; it
+also prints the entry, to paste into a dotfiles manager's source if one
+owns that file. `--project` or `--local` set it up for one project
+instead. If you already have a status
+line, it leaves it alone unless you say to replace it, and `luma-hud
+uninstall` puts it back.
 
 **Using Luma HUD**
 - [Design principles](docs/design/design-principles.md): what Luma HUD is

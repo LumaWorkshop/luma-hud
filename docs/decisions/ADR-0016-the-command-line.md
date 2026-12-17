@@ -58,7 +58,15 @@ library is chosen.
   for the session; a default is a setting (ADR-0014).
 - **`hud install`** writes `~/.claude/settings.json` by default;
   `--project` writes `.claude/settings.json`, and `--local`
-  `.claude/settings.local.json`. If another status line is set, it refuses
+  `.claude/settings.local.json`.
+- **The command it writes names luma-hud by its path**, relative to home
+  where it can be (`~/go/bin/luma-hud render`), so the status line works
+  whatever Claude Code's PATH is, and no username is written into a file
+  that may be kept in a dotfiles repository. The shared project file names
+  `luma-hud render` alone, found on each person's PATH. Running `install`
+  again updates a path that has gone stale, and `doctor` checks the path
+  still resolves. The Luma family's tools write their own path the same
+  way for programs that run them. If another status line is set, it refuses
   and prints `hud install --replace`, which keeps the old entry for
   `uninstall` to restore. It never creates `.luma/` in a project.
 - **Exit codes, one set** (the exit-codes policy): 0 fine; 1 refused, or

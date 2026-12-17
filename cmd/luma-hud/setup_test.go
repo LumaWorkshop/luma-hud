@@ -1,0 +1,223 @@
+package main
+
+import (
+	"bytes"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+// sandbox is a home folder, a project and a PATH of their own.
+type sandbox struct {
+	t       *testing.T
+	home    string
+	project string
+	path    string
+}
+
+func newSandbox(t *testing.T, onPath bool) sandbox {
+	t.Helper()
+	root := t.TempDir()
+	s := sandbox{t: t, home: filepath.Join(root, "home"), project: filepath.Join(root, "project")}
+	// Go puts luma-hud under home by default.
+	s.path = filepath.Join(s.home, "bin")
+	for _, d := range []string{s.home, s.project, s.path} {
+		if err := os.MkdirAll(d, 0o750); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if onPath {
+		if err := os.WriteFile(filepath.Join(s.path, "luma-hud"), []byte("#!/bin/sh\n"), 0o700); err != nil { //nolint:gosec // an executable stand-in
+			t.Fatal(err)
+		}
+	}
+	return s
+}
+
+func (s sandbox) run(args ...string) (string, int) {
+	s.t.Helper()
+	var out, errOut bytes.Buffer
+	code := run(args, env{
+		stdin:  strings.NewReader(""),
+		stdout: &out,
+		stderr: &errOut,
+		getenv: func(k string) string {
+			switch k {
+			case "HOME":
+				return s.home
+			case "XDG_STATE_HOME":
+				return filepath.Join(s.home, "state")
+			case "PATH":
+				return s.path
+			}
+			return ""
+		},
+		now:        fixedNow,
+		getwd:      func() (string, error) { return s.project, nil },
+		executable: func() (string, error) { return filepath.Join(s.path, "luma-hud"), nil },
+	})
+	return out.String() + errOut.String(), code
+}
+
+func (s sandbox) userSettings() string {
+	return filepath.Join(s.home, ".claude", "settings.json")
+}
+
+func (s sandbox) write(path, content string) {
+	s.t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o750); err != nil {
+		s.t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		s.t.Fatal(err)
+	}
+}
+
+func (s sandbox) read(path string) string {
+	s.t.Helper()
+	data, err := os.ReadFile(filepath.Clean(path))
+	if err != nil {
+		s.t.Fatal(err)
+	}
+	return string(data)
+}
+
+func TestInstallWritesTheUserSettings(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	out, code := s.run("install")
+	if code != exitOK || !strings.Contains(out, "Luma HUD is Claude Code's status line") {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	// Relative to home: no username is written.
+	want := "{\n  \"statusLine\": {\n    \"type\": \"command\",\n    \"command\": \"~/bin/luma-hud render\"\n  }\n}\n"
+	if got := s.read(s.userSettings()); got != want {
+		t.Errorf("got\n%s", got)
+	}
+	if strings.Contains(s.read(s.userSettings()), s.home) {
+		t.Error("the settings name the home folder")
+	}
+	if !strings.Contains(out, `If a dotfiles manager owns this file, add the entry there instead:`) {
+		t.Errorf("no entry to paste: %s", out)
+	}
+	// A second run changes nothing and says so.
+	out, code = s.run("install")
+	if code != exitOK || !strings.Contains(out, "Luma HUD is Claude Code's status line\n  in ~/.claude/settings.json\n  runs ~/bin/luma-hud render\n") {
+		t.Errorf("exit %d: %s", code, out)
+	}
+}
+
+func TestInstallRefusesAnotherStatusLine(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	before := "{\n  \"theme\": \"dark\",\n  \"statusLine\": {\"type\": \"command\", \"command\": \"other.sh\"}\n}\n"
+	s.write(s.userSettings(), before)
+	out, code := s.run("install")
+	if code != exitRefused || !strings.Contains(out, "luma-hud install --replace") {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	if got := s.read(s.userSettings()); got != before {
+		t.Errorf("a refusal changed the file:\n%s", got)
+	}
+}
+
+func TestReplaceThenUninstallRestores(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	s.write(s.userSettings(), `{"theme": "dark", "statusLine": {"type": "command", "command": "other.sh"}, "model": "opus"}`)
+	if out, code := s.run("install", "--replace"); code != exitOK || !strings.Contains(out, "replaced other.sh") {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	got := s.read(s.userSettings())
+	if !strings.Contains(got, "luma-hud render") || strings.Index(got, "theme") > strings.Index(got, "model") {
+		t.Errorf("other settings or their order changed:\n%s", got)
+	}
+	if out, code := s.run("uninstall"); code != exitOK || !strings.Contains(out, "restored other.sh") {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	if got := s.read(s.userSettings()); !strings.Contains(got, "other.sh") || strings.Contains(got, "luma-hud") {
+		t.Errorf("not restored:\n%s", got)
+	}
+}
+
+func TestUninstallLeavesAnotherStatusLine(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	s.write(s.userSettings(), `{"statusLine": {"type": "command", "command": "other.sh"}}`)
+	out, code := s.run("uninstall")
+	if code != exitOK || !strings.Contains(out, "other.sh is set there, and is left as it is") {
+		t.Errorf("exit %d: %s", code, out)
+	}
+}
+
+func TestInstallProjectScope(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	out, code := s.run("install", "--project")
+	if code != exitOK || !strings.Contains(out, "teammates need Luma HUD installed too") {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	// Shared: the bare name, found on each person's PATH.
+	if got := s.read(filepath.Join(s.project, ".claude", "settings.json")); !strings.Contains(got, `"command": "luma-hud render"`) {
+		t.Errorf("got %s", got)
+	}
+}
+
+func TestDoctor(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, false)
+	out, code := s.run("doctor")
+	if code != exitRefused || !strings.Contains(out, "Luma HUD has 1 problem") || !strings.Contains(out, "Set it up with:\n  luma-hud install\n") {
+		t.Errorf("exit %d: %s", code, out)
+	}
+
+	s = newSandbox(t, true)
+	if _, code := s.run("install"); code != exitOK {
+		t.Fatal("install failed")
+	}
+	out, code = s.run("doctor")
+	if code != exitOK || !strings.HasPrefix(out, "Luma HUD is set up\n") {
+		t.Errorf("exit %d: %s", code, out)
+	}
+}
+
+func TestDoctorExplainsTheLastFailure(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	if out, _ := s.run("render"); !strings.Contains(out, "run: luma-hud doctor") {
+		t.Fatalf("render did not fall back: %s", out)
+	}
+	out, _ := s.run("doctor")
+	if !strings.Contains(out, "last failure") || !strings.Contains(out, "the harness snapshot is empty") {
+		t.Errorf("got %s", out)
+	}
+}
+
+func TestDoctorFindsAMovedBinary(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	s.write(s.userSettings(), `{"statusLine": {"type": "command", "command": "~/gone/luma-hud render"}}`)
+	out, code := s.run("doctor")
+	if code != exitRefused || !strings.Contains(out, "runs ~/gone/luma-hud, which is not there") {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	// Installing again points it at this luma-hud.
+	out, code = s.run("install")
+	if code != exitOK || !strings.Contains(out, "updated from ~/gone/luma-hud render") {
+		t.Errorf("exit %d: %s", code, out)
+	}
+	if out, code := s.run("doctor"); code != exitOK {
+		t.Errorf("exit %d: %s", code, out)
+	}
+}
+
+func TestDoctorChecksPathForABareName(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, false)
+	s.write(s.userSettings(), `{"statusLine": {"type": "command", "command": "luma-hud render"}}`)
+	out, code := s.run("doctor")
+	if code != exitRefused || !strings.Contains(out, "luma-hud is not on PATH") {
+		t.Errorf("exit %d: %s", code, out)
+	}
+}

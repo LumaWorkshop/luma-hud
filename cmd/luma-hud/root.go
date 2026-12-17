@@ -34,7 +34,12 @@ func newRootCommand(e env) *cobra.Command {
 	root.SetVersionTemplate("luma-hud {{.Version}}\n")
 	root.CompletionOptions.DisableDefaultCmd = true
 	root.SetHelpCommand(&cobra.Command{Hidden: true})
-	root.AddCommand(newRenderCommand(e))
+	root.AddCommand(
+		newInstallCommand(e),
+		newDoctorCommand(e),
+		newUninstallCommand(e),
+		newRenderCommand(e),
+	)
 	root.SetHelpFunc(func(c *cobra.Command, _ []string) {
 		_, _ = fmt.Fprint(c.OutOrStdout(), help(c))
 	})
@@ -53,27 +58,33 @@ func help(c *cobra.Command) string {
 		return b.String()
 	}
 	fmt.Fprintf(&b, "%s\n\nUSAGE\n  luma-hud <command> [flags]\n", tagline)
-	groups := map[string][]*cobra.Command{}
-	var order []string
-	for _, sub := range c.Commands() {
-		if sub.Hidden {
-			continue
-		}
-		g := sub.Annotations["group"]
-		if _, seen := groups[g]; !seen {
-			order = append(order, g)
-		}
-		groups[g] = append(groups[g], sub)
-	}
-	for _, g := range order {
-		fmt.Fprintf(&b, "\n%s\n", g)
-		for _, sub := range groups[g] {
-			fmt.Fprintf(&b, "  %-17s %s\n", sub.Name(), sub.Short)
+	for _, g := range helpLayoutFor() {
+		fmt.Fprintf(&b, "\n%s\n", g.title)
+		for _, name := range g.commands {
+			if sub, _, err := c.Find([]string{name}); err == nil && sub != c {
+				fmt.Fprintf(&b, "  %-17s %s\n", sub.Name(), sub.Short)
+			}
 		}
 	}
 	b.WriteString("\nFLAGS\n  --help            Show help for command\n  --version         Show version\n")
+	b.WriteString("\nEXAMPLES\n  $ luma-hud install\n  $ luma-hud doctor\n")
 	b.WriteString("\nLEARN MORE\n  Use `luma-hud <command> --help` for more about a command.\n  https://github.com/LumaWorkshop/luma-hud\n")
 	return b.String()
+}
+
+// helpLayoutFor is the help's groups and their commands, in the style guide's
+// order: by how often they are used, not alphabetically.
+func helpLayoutFor() []helpGroup {
+	return []helpGroup{
+		{groupStart, []string{"install", "doctor", "uninstall"}},
+		{groupHarness, []string{"render"}},
+	}
+}
+
+// helpGroup is one heading in the help.
+type helpGroup struct {
+	title    string
+	commands []string
 }
 
 // version is the module version this binary was built from, or "dev".
