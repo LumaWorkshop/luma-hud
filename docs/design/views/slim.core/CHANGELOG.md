@@ -5,7 +5,8 @@ Dates are when the version was written; a status change gets its own line.
 
 ## v2, 2026-12-17
 
-- Proposed. Color moves from the gauge to the value: the percent takes the
+- Accepted by the maintainer: the version v0.1 implements.
+- Color moves from the gauge to the value: the percent takes the
   style class, and the gauge and the `5h` label stay plain, by default.
   The maintainer found the percent least distracting, and wants to try the
   whole segment over time.

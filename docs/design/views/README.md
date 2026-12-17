@@ -90,4 +90,4 @@ Only the maintainer moves a mockup to `accepted`.
 
 | View | Latest mockup | Status |
 |---|---|---|
-| [`slim.core`](slim.core/README.md) | [v2](slim.core/mockup.md) | `proposed`; v1 `accepted` |
+| [`slim.core`](slim.core/README.md) | [v2](slim.core/mockup.md) | `accepted` |

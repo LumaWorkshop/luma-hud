@@ -2,7 +2,7 @@
 type: mockup
 view: slim.core
 version: 2
-status: proposed
+status: accepted
 date: 2026-12-17
 ---
 
