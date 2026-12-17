@@ -24,8 +24,8 @@ things from it.
   Homebrew formula, in a release archive, in `ps` output and in error
   messages. A generic word fails here: `hud` could be anything.
 - **People** need a name short enough to type many times a day. Luma HUD's
-  companion commands (expand, collapse, settings) are typed; `luma-hud expand`
-  is a mouthful where `hud expand` is not.
+  companion commands (`full`, `slim`, `doctor`) are typed; `luma-hud full`
+  is a mouthful where `hud full` is not.
 
 Luma HUD is also one of a family of tools. Naming each tool `luma-<tool>`
 keeps a door open that a bare name closes: `git` and `kubectl` both resolve
@@ -47,7 +47,7 @@ Luma HUD does, the family will tend to copy.
   it.
 - **Documentation uses the long name in configuration and the short name
   in interactive examples.** The settings entry says `luma-hud`; the example
-  that follows says `hud expand`. The help text names both once.
+  that follows says `hud doctor`. The help text names both once.
 - **The short name is a door, not a name.** Nothing else is called `hud`: no
   setting, no file, no directory, no identifier in the code. `luma-hud` is
   the one name the tool has for itself.

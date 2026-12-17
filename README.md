@@ -10,8 +10,8 @@ quiet line at the bottom of Claude Code.
 
 ## What this is
 
-> **Status: early.** v0.1 is in progress: the default slim view, for Claude
-> Code. The design is in [docs/](docs/README.md).
+> **Status: early.** v0.1: the default slim view, for Claude Code. The
+> design is in [docs/](docs/README.md).
 
 Luma HUD is a status line for Claude Code: a small, fast program the harness
 runs on every update. One line shows the model and its effort, a gauge of

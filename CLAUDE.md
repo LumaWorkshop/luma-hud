@@ -1,16 +1,21 @@
 # Luma HUD
 
-A one-line status line for Claude Code and, later, other agent harnesses.
-Documents only so far: no code yet. Planning is in `docs/`.
+A heads-up display for your AI agent: a status line for Claude Code and,
+later, other agent harnesses. Written in Go. v0.1 is built: `slim.core`,
+with `render`, `install`, `uninstall`, `doctor` and `help`. The design is
+in `docs/`.
 
 ## Read first
 
 1. `docs/README.md`: the index. One row per document and its job.
 2. `docs/design/mvp-roadmap.md`, section *Where we are*: what is done, what
-   is next, and what is open. The live document.
-3. `docs/glossary.md`: use a term only once it is there, and say "harness",
+   is next, what is open, and the *To revisit* table. The live document.
+3. `docs/design/release-plan.md`: the releases from v0.1 to the MVP, the
+   install front doors, and the seams v0.1 built. It says when it expires.
+4. `docs/glossary.md`: use a term only once it is there, and say "harness",
    "segment", "gauge", "usage window", never "host", "widget", "bar", bare
    "usage".
+5. `docs/maintainers.md`: run the clone's build, check a change, commit.
 
 ## Rules that bind here
 
@@ -29,6 +34,19 @@ Documents only so far: no code yet. Planning is in `docs/`.
   documents. Copy what is needed into this repository instead.
 - **Never capture anything about the maintainer.** An absolute rule; see
   *Privacy* below.
+- **Commit only when the maintainer asks.** They ask often, usually as
+  "commit push": commit and push together, after the privacy check.
+- **Research documents record dead ends on purpose.** Do not tidy them away.
+- **Every view is mocked up before it is built** (ADR-0011), in
+  `docs/design/views/<view>/`. The code implements the `accepted` mockup;
+  each of its variants is a test. A new version is an edit to `mockup.md`,
+  with the reason in the view's changelog.
+- **Run `scripts/check` after every change.** Build, vet, tests,
+  golangci-lint and gofmt; it then refreshes `bin/luma-hud`, which a
+  maintainer's installed command may follow, so a change that fails never
+  reaches a status line.
+- **Commits are authored as Luma Founder**, set in this clone's Git
+  configuration. Check `git config user.name` before committing.
 
 ## Privacy: never capture anything about the maintainer
 
@@ -102,12 +120,26 @@ never chain the check and the commit in one command.
 
 **If you find something already committed,** stop and tell the maintainer
 before doing anything else. They decide how to remove it.
-- **Commit only when the maintainer asks.** They ask often; wait for it.
-- **Research documents record dead ends on purpose.** Do not tidy them away.
 
 ## Working style the maintainer has set
 
 - One decision at a time, each as a record with the reasoning copied in.
+- **Never decide what the maintainer has not weighed in on.** Lay out the
+  options in a table with a recommendation, and wait. Record what is agreed
+  as research first, and as a record only once it is settled. ADR-0010 was
+  withdrawn for deciding too much too early.
+- **Approval names what it approves.** "approve X" approves X; "ok",
+  "proceed" or "agreed" alone approves nothing that needs naming. Say what
+  you understand is approved and wait.
+- **Record the goal apart from the numbers**, so numbers can be tuned
+  without changing the vision. Mark a lean as a lean, and put each choice
+  that real use should test on the roadmap's *To revisit*, with its trigger.
+- **Show, don't describe**: sample lines, simulations and tables over
+  prose. The maintainer decides by seeing.
+- **Follow the Luma family's patterns** where they exist: Cobra for the
+  command line, the doctor table, `setup.md` and `maintainers.md`.
+- **Ask before anything outward or hard to undo**: a release, a push to
+  another repository, a command with side effects beyond the task.
 - Requirements marked *(proposed)* were inferred; unmarked ones the maintainer
   stated.
 - Plain words. No em-dashes. Short sentences. Tables for parallel things.

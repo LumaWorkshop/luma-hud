@@ -155,6 +155,12 @@ predates context used being about resetting rather than compacting.
 
 ### Phase 0 — Foundations
 
+*Done 2026-12-17, for v0.1.* Still open from this phase: fixtures captured
+from real sessions (the corpus today is synthetic, scrubbed snapshots); the
+message shape check from output-patterns section 5; the normalized snapshot
+beyond v0.1's fields; a record for color schemes (v0.1 has one, built in,
+with amber for `warn`).
+
 **Agree first:**
 - The segment interface: a function from the normalized snapshot and collected data to a
   string, empty to hide; the renderer joins the segments that are on, in

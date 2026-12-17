@@ -26,7 +26,7 @@ non-goals are in [README.md](README.md).
 <!-- The typical state, plain, exactly as printed. -->
 
 ```
-Opus 4.5 (high) ▓▓░░░ 42% | 5h 37%
+Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%
 ```
 
 ## Variants
@@ -39,14 +39,14 @@ when it happens and what is styled. Together they show every style rule in
 the Logic section at least once.
 -->
 
-**Context filling up**
+**Session past its best**
 
 ```
-Opus 4.5 (high) ▓▓▓▓░ 84% | 5h 37%
+Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%
 ```
 
-Context used is at or past its warn threshold, 70 by default, so the gauge
-is `warn`. The percent stays plain.
+Context used is past 120K tokens, the warn threshold by default, so the
+percent is `warn`. The gauge stays plain.
 
 ## Explainer
 
@@ -81,13 +81,13 @@ groups = [ ["model", "context"], ["five_hour"] ]
 
 | Segment part | Class | Emphasis | When |
 |---|---|---|---|
-| `context.gauge` | `warn` | | `context.used >= context.thresholds.warn` |
+| `context.percent` | `warn` | | `context.tokens >= context.thresholds.warn_tokens` |
 
 **Settings read**
 
 | Setting | Default |
 |---|---|
-| `context.thresholds.warn` | 70 |
+| `context.thresholds.warn_tokens` | 120,000 |
 
 **Width**
 

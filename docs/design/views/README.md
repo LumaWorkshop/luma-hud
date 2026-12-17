@@ -55,12 +55,12 @@ the view is built right the first time, light enough to keep up.
 
 A variant entry:
 
-> **Context nearly full**
+> **Compaction close**
 > ```
-> Opus 4.5 (high) ▓▓▓▓▓ 93% | 5h 37%
+> Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93% | 5h 37%
 > ```
-> Context used is at or past its error threshold, 85 by default, so the
-> gauge is `error`. The percent stays plain.
+> Fewer than 40K tokens remain before compaction, by default, so the
+> percent is `error`. The gauge stays plain.
 
 **Conditions** in the logic section are short expressions over normalized
 snapshot fields and setting paths, in the names the code will use, such as

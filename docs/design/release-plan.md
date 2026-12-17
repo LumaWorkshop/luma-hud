@@ -34,8 +34,8 @@ mocked up and accepted before code (ADR-0011).
 
 | Release | Adds | Why this order | Roadmap phases | Mockups to accept first |
 |---|---|---|---|---|
-| **v0.1** | `slim.core`: model and effort, the context gauge, the five-hour window or, on API-key accounts, cost. Built-in defaults; stateless pace. Commands: `render`, `install`, `uninstall`, `doctor`, `help` ([research-cli.md](research-cli.md)). | Native data only: the smallest useful thing. Real use starts the clock on tuning everything. | 0, and 2 for `slim.core` alone | `slim.core` v1 |
-| **v0.2** | Branch and `*` in `slim.core`: the middle cut, a 30-column cap | The first collected value, Git, under a deadline and a cache; the most wanted addition. | 3 | `slim.core` v2 |
+| **v0.1** | `slim.core`: model and effort, the context gauge, the five-hour window or, on API-key accounts, cost. Built-in defaults; stateless pace. Commands: `render`, `install`, `uninstall`, `doctor`, `help` ([research-cli.md](research-cli.md)). | Native data only: the smallest useful thing. Real use starts the clock on tuning everything. | 0, and 2 for `slim.core` alone | `slim.core` v2 |
+| **v0.2** | Branch and `*` in `slim.core`: the middle cut, a 30-column cap | The first collected value, Git, under a deadline and a cache; the most wanted addition. | 3 | `slim.core` v3 |
 | **v0.3** | Settings, with `hud set`, `unset` and `settings`: thresholds, the separator, the branch cap, segment parts on or off, a muted color scheme, `slim.minimal` | By now real use shows which settings people reach for (R19). | 4 | `slim.minimal` v1 |
 | **v0.4** | Full views: `full.overview`, `full.git`, `full.context`; `hud toggle`, `hud full`, `hud slim`, `hud views`, `hud print` | The largest piece, built once the slim side is settled. | 5 and 8 | The three full views |
 | **v0.5** | Pace with memory, stateful: yellow before red, a fast burn warned in time, a slow overrun turned red before it runs out, smoothing; the seven-day window when off pace. Wanted: v0.1's stateless pace is a first step, not the goal. | Needs a small cache of samples; by then real data shows whether stateless pace was enough. | Part of 2's pace work | `slim.core` with pace colors |
@@ -46,7 +46,7 @@ mocked up and accepted before code (ADR-0011).
 
 | # | Decision | Status |
 |---|---|---|
-| 1 | Accept the `slim.core` mockup (ADR-0011) | Decided 2026-12-17: `slim.core` v1 accepted |
+| 1 | Accept the `slim.core` mockup (ADR-0011) | Decided 2026-12-17: `slim.core` v1 accepted, then v2, the version v0.1 implements |
 | 2 | The fallback line | Decided 2026-12-17: whatever can still be shown; when nothing can, `[Error] run: luma-hud doctor` |
 | 3 | The gauge | Decided 2026-12-17: `▓` on `░`, eight cells; to revisit |
 | 4 | The separator | Decided 2026-12-17: `\|` by default, set by `layout.separator.default` |
