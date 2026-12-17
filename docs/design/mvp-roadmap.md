@@ -75,42 +75,43 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 
 ## Where we are
 
-*Updated 2026-12-17, end of the first planning session.* If this date is
-far behind the latest commit, this section is stale: check the release
-plan's *Last checked* and the commit log before trusting it.
+*Updated 2026-12-17, end of the first session: v0.1 is built, in use, and
+not yet tagged.* If this date is far behind the latest commit, this section
+is stale: check the release plan's *Last checked* and the commit log before
+trusting it.
 
-**Releases are now planned in small steps:** see
-[release-plan.md](release-plan.md). v0.1 is `slim.core` alone; each later
-release adds one thing; everything stays v0.x well past the MVP
+**v0.1 is built** and in use, not yet tagged. Releases follow
+[release-plan.md](release-plan.md): v0.1 is `slim.core` alone, each later
+release adds one thing, and everything stays v0.x well past the MVP
 (ADR-0012). The phases below are the work inside those releases; where a
 phase's own release wording disagrees, the release plan wins.
 
-**Done:** principles; requirements R1 to R36; the glossary; fifteen draft
-decision records; ten adopted policies; prior art; the data catalog, with
-23 rows rated and a reason for each; the research documents; views, with
-`slim.core` v1 mocked up (ADR-0011); a privacy rule in CLAUDE.md; the
-public repository `LumaWorkshop/luma-hud`, with a README, an Apache 2.0
-license, and commits as Luma Founder.
+| What v0.1 has | Where |
+|---|---|
+| `luma-hud render`: `slim.core` v2 from the harness snapshot, about 3 ms a render | `internal/`, `cmd/luma-hud/render.go` |
+| The accepted mockup it implements: color on the value in amber, an eight-cell gauge, context colors by window size, stateless five-hour pace | [views/slim.core/mockup.md](views/slim.core/mockup.md) |
+| `install`, `uninstall`: a `$HOME`-relative command with a not-installed fallback; `--replace`, `--project`, `--local`; `install.json` to restore | `cmd/luma-hud/setup.go` |
+| `doctor`, in the Luma family's shape | `cmd/luma-hud/doctor.go` |
+| `LUMA_HUD_STYLE_REACH=segment` to try coloring the whole segment, until settings files in v0.3 | [ADR-0008](../decisions/ADR-0008-where-configuration-lives.md)'s environment layer |
+| A test for every mockup variant and its styles, and for the cut, pace, context and parser logic | `scripts/check` |
+| Setup for users, and a no-reinstall build for maintainers | [setup.md](../setup.md), [maintainers.md](../maintainers.md) |
 
-**Settled in research, still drafts:** segments as simple React-style
-components returning segment parts with style classes and emphasis
-([research-segment.md](research-segment.md)); slim and full views with
-default pointers ([research-lines.md](research-lines.md)); branch shape
-and truncation, cost on API-key accounts, the five-hour pace goal, and
-context thresholds from evidence
-([views/slim.core/research.md](views/slim.core/research.md)).
+**Records:** ADR-0001 to ADR-0009 and ADR-0011 to ADR-0016, all drafts;
+ADR-0010 was withdrawn unreviewed. The four written before code: the
+segment contract (ADR-0013), views and view layouts (ADR-0014), collection
+(ADR-0015), the command line on Cobra (ADR-0016).
 
 **Next, in order:**
 
-1. v0.1's decisions, listed in the release plan: accept the `slim.core`
-   mockup; the fallback line; the gauge; the separator; context colors;
-   stateless pace.
-2. Four records before code, now drafted: ADR-0013 (segment contract),
-   ADR-0014 (views and view layouts), ADR-0015 (collection), ADR-0016
-   (command line, on Cobra). The maintainer reviews them.
-3. The v0.1 walking skeleton: Go module, `scripts/check`, the Claude Code
-   parser and normalized snapshot, the four segments, the renderer, scrubbed
-   fixtures with a test per mockup variant, the README's install section.
+1. **Use v0.1** for a while. Most of the *To revisit* list below waits on
+   real use: the gauge, the context thresholds, pace, the `5h` label, how
+   far color reaches.
+2. **The maintainer reviews** ADR-0013 to ADR-0016, still drafts.
+3. **Tag v0.1.0**, the maintainer's call.
+4. **Release binaries, then the one-line installer and Homebrew**, the
+   front doors in the release plan's *How people install Luma HUD*.
+5. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v3:
+   Git under a deadline and a cache, the middle cut, the `*` mark.
 
 **To revisit.** Choices made on today's best evidence, each to be
 challenged when its trigger comes. Whoever revisits one records the outcome
