@@ -1,5 +1,6 @@
-# Builds the release binaries when a version tag is pushed, and attaches them
-# to the GitHub release. Runs on nothing else.
+# Builds the release binaries when a version tag is pushed, attaches them to
+# the GitHub release, and attests that this workflow built them. Runs on
+# nothing else. See docs/design/research-checksums.md.
 name: release
 
 on:
@@ -8,6 +9,11 @@ on:
 
 permissions:
   contents: write
+  # For the build attestation: a short-lived signing certificate, and
+  # storing the attestation with the repository.
+  id-token: write
+  attestations: write
+  artifact-metadata: write
 
 jobs:
   release:
@@ -25,3 +31,8 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Every archive named in checksums.txt, so each can be checked with
+      # gh attestation verify <archive> --repo LumaWorkshop/luma-hud.
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: dist/checksums.txt

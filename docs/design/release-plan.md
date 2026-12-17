@@ -77,7 +77,9 @@ MVP* says what is agreed and open.
 the maintainer's call.
 
 **Release binaries** are built by GoReleaser in GitHub Actions, on version
-tags only, from v0.1.3 on. Agreed with the maintainer on 2026-12-17.
+tags only, from v0.1.3 on, with checksums and a GitHub build attestation
+for each. Agreed with the maintainer on 2026-12-17; the options weighed
+are in [research-checksums.md](research-checksums.md).
 
 **The Homebrew tap is per organization**: Luma HUD's is
 `LumaWorkshop/homebrew-tap`, and each organization in the Luma family that

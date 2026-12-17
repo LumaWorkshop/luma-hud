@@ -62,7 +62,8 @@ The script finds it on your `PATH` or in Go's bin folder.
 Pushing the tag runs `.github/workflows/release.yml`, and nothing else does.
 GoReleaser builds macOS and Linux binaries for Apple silicon and Intel, from
 `.goreleaser.yaml`, and attaches them with `checksums.txt` to the release,
-keeping the notes written by hand. `--version` comes from the tag, so the
+keeping the notes written by hand. Each archive is then attested; check one
+with `gh attestation verify <archive> --repo LumaWorkshop/luma-hud`. `--version` comes from the tag, so the
 tagged commit must be the one pushed.
 
 ## Working on the project

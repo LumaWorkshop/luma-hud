@@ -192,8 +192,8 @@ until then. Not yet decided by the maintainer:
 2. How `hud` is created. Lean: `luma-hud install` creates it.
 3. Linux through Homebrew. Lean: macOS only, tested once a cask exists.
 
-Integrity beyond checksums, such as GitHub build attestations, is separate
-from Homebrew and does not wait: it comes before the one-line installer.
+Integrity beyond checksums is separate from Homebrew: build attestations
+are agreed, and the rest is in [research-checksums.md](research-checksums.md).
 
 Once these are settled, the maintainer creates `LumaWorkshop/homebrew-tap`
 and the `HOMEBREW_TAP_TOKEN` secret.

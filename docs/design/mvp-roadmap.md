@@ -119,8 +119,10 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
    Each public step (a tap repository, release artifacts, a script people
    run) needs the maintainer's OK. **Binaries are set up:** GoReleaser in
    GitHub Actions, approved, builds them on every version tag from the next
-   release on; v0.1.2 and earlier stay without. Still open: integrity
-   beyond checksums, such as build attestations, before the installer.
+   release on; v0.1.2 and earlier stay without. Each is attested, so
+   anyone can check it came from this repository's workflow (approved
+   2026-12-17). Still open: immutable releases, before the installer; see
+   [research-checksums.md](research-checksums.md).
 3. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v4:
    Git under a deadline and a cache, the middle cut, the `*` mark.
 

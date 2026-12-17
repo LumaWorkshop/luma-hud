@@ -15,6 +15,7 @@ question, and follow its links.
 | [design/release-plan.md](design/release-plan.md) | The releases from v0.1 to the MVP, and the seams v0.1 must build so later releases add code rather than reshape it. Says when it expires. |
 | [design/mvp-roadmap.md](design/mvp-roadmap.md) | The plan: phases to the MVP, each with what to agree first, the pieces, and the proof. The live document. |
 | [design/research-cli.md](design/research-cli.md) | The command line: every command, its release, install scopes, help and exit codes, and the alternatives weighed. Research: dead ends are recorded. |
+| [design/research-checksums.md](design/research-checksums.md) | Release integrity: the risks, every option from checksums to attestations and immutable releases, what each costs, what Luma HUD does, and a guide for other projects. Research: dead ends are recorded. |
 | [design/research-gauge.md](design/research-gauge.md) | How to draw a gauge: every glyph candidate, what each fails, and what to test in real terminals. Research: dead ends are recorded. |
 | [design/research-homebrew.md](design/research-homebrew.md) | How Luma HUD installs through Homebrew: the tap per organization, cask or formula, macOS and unsigned binaries, what other projects do, and `hud`. Research: dead ends are recorded. |
 | [design/research-hud.md](design/research-hud.md) | What goes on the line: every candidate segment scored, the research, and the candidate lines. Research: dead ends are recorded. |
