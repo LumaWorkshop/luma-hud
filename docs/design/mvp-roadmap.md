@@ -108,11 +108,22 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
 1. **Use v0.1** for a while. Most of the *To revisit* list below waits on
    real use: the gauge, the context thresholds, pace, the `5h` label, how
    far color reaches.
-2. **The maintainer reviews** ADR-0013 to ADR-0016, still drafts.
-3. **Release binaries, then the one-line installer and Homebrew**, the
+2. **Release binaries, then the one-line installer and Homebrew**, the
    front doors in the release plan's *How people install Luma HUD*.
-4. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v3:
+   **Before branch, on purpose:** v0.1 works, but only Go developers can
+   install it; this is the largest gap between Luma HUD and its first
+   users, and it lets real use of v0.1 build up before the line grows.
+   Each public step (a tap repository, release artifacts, a script people
+   run) needs the maintainer's OK.
+3. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v3:
    Git under a deadline and a cache, the middle cut, the `*` mark.
+
+**Alongside, when there is room:** the phase 0 gaps (fixtures captured from
+real sessions and scrubbed, the output-patterns message shape check), and
+the housekeeping below.
+
+**The maintainer's, on their own timing:** reviewing ADR-0013 to ADR-0016,
+still drafts. Do not prompt for it.
 
 **To revisit.** Choices made on today's best evidence, each to be
 challenged when its trigger comes. Whoever revisits one records the outcome
