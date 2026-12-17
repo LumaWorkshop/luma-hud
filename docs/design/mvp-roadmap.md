@@ -122,7 +122,10 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
    release on; v0.1.2 and earlier stay without. Each is attested, so
    anyone can check it came from this repository's workflow (approved
    2026-12-17). Immutable releases moved to *After the MVP*; see
-   [research-checksums.md](research-checksums.md).
+   [research-checksums.md](research-checksums.md). **The one-line
+   installer is built** ([research-installer.md](research-installer.md)),
+   and ships with v0.1.3, the first release with binaries; `setup.md`
+   leads with it from then.
 3. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v4:
    Git under a deadline and a cache, the middle cut, the `*` mark.
 
@@ -145,6 +148,8 @@ where the research lives.
 | Five-hour colors: stateless pace in v0.1, and every pace number | With v0.1's real usage, before v0.5 adds memory | The same, *The five-hour window: pace* |
 | Unknown context shown as a dim empty gauge and `--%` (`slim.core` v3) | When someone new reads the line (R3's two-second test), or a harness never reports context and `--%` stays all session | [views/slim.core](views/slim.core/mockup.md), *Before the first response* |
 | A Homebrew tap per organization, over one shared tap for the Luma family | When tools move between organizations, or people ask for every Luma tool in one place | [release-plan.md](release-plan.md), *How people install Luma HUD* |
+| The installer served from GitHub, attached to each release, with no address of our own | When a short address is wanted, such as for a website; it can point at the per-release script, as uv's does | [research-installer.md](research-installer.md) |
+| The installer checks checksums only: no careful path, no attestation check | When Luma HUD has real users, or a release is ever tampered with | [research-installer.md](research-installer.md), *Checking what it downloads* |
 | The five-hour label, `5h 37%` | When someone new reads the line (R3's two-second test) | The same, *How the five-hour window is labelled* |
 | The branch cap, 30 columns, now 29 fits with eight cells | When branch ships, in v0.2 | The same, *Truncating long branch names* |
 | The middle cut when a branch has no key | With real branch names from active repositories | The same |

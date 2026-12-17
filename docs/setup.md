@@ -6,34 +6,66 @@ Luma HUD itself, see [maintainers.md](maintainers.md) instead.
 ## What you need
 
 - **[Claude Code](https://code.claude.com).**
-- **[Go](https://go.dev/dl/) 1.27 or later,** to install Luma HUD. A package
-  comes later.
+- **macOS or Linux,** on Apple silicon, ARM or Intel.
 
-## 1. Install luma-hud
+## 1. Install it
+
+Paste this into a terminal:
+
+```sh
+curl -fsSL https://github.com/LumaWorkshop/luma-hud/releases/latest/download/install.sh | sh
+```
+
+It prints what it did:
+
+```
+Installed luma-hud v0.1.3
+  in ~/.local/bin/luma-hud
+  checked against checksums.txt
+  hud links to it
+
+Luma HUD is Claude Code's status line
+  in ~/.claude/settings.json
+  runs $HOME/.local/bin/luma-hud render 2>/dev/null || echo 'luma-hud not installed: github.com/LumaWorkshop/luma-hud'
+```
+
+- **It downloads the release for your machine** and refuses it unless it
+  matches the release's `checksums.txt`.
+- **It puts `luma-hud` in `~/.local/bin`**, and `hud` beside it, the short
+  name to type. If another `hud` is already on your `PATH`, it leaves `hud`
+  out and says so. If `~/.local/bin` is not on your `PATH`, it shows the
+  line to add to your shell profile.
+- **It makes Luma HUD Claude Code's status line**, by running
+  `luma-hud install`; see step 2 for what that does.
+
+The installer is [install.sh](../install.sh) in this repository, short
+enough to read first: download it, read it, then run `sh install.sh`.
+
+**To update**, paste the same line again. **To install a particular
+version**, such as to go back after a bad release:
+
+```sh
+curl -fsSL https://github.com/LumaWorkshop/luma-hud/releases/latest/download/install.sh | LUMA_HUD_VERSION=v0.1.2 sh
+```
+
+### With Go instead
+
+If you have [Go](https://go.dev/dl/) 1.27 or later:
 
 ```sh
 go install github.com/lumaworkshop/luma-hud/cmd/luma-hud@latest
-```
-
-This puts `luma-hud` in Go's bin folder: `$(go env GOBIN)` if you have set
-it, otherwise `$(go env GOPATH)/bin`. Check it's on your `PATH`:
-
-```sh
-luma-hud --version
-```
-
-If it is not found, add that folder to your `PATH` in your shell's profile.
-
-## 2. Add the hud shortcut
-
-`hud` is the short name to type (ADR-0005). Until a package creates it, make
-it yourself, next to `luma-hud`:
-
-```sh
 ln -s luma-hud "$(dirname "$(command -v luma-hud)")/hud"
+luma-hud install
 ```
 
-## 3. Show it in Claude Code
+This puts `luma-hud` in Go's bin folder, `$(go env GOBIN)` if you have set
+it, otherwise `$(go env GOPATH)/bin`, which must be on your `PATH`. The
+second line makes `hud`, the short name to type. The third does step 2.
+
+## 2. What `luma-hud install` does
+
+The installer runs it for you. Run it again yourself to change scope, or
+after removing it.
 
 ```sh
 luma-hud install
@@ -43,8 +75,8 @@ This sets Claude Code's status line in `~/.claude/settings.json`, keeping
 every other setting as it was.
 
 - **It names `luma-hud` by its path relative to your home folder**, such as
-  `$HOME/go/bin/luma-hud render`, so it works whatever Claude Code's `PATH` is,
-  and no username is written into the file.
+  `$HOME/.local/bin/luma-hud render`, so it works whatever Claude Code's
+  `PATH` is, and no username is written into the file.
 - **If `luma-hud` is ever missing**, on another machine or after removing
   it, the status line says `luma-hud not installed:` and where to get it,
   instead of going blank.
@@ -63,11 +95,11 @@ the entry, ready to paste:
 ```json
 "statusLine": {
   "type": "command",
-  "command": "$HOME/go/bin/luma-hud render 2>/dev/null || echo 'luma-hud not installed: github.com/LumaWorkshop/luma-hud'"
+  "command": "$HOME/.local/bin/luma-hud render 2>/dev/null || echo 'luma-hud not installed: github.com/LumaWorkshop/luma-hud'"
 }
 ```
 
-## 4. Check it
+## 3. Check it
 
 ```sh
 hud doctor
@@ -85,4 +117,5 @@ luma-hud uninstall
 ```
 
 It removes the status line entry and puts back any it replaced. Then delete
-`luma-hud` and `hud` from Go's bin folder.
+`luma-hud` and `hud`: from `~/.local/bin` if the installer put them there,
+or from Go's bin folder if you used `go install`.

@@ -64,7 +64,7 @@ silicon and Intel, built automatically when a version is tagged.
 | Front door | What the person does | For | Against |
 |---|---|---|---|
 | Homebrew | `brew install lumaworkshop/tap/luma-hud`, then `luma-hud install` | The standard on macOS; updates with `brew upgrade`; creates `hud`, as ADR-0005 plans | Needs Homebrew, which many Mac developers have and non-developers may not |
-| One-line installer | Paste one line: `curl -fsSL https://…/install.sh \| sh` | No prerequisites: the script downloads the right binary, puts it on `PATH`, creates `hud`, and runs `luma-hud install`. One step, end to end. | Some people rightly distrust piping a script into a shell; it needs a published, readable script, kept in this repository |
+| One-line installer | Paste one line: `curl -fsSL https://github.com/LumaWorkshop/luma-hud/releases/latest/download/install.sh \| sh`, the script attached to each release ([research-installer.md](research-installer.md)) | No prerequisites: the script downloads the right binary, puts it on `PATH`, creates `hud`, and runs `luma-hud install`. One step, end to end. | Some people rightly distrust piping a script into a shell; it needs a published, readable script, kept in this repository |
 | Claude Code plugin | Inside Claude Code: install the plugin, run its setup command | Never leaves Claude Code, where these users already are; claude-hud installs this way | Plugins are not built to ship binaries, so its setup still downloads one; more moving parts, best after the others exist |
 | `go install` | `go install github.com/lumaworkshop/luma-hud/cmd/luma-hud@latest` | Works today | For Go developers only |
 

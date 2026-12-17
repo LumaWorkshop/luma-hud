@@ -19,6 +19,7 @@ question, and follow its links.
 | [design/research-gauge.md](design/research-gauge.md) | How to draw a gauge: every glyph candidate, what each fails, and what to test in real terminals. Research: dead ends are recorded. |
 | [design/research-homebrew.md](design/research-homebrew.md) | How Luma HUD installs through Homebrew: the tap per organization, cask or formula, macOS and unsigned binaries, what other projects do, and `hud`. Research: dead ends are recorded. |
 | [design/research-hud.md](design/research-hud.md) | What goes on the line: every candidate segment scored, the research, and the candidate lines. Research: dead ends are recorded. |
+| [design/research-installer.md](design/research-installer.md) | The one-line installer: where it is served from, what it does, what other projects do, and what is open. Research: dead ends are recorded. |
 | [design/research-lines.md](design/research-lines.md) | One line or several: what is decided, the evidence, and the open questions for the full view. Research: dead ends are recorded. |
 | [design/research-segment.md](design/research-segment.md) | How a segment is shaped: segment parts and part paths, style classes and color schemes, shortening. What is agreed and what is open. Research: dead ends are recorded. |
 | [design/views/](design/views/README.md) | A folder per view: its versioned mockups, with style, explainer and logic; its changelog; its own research. From a template. The code implements the accepted mockup (ADR-0011). |

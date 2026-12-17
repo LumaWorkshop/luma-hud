@@ -21,8 +21,11 @@ archives:
 checksum:
   name_template: checksums.txt
 
-# The release notes are written by hand; GoReleaser only attaches files.
+# The release notes are written by hand; GoReleaser only attaches files,
+# the one-line installer among them (docs/design/research-installer.md).
 release:
   mode: keep-existing
+  extra_files:
+    - glob: ./install.sh
 changelog:
   disable: true
