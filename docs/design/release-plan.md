@@ -65,12 +65,12 @@ then add code rather than reshape it.
 |---|---|---|---|
 | **Harness to normalized snapshot** | Segments read Claude Code's JSON | Every segment, when a second harness comes | Decided: ADR-0009 |
 | **Segment contract** | Segments return colored strings | Every segment, when segment parts, emphasis and the gauge come | Segments return segment parts: a name, text, a style class, emphasis, and a gauge kind with props, per [research-segment.md](research-segment.md). Recorded as ADR-0013, draft. |
-| **Collection** | Segments read the clock or call Git | All of v0.2 | The renderer gathers collected values under a deadline. v0.1 has one, the clock, which pace needs. Git joins it in v0.2. |
-| **Views and view layouts** | One hard-coded line | The renderer, when `slim.minimal` and full views come | The renderer draws a view definition: a view layout of segment groups and the separator. `slim.core` ships as data. |
+| **Collection** | Segments read the clock or call Git | All of v0.2 | The renderer gathers collected values under a deadline. v0.1 has one, the clock, which pace needs. Git joins it in v0.2. Recorded as ADR-0015, draft. |
+| **Views and view layouts** | One hard-coded line | The renderer, when `slim.minimal` and full views come | The renderer draws a view definition: a view layout of segment groups and the separator. `slim.core` ships as data. Recorded as ADR-0014, draft. |
 | **Styling** | Colors inside segments | Every segment, when color schemes come | A style class and emphasis, mapped by one color scheme; `NO_COLOR` means none. |
 | **Settings** | Constants scattered through the code | Every default, in v0.3 | ADR-0008's one resolution function from the start, built-in defaults its only layer, keys that are part paths. |
 | **State** | Pace logic inside the five-hour segment | That segment, in v0.5 | Pace is computed outside the segment and handed in, so adding the cache changes one producer, not the segment. |
-| **Command line** | Only "render and exit" | The main package, when companion commands come | The command-line library chosen now; ADR-0007 notes lint settings depend on it. |
+| **Command line** | Only "render and exit" | The main package, when companion commands come | Cobra, commands built in functions, help in the style guide's format. Recorded as ADR-0016, draft. |
 
 **Cheap to change later, so not blocking v0.1:** threshold numbers, the
 shortening rule, what full views contain, the installer, packaging.

@@ -69,6 +69,9 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 - [ADR-0011](../decisions/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
 - [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
 - [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
+- [ADR-0014](../decisions/ADR-0014-views-and-view-layouts.md) A view is data: a view layout of segment groups, remembered per session
+- [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) The renderer collects before it renders, under one deadline
+- [ADR-0016](../decisions/ADR-0016-the-command-line.md) The command line: its commands, by release, built on Cobra
 
 ## Where we are
 
@@ -82,7 +85,7 @@ release adds one thing; everything stays v0.x well past the MVP
 (ADR-0012). The phases below are the work inside those releases; where a
 phase's own release wording disagrees, the release plan wins.
 
-**Done:** principles; requirements R1 to R36; the glossary; twelve draft
+**Done:** principles; requirements R1 to R36; the glossary; fifteen draft
 decision records; ten adopted policies; prior art; the data catalog, with
 23 rows rated and a reason for each; the research documents; views, with
 `slim.core` v1 mocked up (ADR-0011); a privacy rule in CLAUDE.md; the
@@ -102,9 +105,9 @@ context thresholds from evidence
 1. v0.1's decisions, listed in the release plan: accept the `slim.core`
    mockup; the fallback line; the gauge; the separator; context colors;
    stateless pace.
-2. Four records before code: the segment contract, views and view
-   layouts, the collection contract, the command-line library. See the
-   release plan's *Building without cutting corners*.
+2. Four records before code, now drafted: ADR-0013 (segment contract),
+   ADR-0014 (views and view layouts), ADR-0015 (collection), ADR-0016
+   (command line, on Cobra). The maintainer reviews them.
 3. The v0.1 walking skeleton: Go module, `scripts/check`, the Claude Code
    parser and normalized snapshot, the four segments, the renderer, scrubbed
    fixtures with a test per mockup variant, the README's install section.
@@ -122,6 +125,7 @@ where the research lives.
 | The branch cap, 30 columns, now 29 fits with eight cells | When branch ships, in v0.2 | The same, *Truncating long branch names* |
 | The middle cut when a branch has no key | With real branch names from active repositories | The same |
 | The renderer stripping control characters from every segment part's text | If stripping ever removes something legitimate | [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) |
+| A missed read hides the value, even when a good one was cached | When a slow-changing collected value arrives, or a missed deadline hides something that had not changed. Never for fast-changing values such as branch. Needs a staleness limit, a not-fresh mark, or a choice per value, since it bends the glossary's *Unknown*. | [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) |
 
 
 **Housekeeping still open:** the Formative
@@ -181,6 +185,9 @@ predates context used being about resetting rather than compacting.
 - [ADR-0011](../decisions/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
 - [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
 - [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
+- [ADR-0014](../decisions/ADR-0014-views-and-view-layouts.md) A view is data: a view layout of segment groups, remembered per session
+- [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) The renderer collects before it renders, under one deadline
+- [ADR-0016](../decisions/ADR-0016-the-command-line.md) The command line: its commands, by release, built on Cobra
 
 **Pieces:**
 - 0a. Glossary and requirements updated with what phase 0 agreed.
