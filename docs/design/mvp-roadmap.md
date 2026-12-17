@@ -125,8 +125,8 @@ permission mode off because the harness shows them.
 **Housekeeping still open:** Harness to Provisional if wanted; the Formative
 row in prior-art.md trimmed to a pointer at principle 9; three bare "Luma"s
 in programming-language-selection.md and the catalog; bundle identifiers in
-the CLI style guide's example listings; a LICENSE (Apache 2.0 matches the
-policies' source) and a GitHub remote.
+the CLI style guide's example listings. Done: the Apache 2.0 LICENSE and
+NOTICE, the public repository `LumaWorkshop/luma-hud`, and a README.
 
 ## Phases
 
