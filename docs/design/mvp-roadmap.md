@@ -67,66 +67,56 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 - [ADR-0008](../decisions/ADR-0008-where-configuration-lives.md) Configuration lives in `.luma/config` and under `~/.config/luma/luma-hud`, following XDG
 - [ADR-0009](../decisions/ADR-0009-package-layout.md) Package layout, with each harness behind its own package
 - [ADR-0011](../decisions/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
+- [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
 
 ## Where we are
 
-*Updated 2026-12-17, end of the first planning session, after the gauge
-rendering pass.*
+*Updated 2026-12-17, end of the first planning session.* If this date is
+far behind the latest commit, this section is stale: check the release
+plan's *Last checked* and the commit log before trusting it.
 
-**Done:** the planning set. Principles, requirements R1 to R36, glossary (all
-Draft), ten draft decision records, ten adopted policies, prior art, the
-data catalog with every priority Undetermined, to be set by research, and this roadmap.
+**Releases are now planned in small steps:** see
+[release-plan.md](release-plan.md). v0.1 is `slim.core` alone; each later
+release adds one thing; everything stays v0.x well past the MVP
+(ADR-0012). The phases below are the work inside those releases; where a
+phase's own release wording disagrees, the release plan wins.
 
-**Phase 1 is nearly complete.** [research-hud.md](research-hud.md) holds the
-exploration, both research directions, and three candidate lines:
+**Done:** principles; requirements R1 to R36; the glossary; eleven draft
+decision records; ten adopted policies; prior art; the data catalog, with
+23 rows rated and a reason for each; the research documents; views, with
+`slim.core` v1 mocked up (ADR-0011); a privacy rule in CLAUDE.md; the
+public repository `LumaWorkshop/luma-hud`, with a README, an Apache 2.0
+license, and commits as Luma Founder.
 
-- A, consensus, with project: `Opus 4.5 (high) │ ▓▓░░░ 42% │ 5h 37% │ luma-hud │ main*`
-- B, lean, the first guess: `Opus 4.5 (high) │ ▓▓░░░ 42% │ 5h 37% │ main*`
-- C, formative: B plus hints that appear at thresholds and vanish otherwise.
-
-Settled in the exploration, pending the maintainer's review: model with
-version and effort first; one gauge for context used with the percentage
-beside it; the five-hour window always, as a number; the seven-day window
-only when off pace; cost in the usage slot for API-key accounts, moved
-after the MVP and back into it by the maintainer on 2026-12-17; branch
-last; project a live candidate, capped at 16 if on; threshold colors
-yellow and red for context and five-hour, configurable; vim, PR and
-permission mode off because the harness shows them.
-
-**Open from phase 1:**
-
-- The gauge glyphs, narrowed. [research-gauge.md](research-gauge.md) lists
-  fifteen candidates; a first rendering pass in a terminal on macOS
-  put `▓` on `░` first and `█` on `░` a close second. Five cells is favored:
-  the gauge's job is lot-or-little and close-or-far, not the percent, and
-  five cells puts the warning break at 80. Still open: whether the percent
-  stays beside the gauge, and the terminal and font for the Results rows.
-  The test is run by printing gauges in a reply or with `printf`, not by
-  building a demo command.
-- Default thresholds and the seven-day pace margin, to be set from phase 2's
-  logs, not guessed.
-- Worktree and branch sharing a segment: after the MVP release.
+**Settled in research, still drafts:** segments as simple React-style
+components returning segment parts with style classes and emphasis
+([research-segment.md](research-segment.md)); slim and full views with
+default pointers ([research-lines.md](research-lines.md)); branch shape
+and truncation, cost on API-key accounts, the five-hour pace goal, and
+context thresholds from evidence
+([views/slim.core/research.md](views/slim.core/research.md)).
 
 **Next, in order:**
 
-1. The maintainer reviews research-hud.md and research-gauge.md.
-2. Phase 0 code: Go module, `scripts/check` and `.golangci.yml` from the
-   mechanical-floor policy, the normalized snapshot type, segment interface, fallback
-   line, settings resolution function, fixture corpus. Agree-first items
-   still open: the separator and the fallback line. The first candidate
-   is agreed: B without branch. The Go layout is ADR-0009; the segment
-   interface is being explored in research-segment.md.
-3. Finish the gauge test in one or two more terminals by printing the
-   candidates, including candidate 5 with `printf` and escape codes, and
-   fill the Results rows.
-4. Phase 2: build B, then A and C as settings, use each for days, fill both
-   Results tables, decide `slim.core` by record.
+1. v0.1's decisions, listed in the release plan: accept the `slim.core`
+   mockup; the fallback line; the gauge; the separator; context colors;
+   stateless pace.
+2. Four records before code: the segment contract, views and view
+   layouts, the collection contract, the command-line library. See the
+   release plan's *Building without cutting corners*.
+3. The v0.1 walking skeleton: Go module, `scripts/check`, the Claude Code
+   parser and normalized snapshot, the four segments, the renderer, scrubbed
+   fixtures with a test per mockup variant, the README's install section.
+
+**Pending the maintainer's approval:** R19 gaining a width cap and the
+separator; the glossary's *Emphasis*, and *Style class* covering color
+only; whether the catalog's Low covers "deliberately not shown".
 
 **Housekeeping still open:** Harness to Provisional if wanted; the Formative
 row in prior-art.md trimmed to a pointer at principle 9; three bare "Luma"s
 in programming-language-selection.md and the catalog; bundle identifiers in
-the CLI style guide's example listings. Done: the Apache 2.0 LICENSE and
-NOTICE, the public repository `LumaWorkshop/luma-hud`, and a README.
+the CLI style guide's example listings; phase 7's `compact?` hint, which
+predates context used being about resetting rather than compacting.
 
 ## Phases
 
@@ -138,11 +128,11 @@ NOTICE, the public repository `LumaWorkshop/luma-hud`, and a README.
 | 3 | Git, bounded | The line renders in time with `git` replaced by a 5-second sleep |
 | 4 | Settings | Every segment can be turned off and every threshold moved; the reference fits one screen |
 | 5 | Expand and collapse | Summon the full view and dismiss it, each within one update |
-| 6 | Release v0.1 | A tagged release a newcomer installs from the README with one download and one settings entry |
+| 6 | Releasing | Each release in [release-plan.md](release-plan.md), tagged, installable from the README with one download and one settings entry |
 | | *Completing the MVP* | |
 | 7 | Formative signals | A hint appears at a threshold; each segment in `slim.core` names its decision |
 | 8 | Views, and closing on its own | R34 and R35 decided, and whichever is kept, built and proven |
-| 9 | Release with the MVP complete | Everything in the goal, in a tagged release a newcomer can set up from the README |
+| 9 | The release that completes the MVP | Everything in the goal, in a v0.x release a newcomer can set up from the README |
 
 ### Phase 0 — Foundations
 
@@ -177,6 +167,7 @@ NOTICE, the public repository `LumaWorkshop/luma-hud`, and a README.
 - [ADR-0008](../decisions/ADR-0008-where-configuration-lives.md) Configuration lives in `.luma/config` and under `~/.config/luma/luma-hud`, following XDG
 - [ADR-0009](../decisions/ADR-0009-package-layout.md) Package layout, with each harness behind its own package
 - [ADR-0011](../decisions/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
+- [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
 
 **Pieces:**
 - 0a. Glossary and requirements updated with what phase 0 agreed.
@@ -333,12 +324,13 @@ reference fits on one screen.
 it; the line is back within the next update (R22). The line's render time is
 unchanged when no view is summoned.
 
-### Phase 6 — Release v0.1
+### Phase 6 — Releasing
 
-**Agree first:** what the README promises. v0.1 ships Claude Code only, the
-five views, settings and Git, with usage windows shown
-when the account has them. The README says which requirements it meets and
-which wait.
+*Reworked 2026-12-17: v0.1 is now `slim.core` alone, and each later release
+adds one thing; see [release-plan.md](release-plan.md).*
+
+**Agree first:** what each release's README promises: which requirements it
+meets and which wait. Claude Code only.
 
 **Pieces:**
 - 6a. Release builds for macOS and Linux on both architectures, and Windows
@@ -351,7 +343,7 @@ with one download and one settings entry (R13).
 
 ## Completing the MVP
 
-After v0.1, the two things that make Luma HUD more than a tidy status line.
+After the early releases, the two things that make Luma HUD more than a tidy status line.
 
 ### Phase 7 — Formative signals
 
@@ -377,7 +369,9 @@ decides them, by record, and builds what is kept.
 
 **Proof:** whichever is kept, proven as its requirement's check says.
 
-### Phase 9 — Release with the MVP complete
+### Phase 9 — The release that completes the MVP
+
+Still v0.x (ADR-0012).
 
 **Proof:** everything in the goal, in a tagged release a newcomer can set up
 from the README alone.

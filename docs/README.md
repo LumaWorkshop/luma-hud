@@ -10,6 +10,7 @@ question, and follow its links.
 | [glossary.md](glossary.md) | The words for Luma HUD's concepts, with a status for each. Use a term only once it's here. Agents change it only with approval. |
 | [decisions/](decisions/README.md) | One record per settled decision, `ADR-NNNN`, with the reasoning. Records are what bind. |
 | [policy/](policy/) | House policies adopted by a decision record and copied here so they travel with the repository: how the command line is designed, what it prints, its exit codes and marks; which Go guides win and what the linters enforce; where configuration, state and cache live. |
+| [design/release-plan.md](design/release-plan.md) | The releases from v0.1 to the MVP, and the seams v0.1 must build so later releases add code rather than reshape it. Says when it expires. |
 | [design/mvp-roadmap.md](design/mvp-roadmap.md) | The plan: phases to the MVP, each with what to agree first, the pieces, and the proof. The live document. |
 | [design/research-gauge.md](design/research-gauge.md) | How to draw a gauge: every glyph candidate, what each fails, and what to test in real terminals. Research: dead ends are recorded. |
 | [design/research-hud.md](design/research-hud.md) | What goes on the line: every candidate segment scored, the research, and the candidate lines. Research: dead ends are recorded. |

@@ -1,0 +1,79 @@
+# Release plan
+
+How Luma HUD gets from nothing to a complete MVP in small releases, and how
+to build the first one without cutting corners that later releases would
+pay for. Agreed with the maintainer on 2026-12-17. **Draft.**
+
+> **When this document expires.** It applies from now until the release
+> that completes the MVP. Check before relying on it:
+>
+> - **Latest release tag.** If it is past the last row of *The releases*,
+>   this document is history: the tags, the changelog and the decision
+>   records are the truth.
+> - **The seams.** Once every seam in *Building without cutting corners*
+>   has a decision record and code, that section is history; the records
+>   bind, and this table only explains why they were written first.
+> - **Last checked:** 2026-12-17, with no release yet and no code.
+>
+> Whoever finds it stale updates *Last checked*, or marks the document
+> history at the top. Do not quietly follow a plan that has been overtaken.
+
+Terms are the [glossary](../glossary.md)'s. The phases, which are the work
+inside each release, are in the [MVP roadmap](mvp-roadmap.md).
+
+## Versions
+
+Luma HUD stays on **v0.x** for a long time: through the MVP and well past
+it, until it is stable and breaking changes have become unlikely. Completing
+the MVP does not make it v1.0. See ADR-0012.
+
+## The releases
+
+Each release adds one thing people notice. Each view it changes or adds is
+mocked up and accepted before code (ADR-0011).
+
+| Release | Adds | Why this order | Roadmap phases | Mockups to accept first |
+|---|---|---|---|---|
+| **v0.1** | `slim.core`: model and effort, the context gauge, the five-hour window or, on API-key accounts, cost. Built-in defaults; stateless pace. | Native data only: the smallest useful thing. Real use starts the clock on tuning everything. | 0, and 2 for `slim.core` alone | `slim.core` v1 |
+| **v0.2** | Branch and `*` in `slim.core`: the middle cut, a 30-column cap | The first collected value, Git, under a deadline and a cache; the most wanted addition. | 3 | `slim.core` v2 |
+| **v0.3** | Settings: thresholds, the separator, the branch cap, segment parts on or off, a muted color scheme, `slim.minimal` | By now real use shows which settings people reach for (R19). | 4 | `slim.minimal` v1 |
+| **v0.4** | Full views: `full.overview`, `full.git`, `full.context`; `hud view use`, `hud view print`, tabbing | The largest piece, built once the slim side is settled. | 5 and 8 | The three full views |
+| **v0.5** | Pace with memory: yellow before red, recovery, smoothing; the seven-day window when off pace | Needs a small cache of samples; by then real data shows whether stateless pace was enough. | Part of 2's pace work | `slim.core` with pace colors |
+| **v0.x, MVP complete** | Formative hints, and whatever the goal still lacks | What the roadmap calls the MVP. Still v0.x. | 7 and 9 | As needed |
+| Later | Worktrees, `full.cost`, `full.agents`, a second harness, trends | Already in the roadmap's *After the MVP*. | | |
+
+**v0.1's decisions, before code:** accept the `slim.core` mockup; the
+fallback line (the model name, or `luma-hud` when even that is missing);
+the gauge (`▓` on `░`, five cells); the separator (`|`); context colors
+(yellow at 120K tokens, red at 90% of the auto-compact window); and
+stateless pace for the five-hour window. Each has a lean in the research.
+
+## Building without cutting corners
+
+The risk of shipping one small thing first: code shaped only for it, which
+the next releases must tear up. The answer is a **walking skeleton**: v0.1
+is thin, but goes through every layer, so each seam later releases plug
+into exists from the start, even with only one thing in it. Later releases
+then add code rather than reshape it.
+
+| Seam | If v0.1 cuts the corner | What later pays | What v0.1 does instead |
+|---|---|---|---|
+| **Harness to normalized snapshot** | Segments read Claude Code's JSON | Every segment, when a second harness comes | Decided: ADR-0009 |
+| **Segment contract** | Segments return colored strings | Every segment, when segment parts, emphasis and the gauge come | Segments return segment parts: a name, text, a style class, emphasis, and a gauge kind with props, per [research-segment.md](research-segment.md). Needs a record first. |
+| **Collection** | Segments read the clock or call Git | All of v0.2 | The renderer gathers collected values under a deadline. v0.1 has one, the clock, which pace needs. Git joins it in v0.2. |
+| **Views and view layouts** | One hard-coded line | The renderer, when `slim.minimal` and full views come | The renderer draws a view definition: a view layout of segment groups and the separator. `slim.core` ships as data. |
+| **Styling** | Colors inside segments | Every segment, when color schemes come | A style class and emphasis, mapped by one color scheme; `NO_COLOR` means none. |
+| **Settings** | Constants scattered through the code | Every default, in v0.3 | ADR-0008's one resolution function from the start, built-in defaults its only layer, keys that are part paths. |
+| **State** | Pace logic inside the five-hour segment | That segment, in v0.5 | Pace is computed outside the segment and handed in, so adding the cache changes one producer, not the segment. |
+| **Command line** | Only "render and exit" | The main package, when companion commands come | The command-line library chosen now; ADR-0007 notes lint settings depend on it. |
+
+**Cheap to change later, so not blocking v0.1:** threshold numbers, the
+shortening rule, what full views contain, the installer, packaging.
+
+**Four records first**, each mostly turning agreed research into a record:
+the segment contract, views and view layouts, the collection contract, and
+the command-line library. Then the skeleton, with one test per mockup
+variant (ADR-0011), which is what keeps later refactoring safe.
+
+Some refactoring will still happen; no one gets every seam right blind.
+With these in place it stays local: one package, not the whole tree.
