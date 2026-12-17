@@ -1,5 +1,9 @@
 # Luma HUD
 
+![Luma HUD: a heads-up display for your AI agent](assets/brand/luma-hud-intro.png)
+
+**A heads-up display for your AI agent.**
+
 Your agent is spending context, money and your usage window while you work.
 Luma HUD puts the few numbers that should change what you do next into one
 quiet line at the bottom of Claude Code.
