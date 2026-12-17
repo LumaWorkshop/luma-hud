@@ -32,7 +32,7 @@ change cites its source and date.
 | OS | Host, process or terminal information |
 | Transcript | Local session history; treat parsing as version-sensitive |
 
-**Slim** is how important a row is for slim views, such as `slim.core`; **Full** is how important it is for full views. The catalog tracks importance only, not which view a row goes in: that is decided when a full view is designed, from the rows rated highly for full views. **Undetermined** = not yet researched; the default for every row. **Essential** = normally visible; **High** = useful in everyday or parallel workflows; **Medium** = optional detail; **Low** = diagnostic or specialized; **Conditional** = show when relevant. These are display priorities, not implementation priorities.
+**Slim** is how important a row is for slim views, such as `slim.core`; **Full** is how important it is for full views. The catalog tracks importance only, not which view a row goes in: that is decided when a full view is designed, from the rows rated highly for full views. **Undetermined** = not yet researched; the default for every row. **Excluded** = deliberately never shown: worthless here, or already shown by the harness, or against a rule such as "used, never remaining". **Low** = may have some value, perhaps interesting, but not worth a decision. **Essential** = normally visible; **High** = useful in everyday or parallel workflows; **Medium** = optional detail; **Conditional** = show when relevant. These are display priorities, not implementation priorities.
 
 **Status** says how settled a row's priority is, with the glossary's vocabulary. **Draft** = a guess from reading the documentation, awaiting the maintainer's review; not yet researched, measured or tried in a HUD. **Provisional** = in use, on trial, cheap to change. **Stable** = settled; other things depend on it. Only the maintainer moves a row to Provisional or Stable. Every row is Draft today, and every priority Undetermined.
 
@@ -96,7 +96,7 @@ References: [Status-line fields][native], [Claude Code settings][settings], [Hoo
 | Prompt/turn identifier | Undetermined | Undetermined | Draft | Native | `prompt_id` |
 | Claude Code version | Undetermined | Undetermined | Draft | Native | `version`; distinct from model version |
 | Output style | Undetermined | Undetermined | Draft | Native | `output_style.name` |
-| Vim mode | Low | Low | Draft | Native | `vim.mode` |
+| Vim mode | Excluded | Excluded | Draft | Native | `vim.mode` |
 | Main configured agent/persona | Undetermined | Undetermined | Draft | Native | `agent.name`; not the list of active subagents |
 | Transcript location | Undetermined | Undetermined | Draft | Native | `transcript_path`; optionally a local link |
 | Session duration | Undetermined | Undetermined | Draft | Native | `cost.total_duration_ms`; runtime accumulated across resumes |
@@ -111,15 +111,15 @@ References: [Status-line fields][native], [Claude Code settings][settings], [Hoo
 | Account/profile | Undetermined | Undetermined | Draft | Configuration / Integration | Configured identity label; not a native status-line field |
 | Authentication/provider | Undetermined | Undetermined | Draft | Configuration / OTel | Subscription vs API/cloud provider; never expose credentials |
 | Organization/team | Undetermined | Undetermined | Draft | Configuration / OTel | Approved non-secret metadata |
-| Permission mode | Low | Low | Draft | Hooks / OTel | Hook input where supplied; permission-mode change telemetry |
+| Permission mode | Excluded | Excluded | Draft | Hooks / OTel | Hook input where supplied; permission-mode change telemetry |
 | Sandbox or isolation policy | Undetermined | Undetermined | Draft | Configuration / Integration | Configured sandbox, remote or container mode; distinguish configured from enforced |
 
 **Why these ratings.** Draft, set 2026-12-17; only rated rows are listed.
 
 - **Model and version** (slim Essential, full Essential): Without it, you use the wrong model for the job: a large model on a trivial task wastes tokens and money, and a small one on a hard task produces work you redo. Sources: [views/slim.core](views/slim.core/README.md) mockup; [research-hud.md](research-hud.md).
 - **Reasoning effort** (slim Essential, full Essential): Without it, effort left at max for a simple edit burns tokens and time, and effort left low for hard reasoning gives shallow work. Hidden when unknown. Source: [views/slim.core](views/slim.core/README.md) mockup.
-- **Vim mode** (slim Low, full Low): Nothing is missed: the harness already shows it. Source: [research-hud.md](research-hud.md).
-- **Permission mode** (slim Low, full Low): Nothing is missed: the harness already shows it. Source: [research-hud.md](research-hud.md).
+- **Vim mode** (slim Excluded, full Excluded): Nothing is missed: the harness already shows it. Source: [research-hud.md](research-hud.md).
+- **Permission mode** (slim Excluded, full Excluded): Nothing is missed: the harness already shows it. Source: [research-hud.md](research-hud.md).
 
 ## 3. Context, tokens and compaction
 
@@ -128,7 +128,7 @@ References: [Context window fields][context], [Hooks][hooks], [Monitoring][otel]
 | Information | Slim | Full | Status | Data source | Field or collection method |
 | --- | --- | --- | --- | --- | --- |
 | Context percentage | Essential | Essential | Draft | Native | `context_window.used_percentage` |
-| Context remaining percentage | Low | Low | Draft | Native | `context_window.remaining_percentage` |
+| Context remaining percentage | Excluded | Excluded | Draft | Native | `context_window.remaining_percentage` |
 | Context capacity | Undetermined | High | Draft | Native | `context_window.context_window_size` |
 | Context input tokens | Undetermined | Undetermined | Draft | Native | `context_window.total_input_tokens` |
 | Context output tokens | Undetermined | Undetermined | Draft | Native | `context_window.total_output_tokens` |
@@ -152,7 +152,7 @@ References: [Context window fields][context], [Hooks][hooks], [Monitoring][otel]
 **Why these ratings.** Draft, set 2026-12-17; only rated rows are listed.
 
 - **Context percentage** (slim Essential, full Essential): Without it, you do not see when a session has grown past the point where the model works well, which comes well before compaction, so you keep going when you should reset and start fresh. Nor do you see how much context is gone before the first task, which tells you the setup is bloated. Compaction is the late, costly fallback, not what this is for. Sources: [views/slim.core](views/slim.core/README.md) research, *What context used is for*.
-- **Context remaining percentage** (slim Low, full Low): Nothing is missed: it is context used, inverted, and showing both invites misreading. Luma HUD says used, never remaining; the [glossary](../glossary.md).
+- **Context remaining percentage** (slim Excluded, full Excluded): Nothing is missed: it is context used, inverted, and showing both invites misreading. Luma HUD says used, never remaining; the [glossary](../glossary.md).
 - **Context capacity** (slim Undetermined, full High): Without it, 42% means very different things in a 200k window and a 1M one, and you misjudge how much room is left. Source: the `full.overview` sketch in research-segment.md.
 - **Context composition** (slim Low, full High): Without it, you can see context is full but not why: a huge tool result, too many skills or MCP servers, a long file. You cannot fix what you cannot see. Too detailed for a glance, so `full.context`. Source: [research-lines.md](research-lines.md), the `full.context` view.
 
@@ -168,7 +168,7 @@ References: [Status-line fields][native], [Rate limit example][rate], [Spend lim
 | 7-day usage | Conditional | High | Draft | Native | `rate_limits.seven_day.used_percentage` |
 | Usage reset countdowns | Undetermined | Undetermined | Draft | Native / Calculated | `rate_limits.five_hour.resets_at`, `rate_limits.seven_day.resets_at` minus current time |
 | Absolute reset times | Undetermined | High | Draft | Native | Same reset timestamps, formatted in local time |
-| Remaining subscription allowance | Low | Low | Draft | Calculated | 100 minus each available used percentage |
+| Remaining subscription allowance | Excluded | Excluded | Draft | Calculated | 100 minus each available used percentage |
 | Usage burn rate | Undetermined | Undetermined | Draft | Calculated | Percentage-point change per hour, sampled within same window |
 | Projected limit exhaustion | Undetermined | Undetermined | Draft | Calculated | Estimate from recent positive burn rate; not an entitlement forecast |
 | Usage pace vs reset | Undetermined | Undetermined | Draft | Calculated | Compare remaining allowance and time; avoid assuming uniform quota consumption |
@@ -192,7 +192,7 @@ References: [Status-line fields][native], [Rate limit example][rate], [Spend lim
 - **5-hour usage** (slim Essential, full Essential): Without it, you hit the limit mid-task and are locked out until the window resets. Seen in time, you slow down, switch to a cheaper model, or hand work off first. Source: [views/slim.core](views/slim.core/README.md) mockup and research.
 - **7-day usage** (slim Conditional, full High): Without it, you spend the week early and lose days at the end of it. In slim views only when off pace, because when the week is on track there is nothing to do. Sources: [research-hud.md](research-hud.md); [views/slim.core](views/slim.core/README.md) mockup, candidates.
 - **Absolute reset times** (slim Undetermined, full High): Without it, you cannot plan around a limit: whether to wait for the reset or switch to other work. Source: the `full.overview` sketch in research-segment.md.
-- **Remaining subscription allowance** (slim Low, full Low): Nothing is missed: it is the usage windows, inverted. Luma HUD says used, never remaining; the [glossary](../glossary.md).
+- **Remaining subscription allowance** (slim Excluded, full Excluded): Nothing is missed: it is the usage windows, inverted. Luma HUD says used, never remaining; the [glossary](../glossary.md).
 - **Estimated API cost** (slim Conditional, full High): On an API-key account, without it spend accumulates unnoticed, and a runaway session costs real money before you look. Never shown to subscribers: their figure is not their bill, and would mislead. Sources: [views/slim.core](views/slim.core/README.md) mockup; [research-hud.md](research-hud.md).
 
 Usage windows may not be supplied for every account/provider; an expired window can disappear until new data arrives. The spend-limit fields are gateway-specific, with some dollar amounts arriving less frequently.
@@ -296,8 +296,8 @@ References: [Native PR fields][native], [GitHub CLI PR view][gh], [Git status][g
 | Build status | Undetermined | Undetermined | Draft | Integration | Build runner or CI |
 | Lint/format/typecheck status | Undetermined | Undetermined | Draft | Integration | Validator results |
 | Security/dependency scan status | Undetermined | Undetermined | Draft | Integration | Scanner summary |
-| PR/review status | Low | Undetermined | Draft | Native / Integration | `pr.review_state` |
-| PR/MR number | Low | Undetermined | Draft | Native | `pr.number` |
+| PR/review status | Excluded | Undetermined | Draft | Native / Integration | `pr.review_state` |
+| PR/MR number | Excluded | Undetermined | Draft | Native | `pr.number` |
 | PR/MR URL | Undetermined | Undetermined | Draft | Native | `pr.url` |
 | PR vs merge request | Undetermined | Undetermined | Draft | Native | `pr.kind` (GitLab MR marker when present) |
 | CI checks / pipeline state | Undetermined | Undetermined | Draft | Integration | GitHub/GitLab/CI provider |
@@ -308,8 +308,8 @@ References: [Native PR fields][native], [GitHub CLI PR view][gh], [Git status][g
 
 **Why these ratings.** Draft, set 2026-12-17; only rated rows are listed.
 
-- **PR/review status** (slim Low, full Undetermined): Nothing is missed: the harness already shows the pull request. Source: [research-hud.md](research-hud.md).
-- **PR/MR number** (slim Low, full Undetermined): Nothing is missed: the harness already shows the pull request. Source: [research-hud.md](research-hud.md).
+- **PR/review status** (slim Excluded, full Undetermined): Nothing is missed: the harness already shows the pull request. Source: [research-hud.md](research-hud.md).
+- **PR/MR number** (slim Excluded, full Undetermined): Nothing is missed: the harness already shows the pull request. Source: [research-hud.md](research-hud.md).
 
 ## 9. Skills, tools, configuration and extensions
 

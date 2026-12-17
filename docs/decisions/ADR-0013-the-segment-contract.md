@@ -60,6 +60,7 @@ Each segment part has:
 | Style class | At most one, or none. Named for an outcome, never an element: `warn`, `error`. Never combined. |
 | Emphasis | Dim, normal or strong; normal when not given. |
 | Kind | Text, the default; or a gauge, which the renderer draws from props: `Percent`, required, and `Cells`, optional. |
+| Cut | Optional, for text that can grow: a maximum width and a cut style (the end, the middle, or the middle keeping a Jira-style key). The renderer does the cutting. |
 
 A sketch, not code to copy:
 
@@ -67,6 +68,7 @@ A sketch, not code to copy:
 {Name: "name",   Text: "Opus 4.5"}
 {Name: "effort", Text: "(max)", Class: "warn"}
 {Name: "gauge",  Gauge: Gauge{Percent: 93, Cells: 8}, Class: "error", Emphasis: Strong}
+{Name: "branch", Text: branch, Cut: Cut{Max: 30, Style: MiddleKeepKey}}
 ```
 
 - **A segment may set a default class and emphasis**; a segment part with
@@ -74,8 +76,13 @@ A sketch, not code to copy:
 - **Returning no segment parts hides the segment.** A segment part with
   empty text is hidden. An unknown value hides its segment part, or its
   segment, rather than being guessed.
-- **Width caps belong to the segment part that needs one**, applied by the
-  segment from a setting, such as branch's 30-column cut by the middle.
+- **A segment declares how a segment part may be cut; the renderer cuts
+  it.** The segment gives the full text, a maximum width from its
+  setting, and a cut style, as it gives a gauge's props. It never cuts its
+  own text. This keeps cut rules in one place, tested once, and leaves the
+  renderer free to tighten a cap when the line is short, rather than only
+  dropping whole segments. How the line shortens is still open; this
+  keeps that open rather than deciding it.
 
 **What the renderer does**
 
@@ -86,8 +93,12 @@ A sketch, not code to copy:
 - **Strips control characters from every segment part's text**, so text
   from outside, such as a branch name, cannot recolor or hide the line.
   Since segments never emit escape codes, nothing legitimate is lost.
+  Agreed with the maintainer, to revisit if stripping ever removes
+  something legitimate.
 - **Recovers from a segment that crashes**: hides it, logs the reason in
   the state directory, and renders the rest.
+- **Cuts segment parts** to their declared maximum width in their declared
+  style. Whether it ever tightens a cap to fit the line is not decided.
 - **Joins segments** into the view's view layout of segment groups.
 
 **Not decided here**
@@ -127,6 +138,9 @@ A sketch, not code to copy:
   and dim are emphasis, not outcomes.
 - **Segments fetch lazily for themselves.** Rejected: no shared deadline,
   and impure.
+- **Segments cut their own text**, with a shared helper. The first form of
+  this record. Rejected: the text reaches the renderer final, so the line
+  could only shorten by dropping whole segment parts or segments.
 - **Marking only some text untrusted**, as Starship does. Rejected for
   stripping every part: simpler, and nothing is lost.
 
@@ -141,7 +155,8 @@ A sketch, not code to copy:
 ## Revisit When
 
 A segment needs to fetch for itself, to know its neighbors or the line's
-width, or a segment part needs more than one style class.
+width, or a segment part needs more than one style class; or stripping
+control characters from every segment part removes something legitimate.
 
 ## References
 

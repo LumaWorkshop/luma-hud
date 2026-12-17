@@ -121,12 +121,10 @@ where the research lives.
 | The five-hour label, `5h 37%` | When someone new reads the line (R3's two-second test) | The same, *How the five-hour window is labelled* |
 | The branch cap, 30 columns, now 29 fits with eight cells | When branch ships, in v0.2 | The same, *Truncating long branch names* |
 | The middle cut when a branch has no key | With real branch names from active repositories | The same |
+| The renderer stripping control characters from every segment part's text | If stripping ever removes something legitimate | [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) |
 
-**Pending the maintainer's approval:** R19 gaining a width cap and the
-separator; the glossary's *Emphasis*, and *Style class* covering color
-only; whether the catalog's Low covers "deliberately not shown".
 
-**Housekeeping still open:** Harness to Provisional if wanted; the Formative
+**Housekeeping still open:** the Formative
 row in prior-art.md trimmed to a pointer at principle 9; three bare "Luma"s
 in programming-language-selection.md and the catalog; bundle identifiers in
 the CLI style guide's example listings; phase 7's `compact?` hint, which
