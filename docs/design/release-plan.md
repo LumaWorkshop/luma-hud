@@ -34,7 +34,7 @@ mocked up and accepted before code (ADR-0011).
 
 | Release | Adds | Why this order | Roadmap phases | Mockups to accept first |
 |---|---|---|---|---|
-| **v0.1** | `slim.core`: model and effort, the context gauge, the five-hour window or, on API-key accounts, cost. Built-in defaults; stateless pace. | Native data only: the smallest useful thing. Real use starts the clock on tuning everything. | 0, and 2 for `slim.core` alone | `slim.core` v1 |
+| **v0.1** | `slim.core`: model and effort, the context gauge, the five-hour window or, on API-key accounts, cost. Built-in defaults; stateless pace. `luma-hud doctor`: shows the last failure, checks the setup, says what to do. | Native data only: the smallest useful thing. Real use starts the clock on tuning everything. | 0, and 2 for `slim.core` alone | `slim.core` v1 |
 | **v0.2** | Branch and `*` in `slim.core`: the middle cut, a 30-column cap | The first collected value, Git, under a deadline and a cache; the most wanted addition. | 3 | `slim.core` v2 |
 | **v0.3** | Settings: thresholds, the separator, the branch cap, segment parts on or off, a muted color scheme, `slim.minimal` | By now real use shows which settings people reach for (R19). | 4 | `slim.minimal` v1 |
 | **v0.4** | Full views: `full.overview`, `full.git`, `full.context`; `hud view use`, `hud view print`, tabbing | The largest piece, built once the slim side is settled. | 5 and 8 | The three full views |
@@ -43,9 +43,11 @@ mocked up and accepted before code (ADR-0011).
 | Later | Worktrees, `full.cost`, `full.agents`, a second harness, trends | Already in the roadmap's *After the MVP*. | | |
 
 **v0.1's decisions, before code:** accept the `slim.core` mockup; the
-fallback line (the model name, or `luma-hud` when even that is missing);
-the gauge (`▓` on `░`, five cells); the separator (`|`); context colors
-(yellow at 120K tokens, red at 90% of the auto-compact window); and
+fallback line, decided 2026-12-17: whatever can still be shown, and when
+nothing can, `[Error] run: luma-hud doctor`;
+the gauge, decided 2026-12-17: `▓` on `░`, eight cells, to revisit; the separator (`|`); context colors
+(yellow at 120K tokens or half the auto-compact window, red when
+compaction is within 40K tokens or 10% of it); and
 stateless pace for the five-hour window. Each has a lean in the research.
 
 ## Building without cutting corners

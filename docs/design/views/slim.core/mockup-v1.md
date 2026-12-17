@@ -22,7 +22,7 @@ the other candidates are listed under *Explainer*. Phase 2 decides what
 ## Standard look
 
 ```
-Opus 4.5 (high) ▓▓░░░ 42% | 5h 37%
+Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%
 ```
 
 ## Variants
@@ -30,7 +30,7 @@ Opus 4.5 (high) ▓▓░░░ 42% | 5h 37%
 **Session past its best, five-hour over pace**
 
 ```
-Opus 4.5 (high) ▓▓░░░ 42% | 5h 61%
+Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 61%
 ```
 
 Context is past 120K tokens, here 168K of a 400K auto-compact window, where
@@ -41,17 +41,17 @@ resetting. The five-hour window is over pace and on course to stay over,
 **Compaction close, five-hour recovering**
 
 ```
-Opus 4.5 (high) ▓▓▓▓▓ 93% | 5h 52%
+Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93% | 5h 52%
 ```
 
-Context is past 90% of the auto-compact window, so compaction is close and
-the gauge is `error`. The five-hour window is over pace but slowing, on
+Fewer than 40K tokens remain before compaction, so it is time to wrap up
+and the gauge is `error`. The five-hour window is over pace but slowing, on
 course to make it to the reset, so its percent is `warn`.
 
 **API-key account**
 
 ```
-Opus 4.5 (high) ▓▓░░░ 42% | $1.84
+Opus 4.5 (high) ▓▓▓░░░░░ 42% | $1.84
 ```
 
 The account has no usage windows, so the five-hour segment hides and the
@@ -61,7 +61,7 @@ Plain; cost has no thresholds in this version.
 **API-key account, cost unknown**
 
 ```
-Opus 4.5 (high) ▓▓░░░ 42%
+Opus 4.5 (high) ▓▓▓░░░░░ 42%
 ```
 
 No usage windows and no cost in the harness snapshot, so the whole segment
@@ -70,21 +70,34 @@ group hides, and its separator with it.
 **Effort unknown**
 
 ```
-Opus 4.5 ▓▓░░░ 42% | 5h 37%
+Opus 4.5 ▓▓▓░░░░░ 42% | 5h 37%
 ```
 
 The harness snapshot gives no effort, so the effort segment part hides,
 parentheses included.
 
+**Nothing readable**
+
+```
+[Error] run: luma-hud doctor
+```
+
+The harness snapshot cannot be read at all, or every segment failed. The
+line is never blank (R9): it names the command that explains what went
+wrong. `[Error]` takes the `error` style class. The reason is written to the
+log in the state directory, which `luma-hud doctor` reads. When only some
+fields are unreadable, this does not appear: the segments that cannot be
+built hide, and the rest renders as usual.
+
 **Longest likely**
 
 ```
-Sonnet 4.5 (medium) ▓▓▓▓▓ 100% | 5h 100%
+Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% | 5h 100%
 ```
 
 The longest model name and effort, with both values at their widest.
 Compaction is close and the five-hour window is used up, so the gauge and
-the five-hour percent are `error`. 40 columns, well inside 76.
+the five-hour percent are `error`. 43 columns, well inside 76.
 
 ## Explainer
 
@@ -134,7 +147,7 @@ never both.
 | Segment | Segment parts | Hides when |
 |---|---|---|
 | `model` | `name` "Opus 4.5"; `effort` "(high)" | Never; `model.effort` hides when `model.effort is unknown` |
-| `context` | `gauge`, a gauge part with `Percent = context.used` and default cells; `percent` "42%" | `context.used is unknown` |
+| `context` | `gauge`, a gauge part with `Percent = context.used` and eight cells; `percent` "42%" | `context.used is unknown` |
 | `five_hour` | `label` "5h"; `percent` "37%" | `five_hour is absent` |
 | `cost` | `amount` "$1.84", two decimals | `five_hour is present`, or `cost is unknown` |
 
@@ -142,8 +155,8 @@ never both.
 
 | Segment part | Class | Emphasis | When |
 |---|---|---|---|
-| `context.gauge` | `warn` | | `context.tokens >= context.thresholds.warn_tokens` |
-| `context.gauge` | `error` | | `context.used >= context.thresholds.error` |
+| `context.gauge` | `warn` | | `context.tokens >= min(context.thresholds.warn_tokens, context.thresholds.warn_share × context.compact_window)` |
+| `context.gauge` | `error` | | `context.compact_at - context.tokens < max(context.thresholds.wrap_up_tokens, context.thresholds.wrap_up_share × context.compact_window)` |
 | `five_hour.percent` | `warn` | | `five_hour.pace is warn`: see research.md, *The five-hour window: pace* |
 | `five_hour.percent` | `error` | | `five_hour.pace is error` |
 
@@ -152,7 +165,9 @@ never both.
 | Setting | Default |
 |---|---|
 | `context.thresholds.warn_tokens` | 120,000 |
-| `context.thresholds.error` | 90, a share of the auto-compact window |
+| `context.thresholds.warn_share` | 50% of the auto-compact window |
+| `context.thresholds.wrap_up_tokens` | 40,000 |
+| `context.thresholds.wrap_up_share` | 10% of the auto-compact window |
 | `five_hour.pace.*` | Open: the formula is still being chosen |
 | `layout.separator.default` | `\|` |
 
@@ -163,7 +178,7 @@ phase 2's logs.
 
 **Other rules**
 
-- The gauge is drawn by the renderer: five cells by default, with the
+- The gauge is drawn by the renderer: eight cells, shade on shade, with the
   glyphs and increment breaks of [research-gauge.md](../../research-gauge.md).
 - Percentages are whole numbers, as the harness reports them.
 
@@ -171,13 +186,14 @@ phase 2's logs.
 
 | Line | Columns |
 |---|---|
-| Standard look | 34 |
-| Session past its best, five-hour over pace | 34 |
-| Compaction close, five-hour recovering | 34 |
-| API-key account | 33 |
-| API-key account, cost unknown | 25 |
-| Effort unknown | 27 |
-| Longest likely | 40 |
+| Standard look | 37 |
+| Session past its best, five-hour over pace | 37 |
+| Compaction close, five-hour recovering | 37 |
+| API-key account | 36 |
+| API-key account, cost unknown | 28 |
+| Effort unknown | 30 |
+| Longest likely | 43 |
+| Nothing readable | 28 |
 
 ## Open questions
 
@@ -187,13 +203,13 @@ phase 2's logs.
 3. Whether the seven-day window joins when off pace.
 4. How the line shortens in a narrow terminal; open in
    [research-segment.md](../../research-segment.md).
-5. The fallback line when the harness snapshot is unreadable; a phase 0
-   agree-first item.
-6. How the five-hour window is labelled. Leaning `5h 37%`, a best guess;
+5. How the five-hour window is labelled. Leaning `5h 37%`, a best guess;
    `5h: 37%` and `5h (37%)` remain. Weighed in [research.md](research.md).
-7. Context thresholds: proposed yellow at 120K tokens and red at 90% of
-   the auto-compact window, from the evidence in [research.md](research.md),
-   *What context used is for*. To tune in phase 2.
-8. The five-hour pace formula: average pace, or position and direction
+6. Context thresholds: proposed yellow at 120K tokens or half the
+   auto-compact window, and red when fewer than 40K tokens or 10% of it
+   remain before compaction. From the evidence in
+   [research.md](research.md), *What context used is for*, which says when
+   to review it.
+7. The five-hour pace formula: average pace, or position and direction
    with a small shared cache. See [research.md](research.md), *The
    five-hour window: pace*.

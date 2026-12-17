@@ -203,7 +203,7 @@ against those breaks: warning at 70 to 80, critical at 85 to 90.
 | 4 | 25, 50, 75 | 25 | Warning sits inside the last cell; no break near 85 or 90. Too coarse. |
 | 5 | 20, 40, 60, 80 | 20 | Warning at 80 is a break: four of five filled. Critical is inside the last cell. Reads as "last cell is the danger zone". |
 | 6 | 16.7, 33.3, 50, 66.7, 83.3 | 16.7 | Warning near 66.7 or 83.3; critical near 83.3. Breaks do not land on round numbers, which matters only if someone reads the percent off the gauge, which requirement 8 says they should not. |
-| 8 | 12.5, 25, 37.5, 50, 62.5, 75, 87.5 | 12.5 | Warning near 75; critical near 87.5. Both thresholds close to a break, but eight cells is the length the maintainer finds too long. |
+| 8 | 12.5, 25, 37.5, 50, 62.5, 75, 87.5 | 12.5 | Warning near 75; critical near 87.5. Both thresholds close to a break. First thought too long; **chosen for v0.1 on 2026-12-17**, once thresholds moved off the gauge's breaks: the smallest count that moves visibly between every point that matters on every window size (views/slim.core/research.md). |
 | 10 | 10, 20, 30, 40, 50, 60, 70, 80, 90 | 10 | Every threshold is a break. That is the appeal of 10, and it buys resolution the number beside the gauge already provides. |
 | 5 with eighth-block steps | every 2.5 | 2.5 | Thresholds land within one step of their value. Needs color to avoid the seam (candidate 5). |
 

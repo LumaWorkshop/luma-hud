@@ -137,9 +137,11 @@ now:
    long name, a second `…` follows the key. Upper or lower case counts:
    people often lowercase branch names. Only the first key is protected.
    The pattern is under *The key pattern* below.
-3. **The cap is 30 columns by default for now**, and configurable. 30 is
-   the largest that fits R2's 76 in `slim.core`'s longest state: 40
-   columns, the separator, 30 for branch and 1 for `*`. It is a starting
+3. **The cap is 30 columns by default for now**, and configurable. With a
+   five-cell gauge, 30 was the largest that fit R2's 76 in `slim.core`'s
+   longest state: 40 columns, the separator, 30 for branch and 1 for `*`.
+   With the eight-cell gauge chosen for v0.1, the longest state is 43, so
+   29 fits; the cap is to revisit with branch in v0.2. It is a starting
    point, not settled: the default may change once branch is used for real,
    or when other segments join `slim.core` and take some of the room.
 
@@ -484,16 +486,80 @@ Sources: [Context Rot](https://www.trychroma.com/research/context-rot),
 No study measures quality against tokens for the newest Claude models or
 for real Claude Code sessions; uncertainty is high.
 
-**Proposed thresholds**, by the maintainer's meanings, to tune in phase 2:
+> **Review this evidence; it will change.** As of 2026-12-17. Review it
+> when a new model generation ships, when new long-context evaluations are
+> published, or when Claude Code changes how `used_percentage` or
+> auto-compact work. Whoever reviews it updates *Last reviewed*, and
+> challenges the numbers below against what is then known.
+>
+> **Last reviewed:** 2026-12-17.
 
-| Color | Means | Proposed |
-|---|---|---|
-| Yellow | Session effectiveness is dropping: think about resetting | 120K tokens used, absolute, whatever the window |
-| Red | Compaction is close | 90% of the auto-compact window, `used_percentage` 90 |
+### The goal for context used's colors
 
-Yellow is absolute because quality loss is; red is a share because
-compaction is. On a 400K auto-compact window, yellow is at 30% and red at
-about 360K.
+Agreed with the maintainer on 2026-12-17. The numbers below serve it and
+may change without changing it.
+
+- **Yellow: the session has started to degrade.** The model is past the
+  point where it works at its best. Think about wrapping up the task and
+  starting fresh with a good memory in place.
+- **Red: compaction is close; wrap up now.** Early enough that there is
+  plenty of room to finish, save notes and reset before compaction is
+  forced.
+- **The same meaning on every window size.** Yellow follows where quality
+  slides, which is in tokens; red follows the compaction point, which is a
+  share of the auto-compact window. Both adjust when the window or the
+  auto-compact setting changes.
+
+### Proposed numbers
+
+- **Yellow** at 120K tokens, or half the auto-compact window, whichever
+  comes first. Tokens because degradation is measured in tokens; the cap so
+  that small windows still warn in time.
+- **Red** when fewer than 40K tokens, or 10% of the auto-compact window,
+  whichever is larger, remain before compaction.
+- **The auto-compact window is derived**, not configured: tokens used
+  divided by `used_percentage`. Compaction fires a buffer below it, about
+  33K on the 400K default. *Assumed:* the same buffer on a 200K window,
+  which puts compaction near 167K; not documented.
+
+What the gauge shows at each point that matters. Shows is Claude Code's
+context percentage, the share of the auto-compact window. Cells fill by
+whole steps, rounding down.
+
+```
+1M model, default (400K auto-compact)
+                                      tokens  shows   5 cells   6 cells    8 cells     10 cells
+  baseline, typical start                20K     5%   ░░░░░     ░░░░░░     ░░░░░░░░    ░░░░░░░░░░
+  older models halve on hard tasks       32K     8%   ░░░░░     ░░░░░░     ░░░░░░░░    ░░░░░░░░░░
+  yellow: starts sliding                120K    30%   ▓░░░░     ▓░░░░░     ▓▓░░░░░░    ▓▓▓░░░░░░░
+  red: time to wrap up                  327K    82%   ▓▓▓▓░     ▓▓▓▓░░     ▓▓▓▓▓▓░░    ▓▓▓▓▓▓▓▓░░
+  compaction fires                      367K    92%   ▓▓▓▓░     ▓▓▓▓▓░     ▓▓▓▓▓▓▓░    ▓▓▓▓▓▓▓▓▓░
+
+200K model
+  baseline, typical start                20K    10%   ░░░░░     ░░░░░░     ░░░░░░░░    ▓░░░░░░░░░
+  older models halve on hard tasks       32K    16%   ░░░░░     ░░░░░░     ▓░░░░░░░    ▓░░░░░░░░░
+  yellow: starts sliding                100K    50%   ▓▓░░░     ▓▓▓░░░     ▓▓▓▓░░░░    ▓▓▓▓▓░░░░░
+  red: time to wrap up                  127K    64%   ▓▓▓░░     ▓▓▓░░░     ▓▓▓▓▓░░░    ▓▓▓▓▓▓░░░░
+  compaction fires                      167K    84%   ▓▓▓▓░     ▓▓▓▓▓░     ▓▓▓▓▓▓░░    ▓▓▓▓▓▓▓▓░░
+
+1M model, auto-compact set to 1M
+  baseline, typical start                20K     2%   ░░░░░     ░░░░░░     ░░░░░░░░    ░░░░░░░░░░
+  yellow: starts sliding                120K    12%   ░░░░░     ░░░░░░     ░░░░░░░░    ▓░░░░░░░░░
+  red: time to wrap up                  867K    87%   ▓▓▓▓░     ▓▓▓▓▓░     ▓▓▓▓▓▓░░    ▓▓▓▓▓▓▓▓░░
+  compaction fires                      967K    97%   ▓▓▓▓░     ▓▓▓▓▓░     ▓▓▓▓▓▓▓░    ▓▓▓▓▓▓▓▓▓░
+```
+
+- **Color carries the warning, not the fill.** Yellow can show with one
+  cell filled, or none: the session degrades while the window is mostly
+  empty. The fill cannot carry this, since degradation sits at a different
+  fill on every window size.
+- **On a 200K model, degradation and compaction are close together**, so
+  yellow and red are too: the colors report that rather than hide it.
+- **Compaction never shows a full gauge**: it fires before 100%.
+- **Cells:** eight is the smallest count that visibly moves between every
+  point that matters on every window size; five cannot tell 82% from 92%.
+  Six sits between. **Chosen for v0.1: eight**, shade on shade, to
+  revisit once real lines have been used for a while.
 
 ## The five-hour window: pace
 

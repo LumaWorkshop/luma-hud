@@ -108,6 +108,19 @@ context thresholds from evidence
    parser and normalized snapshot, the four segments, the renderer, scrubbed
    fixtures with a test per mockup variant, the README's install section.
 
+**To revisit.** Choices made on today's best evidence, each to be
+challenged when its trigger comes. Whoever revisits one records the outcome
+where the research lives.
+
+| Choice | Revisit when | Research |
+|---|---|---|
+| Context colors: yellow at 120K tokens or half the auto-compact window; red within 40K tokens or 10% of compaction | A new model generation ships; new long-context evaluations appear; Claude Code changes `used_percentage` or auto-compact | [views/slim.core/research.md](views/slim.core/research.md), *What context used is for* |
+| The gauge: eight cells, shade on shade | After a few weeks of using v0.1 | The same, and [research-gauge.md](research-gauge.md) |
+| Five-hour colors: stateless pace in v0.1, and every pace number | With v0.1's real usage, before v0.5 adds memory | The same, *The five-hour window: pace* |
+| The five-hour label, `5h 37%` | When someone new reads the line (R3's two-second test) | The same, *How the five-hour window is labelled* |
+| The branch cap, 30 columns, now 29 fits with eight cells | When branch ships, in v0.2 | The same, *Truncating long branch names* |
+| The middle cut when a branch has no key | With real branch names from active repositories | The same |
+
 **Pending the maintainer's approval:** R19 gaining a width cap and the
 separator; the glossary's *Emphasis*, and *Style class* covering color
 only; whether the catalog's Low covers "deliberately not shown".
