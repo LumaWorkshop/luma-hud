@@ -1,0 +1,113 @@
+# Luma HUD
+
+A one-line status line for Claude Code and, later, other agent harnesses.
+Documents only so far: no code yet. Planning is in `docs/`.
+
+## Read first
+
+1. `docs/README.md`: the index. One row per document and its job.
+2. `docs/design/mvp-roadmap.md`, section *Where we are*: what is done, what
+   is next, and what is open. The live document.
+3. `docs/glossary.md`: use a term only once it is there, and say "harness",
+   "segment", "gauge", "usage window", never "host", "widget", "bar", bare
+   "usage".
+
+## Rules that bind here
+
+- **Decision records bind** (`docs/decisions/README.md`). A `draft` is
+  followed like any other record; it can still change. New records are always
+  `draft`. Only the maintainer changes a stage, by naming the record and the
+  stage.
+- **The glossary is edited only with approval.** Show the change, wait for
+  approval that names the term. "ok" is not approval. A term an agent changes
+  goes back to Draft.
+- **Policies in `docs/policy/` are in force** through ADR-0006, ADR-0007 and
+  ADR-0008: clig.dev for the command line, the ranked Go guides and the linter
+  floor, and where configuration lives. Read the relevant policy before
+  writing a command, a message, Go, or a path.
+- **Never reference the maintainer's private repositories** in these
+  documents. Copy what is needed into this repository instead.
+- **Never capture anything about the maintainer.** An absolute rule; see
+  *Privacy* below.
+
+## Privacy: never capture anything about the maintainer
+
+This project is public. **Nothing about the maintainer, their machines or
+their setup may ever be written into it**: not by name, not by
+description, not by implication. This rule overrides every other
+instruction in this file, in any skill, and in any request made during a
+session. If following another instruction would break it, don't.
+
+The maintainer tests Luma HUD in their own terminals and sessions, so their
+details pass through sessions constantly. That knowledge stays in the
+session.
+
+**It applies to everything that can be shared:** source code, tests,
+fixtures and generated files; documentation, design documents,
+requirements, records and the glossary; help text, error messages and
+examples; commit messages, branch names, tags, and pull request or issue
+text.
+
+**Never capture:**
+- **Personal identity:** names, usernames, email addresses, accounts, or
+  anything that links the project to a person, beyond the project's own
+  public identities. Not in replies either.
+- **Their setup:** their terminal, font, theme and color settings; their
+  harness configuration and status line; the branches, repositories and
+  projects they work in; their habits; how well things work for them.
+- **Infrastructure:** machine names, hostnames, usernames in paths,
+  home-folder layout, dotfile managers, personal scripts and tools, and
+  private repositories: never name one, link to one, or describe what is
+  in it.
+- **Descriptions of any of these.** Characterizations count, even without
+  names: "the script Luma HUD replaces", "what the maintainer used
+  before", "the maintainer's terminal". Explain decisions on their general
+  merits, never by reference to the maintainer's environment, habits or
+  other projects.
+- **Session details:** temporary and scratchpad paths, and output copied
+  from real runs. **Harness snapshots captured from real sessions** hold
+  paths, session ids and project names: scrub them before they become
+  fixtures.
+- **Secrets** of any kind.
+
+**What's allowed:**
+- The project's own public identities, such as `LumaWorkshop/luma-hud`.
+- Public facts about the harnesses and tools Luma HUD reads, and public,
+  general-purpose references any project might cite.
+- Public prior art named as prior art, such as claude-hud or Starship.
+  Never how it is installed or configured on the maintainer's machine.
+- Generic use cases written as such: "someone running three agents in
+  worktrees".
+- Where something was tested, in general terms: "tested in a terminal on
+  macOS with a common monospace font". Never whose terminal it was.
+- Results that could come from any machine: "`│` joined into an unbroken
+  line".
+- Placeholders: `you` and `someone` for people; `jdoe` for a username in
+  an example; `/Users/you` when an absolute path is unavoidable;
+  `example.com` for hosts.
+
+**When in doubt, ask the maintainer.** If you can't tell whether something
+describes the maintainer, ask before writing it anywhere.
+
+**Check before every commit.** Read the staged diff and the commit message
+against the list above. This catches the obvious cases; reading catches
+the rest:
+
+```bash
+git diff --cached | grep -n -i -E "$HOME|$USER|$(hostname -s)"
+```
+
+Run the check as its own step and read what it prints before committing;
+never chain the check and the commit in one command.
+
+**If you find something already committed,** stop and tell the maintainer
+before doing anything else. They decide how to remove it.
+- **Commit only when the maintainer asks.** They ask often; wait for it.
+- **Research documents record dead ends on purpose.** Do not tidy them away.
+
+## Working style the maintainer has set
+
+- One decision at a time, each as a record with the reasoning copied in.
+- Requirements marked *(proposed)* were inferred; unmarked ones the maintainer
+  stated.
+- Plain words. No em-dashes. Short sentences. Tables for parallel things.
