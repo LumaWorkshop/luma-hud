@@ -42,13 +42,16 @@ mocked up and accepted before code (ADR-0011).
 | **v0.x, MVP complete** | Formative hints, and whatever the goal still lacks | What the roadmap calls the MVP. Still v0.x. | 7 and 9 | As needed |
 | Later | Worktrees, `full.cost`, `full.agents`, a second harness, trends | Already in the roadmap's *After the MVP*. | | |
 
-**v0.1's decisions, before code:** accept the `slim.core` mockup; the
-fallback line, decided 2026-12-17: whatever can still be shown, and when
-nothing can, `[Error] run: luma-hud doctor`;
-the gauge, decided 2026-12-17: `▓` on `░`, eight cells, to revisit; the separator (`|`); context colors
-(yellow at 120K tokens or half the auto-compact window, red when
-compaction is within 40K tokens or 10% of it); and
-stateless pace for the five-hour window. Each has a lean in the research.
+**v0.1's decisions, before code:**
+
+| # | Decision | Status |
+|---|---|---|
+| 1 | Accept the `slim.core` mockup (ADR-0011) | Open: the maintainer accepts it once 2 to 6 are in it |
+| 2 | The fallback line | Decided 2026-12-17: whatever can still be shown; when nothing can, `[Error] run: luma-hud doctor` |
+| 3 | The gauge | Decided 2026-12-17: `▓` on `░`, eight cells; to revisit |
+| 4 | The separator | Decided 2026-12-17: `\|` by default, set by `layout.separator.default` |
+| 5 | Context colors | Decided 2026-12-17: yellow at 120K tokens or half the auto-compact window; red when compaction is within 40K tokens or 10% of it; to revisit |
+| 6 | Five-hour colors | Decided 2026-12-17: stateless pace for v0.1, the rule in views/slim.core/research.md; memory in v0.5 |
 
 ## Building without cutting corners
 

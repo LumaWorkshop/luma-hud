@@ -614,6 +614,41 @@ derived from the curve: tightest at its peak, looser in proportion where a
 warning is worth less. That leaves two numbers to tune with real usage: τ,
 and the tightest tolerance. The maintainer's first guess was 20% to 50%.
 
+### v0.1: stateless pace
+
+Decided 2026-12-17: v0.1 ships without memory between updates, so it can
+only compare used against time elapsed. Memory, and the full model below,
+come in v0.5.
+
+- **Yellow** when used is over elapsed by more than the tolerance: the
+  U-shaped curve, loose at the start, tight from about 20% to 50% elapsed,
+  loose near the end.
+- **Red** when over by 5 more points than that, the red line not loosening
+  near the end. Red also at 100% used.
+
+```
+0.8x steady              plain throughout
+0.8x + small bursts      plain throughout
+0.8x + 1 big burst       yellow at 101, plain at 108
+early burst, then 0.8x   plain throughout
+0.99x, ends at 99%       plain throughout
+1.0x steady              plain throughout
+1.1x steady              yellow at 90, red at 273        (runs out at 273)
+1.2x steady              yellow at 57, red at 121        (runs out at 250)
+speeds up 0.6x→1.6x      yellow at 235, red at 251       (runs out at 263)
+hot start, slows         yellow at 33, red at 38, yellow at 196, plain at 223
+late surge 0.7x→2x       red at 293                      (runs out at 293)
+2x steady                yellow at 29, red at 31         (runs out at 150)
+```
+
+**What it meets of the goal:** bursts, on pace and the near end stay
+plain; recovery shows, since the gap between used and elapsed shrinks when
+usage slows.
+
+**Known weaknesses, for v0.5's memory to fix:** a fast burn shows yellow
+for only a couple of minutes before red; a slow overrun stays yellow until
+it runs out, with no red; speeding up from under pace is warned late.
+
 ### How the model was found
 
 Weighed 2026-12-17. The maintainer's meanings: color is about pace, not

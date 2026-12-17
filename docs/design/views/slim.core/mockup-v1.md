@@ -38,15 +38,16 @@ the model starts to work less well, so the gauge is `warn`: think about
 resetting. The five-hour window is over pace and on course to stay over,
 61% used with 40% of the window gone, so its percent is `error`.
 
-**Compaction close, five-hour recovering**
+**Compaction close, five-hour a little over pace**
 
 ```
 Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93% | 5h 52%
 ```
 
 Fewer than 40K tokens remain before compaction, so it is time to wrap up
-and the gauge is `error`. The five-hour window is over pace but slowing, on
-course to make it to the reset, so its percent is `warn`.
+and the gauge is `error`. The five-hour window is a little over pace, 52% used
+with 46% of the window gone, past the tolerance but not the red margin, so
+its percent is `warn`: you might still make it.
 
 **API-key account**
 
@@ -157,8 +158,8 @@ never both.
 |---|---|---|---|
 | `context.gauge` | `warn` | | `context.tokens >= min(context.thresholds.warn_tokens, context.thresholds.warn_share × context.compact_window)` |
 | `context.gauge` | `error` | | `context.compact_at - context.tokens < max(context.thresholds.wrap_up_tokens, context.thresholds.wrap_up_share × context.compact_window)` |
-| `five_hour.percent` | `warn` | | `five_hour.pace is warn`: see research.md, *The five-hour window: pace* |
-| `five_hour.percent` | `error` | | `five_hour.pace is error` |
+| `five_hour.percent` | `warn` | | `five_hour.used - five_hour.elapsed > five_hour.pace.tolerance(five_hour.elapsed)`: see research.md, *v0.1: stateless pace* |
+| `five_hour.percent` | `error` | | `five_hour.used - five_hour.elapsed > min(five_hour.pace.tolerance(five_hour.elapsed), 5) + five_hour.pace.red_margin`, or `five_hour.used >= 100` |
 
 **Settings read**
 
@@ -168,7 +169,8 @@ never both.
 | `context.thresholds.warn_share` | 50% of the auto-compact window |
 | `context.thresholds.wrap_up_tokens` | 40,000 |
 | `context.thresholds.wrap_up_share` | 10% of the auto-compact window |
-| `five_hour.pace.*` | Open: the formula is still being chosen |
+| `five_hour.pace.tolerance` | A U-shaped curve over elapsed: 15 points at the start, 3 from 20% to 50%, 10 at the reset |
+| `five_hour.pace.red_margin` | 5 points |
 | `layout.separator.default` | `\|` |
 
 Yellow for context means effectiveness is dropping, in absolute tokens;
@@ -188,7 +190,7 @@ phase 2's logs.
 |---|---|
 | Standard look | 37 |
 | Session past its best, five-hour over pace | 37 |
-| Compaction close, five-hour recovering | 37 |
+| Compaction close, five-hour a little over pace | 37 |
 | API-key account | 36 |
 | API-key account, cost unknown | 28 |
 | Effort unknown | 30 |
