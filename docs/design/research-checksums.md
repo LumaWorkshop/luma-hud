@@ -158,7 +158,7 @@ cheap ones:
 | Checksums file | Corrupted downloads; what installers check | **Done**, GoReleaser |
 | Actions pinned by commit, least-privilege permissions | A moved action tag in the build | **Done**, `release.yml` |
 | Build attestations | Swapped files; which commit and workflow built a file | **Done**, approved 2026-12-17, from the next release |
-| Immutable releases | Swapped files and moved tags, enforced by GitHub | **Open**: see below |
+| Immutable releases | Swapped files and moved tags, enforced by GitHub | **After the MVP**, after Homebrew: see below |
 | Go checksum database | Changed tags for `go install` | Given; never move a published tag |
 | macOS signing | macOS trust, and Homebrew casks | Not needed by the one-line installer; with Homebrew, after the MVP |
 | SLSA Build Level 3 | An isolated build | Not now: more than a small project needs |
@@ -192,8 +192,9 @@ The one-line installer, when built, checks the checksum; it can also run
    `maintainers.md` creates the release notes with `gh release create`,
    which would publish an empty release that immutability then locks.
    GoReleaser would create the release instead, and the notes be added
-   with `gh release edit`, which immutability allows. Lean: turn it on
-   before the one-line installer, with that flow. Undecided.
+   with `gh release edit`, which immutability allows. Moved to the
+   roadmap's *After the MVP*, after Homebrew, by the maintainer on
+   2026-12-17. Lean, for then: turn it on, with that flow.
 2. **Whether the installer runs `gh attestation verify`** when `gh` is
    present, or leaves it to people who want it. Decided with the
    installer.

@@ -121,7 +121,7 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
    GitHub Actions, approved, builds them on every version tag from the next
    release on; v0.1.2 and earlier stay without. Each is attested, so
    anyone can check it came from this repository's workflow (approved
-   2026-12-17). Still open: immutable releases, before the installer; see
+   2026-12-17). Immutable releases moved to *After the MVP*; see
    [research-checksums.md](research-checksums.md).
 3. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v4:
    Git under a deadline and a cache, the middle cut, the `*` mark.
@@ -442,6 +442,16 @@ already: a tap per organization, `LumaWorkshop/homebrew-tap`. Still open:
 a cask or a formula, how macOS treats an unsigned binary, how `hud` is
 created, and Linux. Everything learned is in
 [research-homebrew.md](research-homebrew.md).
+
+### Immutable releases
+
+Moved here by the maintainer on 2026-12-17, after Homebrew. A GitHub
+setting that stops anyone changing a published release's files or moving
+its tag: prevention where build attestations, already in place, only
+detect. It needs the release order flipped first, so GoReleaser publishes
+the release with its files attached and the notes are added after with
+`gh release edit`. The options, the risks it guards (T4, T14 to T16) and
+the new order are in [research-checksums.md](research-checksums.md).
 
 ### A cost view
 
