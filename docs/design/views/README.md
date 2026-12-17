@@ -19,6 +19,9 @@ views/
 
 - **The folder is named for the view**, in full: `slim.core/`,
   `full.git/`.
+- **`next`, `prev` and `default` are reserved** and never name a view: the
+  commands `hud full next` and `hud slim default` use them
+  ([research-cli.md](../research-cli.md)).
 - **The README says what the view is for**: the problems it solves, its
   goals, and its non-goals: what it deliberately does not attempt. Every mockup is judged against it.
 - **A new version is a new mockup file.** The old one stays, with its

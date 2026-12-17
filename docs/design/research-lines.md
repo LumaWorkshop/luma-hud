@@ -125,6 +125,10 @@ again for this document.
 
 ## Idea: switch a view, or print it as a report
 
+*Superseded on 2026-12-17 by [research-cli.md](research-cli.md): views
+are switched with `hud full` and `hud slim`, and printed with `hud print`.
+Kept as the record of how the idea began.*
+
 Raised by the maintainer on 2026-12-17. Open.
 
 A companion command could do either of two things with a view such as

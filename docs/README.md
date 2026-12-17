@@ -12,6 +12,7 @@ question, and follow its links.
 | [policy/](policy/) | House policies adopted by a decision record and copied here so they travel with the repository: how the command line is designed, what it prints, its exit codes and marks; which Go guides win and what the linters enforce; where configuration, state and cache live. |
 | [design/release-plan.md](design/release-plan.md) | The releases from v0.1 to the MVP, and the seams v0.1 must build so later releases add code rather than reshape it. Says when it expires. |
 | [design/mvp-roadmap.md](design/mvp-roadmap.md) | The plan: phases to the MVP, each with what to agree first, the pieces, and the proof. The live document. |
+| [design/research-cli.md](design/research-cli.md) | The command line: every command, its release, install scopes, help and exit codes, and the alternatives weighed. Research: dead ends are recorded. |
 | [design/research-gauge.md](design/research-gauge.md) | How to draw a gauge: every glyph candidate, what each fails, and what to test in real terminals. Research: dead ends are recorded. |
 | [design/research-hud.md](design/research-hud.md) | What goes on the line: every candidate segment scored, the research, and the candidate lines. Research: dead ends are recorded. |
 | [design/research-lines.md](design/research-lines.md) | One line or several: what is decided, the evidence, and the open questions for the full view. Research: dead ends are recorded. |
