@@ -60,6 +60,7 @@ Each segment part has:
 | Style class | At most one, or none. Named for an outcome, never an element: `warn`, `error`. Never combined. |
 | Emphasis | Dim, normal or strong; normal when not given. |
 | Kind | Text, the default; or a gauge, which the renderer draws from props: `Percent`, required, and `Cells`, optional. |
+| Value | Marks the part that is the segment's value, such as its percent. How far a segment's style class reaches, the value alone or every part, is the renderer's, from a setting. |
 | Cut | Optional, for text that can grow: a maximum width and a cut style (the end, the middle, or the middle keeping a Jira-style key). The renderer does the cutting. |
 
 A sketch, not code to copy:

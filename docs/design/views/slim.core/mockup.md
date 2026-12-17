@@ -1,13 +1,12 @@
 ---
 type: mockup
 view: slim.core
-version: 1
-status: accepted
+version: 2
+status: proposed
 date: 2026-12-17
-supersedes: none
 ---
 
-# `slim.core` v1
+# `slim.core` v2
 
 The default slim view: which model is working, how full context is, and how
 much of the five-hour window is used, or, on an API-key account, what the
@@ -34,7 +33,7 @@ Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 61%
 ```
 
 Context is past 120K tokens, here 168K of a 400K auto-compact window, where
-the model starts to work less well, so the gauge is `warn`: think about
+the model starts to work less well, so the percent is `warn`: think about
 resetting. The five-hour window is over pace and on course to stay over,
 61% used with 40% of the window gone, so its percent is `error`.
 
@@ -45,7 +44,7 @@ Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93% | 5h 52%
 ```
 
 Fewer than 40K tokens remain before compaction, so it is time to wrap up
-and the gauge is `error`. The five-hour window is a little over pace, 52% used
+and the percent is `error`. The five-hour window is a little over pace, 52% used
 with 46% of the window gone, past the tolerance but not the red margin, so
 its percent is `warn`: you might still make it.
 
@@ -97,8 +96,8 @@ Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% | 5h 100%
 ```
 
 The longest model name and effort, with both values at their widest.
-Compaction is close and the five-hour window is used up, so the gauge and
-the five-hour percent are `error`. 43 columns, well inside 76.
+Compaction is close and the five-hour window is used up, so both percents
+are `error`. 43 columns, well inside 76.
 
 ## Explainer
 
@@ -156,10 +155,18 @@ never both.
 
 | Segment part | Class | Emphasis | When |
 |---|---|---|---|
-| `context.gauge` | `warn` | | `context.tokens >= min(context.thresholds.warn_tokens, context.thresholds.warn_share × context.compact_window)` |
-| `context.gauge` | `error` | | `context.compact_at - context.tokens < max(context.thresholds.wrap_up_tokens, context.thresholds.wrap_up_share × context.compact_window)` |
+| `context.percent` | `warn` | | `context.tokens >= min(context.thresholds.warn_tokens, context.thresholds.warn_share × context.compact_window)` |
+| `context.percent` | `error` | | `context.compact_at - context.tokens < max(context.thresholds.wrap_up_tokens, context.thresholds.wrap_up_share × context.compact_window)` |
 | `five_hour.percent` | `warn` | | `five_hour.used - five_hour.elapsed > five_hour.pace.tolerance(five_hour.elapsed)`: see research.md, *v0.1: stateless pace* |
 | `five_hour.percent` | `error` | | `five_hour.used - five_hour.elapsed > min(five_hour.pace.tolerance(five_hour.elapsed), 5) + five_hour.pace.red_margin`, or `five_hour.used >= 100` |
+
+Color reaches the value only by default: the percent, never the gauge or
+the `5h` label. With `style.reach = "segment"` the whole segment takes the
+color: the gauge with its percent, the label with its percent. Until
+settings files arrive in v0.3, `LUMA_HUD_STYLE_REACH=segment` sets it.
+
+`warn` is amber, `rgb(245, 195, 68)`, the color Claude Code uses for its
+own "auto mode on"; `error` is the terminal's red.
 
 **Settings read**
 
@@ -172,6 +179,7 @@ never both.
 | `five_hour.pace.tolerance` | A U-shaped curve over elapsed: 15 points at the start, 3 from 20% to 50%, 10 at the reset |
 | `five_hour.pace.red_margin` | 5 points |
 | `layout.separator.default` | `\|` |
+| `style.reach` | `value`; `segment` colors the whole segment |
 
 Yellow for context means effectiveness is dropping, in absolute tokens;
 red means compaction is close. Five-hour colors are about pace, not level.

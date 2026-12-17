@@ -19,7 +19,16 @@ type Options struct {
 	Color bool
 	// GaugeCells is the gauge's default number of cells.
 	GaugeCells int
+	// Reach is how far a segment's style class reaches: ReachValue colors
+	// only the part marked as the value, ReachSegment every part.
+	Reach string
 }
+
+// How far a segment's style class reaches.
+const (
+	ReachValue   = "value"
+	ReachSegment = "segment"
+)
 
 // errNothingShown means every segment hid or failed.
 var errNothingShown = errors.New("no segment had anything to show")
@@ -93,7 +102,7 @@ func drawSegment(out segment.Output, opt Options) string {
 			continue
 		}
 		class := p.Class
-		if class == "" {
+		if class == "" && (p.Value || opt.Reach == ReachSegment) {
 			class = out.Class
 		}
 		emphasis := p.Emphasis
@@ -128,7 +137,7 @@ func style(text, class string, emphasis segment.Emphasis, color bool) string {
 	}
 	switch class {
 	case segment.ClassWarn:
-		codes = append(codes, "33")
+		codes = append(codes, "38;2;245;195;68") // amber, as Claude Code's own
 	case segment.ClassError:
 		codes = append(codes, "31")
 	}

@@ -146,13 +146,15 @@ func statusCommand(e env, scope claudecode.Scope) string {
 	if err != nil {
 		return claudecode.RenderCommand
 	}
-	if resolved, err := filepath.EvalSymlinks(exe); err == nil {
-		exe = resolved
-	}
-	// Resolved too, so a home folder reached through a symlink still matches.
+	// Not resolved: the entry names the path that is run, such as a link a
+	// package manager or scripts/dev-install keeps current, so an upgrade
+	// behind the link needs no new entry.
 	home := e.getenv("HOME")
-	if resolved, err := filepath.EvalSymlinks(home); err == nil {
-		home = resolved
+	if !strings.HasPrefix(exe, home+string(filepath.Separator)) {
+		// A home folder reached through a symlink still matches.
+		if resolved, err := filepath.EvalSymlinks(home); err == nil {
+			home = resolved
+		}
 	}
 	return claudecode.CommandFor(exe, home)
 }

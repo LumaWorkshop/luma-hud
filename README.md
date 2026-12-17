@@ -34,7 +34,7 @@ and it stays out of the way until something needs your attention.
   line.
 - [Design principles](docs/design/design-principles.md): what Luma HUD is
   for, and how it decides what to show.
-- [`slim.core`](docs/design/views/slim.core/mockup-v1.md): the default line,
+- [`slim.core`](docs/design/views/slim.core/mockup.md): the default line,
   mocked up in every state.
 - [Requirements](docs/requirements.md): what it promises to do.
 

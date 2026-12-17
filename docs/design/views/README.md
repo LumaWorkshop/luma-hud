@@ -11,8 +11,7 @@ views/
   _template/            copy this to start a view
   slim.core/
     README.md           the view's landing page: goals, non-goals, current mockup, status
-    mockup-v1.md        the standard look, every variant, the logic
-    mockup-v2.md
+    mockup.md           the standard look, every variant, the logic
     CHANGELOG.md        each version: what changed and why, newest first
     research.md         what was tried or weighed for this view alone
 ```
@@ -24,8 +23,11 @@ views/
   ([research-cli.md](../research-cli.md)).
 - **The README says what the view is for**: the problems it solves, its
   goals, and its non-goals: what it deliberately does not attempt. Every mockup is judged against it.
-- **A new version is a new mockup file.** The old one stays, with its
-  status set to `superseded`, and the changelog says what changed and why.
+- **A new version is an edit to the mockup**, its version raised and its
+  status set back to `proposed`. The changelog says what changed and why,
+  and names the commit that holds the version before, so it is one
+  `git show` away. One file means one place to fix, and a diff that shows
+  exactly what changed.
 - **Start from [_template/](_template/).** Every section is filled, or says
   "None".
 - **Research for one view goes in its folder**; research for every view
@@ -80,8 +82,7 @@ replaced both.
 |---|---|
 | `draft` | Being worked on. Anything may change. |
 | `proposed` | Ready for the maintainer's review. |
-| `accepted` | The version the code implements. One per view at a time. |
-| `superseded` | Replaced by a later version. |
+| `accepted` | The version the code implements. |
 
 Only the maintainer moves a mockup to `accepted`.
 
@@ -89,4 +90,4 @@ Only the maintainer moves a mockup to `accepted`.
 
 | View | Latest mockup | Status |
 |---|---|---|
-| [`slim.core`](slim.core/README.md) | [v1](slim.core/mockup-v1.md) | `accepted` |
+| [`slim.core`](slim.core/README.md) | [v2](slim.core/mockup.md) | `proposed`; v1 `accepted` |

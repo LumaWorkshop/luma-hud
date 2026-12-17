@@ -820,7 +820,7 @@ decide.
 
 ## Open questions
 
-See the open questions in [mockup-v1.md](mockup-v1.md).
+See the open questions in [mockup.md](mockup.md).
 
 ## Dead ends
 

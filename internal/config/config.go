@@ -18,6 +18,9 @@ type Settings struct {
 	Context collect.ContextThresholds
 	// Pace is when the five-hour window turns yellow and red.
 	Pace collect.Pace
+	// StyleReach is style.reach: "value" colors only a segment's value, such
+	// as its percent; "segment" colors the whole segment.
+	StyleReach string
 }
 
 // Defaults are the built-in settings. Every number is a proposal to revisit
@@ -26,6 +29,7 @@ func Defaults() Settings {
 	return Settings{
 		Separator:  "|",
 		GaugeCells: 8,
+		StyleReach: "value",
 		Context: collect.ContextThresholds{
 			WarnTokens:    120_000,
 			WarnShare:     0.5,
@@ -41,9 +45,14 @@ func Defaults() Settings {
 }
 
 // Resolve returns the effective settings, lowest layer to highest
-// (ADR-0008). In v0.1 the built-in defaults are the only layer.
-func Resolve() Settings {
-	return Defaults()
+// (ADR-0008). In v0.1 that is the built-in defaults, then environment
+// variables; settings files come in v0.3.
+func Resolve(getenv func(string) string) Settings {
+	s := Defaults()
+	if v := getenv("LUMA_HUD_STYLE_REACH"); v == "value" || v == "segment" {
+		s.StyleReach = v
+	}
+	return s
 }
 
 // errNoHome means neither XDG_STATE_HOME nor HOME is set.

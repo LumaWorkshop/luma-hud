@@ -35,7 +35,7 @@ func newRenderCommand(e env) *cobra.Command {
 // when nothing can be shown it returns the fallback line, and the reason is
 // written for luma-hud doctor (R9).
 func renderLine(e env) string {
-	settings := config.Resolve()
+	settings := config.Resolve(e.getenv)
 	color := e.getenv("NO_COLOR") == ""
 
 	snap, err := claudecode.Parse(e.stdin)
@@ -58,6 +58,7 @@ func renderLine(e env) string {
 		Separator:  settings.Separator,
 		Color:      color,
 		GaugeCells: settings.GaugeCells,
+		Reach:      settings.StyleReach,
 	})
 	if len(failures) > 0 {
 		recordFailure(e, errors.Join(failures...))

@@ -46,6 +46,10 @@ type Part struct {
 	Gauge *Gauge
 	// Cut, when set, is how the renderer may cut Text.
 	Cut *Cut
+	// Value marks the part that is the segment's value, such as its percent.
+	// When color reaches only the value, the segment's style class colors
+	// this part alone.
+	Value bool
 }
 
 // The style classes v0.1 uses. The set is open; a class the color scheme

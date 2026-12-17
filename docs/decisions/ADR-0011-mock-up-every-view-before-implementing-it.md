@@ -34,10 +34,12 @@ is dearer and the reasoning is lost.
   mockup's `accepted` version.
 - **Each view has a folder**, `docs/design/views/<view>/`, such as
   `views/slim.core/`, holding a `README.md` that names its purpose,
-  current mockup and status; `mockup-v1.md` and later versions;
-  `CHANGELOG.md`; and `research.md`.
-- **A new version is a new mockup file.** The old one is kept, marked
-  `superseded`; the changelog says what changed and why.
+  current mockup and status; `mockup.md`; `CHANGELOG.md`; and
+  `research.md`.
+- **A new version is an edit to `mockup.md`**: its version raised and its
+  status set back to `proposed`. The changelog says what changed and why,
+  and names the commit holding the version before. *Reworded 2026-12-17:
+  the first form of this record kept each version as its own file.*
 - **Every view starts from [_template/](../design/views/_template/)**: a
   README with the problems the view solves, its goals and its
   non-goals; a mockup with the standard look, every variant as a short
@@ -49,7 +51,7 @@ is dearer and the reasoning is lost.
   logic stated once; each variant a test once code exists; cheap to keep.
 - **Research for one view lives in its folder**; research for every view
   stays in the `research-*.md` documents.
-- **Status** is `draft`, `proposed`, `accepted` or `superseded`. Only the
+- **Status** is `draft`, `proposed` or `accepted`. Only the
   maintainer moves a mockup to `accepted`.
 
 ## Why
@@ -67,8 +69,11 @@ is dearer and the reasoning is lost.
 
 - **Design views in code and review the output.** Rejected: dearer to
   change, and the reasoning lives nowhere.
-- **One file per view, edited in place.** Rejected: earlier versions and the
-  reasons they changed are lost to Git history.
+- **A file per version, the old ones kept.** This record's first form.
+  Dropped on 2026-12-17: once each view had a changelog holding the
+  reasons, versions as files only duplicated near-identical documents, and
+  a fix had to find the right copy. One file, its changelog and Git keep
+  the history with less to maintain.
 - **All mockups in one flat folder**, `<view>-v<version>.md`. The first
   shape of this record. Rejected: a view's changelog and research had no
   home beside its mockups.

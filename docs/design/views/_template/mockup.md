@@ -4,13 +4,13 @@ view: slim.example
 version: 1
 status: draft
 date: YYYY-MM-DD
-supersedes: none
 ---
 
 <!--
 Copy the _template folder to a folder named for the view, such as
-slim.core/. A later version is a copy of the latest mockup as
-mockup-v2.md, and so on. Fill every section; one with nothing real in it
+slim.core/. A later version is an edit to this file: raise version, set
+status back to proposed, and say what changed and why in CHANGELOG.md.
+Fill every section; one with nothing real in it
 says "None". Delete these comments. The requirements a mockup meets are in
 docs/design/views/README.md. Terms are the glossary's. No em-dashes.
 Short sentences.

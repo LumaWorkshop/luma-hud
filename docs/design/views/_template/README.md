@@ -5,7 +5,7 @@ One sentence: what this view is for, and who looks at it when.
 | | |
 |---|---|
 | Kind | Slim view |
-| Current mockup | [mockup-v1.md](mockup-v1.md) |
+| Mockup | [mockup.md](mockup.md), v1 |
 | Status | `draft` |
 | Implemented | No |
 
@@ -40,7 +40,7 @@ A mockup that reaches for one of these has drifted.
 
 ## Files
 
-- [mockup-v1.md](mockup-v1.md): the standard look, every variant, the
+- [mockup.md](mockup.md): the standard look, every variant, the
   logic.
 - [CHANGELOG.md](CHANGELOG.md): each version, what changed and why.
 - [research.md](research.md): what was tried or weighed for this view

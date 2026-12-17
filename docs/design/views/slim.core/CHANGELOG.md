@@ -3,7 +3,21 @@
 Each version of the view's mockup, newest first: what changed and why.
 Dates are when the version was written; a status change gets its own line.
 
+## v2, 2026-12-17
+
+- Proposed. Color moves from the gauge to the value: the percent takes the
+  style class, and the gauge and the `5h` label stay plain, by default.
+  The maintainer found the percent least distracting, and wants to try the
+  whole segment over time.
+- A setting, `style.reach`: `value`, the default, or `segment`, which
+  colors the whole segment. `LUMA_HUD_STYLE_REACH` sets it until settings
+  files arrive in v0.3.
+- `warn` is amber, `rgb(245, 195, 68)`, matching Claude Code's own "auto
+  mode on", instead of the terminal's yellow.
+
 ## v1, 2026-12-17
+
+- As accepted: `git show b19ef16:docs/design/views/slim.core/mockup-v1.md`.
 
 - Accepted by the maintainer: the version v0.1 implements. Stateful
   five-hour pace is wanted later, in v0.5.

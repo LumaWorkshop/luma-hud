@@ -38,9 +38,9 @@ func Context(cells int) Segment {
 				return Output{}
 			}
 			used := min(max(c.UsedPercent, 0), 100)
-			return Output{Parts: []Part{
-				{Name: "gauge", Gauge: &Gauge{Percent: used, Cells: cells}, Class: ClassFor(in.Values.Context)},
-				{Name: "percent", Text: percent(used)},
+			return Output{Class: ClassFor(in.Values.Context), Parts: []Part{
+				{Name: "gauge", Gauge: &Gauge{Percent: used, Cells: cells}},
+				{Name: "percent", Text: percent(used), Value: true},
 			}}
 		},
 	}
@@ -57,9 +57,9 @@ func FiveHour() Segment {
 			if w == nil {
 				return Output{}
 			}
-			return Output{Parts: []Part{
+			return Output{Class: ClassFor(in.Values.FiveHour), Parts: []Part{
 				{Name: "label", Text: "5h"},
-				{Name: "percent", Text: percent(w.UsedPercent), Class: ClassFor(in.Values.FiveHour)},
+				{Name: "percent", Text: percent(w.UsedPercent), Value: true},
 			}}
 		},
 	}
@@ -75,7 +75,7 @@ func Cost() Segment {
 			if s.FiveHour != nil || s.Cost == nil {
 				return Output{}
 			}
-			return Output{Parts: []Part{{Name: "amount", Text: fmt.Sprintf("$%.2f", s.Cost.USD)}}}
+			return Output{Parts: []Part{{Name: "amount", Text: fmt.Sprintf("$%.2f", s.Cost.USD), Value: true}}}
 		},
 	}
 }
