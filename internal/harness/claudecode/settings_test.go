@@ -6,7 +6,7 @@ func TestCommandFor(t *testing.T) {
 	t.Parallel()
 	const home = "/Users/jdoe"
 	tests := []struct{ path, want string }{
-		{"/Users/jdoe/go/bin/luma-hud", "~/go/bin/luma-hud render"},
+		{"/Users/jdoe/go/bin/luma-hud", "$HOME/go/bin/luma-hud render"},
 		{"/Users/jdoe/my tools/luma-hud", `"$HOME/my tools/luma-hud" render`},
 		{"/Users/jdoe/odd$dir/luma-hud", `"$HOME/odd\$dir/luma-hud" render`},
 		{"/opt/homebrew/bin/luma-hud", "/opt/homebrew/bin/luma-hud render"},

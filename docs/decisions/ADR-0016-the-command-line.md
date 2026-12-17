@@ -59,8 +59,9 @@ library is chosen.
 - **`hud install`** writes `~/.claude/settings.json` by default;
   `--project` writes `.claude/settings.json`, and `--local`
   `.claude/settings.local.json`.
-- **The command it writes names luma-hud by its path**, relative to home
-  where it can be (`~/go/bin/luma-hud render`), so the status line works
+- **The command it writes names luma-hud by its path**, relative to `$HOME`
+  where it can be (`$HOME/go/bin/luma-hud render`; `$HOME` rather than `~`,
+  since it expands anywhere in a word, quoted or not), so the status line works
   whatever Claude Code's PATH is, and no username is written into a file
   that may be kept in a dotfiles repository. The shared project file names
   `luma-hud render` alone, found on each person's PATH. Running `install`

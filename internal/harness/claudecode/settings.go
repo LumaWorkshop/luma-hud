@@ -233,15 +233,16 @@ func ExecutableOf(entry json.RawMessage) (string, bool) {
 }
 
 // CommandFor is the status line command for a luma-hud executable at path:
-// relative to home where it can be, so no username is written into a file
-// that may be shared, such as one kept in a dotfiles repository.
+// relative to $HOME where it can be, so no username is written into a file
+// that may be shared, such as one kept in a dotfiles repository. $HOME, not
+// ~, because it expands anywhere in a word, quoted or not.
 func CommandFor(path, home string) string {
 	if home != "" {
 		if rel, err := filepath.Rel(home, path); err == nil && !strings.HasPrefix(rel, "..") && rel != "." {
 			if needsQuotes(rel) {
 				return `"$HOME/` + escape(rel) + `" render`
 			}
-			return "~/" + rel + " render"
+			return "$HOME/" + rel + " render"
 		}
 	}
 	if needsQuotes(path) {

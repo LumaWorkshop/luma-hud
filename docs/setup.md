@@ -43,7 +43,7 @@ This sets Claude Code's status line in `~/.claude/settings.json`, keeping
 every other setting as it was.
 
 - **It names `luma-hud` by its path relative to your home folder**, such as
-  `~/go/bin/luma-hud render`, so it works whatever Claude Code's `PATH` is,
+  `$HOME/go/bin/luma-hud render`, so it works whatever Claude Code's `PATH` is,
   and no username is written into the file.
 - **If you already have a status line**, it leaves it alone and shows the
   command that replaces it, `luma-hud install --replace`, which keeps a copy
@@ -59,7 +59,7 @@ time it runs. Add the entry to its source instead. `luma-hud install` prints
 the entry, ready to paste:
 
 ```json
-"statusLine": { "type": "command", "command": "~/go/bin/luma-hud render" }
+"statusLine": { "type": "command", "command": "$HOME/go/bin/luma-hud render" }
 ```
 
 ## 4. Check it

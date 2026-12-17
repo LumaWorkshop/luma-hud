@@ -91,7 +91,7 @@ func TestInstallWritesTheUserSettings(t *testing.T) {
 		t.Fatalf("exit %d: %s", code, out)
 	}
 	// Relative to home: no username is written.
-	want := "{\n  \"statusLine\": {\n    \"type\": \"command\",\n    \"command\": \"~/bin/luma-hud render\"\n  }\n}\n"
+	want := "{\n  \"statusLine\": {\n    \"type\": \"command\",\n    \"command\": \"$HOME/bin/luma-hud render\"\n  }\n}\n"
 	if got := s.read(s.userSettings()); got != want {
 		t.Errorf("got\n%s", got)
 	}
@@ -103,7 +103,7 @@ func TestInstallWritesTheUserSettings(t *testing.T) {
 	}
 	// A second run changes nothing and says so.
 	out, code = s.run("install")
-	if code != exitOK || !strings.Contains(out, "Luma HUD is Claude Code's status line\n  in ~/.claude/settings.json\n  runs ~/bin/luma-hud render\n") {
+	if code != exitOK || !strings.Contains(out, "Luma HUD is Claude Code's status line\n  in ~/.claude/settings.json\n  runs $HOME/bin/luma-hud render\n") {
 		t.Errorf("exit %d: %s", code, out)
 	}
 }
