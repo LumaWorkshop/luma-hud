@@ -6,8 +6,8 @@ much of the five-hour window is used, at a glance, all session.
 | | |
 |---|---|
 | Kind | Slim view, the default (`slim.default`) |
-| Mockup | [mockup.md](mockup.md), v2 |
-| Status | `accepted`, 2026-12-17: the version v0.1 implements |
+| Mockup | [mockup.md](mockup.md), v3 |
+| Status | `accepted`, 2026-12-17: v3, context never hides, the version v0.1.2 implements |
 | Implemented | No |
 
 ## Problems it solves

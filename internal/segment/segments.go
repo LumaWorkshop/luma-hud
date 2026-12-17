@@ -26,16 +26,21 @@ func Model() Segment {
 	}
 }
 
-// Context shows context used as a gauge and a percentage. The gauge carries
-// the color: yellow once the session starts to degrade, red when compaction
-// is close.
+// Context shows context used as a gauge and a percentage. The percent
+// carries the color: yellow once the session starts to degrade, red when
+// compaction is close. It never hides: while context used is unknown, before
+// the first response or after /clear, it shows an empty gauge and "--%", dim,
+// so the line does not jump when the value arrives.
 func Context(cells int) Segment {
 	return Segment{
 		Name: "context",
 		Render: func(in Input) Output {
 			c := in.Snapshot.Context
 			if !c.Known {
-				return Output{}
+				return Output{Emphasis: Dim, Parts: []Part{
+					{Name: "gauge", Gauge: &Gauge{Percent: 0, Cells: cells}},
+					{Name: "percent", Text: "--%", Value: true},
+				}}
 			}
 			used := min(max(c.UsedPercent, 0), 100)
 			return Output{Class: ClassFor(in.Values.Context), Parts: []Part{

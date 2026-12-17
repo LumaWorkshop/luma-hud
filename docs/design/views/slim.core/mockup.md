@@ -1,12 +1,12 @@
 ---
 type: mockup
 view: slim.core
-version: 2
+version: 3
 status: accepted
 date: 2026-12-17
 ---
 
-# `slim.core` v2
+# `slim.core` v3
 
 The default slim view: which model is working, how full context is, and how
 much of the five-hour window is used, or, on an API-key account, what the
@@ -75,6 +75,23 @@ Opus 4.5 ▓▓▓░░░░░ 42% | 5h 37%
 
 The harness snapshot gives no effort, so the effort segment part hides,
 parentheses included.
+
+**Before the first response**
+
+```
+Opus 4.5 (high) ░░░░░░░░ --%
+```
+
+The harness has not yet reported context used: Claude Code sends none
+until the session's first response, and none again after `/clear` or
+`/compact`. Context is not empty then, since the system prompt and tools
+already take some, so the segment shows it is unknown instead of hiding or
+guessing: an empty gauge and `--%`, both dim. It keeps its place, so the
+line does not jump when the value arrives. No style class, since there are
+no tokens to compare. `--%` is the width of a two-digit percent. Claude
+Code sends no usage windows before the first response either, and a $0.00
+cost shows nothing, so the segment group after the separator is absent
+until then; see *Open questions*.
 
 **Nothing readable**
 
@@ -147,7 +164,7 @@ never both.
 | Segment | Segment parts | Hides when |
 |---|---|---|
 | `model` | `name` "Opus 4.5"; `effort` "(high)" | Never; `model.effort` hides when `model.effort is unknown` |
-| `context` | `gauge`, a gauge part with `Percent = context.used` and eight cells; `percent` "42%" | `context.used is unknown` |
+| `context` | `gauge`, a gauge part with `Percent = context.used` and eight cells; `percent` "42%". When `context.used is unknown`: the gauge with `Percent = 0`, and `percent` "--%" | Never |
 | `five_hour` | `label` "5h"; `percent` "37%" | `five_hour is absent` |
 | `cost` | `amount` "$1.84", two decimals | `usage_windows are reported` (a subscription, even while its five-hour window resets), or `cost is unknown`, or `cost is 0` |
 
@@ -155,6 +172,7 @@ never both.
 
 | Segment part | Class | Emphasis | When |
 |---|---|---|---|
+| `context` | | dim | `context.used is unknown` |
 | `context.percent` | `warn` | | `context.tokens >= min(context.thresholds.warn_tokens, context.thresholds.warn_share × context.compact_window)` |
 | `context.percent` | `error` | | `context.compact_at - context.tokens < max(context.thresholds.wrap_up_tokens, context.thresholds.wrap_up_share × context.compact_window)` |
 | `five_hour.percent` | `warn` | | `five_hour.used - five_hour.elapsed > five_hour.pace.tolerance(five_hour.elapsed)`: see research.md, *v0.1: stateless pace* |
@@ -191,6 +209,12 @@ phase 2's logs.
 - The gauge is drawn by the renderer: eight cells, shade on shade, with the
   glyphs and increment breaks of [research-gauge.md](../../research-gauge.md).
 - Percentages are whole numbers, as the harness reports them.
+- **Context never hides.** An unknown context used is shown as unknown,
+  dim with `--%`, never as 0% and never as the last value read: after
+  `/clear` the last value is wrong exactly when it would be read. The
+  glossary's *Unknown* allows either showing or hiding; context shows,
+  because it is read all session and a segment that appears late moves the
+  line.
 - **Five-hour pace is stateless in this version, on purpose.** v0.1
   compares used against time elapsed, with no memory between updates.
   **Stateful pace is wanted later**, planned for v0.5: a small cache of
@@ -209,6 +233,7 @@ phase 2's logs.
 | API-key account | 36 |
 | API-key account, cost unknown | 28 |
 | Effort unknown | 30 |
+| Before the first response | 28 |
 | Longest likely | 43 |
 | Nothing readable | 28 |
 
@@ -230,3 +255,8 @@ phase 2's logs.
 7. The five-hour pace formula: average pace, or position and direction
    with a small shared cache. See [research.md](research.md), *The
    five-hour window: pace*.
+8. The five-hour window still jumps into place on the first response,
+   since Claude Code sends no usage windows before it. Holding its place
+   as `5h --%` would be honest only for subscribers; on an API-key
+   account it would never fill. Knowing which account it is needs memory
+   between updates (v0.5).

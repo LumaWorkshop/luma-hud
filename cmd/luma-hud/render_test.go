@@ -52,7 +52,7 @@ func renderFixtureWith(t *testing.T, name string, noColor bool, vars map[string]
 }
 
 // TestSlimCoreVariants checks each variant of the accepted slim.core mockup
-// (docs/design/views/slim.core/mockup-v1.md), as ADR-0011 asks.
+// (docs/design/views/slim.core/mockup.md), as ADR-0011 asks.
 func TestSlimCoreVariants(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
@@ -70,9 +70,9 @@ func TestSlimCoreVariants(t *testing.T) {
 		// A subscriber's five-hour window vanishes for a moment at its reset:
 		// the seven-day window still marks a subscription, so no cost.
 		{"five-hour-just-reset", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
-		// Before the first response there are no usage windows yet, and $0.00
-		// shows nothing.
-		{"session-start", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
+		// Before the first response context used is unknown and there are no
+		// usage windows yet; $0.00 shows nothing.
+		{"session-start", "Opus 4.5 (high) ░░░░░░░░ --%"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.fixture, func(t *testing.T) {
@@ -91,6 +91,7 @@ func TestSlimCoreStyles(t *testing.T) {
 	const (
 		amber = "\x1b[38;2;245;195;68m"
 		red   = "\x1b[31m"
+		dim   = "\x1b[2m"
 		reset = "\x1b[0m"
 	)
 	tests := []struct {
@@ -102,6 +103,7 @@ func TestSlimCoreStyles(t *testing.T) {
 		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) ▓▓▓▓▓▓▓░ " + red + "93%" + reset + " | 5h " + amber + "52%" + reset},
 		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ " + red + "100%" + reset + " | 5h " + red + "100%" + reset},
 		{"nothing-readable", red + "[Error]" + reset + " run: luma-hud doctor"},
+		{"session-start", "Opus 4.5 (high) " + dim + "░░░░░░░░" + reset + " " + dim + "--%" + reset},
 	}
 	for _, tt := range tests {
 		t.Run(tt.fixture, func(t *testing.T) {

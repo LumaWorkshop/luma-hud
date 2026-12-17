@@ -3,6 +3,26 @@
 Each version of the view's mockup, newest first: what changed and why.
 Dates are when the version was written; a status change gets its own line.
 
+## v3, 2026-12-17, released in v0.1.2
+
+- Accepted by the maintainer, to ship as v0.1.2.
+- Corrected on acceptance: the *Before the first response* variant showed
+  `| 5h 37%`, but Claude Code sends no usage windows before the first
+  response, so the line is `Opus 4.5 (high) ░░░░░░░░ --%`. The five-hour
+  window's own jump is open question 8.
+
+- Proposed: context never hides. When the harness has not reported context
+  used, before the first response and after `/clear` or `/compact`, the
+  segment shows an empty gauge and `--%`, both dim, instead of hiding. A
+  segment that jumps into place on the first response is jarring, and
+  context is read all session, so the gauge and percent are always on the
+  line. Agreed with the maintainer. Chosen over showing 0%, which
+  would be false since context is never empty, over the last value read,
+  wrong after `/clear`, and over a gauge with no percent, which reads as
+  0%. `--%` over `-%`, `??%`, `?` and `…`: it reads as "no reading yet"
+  and is as wide as a two-digit percent.
+- v2 as accepted: `git show 7edbd0f:docs/design/views/slim.core/mockup.md`.
+
 ## v2, 2026-12-17, fixed in v0.1.1
 
 - Fixed: cost flashed for a subscriber at the moment the five-hour window
