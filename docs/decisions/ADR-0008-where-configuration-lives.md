@@ -58,6 +58,20 @@ for every tool; adopting it here means copying the settlement in.
   | `~/.local/share/luma/luma-hud/` | Anything Luma HUD installs and manages, such as a skill it provides |
 
   `<application>` is never truncated: `luma/luma-hud`, never `luma/hud`.
+
+- **Files in the state directory**, one per concern, so a writer touches
+  only its own file and needs no locking: `render` runs in every session at
+  once, `install` rarely, by hand. Added 2026-12-17.
+
+  | File | Holds | Written by |
+  | --- | --- | --- |
+  | `install.json` | What `install` must remember, such as the status lines it replaced, for `uninstall` to restore; removed when empty | `install`, `uninstall` |
+  | `last-failure` | The last time the status line could not be drawn, and why, for `doctor` | `render` |
+  | `sessions/<id>.json` | Per-session view memory, from v0.4: the slim view in use and the full view last open; removed when stale (R12) | The view commands and `render` |
+
+  One general state file was weighed and set aside: concurrent sessions
+  would need locking to avoid losing each other's writes, and a corrupt
+  write would lose everything at once.
   The committed file is `luma-hud.toml` and not a shortened name, because
   ADR-0005 says nothing in this tool is called `hud`.
 

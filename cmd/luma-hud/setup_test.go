@@ -129,6 +129,10 @@ func TestReplaceThenUninstallRestores(t *testing.T) {
 	if out, code := s.run("install", "--replace"); code != exitOK || !strings.Contains(out, "replaced other.sh") {
 		t.Fatalf("exit %d: %s", code, out)
 	}
+	record := filepath.Join(s.home, "state", "luma", "luma-hud", "install.json")
+	if got := s.read(record); !strings.Contains(got, `"replaced_status_lines"`) || !strings.Contains(got, "other.sh") {
+		t.Errorf("install.json does not keep the replaced line:\n%s", got)
+	}
 	got := s.read(s.userSettings())
 	if !strings.Contains(got, "luma-hud render") || strings.Index(got, "theme") > strings.Index(got, "model") {
 		t.Errorf("other settings or their order changed:\n%s", got)
@@ -138,6 +142,9 @@ func TestReplaceThenUninstallRestores(t *testing.T) {
 	}
 	if got := s.read(s.userSettings()); !strings.Contains(got, "other.sh") || strings.Contains(got, "luma-hud") {
 		t.Errorf("not restored:\n%s", got)
+	}
+	if _, err := os.Stat(record); !os.IsNotExist(err) {
+		t.Errorf("install.json should be gone once there is nothing to remember: %v", err)
 	}
 }
 
