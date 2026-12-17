@@ -116,7 +116,10 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
    install it; this is the largest gap between Luma HUD and its first
    users, and it lets real use of v0.1 build up before the line grows.
    Each public step (a tap repository, release artifacts, a script people
-   run) needs the maintainer's OK.
+   run) needs the maintainer's OK. **Binaries are set up:** GoReleaser in
+   GitHub Actions, approved, builds them on every version tag from the next
+   release on; v0.1.2 and earlier stay without. Still open: integrity
+   beyond checksums, such as build attestations, before the installer.
 3. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v4:
    Git under a deadline and a cache, the middle cut, the `*` mark.
 

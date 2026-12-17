@@ -1,0 +1,28 @@
+# Release binaries, built by .github/workflows/release.yml when a version is
+# tagged. See docs/design/release-plan.md, How people install Luma HUD.
+version: 2
+
+builds:
+  - main: ./cmd/luma-hud
+    binary: luma-hud
+    env:
+      - CGO_ENABLED=0
+    goos: [darwin, linux]
+    goarch: [arm64, amd64]
+    # The version comes from the tag through Go's own build stamping, which
+    # needs a clean checkout; --version reads it (cmd/luma-hud/root.go).
+    flags: [-trimpath]
+
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files: [LICENSE, NOTICE, README.md]
+
+checksum:
+  name_template: checksums.txt
+
+# The release notes are written by hand; GoReleaser only attaches files.
+release:
+  mode: keep-existing
+changelog:
+  disable: true

@@ -51,6 +51,20 @@ The script finds it on your `PATH` or in Go's bin folder.
   prints, as [CLAUDE.md](../CLAUDE.md) describes. Nothing about the
   maintainer, their machines or their setup is ever committed.
 
+## Releasing
+
+1. Commit, then tag the commit: `git tag -a v0.1.3 -m "v0.1.3: what it adds"`.
+2. Push the commit and the tag: `git push origin main v0.1.3`.
+3. Write the release notes: `gh release create v0.1.3 --verify-tag`. If
+   the workflow created the release first, add them with
+   `gh release edit v0.1.3 --notes-file notes.md` instead.
+
+Pushing the tag runs `.github/workflows/release.yml`, and nothing else does.
+GoReleaser builds macOS and Linux binaries for Apple silicon and Intel, from
+`.goreleaser.yaml`, and attaches them with `checksums.txt` to the release,
+keeping the notes written by hand. `--version` comes from the tag, so the
+tagged commit must be the one pushed.
+
 ## Working on the project
 
 - What is next: the [roadmap](design/mvp-roadmap.md), *Where we are*, and
