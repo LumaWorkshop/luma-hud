@@ -126,7 +126,8 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
    [research-checksums.md](research-checksums.md). **The one-line
    installer shipped in v0.1.3**
    ([research-installer.md](research-installer.md)); `setup.md` leads with
-   it. Still to try: Linux, and a shell under Rosetta.
+   it. Tried on macOS and on Linux, arm64 and amd64; still to try: a shell
+   under Rosetta.
 3. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v4:
    Git under a deadline and a cache, the middle cut, the `*` mark.
 

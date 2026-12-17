@@ -170,4 +170,13 @@ built by a GoReleaser dry run, in a temporary home folder:
   installed v0.1.3 from GitHub into a temporary home folder on macOS; an
   archive's attestation verified, naming `release.yml` at the tag and
   its commit, and a copy one byte off failed.
-- **Not yet tried:** Linux, and a shell under Rosetta on Apple silicon.
+- **Linux, tried with v0.1.3** in fresh containers, the line above as
+  written, each then rendering a status line:
+
+  | System | `sh` | arm64 | amd64 |
+  |---|---|---|---|
+  | Debian 12 | dash | ✅ | ✅, emulated |
+  | Alpine 3.20 | busybox | ✅ | ✅, emulated |
+
+- **Not yet tried:** a shell under Rosetta on Apple silicon, which should
+  take the arm64 build. It needs a Mac with Rosetta installed.
