@@ -222,8 +222,10 @@ result can then be saved as a view.
 
 **A preset is not a view,** agreed with the maintainer on 2026-12-18. A
 preset is something Luma HUD gives a person to apply: it changes the
-settings in use. A view is something a person saves and loads. Presets
-never appear in the list of views, and applying one loads no view.
+settings in use, and cannot be saved over or changed. A view is something
+a person saves and loads. But a preset behaves like a view when applied,
+so when a person asks what they can load, presets are listed beside their
+views, as alternatives (*Listing views*).
 
 The defaults carry what used to be called importance: a segment that only
 teaches might default to never; one that helps most decisions to always.
@@ -335,12 +337,20 @@ copy. Switching views changes the settings, not the code that draws them.
 with the maintainer on 2026-12-18:
 
 ```
+Presets:
+   minimal
+   balanced
+   detailed
+
 Your views:
 -> review (modified, unsaved)
-   minimal
    git analysis
    core (default)
 ```
+
+Presets are listed beside the views, as alternatives, when a person asks
+what they can load: a preset is not a view, but behaves like one when
+applied (agreed with the maintainer on 2026-12-18).
 
 The arrow marks the view in use, so the word "current" is not needed.
 "Modified, unsaved" shows when its settings have drifted from what was
