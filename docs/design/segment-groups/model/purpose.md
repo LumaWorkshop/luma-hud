@@ -6,6 +6,15 @@ to switch model or change effort.
 Why this segment group exists and what it must do. How it looks and
 works is in [design.md](design.md).
 
+## Requirements
+
+Stated by the maintainer on 2026-12-18.
+
+| Id | Requirement | Test |
+|---|---|---|
+| SGR5 | The model's name is never blank. With no display name and no model id, it shows `Unknown Model`. | A harness snapshot with neither shows `Unknown Model`, never an empty segment. |
+| SGR6 | Set to relevant, effort shows only when it is expensive for the model in use, by the model table's `effort_expensive_from`. | On Opus, `high` hides and `xhigh` shows; on Haiku, `xhigh` hides and `max` shows. |
+
 ## Problems it solves
 
 All *(proposed)*.

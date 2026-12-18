@@ -6,6 +6,17 @@ wrap up before compaction.
 Why this segment group exists and what it must do. How it looks and
 works is in [design.md](design.md).
 
+## Requirements
+
+Stated by the maintainer on 2026-12-18.
+
+| Id | Requirement | Test |
+|---|---|---|
+| SGR1 | Each segment's color is a choice of its own. Changing one, or setting a segment to never, changes nothing for the others. | With the percent set to never, the gauge's color is unchanged. |
+| SGR2 | By default, only the percent and tokens are colored, and only when compaction is close. Past its best is plain. | At 168K of 400K on Opus, the default composite has no color; at 93%, the percent is `critical`. |
+| SGR3 | The gauge is never colored unless the person asks for it. Most find a colored gauge distracting; some want it. | By default, the gauge has no style class at any context used. |
+| SGR4 | A person can choose, for each segment: no color, critical only, or warn and critical. | Each of the three choices, on each segment, renders as the design shows. |
+
 ## Problems it solves
 
 All *(proposed)*.
@@ -19,8 +30,7 @@ All *(proposed)*.
 
 - Read in a glance: someone new says whether context is a concern within
   two seconds (R3).
-- Color says how well the session is working: `warn` when the model is
-  past its best, `critical` when compaction is close; plain otherwise.
+- Color says when to act, and stays rare enough to mean something.
 - An unknown context used is shown as unknown, never as 0% and never as the
   last value read, and keeps its place (R6, R15).
 - The harness's own figures, never an estimate (R14). *(proposed)*

@@ -86,6 +86,15 @@ something belongs. The same for segment groups and presets.
   options weighed and who agreed move to research.
 - **When something fits two files,** it goes in the one that changes least
   often: purpose, then research, then design.
+- **`purpose.md` puts its requirements first,** after its one sentence,
+  then problems, goals and non-goals: requirements bind and are looked up
+  and tested most; the rest is the reasoning behind them. Agreed with the
+  maintainer on 2026-12-18.
+- **Segment group requirements are numbered `SGR`,** across all segment
+  groups, in each group's `purpose.md`: the next is the highest in use plus
+  one, and a number is never reused, as with the project's R numbers.
+  Agreed with the maintainer on 2026-12-18, over a code per group, such as
+  `SGR-CTX1`, which would churn whenever a group is renamed.
 - **A segment's settings are all in `design.md`:** its choice, never,
   always or relevant, in the Segments table's *Default*; its conditions and
   which are ticked, in the Conditions table; every other setting it reads,

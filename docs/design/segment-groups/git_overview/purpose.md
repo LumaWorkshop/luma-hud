@@ -8,6 +8,10 @@ the branch and `*` that v0.2 shows. What was weighed, including the
 candidate marks and the branch's first design, is in
 [research.md](research.md).
 
+## Requirements
+
+None yet.
+
 ## Problems it solves
 
 Not yet written.

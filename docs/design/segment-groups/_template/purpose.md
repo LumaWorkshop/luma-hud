@@ -10,6 +10,18 @@ What belongs here, and what never does, is ADR-0020's *What goes where*.
 Delete this comment.
 -->
 
+## Requirements
+
+<!--
+This segment group's own requirements, beyond the project's in
+docs/requirements.md, which goals cite. Numbered SGR, across all segment
+groups: the next is the highest in use under segment-groups/ plus one, and
+a number is never reused. Say who stated each; mark inferred ones
+(proposed). None until there are some.
+-->
+
+None yet.
+
 ## Problems it solves
 
 <!--

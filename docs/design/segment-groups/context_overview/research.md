@@ -379,6 +379,15 @@ whose window size the harness reports correctly. Only yellow is a guess.
    Where to record it once chosen, a new record or a line in ADR-0009, is
    the maintainer's call.
 
+## Agreed
+
+With the maintainer, on 2026-12-18.
+
+| What | Agreed | Weighed |
+|---|---|---|
+| Where warn and critical show | Each segment's color is a choice of its own: the percent colored by default, the gauge not. Turning the percent off leaves the gauge plain unless the person asks for color on it, which most find distracting and some may want | The gauge always colored; the gauge colored only when shown alone, which a segment cannot know (ADR-0019); `style.reach`, one setting for value or segment |
+| Which level is colored by default | Critical only, compaction close; past its best is not colored unless asked for | Warn and critical both, as v0.2 to v0.3 shipped |
+
 ## Conditions weighed
 
 Not added in v1 of the design: *before the first task*, for a bloated

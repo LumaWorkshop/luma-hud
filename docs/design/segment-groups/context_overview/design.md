@@ -34,8 +34,10 @@ Opus 4.5 (high) ▓▓▓░░░░░ 42%
 
 168K tokens of a 400K auto-compact window, past 128K, where an Opus
 model's measured quality has fallen by a tenth. The condition *past its
-best* is true, so `context.percent` is `warn`: think about resetting. The
-gauge stays plain.
+best* is true. Plain by default, since only critical is colored; with
+`context.percent.color` set to `warn`, the percent is `warn`: think about
+resetting. The condition still shows the segment when it is set to
+relevant.
 
 **Sonnet, past its best sooner**
 
@@ -44,9 +46,9 @@ gauge stays plain.
 ```
 
 48K tokens of a 400K window. A Sonnet model's quality falls by a tenth
-from 32K tokens, so the percent is `warn` at only 12%, before the gauge
-fills its first cell. The number is per model, in the model table; the
-gauge is not.
+from 32K tokens, so *past its best* is true at only 12%, before the gauge
+fills its first cell: `warn` where warn is colored, plain by default. The
+number is per model, in the model table; the gauge is not.
 
 **On a 1M auto-compact window**
 
@@ -54,9 +56,9 @@ gauge is not.
 ▓░░░░░░░ 15%
 ```
 
-150K tokens of a 1M window. Past 128K, so `warn`, though the gauge is
-barely filled: most of a 1M window lies past the point where quality
-holds.
+150K tokens of a 1M window. Past 128K, so *past its best* is true, though
+the gauge is barely filled: most of a 1M window lies past the point where
+quality holds. `warn` where warn is colored, plain by default.
 
 **Compaction close**
 
@@ -77,8 +79,8 @@ true and the percent is `critical`: time to wrap up. `critical` wins over
 
 `context.tokens` set to always: tokens used, or tokens used of the
 auto-compact window, as the person chooses with
-`context.tokens.with_window`. It takes the same style class as the
-percent, here `warn`.
+`context.tokens.with_window`. Colored like the percent, by its own
+setting; plain here, past its best by default.
 
 **Tokens alone**
 
@@ -87,7 +89,8 @@ percent, here `warn`.
 ```
 
 The gauge and the percent set to never, tokens to always: the text form
-alone, for someone who reads numbers rather than bars. `warn` here.
+alone, for someone who reads numbers rather than bars. Plain here, past its
+best by default.
 
 **Gauge alone**
 
@@ -95,8 +98,19 @@ alone, for someone who reads numbers rather than bars. `warn` here.
 ▓▓▓░░░░░
 ```
 
-The percent set to never. The gauge is plain, so `warn` and `critical`
-no longer show (*Open questions*, 1).
+The percent set to never. The gauge stays plain, so `critical` no longer
+shows, unless the person turns on color for the gauge.
+
+**Color on the gauge**
+
+```
+▓▓▓▓▓▓▓░ 93%
+▓▓▓▓▓▓▓░
+```
+
+`context.gauge.color` set to `critical`. The gauge takes `critical` too,
+with the percent or without it. Off by default: a colored gauge is more
+color on the line all session.
 
 **Before the first response**
 
@@ -156,8 +170,9 @@ Ten cells, a full window, tokens with the window: 27 columns. `critical`.
 - **`context.gauge`** shows how full context is at a glance. Read without
   reading a number.
 - **`context.percent`** gives the exact figure, and carries the color:
-  `warn` when the model is past its best, `critical` when compaction is
-  close. It also shows how much is gone before the first task, a sign of a
+  `critical` when compaction is close, the one moment that needs acting on
+  now. Past its best is left plain by default, so color stays rare and
+  means something; it can be asked for. It also shows how much is gone before the first task, a sign of a
   bloated setup.
 - **`context.tokens`**, off by default, says the same in tokens: for
   someone who plans in tokens, or works across window sizes, where a
@@ -195,8 +210,12 @@ The same two for each of the three segments:
 | Segment | Class | Emphasis | When |
 |---|---|---|---|
 | `context.gauge`, `context.percent`, `context.tokens` | | dim | `context.used is unknown` |
-| `context.percent`, `context.tokens` | `warn` | | Past its best |
-| `context.percent`, `context.tokens` | `critical` | | Compaction close |
+| Each of `context.gauge`, `context.percent`, `context.tokens` whose color is `warn` | `warn` | | Past its best |
+| Each of `context.gauge`, `context.percent`, `context.tokens` whose color is `warn` or `critical` | `critical` | | Compaction close |
+
+Each segment's color is its own: `off`, no color; `critical`, only when
+compaction is close; `warn`, past its best too. Changing one, or setting
+one to never, changes nothing for the others.
 
 **Join rules**
 
@@ -225,6 +244,9 @@ Does not shrink: 27 columns at most.
 | `context.thresholds.wrap_up_share` | 10% of the auto-compact window |
 | `context.gauge.cells` | 8, from 5 to 10 (P10) |
 | `context.tokens.with_window` | false: "168K"; true: "168K/400K" |
+| `context.gauge.color` | `off`; or `critical`, or `warn` |
+| `context.percent.color` | `critical`; or `off`, or `warn` |
+| `context.tokens.color` | `critical`; or `off`, or `warn` |
 
 The keys are v0.3's where they exist; how they translate to the new model
 is phase 5's (v0.4).
@@ -241,6 +263,7 @@ is phase 5's (v0.4).
 | Tokens on | 17, 22 |
 | Tokens alone | 9 |
 | Gauge alone | 8 |
+| Color on the gauge | 12, 8 |
 | Before the first response | 12 |
 | Set to relevant | 0 calm, 12 |
 | The minimal preset | 0, 12 |
@@ -249,11 +272,9 @@ is phase 5's (v0.4).
 
 ## Open questions
 
-1. **Color when the percent is off.** The gauge is plain, so with the
-   percent and tokens set to never, warn and critical vanish. Options: the
-   gauge always takes the class; the gauge takes it only when nothing else
-   shows, which a segment cannot know (ADR-0019); or `style.reach`, which
-   colors the gauge too, kept as a display choice (P10).
+1. **The color settings' name and values, and tokens' default.** Lean:
+   `context.<segment>.color`, with `off`, `critical` or `warn`, each
+   including those after it; tokens like the percent, `critical`.
 2. **Tokens' window.** The auto-compact window, 400K, which is what fills;
    or the model's whole window, 1M, which is what the model holds. Lean:
    the auto-compact window, as the percent is.
