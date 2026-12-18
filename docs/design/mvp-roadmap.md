@@ -175,6 +175,14 @@ shape check); and the housekeeping below.
 **The maintainer's, on their own timing:** reviewing the records. Do not
 prompt for it.
 
+**Waiting on the maintainer's word,** raised 2026-12-18:
+- The glossary's *Segment*: its approved wording says "one piece of
+  content"; proposed instead, "one string of styled text, or one gauge, in
+  the composite", matching ADR-0019.
+- The catalog's *Detached HEAD*: written as "Low; High when HEAD is
+  detached" by an agent, mapping the old *Conditional* rating; not reviewed
+  with the maintainer like the other rows.
+
 **To revisit.** Choices made on today's best evidence, each to be
 challenged when its trigger comes. Whoever revisits one records the outcome
 where the research lives.
