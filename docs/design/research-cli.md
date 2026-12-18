@@ -1,10 +1,12 @@
 # Command line research
 
 What `luma-hud` looks like on the command line: every command, what it
-does, which release brings it, and the alternatives weighed. Agreed with
-the maintainer on 2026-12-17. **Draft.** Nothing here binds until a
-decision record adopts it; the command-line record that follows is to be
-written from this.
+does, and the alternatives weighed. Agreed with the maintainer on
+2026-12-17. **Draft.** Nothing here binds until a decision record adopts it.
+It was adopted as ADR-0016, now superseded by ADR-0021 with the pivot
+([mvp-pivot-proposal.md](mvp-pivot-proposal.md)). *Brought up to the pivot on
+2026-12-18: what was superseded is summed up in Dead ends; which release
+brings each command is the [release plan](release-plan.md)'s.*
 
 Terms are the [glossary](../glossary.md)'s. The rules this follows are in
 [docs/policy](../policy/): the [command-line style
@@ -23,17 +25,14 @@ a person types it and `luma-hud` where a machine runs it.
 | | `hud uninstall` | Removes that entry, restoring what was there before | v0.1 |
 | | `hud doctor` | Checks the setup, explains the last failure, and gives the command that fixes each problem | v0.1 |
 | | `hud help`, `--help`, `--version` | Help and version | v0.1 |
-| Settings | `hud set <key> <value>` | Sets any setting, by the key written in the file | v0.3 |
+| Settings | `hud set <key> <value>` | Sets any setting, by the key written in the file, for every session; `--session <id>` for one (v0.5) | v0.3 |
 | | `hud unset <key>` | Back to the built-in default | v0.3 |
 | | `hud settings` | Every effective setting, and the file each came from | v0.3 |
-| Views, the core loop | `hud toggle` | Flips between slim and full, whichever is showing | v0.4 |
-| | `hud full [name \| next \| prev]` | Shows a full view | v0.4 |
-| | `hud slim [name \| next \| prev]` | Back to a slim view | v0.4 |
-| | `hud views` | Lists every view, its kind, and which are defaults | v0.4 |
-| | `hud print [view]` | Prints a view here, once; the one now showing by default | v0.4 |
-| Debugging | `hud debug on [--for <duration> \| --until-off]` | Logs every update Claude Code sends, for an hour unless told otherwise | Side work; order open |
-| | `hud debug off` | Turns it off, keeping what was logged | Side work |
-| | `hud debug status` | Whether it is on, until when, where the log is, and the last few updates | Side work |
+| Seeing | `hud print` | Prints the composite here, once, as `render` would; with `--with` and `--without`, what a change would look like ([ADR-0021](../decisions/ADR-0021-the-command-line-and-the-skill-that-drives-it.md)) | v0.5 |
+| Views and presets | Not yet named | List views and presets, save and load a view, apply a preset, choose the starting point ([ADR-0018](../decisions/ADR-0018-views-are-saved-settings-and-segment-groups-lay-out-the-composite.md)) | v0.6 |
+| Debugging | `hud debug on [--for <duration> \| --until-off]` | Logs every update Claude Code sends, for an hour unless told otherwise | v0.1.5 |
+| | `hud debug off` | Turns it off, keeping what was logged | v0.1.5 |
+| | `hud debug status` | Whether it is on, until when, where the log is, and the last few updates | v0.1.5 |
 
 v0.1 is deliberately small: render, install, uninstall, doctor and help.
 
@@ -50,71 +49,32 @@ It is not for people, so help lists it under its own heading, *For the
 harness*. "Show me the current HUD output" is `hud print`, a different
 command.
 
-## Views: the kind is the command
+## Views, presets and sessions
 
-```
-hud full                the full view last open in this session; full.default if none
-hud full next           tab to the next full view
-hud full prev           tab back
-hud full git            jump to full.git
-hud full default        jump to whatever full.default names
+Replaced with the pivot: slim and full views, and switching between them,
+are in *Dead ends*, *Superseded by the pivot*. What replaced them is
+decided in the records, not here: views as saved settings and presets
+beside them ([ADR-0018](../decisions/ADR-0018-views-are-saved-settings-and-segment-groups-lay-out-the-composite.md)),
+and the commands, `print`, `--session` and the skill that drives them
+([ADR-0021](../decisions/ADR-0021-the-command-line-and-the-skill-that-drives-it.md)).
 
-hud slim                back to the slim view in use this session
-hud slim next           the next slim view, for this session
-hud slim minimal        slim.minimal, for this session
-```
-
-- **The kind is the command, noun then verb**, the style guide's shape,
-  like `gh pr list`. "Slim" and "full" already say what you get.
-- **`hud full` resumes**: it opens the full view last open in this session,
-  and `full.default` when none has been. `default` means what a session
-  opens first, not every time. Agreed with the maintainer.
-- **`hud slim` returns** to the slim view in use this session: the default,
-  unless switched with `hud slim <name>`.
-- **Switching is for now; defaults are settings.** `hud slim minimal`
-  changes this session only; `hud set slim.default slim.minimal` changes
-  the default.
-- **Reserved view names:** `next`, `prev` and `default`, so no view is
-  named `full.next`.
-- **`hud toggle` flips**, whichever is showing: from a slim view to the
-  full view last open in this session (`full.default` if none), and from a
-  full view back to the slim view in use. Its goal differs from `full` and
-  `slim`, which say where to go: it is the command to bind to a key, where
-  you cannot know which is up. Likely the most used of all. Added at the
-  maintainer's suggestion.
-- **`hud views` is the one list**: every view, its kind, and which are
-  defaults. Not `hud slim views`: `views` would become another reserved
-  name, and `hud slim <name>` would read as opening a view called "views".
-  A filter, `hud views --kind slim`, can come if the list grows long.
-
-  ```
-  $ hud views
-    slim.core       slim   default
-    slim.minimal    slim
-    full.overview   full   default
-    full.git        full
-    full.context    full
-  ```
-- **Per-session state** lives in the state directory (ADR-0008), removed
-  when the session ends.
-
-**Open:** which session a command typed in a shell acts on. Likely the most
-recent session in this project, or one named by a flag; the same question
-`print` raises in [research-lines.md](research-lines.md).
+**Answered, 2026-12-18:** which session a command acts on. A change applies
+to every session unless `--session <id>` names one; the skill passes the
+session's id, and a command typed by hand changes every session
+(proposal, P3 and P12).
 
 ## Settings: `set`, `unset`, `settings`
 
 ```
-hud set slim.default slim.minimal              the default slim view
-hud set full.default full.git                  the full view a session opens first
 hud set layout.separator.default "│"           the separator
-hud set slim.default slim.minimal --project    for everyone on this project, later
-hud unset slim.default                         back to the built-in default
+hud set log.max_size 500MB                     the log's size
+hud set layout.separator.default "│" --project for everyone on this project, later
+hud unset layout.separator.default             back to the built-in default
 hud settings                                   every effective setting and its file
 ```
 
-One verb sets any setting, by the same key written in the file: the part
-path idea at work. Where it writes, per ADR-0008:
+One verb sets any setting, by the same key written in the file. Where it
+writes, per ADR-0008:
 
 | Command | Writes | Affects |
 |---|---|---|
@@ -184,8 +144,8 @@ Turn it on with:
   hud debug on
 ```
 
-A second `hud debug on` replaces the expiry. Once settings files arrive
-(v0.3), a setting such as `debug.for = "4h"` can change the default.
+A second `hud debug on` replaces the expiry. Since v0.3 the setting
+`debug.for` changes the default.
 
 ### State only
 
@@ -226,7 +186,8 @@ would, and would rewrite everything on every update.
 ~/.local/state/luma/luma-hud/
   state.json               written by commands: debug's until, install's replaced status lines
   last-failure             written by render (exists)
-  sessions/<id>.json       written by render and the view commands (v0.4)
+  sessions/<id>.json       written by render and the settings and view commands: the view
+                           loaded, one-session changes, render's last update (from v0.5)
   log/                     written by render, at most 100 MB in all
     <session-id>.jsonl     a session's log
     <session-id>.1.jsonl   its earlier part, rotated at 10 MB
@@ -272,16 +233,15 @@ would, and would rewrite everything on every update.
   So 100 MB holds about two worst-case hours of debugging, or thousands
   of small warning logs once they exist. **The total size is the only
   limit that matters**; the number of files is no concern. 100 MB is the
-  default now, held in one named constant, and becomes a setting with the
-  others in v0.3, such as `hud set log.max_size 500MB` (agreed
-  2026-12-17). The 10 MB per file is internal, not a setting; the lean for
-  v0.3 is a tenth of the cap, so it scales with it. Estimates: the line size, 2 to 5
+  default, a setting since v0.3, `log.max_size`, such as
+  `hud set log.max_size 500MB` (agreed 2026-12-17). The 10 MB per file is
+  internal, not a setting: a tenth of the cap, so it scales with it. Estimates: the line size, 2 to 5
   KB, and the update rate are unmeasured, and the first real use of debug
   mode measures both. On the roadmap's *To revisit*.
 - **Privacy.** The log holds paths, session ids and project names, so it
   stays on the machine. Turning a line into a test fixture means scrubbing
   it first (CLAUDE.md, *Privacy*); a later `hud debug fixture <time>`
-  could do that, closing a phase 0 gap.
+  could do that, closing a gap in testing with real sessions.
 
 ### `status`, not `show`
 
@@ -292,12 +252,14 @@ is the distinct meaning it was waiting for, under its own noun.
 
 ### Precedence, for later
 
-With debug as state only, nothing competes with it. The lean, for when the
-full view's state first meets config: flag, then environment, then
-state, then config, then defaults. The latest deliberate act beats a
+With debug as state only, nothing competes with it. The lean, for when
+per-session state, such as a change made for one session, first meets
+config: flag, then environment, then state, then config, then defaults. The latest deliberate act beats a
 standing preference, and a per-run override beats both.
 
-## Help in v0.1
+## Help
+
+As of v0.3:
 
 ```
 A heads-up display for your AI agent.
@@ -310,6 +272,14 @@ GETTING STARTED
   doctor            Check the setup and explain the last failure
   uninstall         Remove Luma HUD from Claude Code's status line
 
+SETTINGS
+  settings          Show every setting and where its value came from
+  set               Change a setting, in your config.toml
+  unset             Put a setting back to its default
+
+DEBUGGING
+  debug             Log every update Claude Code sends, to find a bug
+
 FOR THE HARNESS
   render            Print the status line from the harness snapshot on stdin
 
@@ -318,17 +288,17 @@ FLAGS
   --version         Show version
 
 EXAMPLES
-  $ hud install
-  $ hud doctor
+  $ luma-hud install
+  $ luma-hud doctor
 
 LEARN MORE
-  Use `hud <command> --help` for more about a command.
+  Use `luma-hud <command> --help` for more about a command.
   https://github.com/LumaWorkshop/luma-hud
 ```
 
-No *Core* group yet: nothing in v0.1 is used often. Core arrives with
-`full`, `slim` and `print` in v0.4. The tagline is the README's, word for
-word, as the style guide asks.
+No *Core* group yet: nothing is used often enough to lead the help. Which
+commands earn one is decided when they are used often, not planned here.
+The tagline is the README's, word for word, as the style guide asks.
 
 ## What doctor prints
 
@@ -339,6 +309,7 @@ RESULT     CHECK                FOUND
 [problem]  status line          not set up
                                 Fix it with: luma-hud install
 [skipped]  luma-hud command     no Luma HUD status line to check
+[ok]       settings             the defaults; no config.toml
 [ok]       last render          no failure recorded
 
 1 problem found, and 0 warnings.
@@ -392,3 +363,19 @@ Weighed and dropped on 2026-12-17.
 | One shared log for every session | `log/luma-hud.jsonl` and ten rotated files | Many sessions write at once, so rotation would need a lock; per-session files need none |
 | Ten log files in all | Per-session files, the oldest removed past ten files | The maintainer's idea, and nearly the agreed one; but ten tiny warning logs would fill every slot, so the cap went by size instead |
 | `switch` | `hud switch` to flip, `hud switch full git` to jump | One more word on the most-typed commands; a bare `switch` reads as "switch to what?", and in `git switch` it is an error; verb then noun then verb breaks the noun-then-verb shape |
+
+### Superseded by the pivot, 2026-12-18
+
+Slim and full views were replaced by facets, segments shown never, always or
+when relevant, and views as saved settings
+([mvp-pivot-proposal.md](mvp-pivot-proposal.md), ADR-0017 to ADR-0021).
+The commands for them went with them:
+
+| Dropped | Was | Why |
+|---|---|---|
+| The kind as the command | `hud full`, `hud slim`, `next`, `prev` | No slim or full views to switch between |
+| `hud toggle` | Flip between slim and full | Nothing to flip |
+| Reserved view names | `next`, `prev`, `default` | Views are named by a person; the starting point replaced `default` |
+| Views listed by kind | `hud views`, with slim and full | Views and presets are listed together instead (ADR-0018) |
+| `hud print [view]` | Print a named view | `print` shows the composite, or a change with `--with`, and takes no view (ADR-0021) |
+| Per-session view memory | The slim view in use and the full view last open | Per-session state now holds the view loaded and one-session changes (ADR-0008) |

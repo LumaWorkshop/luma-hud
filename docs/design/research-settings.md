@@ -2,8 +2,10 @@
 
 What v0.3's settings are, how `hud set`, `unset` and `settings` behave,
 and what happens when a file is wrong. **Every question is agreed**, S1 to
-S11, with the maintainer on 2026-12-17 and 2026-12-18. What is still open
-is listed under each, and in *Also to decide later*.
+S11, with the maintainer on 2026-12-17 and 2026-12-18, and v0.3 shipped
+them. v0.4 changes several keys with the pivot, and translates v0.3's once
+([release-plan.md](release-plan.md)); where a section here is affected, it
+says so. *Brought up to the pivot on 2026-12-18.*
 
 Already settled elsewhere, and not reopened here:
 
@@ -11,9 +13,9 @@ Already settled elsewhere, and not reopened here:
 |---|---|
 | Where the files live, the six layers and their order, read on every run | [ADR-0008](../decisions/ADR-0008-where-configuration-lives.md), [policy](../policy/configuration-precedence.md) |
 | One verb sets any setting by the key written in the file; `unset` returns it to the default; `settings` lists them with their files | [research-cli.md](research-cli.md), *Settings* |
-| What a setting may be: a segment or segment part on or off, a threshold, a width cap, the separator, the default views, how far color reaches, the color scheme | [requirements.md](../requirements.md), R19 |
+| What a person controls: what matters and how much room it takes; a few display choices; never a layout, a condition or a per-segment color | [requirements.md](../requirements.md), R19 |
 | One settings table in code: key, default, check, description; unknown keys reported | [research-segment.md](research-segment.md) |
-| Settings are shared between views: a threshold set once applies to both slim views | [views/slim.minimal](views/slim.minimal/mockup.md) |
+| Settings apply everywhere, not per view; the preferred line max is one setting | [ADR-0018](../decisions/ADR-0018-views-are-saved-settings-and-segment-groups-lay-out-the-composite.md) |
 
 Terms are the [glossary](../glossary.md)'s. "Key" means a setting's dotted
 name, such as `branch.cap`, as written in the file and typed after
@@ -55,7 +57,7 @@ log's total size, segment parts on or off, a muted color scheme and
 
 | Key | Default | Allowed | Why someone changes it |
 |---|---|---|---|
-| `slim.default` | `slim.core` | `slim.core`, `slim.minimal` | A narrow pane. The only way to choose `slim.minimal` until `hud slim` in v0.4. |
+| `slim.default` | `slim.core` | `slim.core`, `slim.minimal` | A narrow pane. In v0.4 the starting point, a view or a preset, replaces it. |
 | `context.thresholds.warn_tokens` | `128000` | 1,000 or more | Yellow sooner or later for a model the model table does not know; see S11 |
 | `context.thresholds.wrap_up_tokens` | `40000` | 0 or more | Red sooner or later before compaction |
 | `context.thresholds.wrap_up_share` | `10%` | 0% to 50% | The same, as a share of the window |
@@ -78,11 +80,10 @@ says.
 
 | Not offered | Why |
 |---|---|
-| The pace tolerance curve | Five numbers that only make sense together; real use should tune the built-in curve first. Stateful pace in v0.5 may replace it. |
+| The pace tolerance curve | Five numbers that only make sense together; real use should tune the built-in curve first. Pace with memory, in v0.8, may replace it. |
 | Context `compact_buffer`, the gauge's cell count, the Git deadline | Facts about the harness or the code, not preferences. |
 | `cost.disabled` | Cost shows only on API-key accounts, in the five-hour window's place. Offered if someone asks. |
-| `full.default` | No full views until v0.4. |
-| Per-view settings | Settings are shared between views (agreed for `slim.minimal`). |
+| Per-view settings | Settings apply everywhere, not per view (ADR-0018). |
 
 ## S2. Turning a segment or segment part off
 
@@ -95,13 +96,19 @@ disabled = true
 
 ```
 hud set branch.disabled true      branch never shows
-hud unset branch.disabled         back to the default: the view decides
+hud unset branch.disabled         back to the default
 ```
 
 Everything is on unless disabled. Most people leave the line as it is, or
 turn one thing off, so the setting names the exception. `disabled = true`
-is a promise: it never shows. Left unset, it promises nothing: the view
-still decides when, as `slim.minimal` does with the five-hour window. A
+is a promise: it never shows. Left unset, it promises nothing: when it
+shows is still decided elsewhere, as `slim.minimal` does with the five-hour
+window.
+
+*From v0.4, each segment shows never, always or when relevant (ADR-0017),
+which replaces `disabled`: `disabled = true` becomes never, translated once.
+The reasoning above, naming the exception rather than the usual case,
+carries into never.* A
 disabled segment is never called, so disabling branch also means Git is
 not run. Starship uses the same word, `disabled = true`, for the same
 switch.
@@ -125,8 +132,7 @@ that gain settings of their own, and turned to name the exception.
 | A table of switches, `[show]` `branch = false` | The switch sits apart from the segment's other settings |
 
 **If everything is turned off,** the line would be blank, which R9
-forbids. Lean: `model` cannot be turned off, so there is always a name on
-the line.
+forbids. Settled: the model is required, always shown (proposal, P5).
 
 ## S3. The layers v0.3 reads
 
@@ -326,10 +332,11 @@ The file's path is said once, at the end, so the column stays short.
 
 **Agreed with the maintainer on 2026-12-18: A.**
 
-The release plan puts a muted color scheme in v0.3. A muted scheme works
+The release plan put a muted color scheme in v0.3. A muted scheme works
 on one background only ([research-segment.md](research-segment.md)), so
-it is a pair, `muted-dark` and `muted-light`, and its colors need trying
-in real terminals before they are written down.
+it is a pair, and its colors need trying in real terminals before they are
+written down. *Since 2026-12-18 the pair is the dim schemes, `dark-dim` and
+`light-dim`, among five (proposal, P34), in v0.7.*
 
 | | |
 |---|---|
@@ -466,7 +473,7 @@ agreed with the maintainer on 2026-12-18.
 | B5 | Agreed | The debug log's model field | `model_family` becomes `model_key`, the model's name normalized. |
 | B6 | Agreed | Width of `luma-hud settings --help` | Some description lines run past 80 columns, up to about 120. |
 
-## Also to decide later
+## Decided since
 
 - **The TOML library: `BurntSushi/toml`.** Agreed with the maintainer on
   2026-12-18. Pure Go, MIT, no dependencies of its own; Luma HUD's second
@@ -484,8 +491,9 @@ agreed with the maintainer on 2026-12-18.
   |---|---|
   | `pelletier/go-toml/v2` | Close. Faster, which a 20-line file does not need. Its strict mode stops decoding at unknown keys, so keeping the good values means decoding twice. |
   | A parser for a subset of TOML | People write any valid TOML; a partial parser rejects valid files, and the line falls back to defaults without saying why. |
-- **Reading time.** One small file per update, well inside R7's 50 ms;
-  measured once built.
+- **Reading time.** One small file per update, well inside R7's 50 ms:
+  measured once built, about 3 ms a render with a settings file (median of
+  50, 2026-12-18).
 
 ## Dead ends
 

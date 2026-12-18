@@ -1,9 +1,13 @@
 # HUD research
 
-What goes on the line. Phase 1 of the [MVP roadmap](mvp-roadmap.md): every
-candidate segment scored, the research that bears on the choice, and three
-candidate lines for phase 2 to try. **Draft, awaiting the maintainer's review.**
-The Results table at the end is filled by phase 2.
+What is worth showing, and the evidence behind it: every candidate segment
+scored, what other tools do, and what research on glanceable displays says.
+**Draft, awaiting the maintainer's review.** Its candidate lines led to
+`slim.core` (candidate B), which shipped; the pivot then replaced fixed lines
+with segments shown never, always or when relevant
+([ADR-0017](../decisions/ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md)),
+and each segment's value is now the [catalog](agent-session-data-catalog.md)'s.
+*Brought up to the pivot on 2026-12-18.*
 
 Terms are the [glossary](../glossary.md)'s. The question each segment must
 answer is the [design principles'](design-principles.md) information value test
@@ -39,9 +43,9 @@ Each candidate segment is scored on:
 
 ### Candidate segments
 
-Scope is the first release: the harness snapshot, plus Git in phase 3. Segments the
-catalog rates Essential or High that need hooks, telemetry or integrations are
-listed at the end as later candidates.
+Scope was the first releases: the harness snapshot, plus Git. Segments the
+catalog rates highly that need hooks, telemetry or integrations are listed at
+the end as later candidates.
 
 | Segment | Decision it informs | Horizon | Changes | Present | Width | Cost | Shown already |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -70,8 +74,8 @@ Later candidates, outside the first release because they need hooks,
 telemetry or an integration: agent state and waiting-for-permission (the
 catalog's two Essential rows in that group), active subagents, current work
 item, compaction count, test and CI state. Several of them inform a decision
-in the next minute, which is the strongest claim a segment can make, and they
-are the reason the full view and the later phases exist.
+in the next minute, which is the strongest claim a segment can make; they are
+candidates for later facets.
 
 ### What the scoring says
 
@@ -85,8 +89,8 @@ compact, and every tool in the field puts it on the line. It goes first.
 
 **The seven-day window changes too slowly to earn a place on the line** by
 the "changes" dimension, but it is the one number that tells a subscriber
-whether tomorrow is in jeopardy, and it costs six columns. Candidate for the
-line; strong candidate for the full view if the line is tight.
+whether tomorrow is in jeopardy, and it costs six columns. A natural
+*relevant* segment: shown when off pace.
 
 **Session cost means two different things.** For an API-key account it is
 real money and belongs on the line. For a subscriber it is a notional figure
@@ -110,14 +114,14 @@ mark.
 
 **Vim mode, duration, lines changed, fast mode and the rest are off by
 default.** Each has a real audience and none changes a decision for most
-people most of the time. They are a setting, and full-view material.
+people most of the time. They are segments a person can turn on.
 
 ### Gauge width and glyphs
 
 The gauge is its own research question, with its own document:
 [research-gauge.md](research-gauge.md). The first guess there is still open.
-What is settled for the line: one gauge, for context used, of 5 to 6 cells,
-with the percentage beside it as the exact value. The glyphs, whether the
+What is settled: one gauge, for context used, eight cells by default and a
+setting from 5 to 10, with the percentage beside it as a separate segment. The glyphs, whether the
 gauge has sub-cell steps, and whether it has a frame are decided by rendering
 candidates in real terminals, not here.
 
@@ -128,12 +132,12 @@ loses the cell count. Both failures are recorded in the gauge research.
 
 ### Color
 
-Context used and the five-hour window each have a threshold table with a
-warning and a critical entry, both configurable. Below the warning the
-segment is uncolored; at the warning it turns yellow; at the critical it turns
-red. The field's defaults cluster at 70 and 85 for context and 75 and 90 for
-usage windows; phase 2 tunes them. Color is redundant with the number, so the
-line is correct under `NO_COLOR` and in a pipe.
+Context used and the five-hour window turn warn and critical by their
+conditions: context in tokens by model, the five-hour window by pace
+([views/slim.core/research.md](views/slim.core/research.md)). Below warn a
+segment is uncolored. The field's defaults cluster at 70 and 85 percent for
+context and 75 and 90 for usage windows. Color is redundant with the number,
+so the composite is correct under `NO_COLOR` and in a pipe.
 
 ### The seven-day window appears when off pace
 
@@ -147,10 +151,9 @@ When used percentage exceeds elapsed share by a margin, the segment appears:
 7d 54% ↑
 ```
 
-The margin is a setting. On pace, the segment is hidden and the seven-day
-figure lives in the full view. This is the first calculated value on the
-line, and it is a formative signal: it appears when behaviour needs to
-change and says nothing otherwise.
+The margin is a setting. On pace, the segment is hidden. This is a
+calculated value, and a formative signal: it appears when behaviour needs to
+change and says nothing otherwise, which is what *relevant* is for.
 
 ### Project and branch
 
@@ -165,12 +168,13 @@ the harness runs, and the harness sets the terminal tab title to a
 conversation summary, not the directory (see *What the harness already
 shows*). Codex and Gemini both show the directory in their footers, and
 Anthropic names "distinguish several sessions" as a purpose of the status
-line. So project stays a live candidate. One candidate line below carries
-it and one does not; phase 2 decides from use.
+line. So project earned its place: it is one of the MVP's facets
+(proposal, P8).
 
-**If project is on, it is capped.** A long name dominates the line out of
-proportion to its value, so the segment is cut at a configurable width,
-default 16, with a trailing ellipsis: `luma-foreman-pr…`. Budget is not the
+**If project is on, its length matters.** A long name dominates the line
+out of proportion to its value; a cap of 16 with a trailing ellipsis,
+`luma-foreman-pr…`, was the first thought, and how it shrinks is its segment
+group's to design. Budget is not the
 reason: the line without project is 47 columns, so a 20-character name still
 fits. Trimming a shared prefix such as `luma-` was considered and rejected
 for the default; it is the kind of cleverness that surprises someone whose
@@ -180,8 +184,9 @@ project is genuinely called `luma`.
 `worktree.name` and `worktree.branch`, and they are often the same word.
 First guess: the branch segment shows the branch; when a worktree is active
 it carries a mark, and shows the worktree name instead when that differs from
-the branch. The exact rule is phase 3's, with Git, and goes in the Results
-table.
+the branch. The options are weighed in
+[views/slim.core/research.md](views/slim.core/research.md), *Worktree with
+branch*, and the rule is the Git segment groups' to decide.
 
 ### Width arithmetic
 
@@ -221,9 +226,10 @@ Opus 4.5 (high) │ ▓▓░░░ 42% │ 5h 37% │ 7d 54% ↑ │ main*
 ```
 
 Worst case with `Sonnet 4.5 (xhigh)` (18), a capped 16-column project and a
-30-column branch is 97, so truncation by priority order is needed: branch
-is cut first, then project. The three core segments plus separators are 36
-columns and fit any terminal wider than 40.
+30-column branch is 97, so not everything fits one line. Since the pivot, a
+segment group that does not fit falls to the next line, and shrinks by its
+own design only past the preferred line max (R37 to R40). The three core
+segments plus separators are 36 columns and fit any terminal wider than 40.
 
 For an API-key account, usage windows are absent and cost takes the slot:
 
@@ -231,13 +237,11 @@ For an API-key account, usage windows are absent and cost takes the slot:
 Opus 4.5 (high) │ ▓▓░░░ 42% │ $1.23 │ main*
 ```
 
-Before the first response, context used is null and its segment is hidden:
+Before the first response, context used is null. It was first hidden; it
+now shows an empty gauge and `--%`, dim, so the line does not jump when the
+value arrives (`slim.core` v3).
 
-```
-Opus 4.5 (high) │ main*
-```
-
-### First guess
+### First guess, which became `slim.core`
 
 ```
 Opus 4.5 (high) │ ▓▓░░░ 42% │ 5h 37% │ main*
@@ -264,11 +268,13 @@ argument:
 - **Branch closes the line**, last because it is longest and truncates
   best. Project, if on, sits before it, capped at 16 columns.
 
-Open against this guess, to be settled by the research below and by phase 2's
-use: the gauge's glyphs and width, per the gauge research; the default thresholds; the
-pace margin for the seven-day window; whether effort belongs in the default
-set or is shown only when not the default; whether project belongs on the line at
-all, which turns on whether the terminal title shows the directory; and how worktree and branch share a segment.
+Open against this guess, and where each went: the gauge's glyphs and width,
+settled in the gauge research; the default thresholds, settled in
+`slim.core`'s research, by model and by pace; the pace margin for the seven-day
+window, open with its segment; whether effort is always shown, settled as its
+own segment, `model.effort`, defaulting to always (P20); whether project
+belongs at all, settled as an MVP facet (P8); and how worktree and branch
+share a segment, open in the Git segment groups.
 
 ## What popular projects do
 
@@ -496,8 +502,8 @@ not.
 
 **Bearing on the line:** a warning that would not change the next action is
 a false positive, and a line that produces them is one people learn to
-ignore and then turn off. Default thresholds should be set from real use
-(phase 2), and a hint that fires on an ordinary turn is wrong even when it is
+ignore and then turn off. Default thresholds should be set from real use,
+and a hint that fires on an ordinary turn is wrong even when it is
 true. Steady-state values should update quietly; the things that must be
 seen should appear, not recolor.
 
@@ -519,11 +525,11 @@ seen should appear, not recolor.
   rule is to include only what is absolutely needed. **Moderate.**
   [Few 2006](https://www.scribd.com/document/370525901/Common-Pitfalls-pdf).
 
-**Bearing on the line:** the one line *is* the declutter mode, and the
-full view is the full display. Identity segments, project and branch,
-are the candidates for dimming, since they are needed rarely. Later, a line
-that shows less while the agent is idle and more while it works would be the
-phase-of-flight idea applied.
+**Bearing on the line:** showing only what is relevant *is* the declutter
+mode, and more detail is a segment a person turns on. Identity segments,
+project and branch, are the candidates for dimming, since they are needed
+rarely. A composite that shows less while the agent is idle and more while
+it works would be the phase-of-flight idea applied, through conditions.
 
 ### Feedback that changes behaviour
 
@@ -550,8 +556,8 @@ phase-of-flight idea applied.
 behaviour by single to low double digits, which is principle 9's bet. The
 risks are real: a bare running total invites anxiety, a comparison invites a
 boomerang, and a score invites gaming (R28). Show distance to a threshold
-and pace, not totals and norms. The trend view the developers asked for is
-the full view's job.
+and pace, not totals and norms. The trends the developers asked for are a
+later facet's job.
 
 ### Developer attention
 
@@ -575,70 +581,33 @@ There is no controlled study of status bars in editors or terminals, no
 measured ideal item count for a status line, and no direct test of color
 thresholds for context or cost. The 3 to 5 figure, the two-color scheme and
 the appear-rather-than-recolor rule are inferences from the findings above,
-and phase 2's use is the first test of them against this display.
+and real use is the first test of them against this display.
 
 ## Three candidates
 
-Each is a different bet. Phase 2 uses each for several days and fills the
-Results table. Widths are for a subscriber in a repository on pace; the
-gauge glyphs are placeholders until [research-gauge.md](research-gauge.md)
-settles them.
+Each was a different bet, for a subscriber in a repository on pace.
 
-### A. Consensus
+**A. Consensus.** What the field converges on, with the directory:
+`Opus 4.5 (high) │ ▓▓░░░ 42% │ 5h 37% │ luma-hud │ main*`, 58 columns.
+**Bet:** people running several sessions need to know which one this is.
 
-What the field and the other vendors converge on, including the directory.
+**B. Lean.** Only what informs a decision this hour, for everyone:
+`Opus 4.5 (high) │ ▓▓░░░ 42% │ 5h 37% │ main*`, 47 columns. **Bet:** the
+evidence's 3 to 5 item limit is binding.
 
-```
-Opus 4.5 (high) │ ▓▓░░░ 42% │ 5h 37% │ luma-hud │ main*
-```
+**C. Formative.** B, with signals that appear when behaviour should change:
+a hint beside context at its warning threshold, the five-hour reset
+countdown within the hour, the seven-day mark off pace, a cache mark when
+the prompt cache went cold:
+`Opus 4.5 (high) │ ▓▓▓▓░ 83% compact? │ 5h 71% ↻52m │ 7d 54% ↑ │ main*`.
+**Bet:** appearing beats recoloring (Jonides and Yantis). **Risk:** every
+hint that fires on an ordinary turn is a false positive, and the 10% rule
+says the line is then ignored.
 
-58 columns. Priority order: model and effort, context used, five-hour
-window or cost, seven-day window when off pace, project capped at 16,
-branch. **Bet:** people running several sessions need to know which one
-this is, and nothing else tells them.
+### What became of them
 
-### B. Lean
-
-The first guess. Only what informs a decision this hour, for everyone.
-
-```
-Opus 4.5 (high) │ ▓▓░░░ 42% │ 5h 37% │ main*
-```
-
-47 columns, four segments, three chunks. Priority order as A without
-project. **Bet:** the evidence's 3 to 5 item limit is binding, project is
-rarely glanced at, and the full view is where identity lives.
-
-### C. Formative
-
-The same as B, with signals that appear when behaviour should change and
-stay silent otherwise. A hint beside context at its warning threshold; the
-five-hour reset countdown when within the hour; the seven-day mark when off
-pace; a cache mark when the prompt cache went cold or missed.
-
-```
-Opus 4.5 (high) │ ▓▓▓▓░ 83% compact? │ 5h 71% ↻52m │ 7d 54% ↑ │ main*
-```
-
-That is the busy case, 68 columns. The quiet case is identical to B. **Bet:**
-appearing beats recoloring (Jonides and Yantis), a hint changes an action
-where a color does not, and the line can carry more only when more is
-needed. **Risk:** every hint that fires on an ordinary turn is a false
-positive, and the 10% rule says the line is then ignored. The thresholds
-and the pace margin must come from phase 2's logs, not from guesses.
-
-### What phase 2 measures
-
-For each candidate, over several days: renders within budget (R7); what was
-glanced at, from notes kept while using it; what was missed, meaning a decision
-taken late that the line could have prompted; what was ignored, meaning a
-segment never looked at; and for C, how often each hint fired and whether it
-changed anything. `slim.core` is decided by record from that table, and
-the chosen catalog rows move from Draft to Provisional.
-
-## Results
-
-Filled by phase 2, one row per candidate per stretch of use.
-
-| Candidate | Dates | Renders within budget | Glanced at | Missed | Ignored | Hints fired, for C | Notes |
-| --- | --- | --- | --- | --- | --- | --- | --- |
+The planned trial of all three was overtaken. **B became `slim.core`**, and
+A's project was added later as an MVP facet. **C's ideas became the pivot's
+model:** a segment shown when relevant, by conditions, is C's "appear when
+behaviour should change", made general (ADR-0017); its hints are formative
+signals, planned for the MVP's completion.

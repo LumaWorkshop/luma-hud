@@ -37,11 +37,14 @@ design is in `docs/`.
   *Privacy* below.
 - **Commit only when the maintainer asks.** They ask often, usually as
   "commit push": commit and push together, after the privacy check.
-- **Research documents record dead ends on purpose.** Do not tidy them away.
-  In general, research holds evidence, options and what was weighed, not
-  solutions or implementation details, which belong in records, mockups and
-  the roadmap; where research needs to describe one, it points there. A
-  leaning, not a rule.
+- **Research records its dead ends:** what was tried and went nowhere, and
+  why, so it is not tried again. A dead end is a record of a reason, not
+  untouchable text: summarize it, clean it up or fold it into a table, as long
+  as what was tried and why it was dropped stay clear. In general, research
+  holds evidence, options and what was weighed, not solutions or
+  implementation details, which belong in records, mockups and the roadmap;
+  where research needs to describe one, it points there. A leaning, not a
+  rule.
 - **Every segment group and preset is mocked up before it is built**
   (ADR-0020): segment groups in `docs/design/segment-groups/<group>/`, every
   variant; presets in `docs/design/presets/<preset>/`, their definition and
