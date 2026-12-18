@@ -143,3 +143,6 @@ before doing anything else. They decide how to remove it.
 - Requirements marked *(proposed)* were inferred; unmarked ones the maintainer
   stated.
 - Plain words. No em-dashes. Short sentences. Tables for parallel things.
+- **A table of questions or decisions has a Status column**, apart from
+  the answer: `Open, lean`, `Agreed`, `Decided <date>`. It comes first; if
+  the table has an id column, second, right after it.

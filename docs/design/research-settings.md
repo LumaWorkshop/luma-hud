@@ -28,19 +28,19 @@ line (R9); it says where the mistake is.
 
 ## The questions
 
-| # | Question | Lean |
-|---|---|---|
-| S1 | Which settings v0.3 offers | The 17 keys below |
-| S2 | How a segment or segment part is turned off | **Agreed:** `disabled = true` on its own key |
-| S3 | Which layers v0.3 reads | **Agreed:** built-in defaults and your `config.toml` only; the project file later, with its override |
-| S4 | The `LUMA_HUD_STYLE_REACH` variable | Retired, replaced by `style.reach` |
-| S5 | How `hud set` edits a file someone also edits by hand | Change only the key's line, or add one; never rewrite the file |
-| S6 | What `set` does with a bad key or value | Refuses, exit 2, with the nearest keys or the allowed values |
-| S7 | What `render` does with a bad file or value | Ignores what is bad, uses the default, records why for `doctor` |
-| S8 | How values are written | As a person says them: `500MB`, `4h`, `10%` |
-| S9 | What `hud settings` prints | Every setting, one line each, with where it came from |
-| S10 | A muted color scheme in v0.3 | Name the key now; the scheme gets its own proposal |
-| S11 | Where per-model numbers live, and how they are overridden | **Agreed:** in code, not TOML; an override in `config.toml` as `[models.<name>]`, the name the model's id normalized |
+| # | Status | Question | Answer |
+|---|---|---|---|
+| S1 | Open, lean | Which settings v0.3 offers | The 15 keys below |
+| S2 | Agreed | How a segment or segment part is turned off | `disabled = true` on its own key |
+| S3 | Agreed | Which layers v0.3 reads | Built-in defaults and your `config.toml` only; the project file later, with its override |
+| S4 | Agreed | The `LUMA_HUD_STYLE_REACH` variable | Retired, replaced by `style.reach` |
+| S5 | Agreed | How `hud set` edits a file someone also edits by hand | Change only the key's line, or add one; never rewrite the file |
+| S6 | Agreed | What `set` does with a bad key or value | Refuses, exit 2, with the nearest keys or the allowed values |
+| S7 | Agreed | What `render` does with a bad file or value | Ignores what is bad, uses the default, records why for `doctor` |
+| S8 | Agreed | How values are written | As a person says them: `500MB`, `4h`, `10%` |
+| S9 | Agreed | What `hud settings` prints | Every setting, one line each, with where it came from |
+| S10 | Open, lean | A muted color scheme in v0.3 | Name the key now; the scheme gets its own proposal |
+| S11 | Agreed | Where per-model numbers live, and how they are overridden | In code, not TOML; an override in `config.toml` as `[models.<name>]`, the name the model's id normalized |
 
 Each is below, with what it looks like.
 
@@ -146,6 +146,8 @@ stays the one place layers are read, so the rest slot in later
 
 ## S4. `LUMA_HUD_STYLE_REACH`
 
+**Agreed with the maintainer on 2026-12-18: A.**
+
 v0.1 read `style.reach` from the environment "until settings files in
 v0.3". The variable would sit in Claude Code's settings entry, the
 persistent switch hidden in another tool's file that
@@ -154,7 +156,7 @@ against, and that debug mode avoided for the same reason.
 
 | | |
 |---|---|
-| **A. Retire it** (lean) | `style.reach` in `config.toml` replaces it. The release notes say so, with the command: `hud set style.reach segment`. |
+| **A. Retire it** (agreed) | `style.reach` in `config.toml` replaces it. The release notes say so, with the command: `hud set style.reach segment`. |
 | B. Keep it as layer 6 | Two ways to do one thing; the variable beats the file, silently. |
 
 ## S5. How `hud set` edits the file
@@ -166,16 +168,18 @@ none round-trips comments and layout. To check when choosing the library.
 | | Keeps comments and order | Cost |
 |---|---|---|
 | A. Read, change, write the whole file | No: comments lost, keys reordered | Simplest code |
-| **B. Change only the key's line** (lean) | Yes | About 100 lines: find the key's line, replace its value; or add it under its table, adding the table at the end if missing. `unset` removes the line. |
+| **B. Change only the key's line** (agreed) | Yes | About 100 lines: find the key's line, replace its value; or add it under its table, adding the table at the end if missing. `unset` removes the line. |
 | C. Never edit; print what to add | Yes | A settings command that does not set |
 
-Lean B. When the key is written in a form B cannot edit safely, such as
+**Agreed with the maintainer on 2026-12-18: B.** When the key is written in a form B cannot edit safely, such as
 inside an inline table `branch = { cap = 30 }`, `set` refuses and says
 which line to change by hand. Written whole to a temporary file, then
 renamed, as `state.json` is. A missing file is created, with its folder;
 the file is never created by `render`.
 
 ## S6. `hud set` and `unset`: what they print
+
+**Agreed with the maintainer on 2026-12-18.**
 
 Following [output-patterns](../policy/output-patterns.md). A report goes
 to standard error; the verb leads.
@@ -232,7 +236,7 @@ Exit codes: a bad key or value is a usage failure, fixed by changing the
 command, so it exits 2, as a bad flag does. A file `set` cannot edit
 safely (S5) is a refusal, exit 1.
 
-| | Lean | Other |
+| | Agreed | Other |
 |---|---|---|
 | Bad key or value | **2, usage** | 1, refused |
 | Value printed back | **Normalized**: `500MB` typed `500mb` prints `500MB` | As typed |
@@ -253,11 +257,13 @@ unreadable harness snapshot, so `doctor` can explain it. The line itself
 never shows a settings error: a settings mistake is not worth a status
 line, and the default is a working line.
 
-Lean: as above. The other way, showing `[Error] run: luma-hud doctor`
+**Agreed with the maintainer on 2026-12-18:** as above. The other way, showing `[Error] run: luma-hud doctor`
 for a bad file, is louder and would be seen sooner, at the cost of the
 whole line for one typo.
 
 ## S8. How values are written
+
+**Agreed with the maintainer on 2026-12-18.**
 
 The same forms everywhere: in the file, after `hud set`, and in
 `hud settings`.
@@ -271,10 +277,12 @@ The same forms everywhere: in the file, after `hud set`, and in
 | Switch | `true`, `false` | `on`, `yes` |
 
 In the file, a size, duration or share is a string, `log.max_size =
-"500MB"`; a number or a switch is bare. Lean: tokens as plain numbers,
+"500MB"`; a number or a switch is bare. Agreed 2026-12-18: tokens as plain numbers,
 since `128K` invites asking whether K is 1,000 or 1,024.
 
 ## S9. `hud settings`
+
+**Agreed with the maintainer on 2026-12-18.**
 
 Data, so standard output, one setting per line
 ([style guide](../policy/command-line-style-guide.md), *many things, one
@@ -305,7 +313,7 @@ Your settings are in ~/.config/luma/luma-hud/config.toml
 64 columns. Defaults dim on a terminal, so what was changed stands out.
 The file's path is said once, at the end, so the column stays short.
 
-| | Lean | Other |
+| | Agreed | Other |
 |---|---|---|
 | Which settings | **Every one**, so it is the one place to look | Only those changed; `--all` for every one |
 | What each means | `hud help settings`, a page of descriptions from the settings table | A fourth column, which would pass 120 columns |

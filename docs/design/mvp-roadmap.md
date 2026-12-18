@@ -122,8 +122,8 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
 
 1. **v0.3: settings**, `hud set`, `unset` and `settings` (R19).
    `slim.minimal` v1 is accepted. The settings are being agreed in
-   [research-settings.md](research-settings.md): S2, S3 and S11 agreed;
-   S1 and S4 to S10 open.
+   [research-settings.md](research-settings.md): S2 to S9 and S11 agreed;
+   S1 and S10 open.
 
 **Done since v0.1, and where it is recorded:** the installer and its
 front doors ([research-installer.md](research-installer.md); Homebrew and
