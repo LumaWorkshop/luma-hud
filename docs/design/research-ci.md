@@ -27,10 +27,11 @@ and must still get the arm64 build ([research-installer.md](research-installer.m
 | `scripts/check` | By hand, after every change (CLAUDE.md) | Build, vet, tests, golangci-lint, gofmt, shellcheck on `install.sh`; refreshes the clone's `bin/luma-hud` |
 | `.github/workflows/release.yml` | A `v*` tag is pushed | GoReleaser builds the four archives, `checksums.txt` and attaches `install.sh`; `actions/attest` attests them ([research-checksums.md](research-checksums.md)) |
 | `.github/workflows/release-check.yml` | The release workflow succeeds, or by hand for any version | Installs the release with the published line on each platform and checks it (below). Agreed 2026-12-17. |
+| `.github/workflows/ci.yml` | A pull request, or a push to `main` | `scripts/check` on Linux. Agreed 2026-12-17. |
 
-**Nothing runs on an ordinary push.** `scripts/check` is run by hand, so a
-change that skips it can reach `main` untested. ADR-0007 already assumes
-CI with a pinned linter; it does not exist yet. See *CI on every push*.
+**Before `ci.yml`, nothing ran on a merge**: a change that skipped
+`scripts/check` could reach `main` untested, though ADR-0007 assumed CI
+with a pinned linter. See *CI on merges*.
 
 ## The release check
 
@@ -115,10 +116,37 @@ each installing v0.1.5 with the published line and drawing
 Linux arm64 on a real machine rather than emulated. Rosetta is still
 untried.
 
-## CI on every push
+## CI on merges
 
-**Agreed to put on the roadmap, 2026-12-17; not yet built.** What it
-should do, as a lean:
+**Agreed with the maintainer on 2026-12-17:**
+
+| When | Runs | Where |
+|---|---|---|
+| A pull request, or a push to `main`, which is what a merge is | `scripts/check`: unit tests and the whole check | Linux, `.github/workflows/ci.yml` |
+| A release | Every platform | `release-check.yml` |
+| Anything more | Not now | |
+
+`ci.yml` runs the same `scripts/check` a maintainer runs by hand, with
+golangci-lint installed at the version the script names, read from the
+script itself so there is one place to change it. Branches other than
+`main` are checked when a pull request is opened from them, not on every
+push. More would cost no money on a public repository; the cost is
+waiting and moving parts, and it stays out until something calls for it.
+
+**Weighed and left for later**, each with its trigger:
+
+| Later | What it adds | When |
+|---|---|---|
+| Tests on macOS on each merge | Catches code that works on Linux but not macOS before release | A macOS-only bug reaches a release |
+| A gate inside the release workflow | A snapshot build installed with `install.sh` on macOS and Linux before GoReleaser publishes, so a broken release never goes out | A broken release reaches people, or Luma HUD has real users |
+| Releases waiting on CI | A tag on a failing commit never becomes a release | With the gate |
+| Every push to any branch | Branches checked before a pull request | Branches start living long |
+
+The first lean, kept for the record, was to check every push to any
+branch, run the tests on macOS each time, and gate releases; the
+maintainer kept it to merges and releases.
+
+What the fuller version would do, as recorded before it was cut back:
 
 1. **`scripts/check` on every push and pull request**, on Linux, with
    golangci-lint at the version `scripts/check` names (ADR-0007: "The

@@ -134,12 +134,7 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
 3. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v5:
    Git under a deadline and a cache, the middle cut, the `*` mark.
 
-**Alongside, when there is room:** **CI**, agreed 2026-12-17: run
-`scripts/check` on every push in GitHub Actions, with the pinned linter
-ADR-0007 already assumes, and test the installer against each build before
-release, where `release-check.yml` now tests only after publishing; free
-on a public repository ([research-ci.md](research-ci.md)). Then the
-phase 0 gaps (fixtures
+**Alongside, when there is room:** the phase 0 gaps (fixtures
 captured from real sessions and scrubbed, the output-patterns message
 shape check); and the housekeeping below.
 
