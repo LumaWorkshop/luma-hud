@@ -148,6 +148,30 @@ func TestReplaceThenUninstallRestores(t *testing.T) {
 	}
 }
 
+// TestInstallThenUninstallRemoves checks the usual case: no status line was
+// replaced, so uninstall removes the entry and leaves everything else.
+func TestInstallThenUninstallRemoves(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	s.write(s.userSettings(), `{"theme": "dark", "model": "opus"}`)
+	if out, code := s.run("install"); code != exitOK {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	out, code := s.run("uninstall")
+	if code != exitOK || out != "Luma HUD is no longer Claude Code's status line\n  in ~/.claude/settings.json\n" {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	want := "{\n  \"theme\": \"dark\",\n  \"model\": \"opus\"\n}\n"
+	if got := s.read(s.userSettings()); got != want {
+		t.Errorf("got\n%s", got)
+	}
+	// A second run changes nothing and says so.
+	out, code = s.run("uninstall")
+	if code != exitOK || out != "Luma HUD is not Claude Code's status line\n  in ~/.claude/settings.json\n" {
+		t.Errorf("exit %d: %s", code, out)
+	}
+}
+
 // TestInstallJSONIsFoldedIn checks that v0.1.4's install.json is read, moved
 // into state.json and removed, so uninstall still restores what it kept.
 func TestInstallJSONIsFoldedIn(t *testing.T) {
