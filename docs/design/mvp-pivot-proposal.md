@@ -75,7 +75,7 @@ the agent what the person is aiming for; it is not enforced on them.
 
 ## The model
 
-### Facets and items
+### Facets and segments
 
 **Named *facet*, agreed with the maintainer on 2026-12-18:** one side of
 the same session, such as Git, context or cost. It reads well in the docs
@@ -85,29 +85,60 @@ word: settings keys name the facet itself, such as `git`, and the agent
 needs no umbrella word to answer "show me more Git". Words weighed and
 dropped are under *Dead ends*.
 
-Everything Luma HUD can show is an **item**, a segment or a segment part,
-and belongs to a facet. A facet can be turned off as a whole; otherwise
-each of its items says when it shows.
+**The flat model, agreed with the maintainer on 2026-12-18.** Three words,
+each with one job:
 
-### When an item shows
+| Term | Job | Examples |
+|---|---|---|
+| **Segment** | What is shown: one piece of content. There are no segment parts | `model.name`, `model.effort`, `context.gauge`, `context.percent`, `git.icon`, `git.branch`, `git.dirty` |
+| **Group** | How segments are laid out together: their order, what goes between them, and keeping them on one line | `group.context.essentials`: gauge, percent and tokens; `group.context.breakdown`: what is loaded |
+| **Facet** | Which concern a segment belongs to, like a tag | Every `context.*` segment, across both of context's groups |
+
+- **A segment is named `facet.segment_name`,** such as `model.effort` or
+  `git.icon`.
+- **A group is named `group.group_name` or `group.facet.group_name`,**
+  depending on whether a group can hold segments of more than one facet
+  (P38).
+- **A facet tags segments and places nothing.** Turning a facet off turns
+  off all its segments. Usually one group holds one facet's segments, but
+  not necessarily: context could have two groups that are tied to each
+  other nowhere.
+- **A group owns layout:** the order of its segments, whether a space, a
+  separator or nothing goes between two of them, such as no space between
+  `git.branch` and `git.dirty` in `main*`, or a separator only when both
+  neighbours show; and how it shrinks when too long (P29). These join rules
+  are Luma HUD's to write, never the person's (principle 10).
+- **What segment parts did moves:** decoration such as the parentheses in
+  `(high)` stays with its segment, which hides whole; attaching, separating
+  and dropping first when short move to the group.
+
+An example: `git.icon`, off by default, shows a Git icon before the branch
+for someone to whom `main` alone means nothing. Its group puts it right
+before `git.branch`, joined by a space. Under R4 it needs a form that
+works without a special font, such as `git:`, or an icon only where the
+person says their font has it.
+
+Each segment says when it shows.
+
+### When a segment shows
 
 **Agreed with the maintainer on 2026-12-18**, replacing a facet's on or
-off with checkboxes. Every item has the same three choices, and
-*relevant* opens up to conditions of that item's own:
+off with checkboxes. Every segment has the same three choices, and
+*relevant* opens up to conditions of that segment's own:
 
 ```
 ( ) never
 ( ) always
 (•) relevant, when any of these is true:
-      [x] a condition Luma HUD curates for this item
+      [x] a condition Luma HUD curates for this segment
       [x] another
       [ ] another, off by default
 ```
 
-| Part | The same for every item? | Who designs it |
+| Part | The same for every segment? | Who designs it |
 |---|---|---|
 | Never, always, relevant | **Yes**: one thing to learn | |
-| The conditions under *relevant* | **No**: each item has its own | Luma HUD, curated, a few each |
+| The conditions under *relevant* | **No**: each segment has its own | Luma HUD, curated, a few each |
 | Which choice, and which conditions, by default | **No** | Luma HUD: the default is the best practice |
 
 Examples, not a decided list:
@@ -148,33 +179,33 @@ project
       [ ] when three or more agents are running
 ```
 
-An item with one obvious condition, such as lines added and removed, has
+A segment with one obvious condition, such as lines added and removed, has
 no checkboxes: *relevant* means that condition.
 
 **Rules:**
 
-1. **Conditions are joined by *or*:** an item shows when any ticked
+1. **Conditions are joined by *or*:** a segment shows when any ticked
    condition is true.
-2. **Conditions are curated, never written by people:** a few per item,
+2. **Conditions are curated, never written by people:** a few per segment,
    about two to four. This is what keeps Luma HUD from becoming a toolkit.
 3. **A condition may take a number,** such as "over a threshold" or "three
    or more agents"; the number is a setting with a default.
-4. **Warn and critical are conditions,** for the items that have them.
+4. **Warn and critical are conditions,** for the segments that have them.
    The branch never becomes critical; it has conditions that mean more for
    it, such as uncommitted changes.
 5. **Each condition carries a tag:** warn, critical, or situational. This
    is what lets presets work.
-6. **Required items are pinned to always,** outside the three choices, so
+6. **Required segments are pinned to always,** outside the three choices, so
    the composite is never blank. For now, only the model (P5). Named
    *required*, not *essential*, agreed with the maintainer on 2026-12-18,
    leaving *essential* free for a preset.
 
 ### Presets
 
-A preset sets many items at once, by the tags on their conditions, such as
+A preset sets many segments at once, by the tags on their conditions, such as
 "problems only" ticking the critical conditions and nothing else. This is
 how a person says how distracting the composite may be without visiting every
-item:
+segment:
 
 **Three presets, agreed with the maintainer on 2026-12-18: minimal,
 balanced and detailed,** for now; to rename once what each does is clearer
@@ -183,8 +214,8 @@ balanced and detailed,** for now; to rename once what each does is clearer
 | Preset | Sets | For |
 |---|---|---|
 | **Minimal** | The required model, and critical conditions only | "Leave me alone unless something is about to go wrong" |
-| **Balanced** | Each item's curated default: the best practice. Likely the default | Most people, most of the time |
-| **Detailed** | More than the curated set: the items and conditions that are useful but not needed by most | Learning, or switching between projects a lot |
+| **Balanced** | Each segment's curated default: the best practice. Likely the default | Most people, most of the time |
+| **Detailed** | More than the curated set: the segments and conditions that are useful but not needed by most | Learning, or switching between projects a lot |
 
 A preset changes the settings in use, exactly as asking the agent does; the
 result can then be saved as a view.
@@ -194,7 +225,7 @@ preset is something Luma HUD gives a person to apply: it changes the
 settings in use. A view is something a person saves and loads. Presets
 never appear in the list of views, and applying one loads no view.
 
-The defaults carry what used to be called importance: an item that only
+The defaults carry what used to be called importance: a segment that only
 teaches might default to never; one that helps most decisions to always.
 
 ### Preferred line max
@@ -213,7 +244,7 @@ Named *preferred line max*, agreed with the maintainer on 2026-12-18:
 
 **Stated by the maintainer on 2026-12-18:**
 
-1. **Items are placed in groups, and a group is never split.** Nothing
+1. **Segments are placed in groups, and a group is never split.** Nothing
    wraps onto the next line part way through. A group is a set of segments
    that cannot be reordered or put on separate lines (P21).
 2. **A group that does not fit moves down whole** to the next line.
@@ -272,7 +303,7 @@ mockup designs, so that what matters survives (P29).
 ### Views, as saved settings
 
 A view is a saved set of the settings above: which facets are off, each
-item's choice and conditions, and the preferred line max. Luma HUD ships a
+segment's choice and conditions, and the preferred line max. Luma HUD ships a
 default,
 and perhaps a few for common situations; a person can save their own,
 and make any view the default.
@@ -322,7 +353,7 @@ view can be made the default, the view a new session starts with. Luma
 HUD's own view is only the default until a person chooses another.
 
 **An idea, not yet designed:** the composite itself could show which view
-is loaded, and whether it has unsaved changes, as an optional item in its
+is loaded, and whether it has unsaved changes, as an optional segment in its
 own facet, off by default, such as `review*`. Useful while trying views
 out; most people would leave it off.
 
@@ -350,7 +381,7 @@ rather than follow one fixed rule. **Agreed with the maintainer on
 | G2 | Says "for now", "while I…", "just this session", or that it is temporary | Changes this session only, and says so |
 | G3 | Makes the same temporary change again and again | Offers to keep it; never does it unasked |
 | G4 | Asks for something that would need more lines than they prefer | Helps: asks whether more lines are all right, or suggests what could go, or cancels. Never refuses |
-| G5 | Asks in their own words, "show me more Git" | Translates it to the few items and conditions that serve it, and names what it changed |
+| G5 | Asks in their own words, "show me more Git" | Translates it to the few segments and conditions that serve it, and names what it changed |
 | G6 | Is unclear, about what they want or how long | Asks |
 | G7 | Says "back to normal" or "undo that" | Reverses its own changes, the latest first |
 
@@ -365,30 +396,30 @@ or every session.
 | P2 | Settled | What happens to saved views when the HUD is changed? | **Agreed with the maintainer on 2026-12-18:** a saved view never changes until it is saved again. See *Views, as saved settings* |
 | P3 | Settled | Does a change apply to every session, or to this one? | **Agreed with the maintainer on 2026-12-18:** every session, and kept, by default, writing `config.toml`; this session only when the person says the change is temporary or for this session; and when it is unclear, the agent asks. The skill's guidelines say how to tell (*The skill's guidelines*). A temporary change needs per-session state, planned since ADR-0008, and P12. First agreed the other way round the same day, this session by default, then changed: most changes are meant to last. Weighed: always every session, which cannot say "just for now"; always this session, which makes everything you like need setting again |
 | P4 | Settled | When a view and a person's own settings disagree, which wins? | **Agreed with the maintainer on 2026-12-18, for the MVP:** the last thing done wins. Loading a view gives exactly the view; a change gives the view plus the change, "modified, unsaved". There is no layer of settings above every view. Maybe later: settings that apply to every view, such as "never show cost", or the agent offering to apply a change to every saved view |
-| P5 | Settled | Which items are required, always shown? | **Agreed with the maintainer on 2026-12-18:** for now, the model only. Context's gauge is in the default, not pinned: it can be turned off. Weighed: the model and context used together, which is `slim.minimal`'s line and R3's two-second test; nothing pinned, which R9 forbids |
-| P6 | Settled | Does a third importance level earn its place? | No longer needed: importance became each item's default, so an item that teaches defaults to never |
+| P5 | Settled | Which segments are required, always shown? | **Agreed with the maintainer on 2026-12-18:** for now, the model only. Context's gauge is in the default, not pinned: it can be turned off. Weighed: the model and context used together, which is `slim.minimal`'s line and R3's two-second test; nothing pinned, which R9 forbids |
+| P6 | Settled | Does a third importance level earn its place? | No longer needed: importance became each segment's default, so a segment that teaches defaults to never |
 | P7 | Settled | Warn or attention, for the condition tag and the style class? And error or critical? | **Agreed with the maintainer on 2026-12-18: warn and critical.** "Warning, then critical" is the ladder developers know, and the reason `critical` was chosen; the amber color already says heads up, not alarm. `error` stays only for Luma HUD's own failure, the `[Error]` line. Weighed: attention, softer in tone but unclear in rank, and also a core term of language models. To revisit if condition names prove prominent in the agent's conversation |
-| P8 | Settled | Which facets does the MVP ship? | **Agreed with the maintainer on 2026-12-18: seven:** model, with `model_effort`; context; usage; Git; cost; project; and *meta*, about Luma HUD itself, its item *view* off by default (P28). Six at first; *meta* added the same day. Five exist today as segments; project and *meta* are new. Later: cache, if Claude Code's prompt cache fields show when it resets; task, which needs the backlog tool; approvals and agents, whose data is unknown |
+| P8 | Settled | Which facets does the MVP ship? | **Agreed with the maintainer on 2026-12-18: seven:** model, with `model.effort`; context; usage; Git; cost; project; and *meta*, about Luma HUD itself, its segment *view* off by default (P28). Six at first; *meta* added the same day. Five exist today as segments; project and *meta* are new. Later: cache, if Claude Code's prompt cache fields show when it resets; task, which needs the backlog tool; approvals and agents, whose data is unknown |
 | P9 | Settled | Does the height stay fixed, or grow? | **Agreed with the maintainer on 2026-12-18:** it grows to show what was asked for. The preferred line max guides the agent, which asks before passing it (G4); `render` never enforces it (P24). Weighed: always a fixed height, which pays for an empty row all session. To revisit if the growing and shrinking proves distracting |
 | P10 | Settled, in part | Which display choices are meaningful enough to offer? | **Agreed with the maintainer on 2026-12-18:** the separator; the gauge's cells, from 5 to 10; and for color: no color, muted or full color, and dark or light background, with a person who cares able to change the color of each style class, `warn`, `critical` and the few others, per scheme, to match their terminal. Luma HUD uses little color, so there is little to change. Each has a best-practice default. Open: a text-only gauge (P19); whether `style.reach` and `branch.cap` stay, which the new model may not need. Dark or light is a setting: `render` cannot ask the terminal its background |
 | P11 | Settled, for the MVP | Can a person order things a little? | **Agreed with the maintainer on 2026-12-18:** not in the MVP; the order is Luma HUD's (P22). The code leaves room to add moving a facet earlier or later, such as "move Git first" said to the agent, which the maintainer may want. To revisit once backfill and urgent first are tested, or when people ask. Weighed: full ordering, the display preference principle 10 avoids |
 | P12 | Settled | Does a skill drive `luma-hud set` reliably, and does Claude Code tell a command its session? | **Agreed with the maintainer on 2026-12-18, if it works as documented:** the skill always passes `--session ${CLAUDE_SESSION_ID}` when a change is for one session; `render` always knows its session, from the id Claude Code sends it on every update; and Luma HUD records which view each session loaded, so saving knows which view it copies from. **Checked against Claude Code's documentation the same day:** A skill can run it: its `allowed-tools` field, such as `Bash(luma-hud *)`, pre-approves the commands for that turn. No environment variable gives a command, or a `!` command, the session id; but a skill's text can use `${CLAUDE_SESSION_ID}`, which Claude Code fills in, so the skill can pass it on, as `luma-hud set --session ${CLAUDE_SESSION_ID} …`, and `render` receives the same id in its input. So temporary, this-session changes go through the skill; a `!` command makes only everywhere changes, the default (P3). Caveats: in synced skills the placeholder can arrive as literal text; hooks also receive the id, a fallback not needed. `refreshInterval` exists, in seconds, minimum 1 |
-| P13 | Settled | Does the five-hour window's "when it matters" become a checkbox, or follow how early? | Neither: it is the item's *relevant*, with warn and critical as its conditions |
-| P14 | Settled | What are the presets, and how many? | **Agreed with the maintainer on 2026-12-18: three:** quiet, critical only; curated, each item's best-practice default; full, more than the curated set. Names pending (P33). Weighed: no presets, leaving the agent to improvise, which would give everyone a different "quiet" |
-| P15 | Open | Which conditions does each item offer, and which are ticked by default? | Designed per item, in its mockup |
+| P13 | Settled | Does the five-hour window's "when it matters" become a checkbox, or follow how early? | Neither: it is the segment's *relevant*, with warn and critical as its conditions |
+| P14 | Settled | What are the presets, and how many? | **Agreed with the maintainer on 2026-12-18: three:** quiet, critical only; curated, each segment's best-practice default; full, more than the curated set. Names pending (P33). Weighed: no presets, leaving the agent to improvise, which would give everyone a different "quiet" |
+| P15 | Open | Which conditions does each segment offer, and which are ticked by default? | Designed per segment, in its mockup |
 | P16 | Open | What does "when errors are detected" mean for the branch? | Merge conflicts, a failed Git read, or something else; to define |
 | P17 | Settled | Can usage's "bursting" and "off track, hard to recover" be told today? | **Agreed with the maintainer on 2026-12-18: ship what works today, keep the MVP simple, add more later.** Today's stateless pace gives four conditions: close to a reset and just reset, from the reset time; warn and critical, from used against elapsed. Bursting needs pace with memory, and comes with it, planned for v0.5. Weighed: waiting for all five, and a rough bursting that would only be "off track" renamed |
 | P18 | Settled | Should cost ever show for a subscriber? | **Agreed with the maintainer on 2026-12-18, for the MVP: never.** Cost is an API-key facet; for a subscriber it is not their bill (R14), and usage answers what they ask. To revisit if people want the API-price figure as a learning aid: off by default, clearly labelled as not their bill |
-| P19 | Settled | Which forms does context offer? | **Agreed with the maintainer on 2026-12-18, though maybe not final:** three items, each optional. The gauge, `▓▓▓░░░░░`, on by default, with 5 to 10 cells; the percent, `42%`, on by default; tokens, the text form, off by default, written `168K` or `168K/400K` as a person chooses. While context is shown, at least one of the three is on. Every combination comes from the item model, with no forms to design |
-| P20 | Settled | Is effort part of the required model, or an item of its own that can be set to never? | **Agreed with the maintainer on 2026-12-18:** its own item, named `model_effort` so it is never confused with any other effort, defaulting to always, so the floor stays the model alone. A later *relevant* condition, such as "when max", is a good candidate. Weighed: effort as part of the essential model, which grows the floor |
+| P19 | Settled | Which forms does context offer? | **Agreed with the maintainer on 2026-12-18, though maybe not final:** three segments, each optional. The gauge, `▓▓▓░░░░░`, on by default, with 5 to 10 cells; the percent, `42%`, on by default; tokens, the text form, off by default, written `168K` or `168K/400K` as a person chooses. While context is shown, at least one of the three is on. Every combination comes from the segment model, with no forms to design |
+| P20 | Settled | Is effort part of the required model, or a segment of its own that can be set to never? | **Agreed with the maintainer on 2026-12-18:** its own segment, `model.effort`, defaulting to always, so the floor stays the model alone. First named `model_effort`, so it is never confused with any other effort; renamed the same day with the flat model, where the facet prefix already says whose effort it is. A later *relevant* condition, such as "when max", is a good candidate. Weighed: effort as part of the required model, which grows the floor |
 | P21 | Settled, in part | What is a group? | **Defined by the maintainer on 2026-12-18: a set of segments that cannot be reordered or put on separate lines.** Backfill moves whole groups, never what is inside one. This adds "never reordered" to the glossary's *Segment group*. Still decided per facet, in its mockup: which segments form each group; one group per facet is the simplest start, though some facets may need two |
-| P22 | Settled, for the MVP | In what order do groups fill lines? | **Agreed with the maintainer on 2026-12-18, for the MVP, though not sure:** priority order, set by Luma HUD: model, context, usage or cost, Git, project; confirmed in the mockups. An idea to test with backfill: urgent first, an item shown by a critical condition moving ahead so it lands on the first line. Weighed: the person's own order, a display preference (P11); a fixed order per facet, which could leave an urgent item on a second line |
+| P22 | Settled, for the MVP | In what order do groups fill lines? | **Agreed with the maintainer on 2026-12-18, for the MVP, though not sure:** priority order, set by Luma HUD: model, context, usage or cost, Git, project; confirmed in the mockups. An idea to test with backfill: urgent first, a segment shown by a critical condition moving ahead so it lands on the first line. Weighed: the person's own order, a display preference (P11); a fixed order per facet, which could leave an urgent segment on a second line |
 | P23 | Settled, revised by P36 | How does the agent know whether a change fits? | **Agreed with the maintainer on 2026-12-18:** two parts. `render` notes for its session, on each update, the lines it drew and the width it had, so the agent can see when a change took too many. And `luma-hud preview` is `render` with settings passed in: it takes a whole list of changes, the same keys `set` takes, replays the session's last update, and prints the composite that would result, with its lines and width, so the agent can show a change before making it (G4). For this `render` keeps the session's last update, which holds paths and project names like debug mode's log: local, one small file per session, removed when stale (R12), and measured against R7. The agent cannot run `render` itself, which needs the update Claude Code pipes in. Weighed: a check that reports only the lines needed; no check in the MVP |
 | P24 | Settled | When the composite needs more lines than preferred, does `render` hide things to keep to it? | **Agreed with the maintainer on 2026-12-18: no.** `render` shows what was asked for and grows; the preferred line max guides only the agent, which helps and asks (G4). Weighed: hiding the lowest-priority groups, which argues with the person; a setting for hide or allow, not needed once the max is a preference |
 | P25 | Open, rarely needed | What does the hidden mark look like, and where does it go? | Needed only if a group still does not fit once shrunk as its design allows, which a good design should prevent. If it is ever needed: small, such as `+1` at the end of the last line, needing no special font (R4) |
-| P26 | Settled | How does a person see that the settings have drifted from the view they loaded? | **Agreed with the maintainer on 2026-12-18:** where views are listed, as in *Listing views*: an arrow marks the view in use, and "modified, unsaved" shows when it has drifted. Showing it in the composite too is an idea for an optional item, off by default (P28) |
+| P26 | Settled | How does a person see that the settings have drifted from the view they loaded? | **Agreed with the maintainer on 2026-12-18:** where views are listed, as in *Listing views*: an arrow marks the view in use, and "modified, unsaved" shows when it has drifted. Showing it in the composite too is an idea for an optional segment, off by default (P28) |
 | P27 | Open | Does Luma HUD ship views at all, and if it does, can a person overwrite them? | Too soon to say (maintainer, 2026-12-18). Allowing overwrites: why should a person have to keep what Luma HUD gives them. Against: upgrades get messy. One option: Luma HUD ships only presets, and every view is the person's own; then overwriting is always allowed, upgrades never touch a view, and "back to the default" applies the balanced preset. Its cost: an upgrade can change what a preset shows, so release notes must say so |
-| P28 | Settled | Should the composite show the loaded view and its unsaved state? | **Agreed with the maintainer on 2026-12-18:** yes, in a new facet about Luma HUD itself, whose item *view* shows the view in use and `*` when it has unsaved changes, such as `review*`, off by default. Other items that could live there later: debug mode on, so it is not forgotten; a mistake in `config.toml`, pointing to `doctor`. Named *meta* (P37), and in the MVP, agreed the same day: most useful while trying views out, and cheap, using only Luma HUD's own data |
+| P28 | Settled | Should the composite show the loaded view and its unsaved state? | **Agreed with the maintainer on 2026-12-18:** yes, in a new facet about Luma HUD itself, whose segment *view* shows the view in use and `*` when it has unsaved changes, such as `review*`, off by default. Other segments that could live there later: debug mode on, so it is not forgotten; a mistake in `config.toml`, pointing to `doctor`. Named *meta* (P37), and in the MVP, agreed the same day: most useful while trying views out, and cheap, using only Luma HUD's own data |
 | P29 | Settled | A group wider than the whole terminal: what happens? | **Agreed with the maintainer on 2026-12-18: a group that can grow too long designs its own way of shrinking,** in its mockup, so that what matters survives: the branch's middle cut, keeping its ticket key, its suffix and its `*`, is one such design. How a group shrinks is display, so Luma HUD's (principle 10). Weighed: leaving it, which lets Claude Code cut the end blindly, losing a branch's suffix and `*`; wrapping between segments, which breaks the rule that a group is never split; dropping or hiding parts, which loses what was asked for |
 | P30 | Agreed, to test | When a group moves down, do later groups fill the gap, or keep strict order? | **Agreed with the maintainer on 2026-12-18: backfill, to test in use;** strict order if groups moving between lines proves distracting. See *Groups and lines* |
 | P31 | Settled | *Preferred line max* or *preferred line limit*? | **Agreed with the maintainer on 2026-12-18: preferred line max.** "Max" says only going over matters; "limit" leans towards enforcement |
@@ -397,7 +428,8 @@ or every session.
 | P34 | Settled, in part | How are the color settings named and shaped? | **Agreed with the maintainer on 2026-12-18:** one table of color schemes, keyed by scheme then style class: `[schemes]`, as in the maintainer's examples `dark.warn`, `dark-dim.warn`, `light.warn` and `light.critical`. **The schemes, agreed the same day:** no-color, dark, dark-dim, light and light-dim. Each sets `warn`, `critical`, and perhaps a few other classes. A scheme may set more than color, such as emphasis; that is Luma HUD's design, and a person can change only the colors. The word is the glossary's *color scheme*; "palette" is not used at all, a scheme simply has colors. Weighed: palette, a second word for one thing; theme, which invites the expectation of following Claude Code's own theme; schema, which reads as a data structure. Open: which other classes each scheme sets; how the setting that chooses the scheme, `style.scheme` today with `default` and `none`, maps to the five; and how a color is written, such as a name, a 256-color number or hex |
 | P35 | Settled | Is loading a view a change for this session, or for every session? | **Agreed with the maintainer on 2026-12-18:** every session, unless the person asks for this session only, the same rule as any other change (P3). So Luma HUD records the view loaded everywhere, and, for a session that loaded its own, that session's view; saving knows which view it copies from either way. Weighed: always per session, which a person running several agents may want, and can still ask for; always everywhere, which could not say "just this agent" |
 | P36 | Settled | Is `preview` simply `print`, taking settings? | **Agreed with the maintainer on 2026-12-18: one command, `print`,** named for what it does most: print what `render` shows. `luma-hud print --last` replays the latest update, from whichever session updated last; `luma-hud print --session <id>` replays that session's; `--with key=value`, repeated, layers changes on top of the settings in use, and `--without key` shows a setting as if back to its default, with either source, to show what they would look like. It always names the session it drew, and gives the line count, so `render` keeps only the last update and its width. They layer rather than start from nothing, which is what is wanted almost always; a base such as `--preset minimal` could come later. Named `--with` and `--without`, agreed the same day, not `--set` and `--unset`: the configuration-precedence policy says a command that writes configuration and a flag that overrides it for one run must not share a name. One drawing path shared with `render`; command-line settings are ADR-0008's this-invocation layer; `render` keeps no flags. Weighed: *preview*, accurate for only one of the three uses; `--last-render`, longer; `--set {a,b}`, which the shell expands before Luma HUD sees it; `--set` and `--unset`, which share a name with the commands that save; `--preview`, `--try`, `--override`. **With no flag, `print` acts as `--last`,** agreed with the maintainer the same day: the common case is one agent; the session it names makes a mismatch visible; and the agent always passes `--session`. Weighed: printing help, which never guesses but costs a word every time |
-| P37 | Settled | What is the facet about Luma HUD itself called? | **Agreed with the maintainer on 2026-12-18: meta,** with keys such as `meta.view` and, later, `meta.debug`: information about the display itself. One facet for everything about Luma HUD, not one per feature; each item keeps its own setting. Weighed: *HUD*, which would make "turn off the HUD" ambiguous between the whole display and this facet, and stutter in `hud set hud.view`; *HUD status*, *HUD state*, *HUD info*, the same ambiguity; *self*, cryptic; *status* and *state*, which collide with the status line and the state directory; *manager*, *controls*, *GUI*, which promise something to operate |
+| P37 | Settled | What is the facet about Luma HUD itself called? | **Agreed with the maintainer on 2026-12-18: meta,** with keys such as `meta.view` and, later, `meta.debug`: information about the display itself. One facet for everything about Luma HUD, not one per feature; each segment keeps its own setting. Weighed: *HUD*, which would make "turn off the HUD" ambiguous between the whole display and this facet, and stutter in `hud set hud.view`; *HUD status*, *HUD state*, *HUD info*, the same ambiguity; *self*, cryptic; *status* and *state*, which collide with the status line and the state directory; *manager*, *controls*, *GUI*, which promise something to operate |
+| P38 | Open | Can a group hold segments of more than one facet? | Not yet known (maintainer, 2026-12-18). It decides how groups are named: `group.group_name` if they can, `group.facet.group_name` if not |
 
 ## The data each facet needs
 
@@ -444,16 +476,16 @@ the maintainer states them.
 |---|---|---|
 | R1, one line | **Changed**: the composite shows what was asked for; the agent keeps it within the person's preferred line max, one by default, asking before passing it | The max becomes a person's preference |
 | R18, `slim.core` works unconfigured | **Changed**: the default works unconfigured, and is right for most people | No `slim.core` as such |
-| R19, the kinds of setting | **Replaced entirely, not amended.** Its old wording was marked *(proposed)*, inferred by an agent and never stated by the maintainer, who never agreed with it (2026-12-18). The new R19: a setting is a facet off, an item's never, always or relevant and its conditions, a preset, the preferred line max, or a display choice that changes usability | The principle above. Also drops "no user-defined color schemes or per-element colors": a person may set the color of each style class, per scheme, to match their terminal (P10); still never per element |
-| R22, expand and collapse | **Removed**: replaced by items shown when relevant, presets, or the view | No full views |
+| R19, the kinds of setting | **Replaced entirely, not amended.** Its old wording was marked *(proposed)*, inferred by an agent and never stated by the maintainer, who never agreed with it (2026-12-18). The new R19: a setting is a facet off, a segment's never, always or relevant and its conditions, a preset, the preferred line max, or a display choice that changes usability | The principle above. Also drops "no user-defined color schemes or per-element colors": a person may set the color of each style class, per scheme, to match their terminal (P10); still never per element |
+| R22, expand and collapse | **Removed**: replaced by segments shown when relevant, presets, or the view | No full views |
 | R23, expand from inside the harness | **Changed**: change the HUD from inside the harness, by asking the agent through a skill | The skill is the main control |
-| R24, occasional detail in the full view | **Changed**: occasional detail shows when relevant, by each item's conditions | No full views |
+| R24, occasional detail in the full view | **Changed**: occasional detail shows when relevant, by each segment's conditions | No full views |
 | R34, tab between full views | **Removed**: replaced by loading saved views | |
 | R35, the full view closes on its own | **Removed** | Nothing is summoned to close |
 | R25, R26 | Kept; conditions are where a hint at a threshold lives | |
 | New | A person controls what matters and the room it takes; how it is displayed is Luma HUD's | The principle |
-| New | Every item shows never, always, or when relevant by its own curated conditions; required items always | The model |
-| New | A preset sets many items at once by their conditions' tags | Presets |
+| New | Every segment shows never, always, or when relevant by its own curated conditions; required segments always | The model |
+| New | A preset sets many segments at once by their conditions' tags | Presets |
 | New | The agent never passes the preferred line max without asking; `render` never hides what was asked for | Never argue |
 | New | A person can change the HUD by asking the agent; every change is shown and reversible | The skill |
 | New | A person can save the settings as a view and switch between views | Snapshots |
@@ -467,14 +499,16 @@ Each change needs the maintainer's approval, naming the term.
 |---|---|
 | **View** | Redefined: a saved set of settings, not a set of segments in a layout |
 | **Slim view**, **Full view**, **Default view** | Removed, or replaced by the default view under the new meaning |
-| **View layout**, **Segment group** | Kept for Luma HUD's own composition, no longer tied to views a person chooses. *Segment group* adds: never reordered, never split across lines (P21) |
+| **View layout** | Kept for Luma HUD's own composition, no longer tied to views a person chooses |
+| **Segment group** | Renamed **Group**, and redefined: segments that keep their order and move together, almost always on one line, with join rules; named `group.group_name` or `group.facet.group_name` (P21, P38) |
+| **Segment**, **Segment part**, **Part path** | *Segment* redefined: one piece of content, named `facet.segment_name`; *Segment part* and *Part path* removed, since there are no parts |
 | **Separator** | Kept; whether it stays a setting is open (P10) |
 | **Priority order** | Kept, and central: it decides the order groups fill lines |
 | **Threshold table** | Likely replaced by conditions |
 | **Style class** | Unchanged: `warn` and `critical` for thresholds, `error` only for Luma HUD's own failure (P7) |
 | **Color scheme** | Kept. Luma HUD ships no-color, dark, dark-dim, light and light-dim; a scheme may set emphasis as well as color, and a person can change only each class's color, per scheme, as `[schemes]` (P34). "Palette" is not used |
 | **Formative signal** | Kept |
-| **Facet**, **Item**, **Relevant**, **Condition**, **Preset**, **Required**, **Preferred line max** | New. *Facet* agreed with the maintainer on 2026-12-18 |
+| **Facet**, **Relevant**, **Condition**, **Preset**, **Required**, **Preferred line max** | New. *Facet* agreed with the maintainer on 2026-12-18 |
 
 ### Decision records
 
@@ -482,7 +516,7 @@ Each change needs the maintainer's approval, naming the term.
 |---|---|
 | ADR-0003, one line by default, full views on request | Superseded |
 | ADR-0011, mock up every view | Changed: mock up each facet's default and its checkboxes, and the default composite |
-| ADR-0013, the segment contract | Extended: a segment, or its parts, belongs to a facet and offers its conditions, each with a tag |
+| ADR-0013, the segment contract | Reworked: segments have no parts, each returning one piece of content; each belongs to a facet and offers its conditions, each with a tag; attaching, separators and shrinking move to groups |
 | ADR-0014, views and view layouts | Reworked: views become saved settings, changed only by saving; layouts stay Luma HUD's |
 | ADR-0016, the command line | Changed: `hud full`, `slim` and `toggle` replaced by commands to save and switch views, and the skill |
 | ADR-0008, where configuration lives | Holds; saved views are configuration, since deleting one loses a decision |
@@ -503,9 +537,9 @@ Each change needs the maintainer's approval, naming the term.
 
 | Where | Change |
 |---|---|
-| `internal/render` | Shows each item whose choice or conditions say so, placed on lines by priority, with backfill; a view becomes settings, not a layout |
+| `internal/render` | Shows each segment whose choice or conditions say so, placed on lines by priority, with backfill; a view becomes settings, not a layout |
 | `internal/segment` | Segments belong to a facet and report which of their conditions are true |
-| `internal/config` | The settings table gains facets off, each item's choice and conditions, presets and the preferred line max; saved views |
+| `internal/config` | The settings table gains facets off, each segment's choice and conditions, presets and the preferred line max; saved views |
 | `cmd/luma-hud` | Commands to save and switch views; the skill |
 
 ### What stays
@@ -539,9 +573,10 @@ Weighed on 2026-12-18 while reaching this proposal.
 | Slim and full as two kinds of view | Two defaults, separate commands and reserved names for a distinction that is about time, not size |
 | One flat list of views of any height, tabbed through | A tall view left up costs rows all session; it would grow an auto-return rule that rebuilds the split |
 | Detail only printed on demand | Loses watching something change live, such as context filling |
+| Segment parts, and *item* as a word for a segment or a part | Replaced on 2026-12-18 by the flat model: everything shown is a segment, and groups do what parts did |
 | Checkboxes for every segment part | The "many options" path: the person decides what is best, and combinations multiply |
-| A per-item "hide when" alongside a global "how early" | Two ways to say one thing, which can disagree |
-| *Essential* for items pinned to always | Collides with a preset of that name; renamed *required* on 2026-12-18 |
+| A per-segment "hide when" alongside a global "how early" | Two ways to say one thing, which can disagree |
+| *Essential* for segments pinned to always | Collides with a preset of that name; renamed *required* on 2026-12-18 |
 | One list of levels, essential to critical | Mixes importance, which is fixed, with urgency, which changes: anything can become urgent whatever its importance |
 | "Debug" for the third level | Debugging is about the tool, and `luma-hud debug` covers it |
 | *Topic* for a facet | Safe, but plain; read a little like a forum |
@@ -555,10 +590,10 @@ Weighed on 2026-12-18 while reaching this proposal.
 | *Theme* | Collides with color themes |
 | *Layer* | Collides with ADR-0008's configuration layers |
 | *Overlay*, *panel*, *section*, *tab* | Display words; control is over content, not display |
-| *Dial* | Good in conversation, but extra items do not fit a dial |
-| Importance and urgency as two axes, filtered by a global "how early" | Replaced on 2026-12-18 by each item's never, always or relevant: importance became the default, urgency became conditions, and "how early" became presets |
-| A scale per item: never, when critical, when warn, when relevant, always | Not every item has warn and critical; the branch never becomes critical. Replaced by *relevant* with each item's own conditions |
+| *Dial* | Good in conversation, but extra segments do not fit a dial |
+| Importance and urgency as two axes, filtered by a global "how early" | Replaced on 2026-12-18 by each segment's never, always or relevant: importance became the default, urgency became conditions, and "how early" became presets |
+| A scale per segment: never, when critical, when warn, when relevant, always | Not every segment has warn and critical; the branch never becomes critical. Replaced by *relevant* with each segment's own conditions |
 | Changes to a view saving themselves | A view is a known setup to return to; saving every change would make it whatever was last tried, and loading it would mean nothing |
-| A facet on or off, with checkboxes to add or remove items | Replaced on 2026-12-18 by each item's own choice and conditions |
+| A facet on or off, with checkboxes to add or remove segments | Replaced on 2026-12-18 by each segment's own choice and conditions |
 | Steps or depths: a facet's few curated levels, one at a time, plus add-ons | Replaced on 2026-12-18 by on or off, a curated default, and checkboxes: more direct, and one shape instead of a mix of single choices and add-ons |
 | *Aspect*, *subject*, *area*, *slice*, *lens*, *domain* | Each plainer, vaguer or colliding with something; *facet* is the most precise |
