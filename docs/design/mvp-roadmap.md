@@ -118,13 +118,8 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
 
 **Next, in order:**
 
-1. **Use v0.2** for a while. Most of the *To revisit* list below waits on
-   real use: v4's yellow (does it prompt a reset?), branch in split panes
-   and large repositories, the gauge, pace, the `5h` label, how far color
-   reaches. `luma-hud debug on` captures anything odd.
-2. **v0.3: settings**, `hud set`, `unset` and `settings`, once real use
-   shows which settings people reach for (R19); `slim.minimal` mocked up
-   first.
+1. **v0.3: settings**, `hud set`, `unset` and `settings` (R19);
+   `slim.minimal` mocked up first.
 
 **Done since v0.1, and where it is recorded:** the installer and its
 front doors ([research-installer.md](research-installer.md); Homebrew and
@@ -148,7 +143,7 @@ where the research lives.
 |---|---|---|
 | Context colors: yellow where the model family's measured quality falls by a tenth, Opus 128K and Sonnet 32K (v4); red within 40K tokens or 10% of compaction | Context Arena or another source publishes per-length results for the 5.5 models; a new model generation ships; Claude Code changes `used_percentage` or auto-compact; or yellow still feels wrong in use. Being tried for a few days from 2026-12-17: does yellow prompt a reset? | [views/slim.core/research.md](views/slim.core/research.md), *What context used is for* |
 | Color reaching the value only (`style.reach = value`), and amber for `warn` | After trying both reaches over time; on a light background | [views/slim.core](views/slim.core/mockup.md) |
-| The gauge: eight cells, shade on shade | After a few weeks of using v0.1 | The same, and [research-gauge.md](research-gauge.md) |
+| The gauge: eight cells, shade on shade | When it reads wrong at a glance, or a better glyph turns up | The same, and [research-gauge.md](research-gauge.md) |
 | Five-hour colors: stateless pace in v0.1, and every pace number | With v0.1's real usage, before v0.5 adds memory | The same, *The five-hour window: pace* |
 | Unknown context shown as a dim empty gauge and `--%` (`slim.core` v3) | When someone new reads the line (R3's two-second test), or a harness never reports context and `--%` stays all session | [views/slim.core](views/slim.core/mockup.md), *Before the first response* |
 | Leaving lines too long to the harness, which cuts the end with `…`; only branch is fitted (R2) | A second harness that does not cut long lines, or the cut end looks wrong in real narrow panes | [requirements.md](../requirements.md), R2 |
