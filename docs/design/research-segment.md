@@ -57,6 +57,12 @@ Everything below follows from this.
   version = false
   ```
 
+  *Superseded for v0.3 on 2026-12-17:* a segment part is turned off with
+  `disabled = true` on its own key, `context.percent.disabled`, since TOML
+  cannot make a key both a switch and a table; and context's thresholds
+  are in tokens, by model. See [research-settings.md](research-settings.md),
+  S2 and S11.
+
 - **Segments know nothing of other segments.** Anything that looks at the
   whole composite belongs to the renderer.
 - **A segment names a style class, never a color.** "Make this look like an

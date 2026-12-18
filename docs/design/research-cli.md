@@ -108,7 +108,7 @@ recent session in this project, or one named by a flag; the same question
 hud set slim.default slim.minimal              the default slim view
 hud set full.default full.git                  the full view a session opens first
 hud set layout.separator.default "│"           the separator
-hud set slim.default slim.minimal --project    for everyone on this project
+hud set slim.default slim.minimal --project    for everyone on this project, later
 hud unset slim.default                         back to the built-in default
 hud settings                                   every effective setting and its file
 ```
@@ -120,6 +120,12 @@ path idea at work. Where it writes, per ADR-0008:
 |---|---|---|
 | `hud set <key> <value>` | `~/.config/luma/luma-hud/config.toml` | You, in every project |
 | `hud set <key> <value> --project` | `.luma/config/luma-hud.toml`, under `[defaults]`, committed | Everyone on the project, as a suggestion each can override |
+
+**`--project` waits.** v0.3 reads only the built-in defaults and your own
+`config.toml`; the project file and `--project` come later, together with
+the per-project override, so a project's suggestion never silently beats
+yours. Agreed with the maintainer on 2026-12-17
+([research-settings.md](research-settings.md), S3).
 
 Editing the files by hand works too; the renderer re-reads them on every
 update.

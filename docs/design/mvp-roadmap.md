@@ -75,12 +75,12 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 
 ## Where we are
 
-*Updated 2026-12-17, end of the first session: v0.2.0 is released.* If this date is far behind the latest commit, this section
+*Updated 2026-12-18: v0.2.1 is released; v0.3 is being designed.* If this date is far behind the latest commit, this section
 is stale: check the release plan's *Last checked* and the commit log before
 trusting it.
 
-**v0.2.0 is released**
-([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.2.0)):
+**v0.2.1 is released**
+([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.2.1)):
 branch in `slim.core` (`slim.core` v5), installed with one line, no Go
 needed ([setup.md](../setup.md)). Releases follow
 [release-plan.md](release-plan.md): each adds one thing, and everything
@@ -97,6 +97,7 @@ release plan wins.
 | v0.1.4 | `slim.core` v4: context turns yellow by model family, on trial |
 | v0.1.5 | `luma-hud debug`, and `state.json` |
 | v0.2.0 | `slim.core` v5: branch, with `*` or `?`, fitted to the terminal |
+| v0.2.1 | Claude through Bedrock, Vertex or a gateway shows its version and the right context color |
 
 | What v0.2 has | Where |
 |---|---|
@@ -108,6 +109,7 @@ release plan wins.
 | `doctor`, in the Luma family's shape | `cmd/luma-hud/doctor.go` |
 | `debug on`, `off`, `status`: logs every update while on, expiring; a log under 100 MB | `cmd/luma-hud/debug.go`, `log.go` |
 | `LUMA_HUD_STYLE_REACH=segment` to try coloring the whole segment, until settings files in v0.3 | [ADR-0008](../decisions/ADR-0008-where-configuration-lives.md)'s environment layer |
+| The model read the same through Bedrock, Vertex or a gateway: the id normalized first (v0.2.1) | `internal/harness/claudecode/claudecode.go`, [research-settings.md](research-settings.md), S11 |
 | A test for every mockup variant, at several widths, and for Git in real repositories | `scripts/check`, run by CI on every pull request and push to `main` |
 | Releases built, attested and install-checked on five platforms | `.github/workflows/`, [research-ci.md](research-ci.md) |
 
@@ -118,8 +120,10 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
 
 **Next, in order:**
 
-1. **v0.3: settings**, `hud set`, `unset` and `settings` (R19);
-   `slim.minimal` mocked up first.
+1. **v0.3: settings**, `hud set`, `unset` and `settings` (R19).
+   `slim.minimal` v1 is accepted. The settings are being agreed in
+   [research-settings.md](research-settings.md): S2, S3 and S11 agreed;
+   S1 and S4 to S10 open.
 
 **Done since v0.1, and where it is recorded:** the installer and its
 front doors ([research-installer.md](research-installer.md); Homebrew and
@@ -155,7 +159,7 @@ where the research lives.
 | The five-hour label, `5h 37%` | When someone new reads the line (R3's two-second test) | The same, *How the five-hour window is labelled* |
 | R7's 50 ms typical and 150 ms ceiling, recommended by an agent from a 100 ms noticing threshold and Claude Code's 300 ms cancel window, each halved; not measured | Renders feel slow or the line goes stale; or someone measures render times and update gaps with debug mode | [requirements.md](../requirements.md), R7 |
 | Collection's 40 ms deadline, and Git with no cache | A large repository where `git status` misses 40 ms and the `*` turns into `?` too often; then the 5-second cache Claude Code's documentation recommends | [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) |
-| Branch fitting the terminal's room, up to 50 columns | When branch ships, in v0.2, and with real branch names in split panes | The same, *Truncating long branch names* |
+| Branch fitting the terminal's room, up to 50 columns | With real branch names in split panes; branch shipped in v0.2.0 | The same, *Truncating long branch names* |
 | The middle cut when a branch has no key | With real branch names from active repositories | The same |
 | The renderer stripping control characters from every segment part's text | If stripping ever removes something legitimate | [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) |
 | `install` editing a settings file a dotfiles manager generates | When someone's manager reverts the change. `install` and `doctor` could detect a managed file, such as with `chezmoi source-path`, and say to add the entry to its source instead. | [research-cli.md](research-cli.md) |
@@ -343,6 +347,12 @@ line renders in time without the Git segment (R8). After a day, the cache
 directory holds only files for open sessions (R12).
 
 ### Phase 4 — Settings
+
+Being agreed in [research-settings.md](research-settings.md); where it and
+this phase differ, the research wins once agreed. Agreed so far: a segment
+is turned off with `disabled = true` (S2); v0.3 reads only the built-in
+defaults and your own `config.toml` (S3); per-model numbers are data in
+code, with overrides as `[models.<name>]` (S11).
 
 **Agree first:**
 - The settings: a segment on or off, a threshold table per metric, the

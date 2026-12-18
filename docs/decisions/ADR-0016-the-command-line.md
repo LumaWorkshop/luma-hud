@@ -47,7 +47,7 @@ library is chosen.
 | v0.1 | `hud doctor` | Checks the setup, explains the last failure, gives the command that fixes each problem |
 | v0.1 | `hud help`, `--help`, `--version` | |
 | v0.1.x | `hud debug on [--for <duration> \| --until-off]`, `hud debug off`, `hud debug status` | Debug mode: logs every update for an hour by default, kept as state, never a flag on `render` ([research-cli.md](../design/research-cli.md), *Debugging*) |
-| v0.3 | `hud set <key> <value>`, `hud unset <key>`, `hud settings` | Any setting, by the key in the file; `--project` for the committed project file (ADR-0008) |
+| v0.3 | `hud set <key> <value>`, `hud unset <key>`, `hud settings` | Any setting, by the key in the file, in your own `config.toml`. `--project`, for the committed project file (ADR-0008), comes in a later release with the per-project override: agreed 2026-12-17, [research-settings.md](../design/research-settings.md), S3 |
 | v0.4 | `hud toggle` | Flips between slim and full |
 | v0.4 | `hud full [name \| next \| prev]`, `hud slim [name \| next \| prev]` | Shows a view; the kind is the command |
 | v0.4 | `hud views`, `hud print [view]` | Lists views; prints one here, once |

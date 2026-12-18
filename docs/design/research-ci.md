@@ -66,6 +66,37 @@ release-check  v0.1.5
   ✓ Alpine, busybox sh      installed v0.1.5, rendered
 ```
 
+### When a job is cancelled before it starts
+
+Seen on v0.2.1, 2026-12-18. The Apple silicon job sat queued for about 15
+minutes, then GitHub cancelled it, with no steps run. The other four
+passed. GitHub's annotations:
+
+```
+The job was not acquired by Runner of type hosted even after multiple attempts
+Due to capacity constraints, jobs targeting macOS arm64 runners may experience longer queue times.
+```
+
+**Not a fault in the workflow or the release.** `macos-latest` is a label
+GitHub provides, the same job passed for v0.2.0, and re-running it with
+nothing changed passed. A wrong label fails at once with an error about
+the label; this queues, then gives up. Apple silicon runners are GitHub's
+scarcest, so it may happen again.
+
+**How to tell:** the job is `cancelled`, not `failure`, and has no steps.
+The run as a whole reports `failure`, so read the jobs, not the run.
+
+**What to do:** re-run only that job, then confirm it passed.
+
+```
+gh run rerun <run-id> --failed
+```
+
+While waiting, the release can be checked by hand on an Apple silicon
+machine: download the archive and `checksums.txt`, check the sum, run
+`--version` and a render, and `gh attestation verify` the archive. Done
+for v0.2.1 before the re-run passed.
+
 ## What it costs
 
 From GitHub's billing documentation, read 2026-12-17:
