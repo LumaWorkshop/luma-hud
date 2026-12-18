@@ -14,11 +14,15 @@ review. Numbers in checks marked *(proposed threshold)* are starting points.
 
 | # | Requirement | Priority | Check |
 |---|---|---|---|
-| R1 | The slim view is one line. One line is always preferred; two is acceptable but not ideal, and never more. | Must | A full day's sessions: the status line is never taller than two rows unless a full view was summoned. |
-| R2 | The line fits the terminal it's in, using the width the harness gives (`COLUMNS`). Branch takes the room left, cut by the middle; anything else too long is left to the harness, which cuts the end with `…`. A harness that does not cut long lines gets the same cut from Luma HUD, decided when that harness is added. *Stated by the maintainer, replacing an inferred 76 columns in an 80-column terminal.* | Must | Tested at 60, 80 and 120 columns: branch never takes more than `COLUMNS` minus 4 minus what comes before it, nor more than 50. |
+| R1 | The composite shows what the person asked for, in as few lines as it can, and the agent helps keep it within the person's preferred line max, one line by default. | Must | Every change that would take the composite past the preferred line max is asked about before it is made; with the starting point unchanged, a day's sessions stay within one line. |
+| R2 | Every line fits the terminal it is in, from the width the harness gives (`COLUMNS`), so the harness never has to cut one. | Must | Tested at 60, 80 and 120 columns: no line passes `COLUMNS` minus the harness's margin. |
+| R37 | The segments of a segment group always share a line. | Must | At every tested width, no segment group's segments are on different lines. |
+| R38 | A segment group that does not fit falls to the next line before anything shrinks. | Must | Nothing is shrunk while a line below is still within the preferred line max. |
+| R39 | Only segments that support shrinking shrink, by their own design, and only once falling would pass the preferred line max. The agent never shrinks anything. | Must | Every shrunk segment is one whose design allows it; no setting or agent action shrinks a segment. |
+| R40 | Nothing the person asked for is lost to fitting. When something does not fit, the agent works with the person to fix it: it suggests what could be removed, or offers to raise the preferred line max, and asks. It never decides on its own. | Must | Every segment shown at 120 columns is present at 60, whole or shrunk by its own design; and in every case where the composite passed the preferred line max, the agent asked before changing anything. |
 | R3 | The line is readable without interpretation: a person recognises the state in a glance. | Must | Show the line to someone who has not seen Luma HUD for two seconds; they say which model is in use and whether context is a concern. |
 | R4 | No special font and no emoji are needed. *(proposed)* | Must | The line renders correctly in Terminal.app with a stock monospace font. |
-| R5 | Color is sparing and optional. *(proposed)* | Must | Color appears only where a threshold table says so; `NO_COLOR` set gives the same information with no escape codes. |
+| R5 | Color is sparing and optional. *(proposed)* | Must | Color appears only where a condition's tag says so; `NO_COLOR` set gives the same information with no escape codes. |
 | R6 | Empty or unknown values leave no placeholder. | Should | An API-key session shows no usage-window segment and no gap where it would be. |
 
 ## Fast and reliable
@@ -46,8 +50,8 @@ review. Numbers in checks marked *(proposed threshold)* are starting points.
 
 | # | Requirement | Priority | Check |
 |---|---|---|---|
-| R18 | `slim.core` works with no configuration and is the right answer for most people. | Must | A new user changes nothing in the first week. *(proposed check)* |
-| R19 | Every choice is a segment or segment part on or off, a threshold, a width cap, the separator, the default views, how far color reaches, or the color scheme. Luma HUD ships its color schemes and its views. No user-defined color schemes, layouts or per-element colors in the MVP. *(proposed)* | Must | Every setting is one of the kinds listed, and each has a description. *The check stated by the maintainer, 2026-12-17, replacing "the settings reference fits on one screen": a nice thing to have, not a requirement.* |
+| R18 | The starting point works with no configuration and is the right answer for most people. | Must | A new user changes nothing in the first week. *(proposed check)* |
+| R19 | A person controls what matters and how much room it takes. How it is displayed is mostly Luma HUD's, with a few display choices a person can change where they matter to usability or adoption. Settings include: a facet off; a segment's never, always or relevant, and its conditions; presets; views; the starting point; the preferred line max; and display choices such as the separator, the gauge's cells, the color scheme and its class colors. A person never writes a layout, a condition or a per-segment color. *Replaced entirely on 2026-12-18: the old wording was inferred by an agent, never the maintainer's.* | Must | Every setting has a description, and each display choice says what it does for usability or adoption. |
 | R20 | Luma HUD offers few choices, each a best practice, rather than everything the catalog holds. | Must | Each segment offered cites the decision it informs, per the vision's information value test. |
 | R21 | Someone who already uses Starship's Claude Code mode has a reason to switch. *(proposed)* | Should | Luma HUD shows at least one segment, in `slim.core`, that Starship's three Claude modules do not. Or Luma HUD makes using best practices easier and more streamlined than it's prior art. |
 

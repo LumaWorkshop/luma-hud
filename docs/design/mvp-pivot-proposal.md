@@ -301,10 +301,22 @@ preferred default. **Each group can have backfill enabled or disabled**
 (agreed 2026-12-18): a group with it disabled keeps its place in order. The test: does a group moving between lines distract more than a
 gap would? If so, strict order instead.
 
-**When a group does not fit** on the line it would go on, it moves down
-whole to the next line, and later groups backfill. Only a group wider than
-the whole terminal cannot move down to fit; it shrinks itself, as its
-mockup designs, so that what matters survives (P29).
+**When a group does not fit,** agreed with the maintainer on 2026-12-18:
+
+1. The segments of a segment group always share a line.
+2. The group falls to the next line, while that stays within the preferred
+   line max; later groups backfill.
+3. At the max, segments that support shrinking shrink, by their own design.
+   The agent never shrinks anything; it changes what is shown, never how.
+4. If that is not enough, the composite goes past the max: nothing asked for
+   is lost, and the agent works with the person to fix it, suggesting and
+   asking, never deciding on its own.
+
+Few lines is a preference, not a goal to chase: nothing is squeezed oddly to
+save a line.
+
+A group wider than the whole terminal cannot fall to fit either; it shrinks,
+if its segments support it, so that what matters survives (P29).
 
 
 ### Views, as saved settings
@@ -441,7 +453,7 @@ or every session.
 | P29 | Settled | A group wider than the whole terminal: what happens? | **Agreed with the maintainer on 2026-12-18: a group that can grow too long designs its own way of shrinking,** in its mockup, so that what matters survives: the branch's middle cut, keeping its ticket key, its suffix and its `*`, is one such design. How a group shrinks is display, so Luma HUD's (principle 10). Weighed: leaving it, which lets Claude Code cut the end blindly, losing a branch's suffix and `*`; wrapping between segments, which breaks the rule that a group is never split; dropping or hiding parts, which loses what was asked for |
 | P30 | Agreed, to test | When a group moves down, do later groups fill the gap, or keep strict order? | **Agreed with the maintainer on 2026-12-18: backfill, to test in use;** strict order if groups moving between lines proves distracting. See *Groups and lines*. **Per group, agreed with the maintainer on 2026-12-18:** each group can have backfill enabled or disabled: enabled, it may move up to fill a gap on an earlier line; disabled, it keeps its place in order, such as a group that only makes sense right after another. **Set by Luma HUD in each group's design, not a person's setting, agreed with the maintainer the same day, at least for the MVP,** since layout is Luma HUD's (principle 10) |
 | P31 | Settled | *Preferred line max* or *preferred line limit*? | **Agreed with the maintainer on 2026-12-18: preferred line max.** "Max" says only going over matters; "limit" leans towards enforcement |
-| P32 | Settled, for the MVP | Does `render` know the preferred line max at all, or is it entirely the agent's? | **Agreed with the maintainer on 2026-12-18, for the MVP: `render` does not know it.** It draws what was asked for, as many lines as that takes; the max is the agent's, to help the person keep to it. To revisit if going over unnoticed matters in use, when something turns relevant mid-session: `render` could then note it in per-session state for the agent, adding nothing to the composite. Weighed: a mark on the composite when over |
+| P32 | Settled, revised | Does `render` know the preferred line max? | **Revised with the maintainer on 2026-12-18: yes, only to decide when a group shrinks rather than falls.** A segment group that does not fit falls to the next line while that stays within the max; at the max, segments that support shrinking shrink; if that is not enough, the composite goes past the max anyway, never losing what was asked for, and the agent helps. The max still never hides anything (P24). First settled the other way the same day, `render` knowing nothing of the max; changed because the max is what decides when shrinking starts |
 | P33 | Settled, for now | What are the three presets called? | **Agreed with the maintainer on 2026-12-18: minimal, balanced, detailed,** for now, to rename once it is clearer what each does. Weighed for the first: essential, briefly chosen the same day, then changed; quiet; undistracting; for balanced: recommended, normal, heads-up, relevant; for detailed: full, informative, "full" carrying the old full views' meaning |
 | P34 | Settled, in part | How are the color settings named and shaped? | **Agreed with the maintainer on 2026-12-18:** one table of color schemes, keyed by scheme then style class: `[schemes]`, as in the maintainer's examples `dark.warn`, `dark-dim.warn`, `light.warn` and `light.critical`. **The schemes, agreed the same day:** no-color, dark, dark-dim, light and light-dim. Each sets `warn`, `critical`, and perhaps a few other classes. A scheme may set more than color, such as emphasis; that is Luma HUD's design, and a person can change only the colors. The word is the glossary's *color scheme*; "palette" is not used at all, a scheme simply has colors. Weighed: palette, a second word for one thing; theme, which invites the expectation of following Claude Code's own theme; schema, which reads as a data structure. Open: which other classes each scheme sets; how the setting that chooses the scheme, `style.scheme` today with `default` and `none`, maps to the five; and how a color is written, such as a name, a 256-color number or hex |
 | P35 | Settled | Is loading a view a change for this session, or for every session? | **Agreed with the maintainer on 2026-12-18:** every session, unless the person asks for this session only, the same rule as any other change (P3). So Luma HUD records the view loaded everywhere, and, for a session that loaded its own, that session's view; saving knows which view it copies from either way. Weighed: always per session, which a person running several agents may want, and can still ask for; always everywhere, which could not say "just this agent" |
