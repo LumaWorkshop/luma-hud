@@ -152,12 +152,14 @@ where the research lives.
 | The gauge: eight cells, shade on shade | After a few weeks of using v0.1 | The same, and [research-gauge.md](research-gauge.md) |
 | Five-hour colors: stateless pace in v0.1, and every pace number | With v0.1's real usage, before v0.5 adds memory | The same, *The five-hour window: pace* |
 | Unknown context shown as a dim empty gauge and `--%` (`slim.core` v3) | When someone new reads the line (R3's two-second test), or a harness never reports context and `--%` stays all session | [views/slim.core](views/slim.core/mockup.md), *Before the first response* |
+| Leaving lines too long to the harness, which cuts the end with `…`; only branch is fitted (R2) | A second harness that does not cut long lines, or the cut end looks wrong in real narrow panes | [requirements.md](../requirements.md), R2 |
 | A Homebrew tap per organization, over one shared tap for the Luma family | When tools move between organizations, or people ask for every Luma tool in one place | [release-plan.md](release-plan.md), *How people install Luma HUD* |
 | The installer served from GitHub, attached to each release, with no address of our own | When a short address is wanted, such as for a website; it can point at the per-release script, as uv's does | [research-installer.md](research-installer.md) |
 | The installer checks checksums only: no careful path, no attestation check | When Luma HUD has real users, or a release is ever tampered with | [research-installer.md](research-installer.md), *Checking what it downloads* |
 | Debug mode's numbers: an hour by default, files rotating at 10 MB, the `log/` folder kept under 100 MB | After the first real use measures a debug line's size and the update rate | [research-cli.md](research-cli.md), *Debugging* |
 | The five-hour label, `5h 37%` | When someone new reads the line (R3's two-second test) | The same, *How the five-hour window is labelled* |
-| The branch cap, 30 columns, now 29 fits with eight cells | When branch ships, in v0.2 | The same, *Truncating long branch names* |
+| Collection's 40 ms deadline, and Git with no cache | A large repository where `git status` misses 40 ms and the `*` turns into `?` too often; then a cache, or a longer deadline for Git | [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) |
+| Branch fitting the terminal's room, up to 50 columns | When branch ships, in v0.2, and with real branch names in split panes | The same, *Truncating long branch names* |
 | The middle cut when a branch has no key | With real branch names from active repositories | The same |
 | The renderer stripping control characters from every segment part's text | If stripping ever removes something legitimate | [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) |
 | `install` editing a settings file a dotfiles manager generates | When someone's manager reverts the change. `install` and `doctor` could detect a managed file, such as with `chezmoi source-path`, and say to add the entry to its source instead. | [research-cli.md](research-cli.md) |
@@ -319,8 +321,8 @@ that use shows.
 
 **Proof:** each candidate used for days as the only status line, and
 `slim.core` chosen by record with `research-hud.md`'s Results table filled. Every
-render within the budget; the line never taller than one row (R1); nothing
-truncated in an 80-column terminal with `slim.core` (R2); the line
+render within the budget; the line never taller than one row (R1); the
+line fitting the terminal it is in, branch cut to the room left (R2); the line
 readable in Terminal.app with a stock font (R4).
 
 ### Phase 3 — Git, bounded

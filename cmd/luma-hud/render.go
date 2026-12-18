@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"time"
 
@@ -58,7 +59,7 @@ func renderLine(e env) string {
 		return line
 	}
 
-	segs := render.Segments(settings.GaugeCells)
+	segs := render.Segments(settings.GaugeCells, settings.BranchCap)
 	view := render.SlimCore()
 	var needs []collect.Kind
 	for _, group := range view.Groups {
@@ -66,7 +67,11 @@ func renderLine(e env) string {
 			needs = append(needs, segs[name].Needs...)
 		}
 	}
-	values := collect.Gather(needs, e.now, snap, settings.Context, settings.Pace)
+	values := collect.Gather(needs, collect.Sources{
+		Clock:    e.now,
+		Git:      collect.ReadGit,
+		Deadline: settings.Deadline,
+	}, snap, settings.Context, settings.Pace)
 
 	in := render.Inputs(snap, values)
 	opt := render.Options{
@@ -74,6 +79,7 @@ func renderLine(e env) string {
 		Color:      color,
 		GaugeCells: settings.GaugeCells,
 		Reach:      settings.StyleReach,
+		Columns:    columnsFrom(e.getenv),
 	}
 	line, failures, err := render.Draw(view, segs, in, opt)
 	if len(failures) > 0 {
@@ -87,6 +93,15 @@ func renderLine(e env) string {
 		logUpdate(e, raw, snap, line, render.Explain(view, segs, in, opt))
 	}
 	return line
+}
+
+// columnsFrom is the terminal's width, which Claude Code gives in COLUMNS on
+// every update; 80 when it is missing (slim.core v5).
+func columnsFrom(getenv func(string) string) int {
+	if n, err := strconv.Atoi(getenv("COLUMNS")); err == nil && n > 0 {
+		return n
+	}
+	return 80
 }
 
 // debugIsOn reads state.json for debug mode. Any trouble reading it means off:

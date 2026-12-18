@@ -1,12 +1,12 @@
 ---
 type: mockup
 view: slim.core
-version: 4
+version: 5
 status: accepted
 date: 2026-12-17
 ---
 
-# `slim.core` v4
+# `slim.core` v5
 
 The default slim view: which model is working, how full context is, and how
 much of the five-hour window is used, or, on an API-key account, what the
@@ -21,10 +21,14 @@ the other candidates are listed under *Explainer*. Phase 2 decides what
 ## Standard look
 
 ```
-Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%
+Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | main
 ```
 
 ## Variants
+
+The variants for the first two segment groups are shown outside a Git
+repository, where branch hides; inside one, each ends with the branch, as
+in the standard look. The branch variants come after them.
 
 **Session past its best, five-hour over pace**
 
@@ -127,15 +131,84 @@ log in the state directory, which `luma-hud doctor` reads. When only some
 fields are unreadable, this does not appear: the segments that cannot be
 built hide, and the rest renders as usual.
 
-**Longest likely**
+**Uncommitted changes**
 
 ```
-Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% | 5h 100%
+Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | main*
 ```
 
-The longest model name and effort, with both values at their widest.
-Compaction is close and the five-hour window is used up, so both percents
-are `error`. 43 columns, well inside 76.
+`*` when the working tree has uncommitted changes, as VS Code's status bar
+and Git's own prompt script show it. One mark for any change, staged,
+modified or untracked; a full Git view can break it down.
+
+**A long branch, cut in the middle**, in an 80-column terminal
+
+```
+Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | claude/fix-render…eadline-a1b2c3d4e5
+```
+
+`claude/fix-render-deadline-a1b2c3d4e5`, 37 columns, in 36 columns of room:
+cut by keeping the start and the end, so the suffix that tells parallel
+agents apart survives. Branch takes the room the terminal leaves, never
+more than 50 columns.
+
+**A long branch with a ticket key**, in an 80-column terminal
+
+```
+Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | feature/LUMA-1234…o-narrow-terminals
+```
+
+`feature/LUMA-1234-make-the-gauge-adapt-to-narrow-terminals`, 58 columns.
+The middle cut would split `LUMA-1234`, so the cut moves to just after the
+key.
+
+**The same branch, wider and narrower**
+
+```
+120 columns   Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | feature/LUMA-1234-make-t…adapt-to-narrow-terminals
+ 60 columns   Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | …LUMA-1234…inals
+```
+
+At 120 columns the room is 76, so the cap of 50 applies. At 60 it is 16,
+and the key still survives, behind a leading `…`. Claude Code gives the
+width in `COLUMNS` on every update; Luma HUD fits the line to `COLUMNS`
+minus the four columns Claude Code asks for. If the line were left too
+long, Claude Code would cut its end with `…`, which is the part of a
+branch the middle cut keeps.
+
+**Detached HEAD**
+
+```
+Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | v0.1.5 (detached)
+Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | a1b2c3d (detached)
+```
+
+No branch is checked out: the tag that points here, or the short commit
+when none does, then `(detached)`, so a tag is never taken for a branch of
+the same name. `(detached)` is its own segment part and drops first when
+the room is short; the name stays.
+
+**Git too slow for the `*`**
+
+```
+Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | main?
+```
+
+The branch name comes from a file and is never late. Whether the tree has
+changes needs `git status`, which can take seconds in a huge repository;
+when it misses the deadline, the mark is unknown. Showing nothing would
+claim the tree is clean, so `?` says it was not checked.
+
+**Longest likely**, in an 80-column terminal
+
+```
+Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% | 5h 100% | feature/LUMA-1234…w-terminals*
+```
+
+The longest model name and effort, both values at their widest, and a
+long branch with `*`. Compaction is close and the five-hour window is used
+up, so both percents are `error`. Branch fits the 29 columns left: 76 in
+all, the most an 80-column terminal allows.
 
 ## Explainer
 
@@ -154,6 +227,11 @@ Three things, each tied to a decision a person makes during a session:
 - **Session cost**, on API-key accounts only, in the five-hour window's
   place: what this session has cost. Informs whether to continue. Never
   shown to subscribers, whose figure is not their bill.
+- **Branch**, with `*` when there are uncommitted changes: where the work
+  is going. Informs whether the agent is on the right branch before it
+  commits, and whether there is work not yet saved. Last, so a long name
+  is cut before anything else is pushed off the line. Inside a worktree
+  the harness made, `worktree.branch` is native and needs no Git.
 
 Model and context share a segment group, so they read as one phrase about
 the session; the separator sets the five-hour window, or cost, apart, since
@@ -163,7 +241,6 @@ it is about spending, not the session's engine.
 
 | Candidate | Where it would go | Notes |
 |---|---|---|
-| Branch | Last, so a long name is cut first instead of pushing the rest off the line | Wanted, and its shape is chosen: the name with `*` when dirty, cut at 30 columns by the middle, never through the first Jira-style key, the cap a setting. 30 is a starting default and may change. Arrives with Git in phase 3; inside a worktree the harness made, `worktree.branch` is native. See [research.md](research.md). |
 | Worktree with branch | In the branch segment | After the MVP. Until then branch shows the branch as it is, `worktree-<name>` included. Five options and the mark are weighed in [research.md](research.md). |
 | Seven-day window | After the five-hour window | Only worth showing when off pace. |
 | Project | Before branch, capped at 16 columns | A live candidate in research-hud.md. |
@@ -174,7 +251,7 @@ it is about spending, not the session's engine.
 
 ```toml
 [layout]
-groups = [ ["model", "context"], ["five_hour", "cost"] ]
+groups = [ ["model", "context"], ["five_hour", "cost"], ["branch"] ]
 ```
 
 At most one of `five_hour` and `cost` shows, so their segment group is
@@ -187,6 +264,7 @@ never both.
 | `model` | `name` "Opus 4.5"; `effort` "(high)" | Never; `model.effort` hides when `model.effort is unknown` |
 | `context` | `gauge`, a gauge part with `Percent = context.used` and eight cells; `percent` "42%". When `context.used is unknown`: the gauge with `Percent = 0`, and `percent` "--%" | Never |
 | `five_hour` | `label` "5h"; `percent` "37%" | `five_hour is absent` |
+| `branch` | `name` "main", cut to the room left by the middle, never through the first Jira-style key; on a detached HEAD the tag pointing here, or the short commit; `detached` "(detached)" on a detached HEAD, dropped first when the room is short; `dirty` "*" when the tree has changes, "?" when `git status` missed the deadline | Outside a Git repository, or with fewer than 8 columns of room |
 | `cost` | `amount` "$1.84", two decimals | `usage_windows are reported` (a subscription, even while its five-hour window resets), or `cost is unknown`, or `cost is 0` |
 
 **Style rules**
@@ -218,6 +296,7 @@ own "auto mode on"; `error` is the terminal's red.
 | `five_hour.pace.red_margin` | 5 points |
 | `layout.separator.default` | `\|` |
 | `style.reach` | `value`; `segment` colors the whole segment |
+| `branch.cap` | 50 columns: the most branch takes, however wide the terminal |
 
 Yellow for context means measured quality has fallen by a tenth for this
 model family, in absolute tokens;
@@ -248,7 +327,7 @@ phase 2's logs.
 
 | Line | Columns |
 |---|---|
-| Standard look | 37 |
+| Standard look, outside a repository | 37 |
 | Session past its best, five-hour over pace | 37 |
 | Compaction close, five-hour a little over pace | 37 |
 | API-key account | 36 |
@@ -257,7 +336,14 @@ phase 2's logs.
 | Before the first response | 28 |
 | Sonnet, past its best sooner | 39 |
 | On a 1M auto-compact window | 37 |
-| Longest likely | 43 |
+| Standard look, in a repository | 44 |
+| Uncommitted changes | 45 |
+| A long branch, cut in the middle, at 80 | 76 |
+| A long branch with a ticket key, at 80 | 76 |
+| The same branch at 120 / 60 | 90 / 56 |
+| Detached HEAD | 57, 58 |
+| Git too slow for the `*` | 45 |
+| Longest likely | 76 |
 | Nothing readable | 28 |
 
 ## Open questions
@@ -285,3 +371,14 @@ phase 2's logs.
    as `5h --%` would be honest only for subscribers; on an API-key
    account it would never fill. Knowing which account it is needs memory
    between updates (v0.5).
+9. Branch's width: agreed 2026-12-17, the room left in the terminal, from
+   `COLUMNS` minus four, up to 50. Without `COLUMNS`, 80 columns is
+   assumed. Below 8 columns of room the branch hides rather than show a
+   fragment. Agreed 2026-12-17.
+10. Detached HEAD: the tag pointing here, else the short commit, then
+    `(detached)`, which drops first when the room is short. Agreed
+    2026-12-17, over the name alone, `(detached)` alone, and parentheses
+    around the name, which would read as a second effort.
+11. When `git status` misses the deadline: `main?`. Agreed 2026-12-17;
+    showing the name with no mark would claim a clean tree, and hiding the
+    segment would lose the name, which was read in time.

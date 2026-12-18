@@ -144,6 +144,13 @@ now:
    29 fits; the cap is to revisit with branch in v0.2. It is a starting
    point, not settled: the default may change once branch is used for real,
    or when other segments join `slim.core` and take some of the room.
+   **Superseded 2026-12-17, agreed with the maintainer:** branch takes the
+   room the terminal leaves, `COLUMNS` minus four minus what comes before
+   it, up to 50 columns. The 76 behind 30 and 29 came from an 80-column
+   terminal an agent assumed, never a stated need; and Claude Code cuts an
+   overlong line at its end with `…`, which would lose the end the middle
+   cut keeps. An 80-column terminal now leaves branch 36 columns in the
+   standard line, 29 in the longest.
 
 **Examples at 24 columns.** A stress test, not the default: **the default
 cap is 30.** 24 is deliberately shorter, to see the worst the rule does. At

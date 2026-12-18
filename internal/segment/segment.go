@@ -50,6 +50,12 @@ type Part struct {
 	// When color reaches only the value, the segment's style class colors
 	// this part alone.
 	Value bool
+	// Attach draws the part right after the one before it, with no space,
+	// as the * in "main*".
+	Attach bool
+	// Optional parts are dropped first when the line is short of room, before
+	// a part is cut.
+	Optional bool
 }
 
 // The style classes v0.1 uses. The set is open; a class the color scheme
@@ -89,9 +95,12 @@ const (
 	CutMiddleKeepKey
 )
 
-// Cut is how the renderer may cut a part's text.
+// Cut is how the renderer may cut a part's text. The renderer cuts it to Max,
+// or tighter to fit the room the line has left; with less room than Min the
+// segment hides.
 type Cut struct {
 	Max   int
+	Min   int
 	Style CutStyle
 }
 

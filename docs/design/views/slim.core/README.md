@@ -6,8 +6,8 @@ much of the five-hour window is used, at a glance, all session.
 | | |
 |---|---|
 | Kind | Slim view, the default (`slim.default`) |
-| Mockup | [mockup.md](mockup.md), v4 |
-| Status | `accepted`, 2026-12-17: v4, yellow by model family, the version v0.1.4 implements |
+| Mockup | [mockup.md](mockup.md), v5 |
+| Status | `accepted`, 2026-12-17: v5, branch, the version v0.2 implements |
 | Implemented | No |
 
 ## Problems it solves
@@ -30,7 +30,7 @@ All *(proposed)* unless they restate a requirement.
   concern within two seconds (R3).
 - One line, never wrapping. The slim view rule allows two; `slim.core`
   aims never to need it (R1). *(proposed)*
-- Fits 76 columns in every variant (R2).
+- Fits the terminal it's in: branch takes the room left (R2).
 - Shows the harness's own figures, never its own estimates (R14, R33).
 - Color only where a threshold is crossed; plain otherwise. *(proposed)*
 - The five-hour window's color says whether you will make it to the reset,

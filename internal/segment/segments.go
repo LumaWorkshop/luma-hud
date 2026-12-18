@@ -88,6 +88,47 @@ func Cost() Segment {
 	}
 }
 
+// Branch shows the branch the session works on, with * when the tree has
+// uncommitted changes and ? when that could not be read in time. On a
+// detached HEAD it shows the tag pointing there, or the short commit, then
+// "(detached)", which drops first when the line is short. The renderer cuts
+// the name by the middle to the room left, never through the first
+// Jira-style key, and hides the segment below 8 columns (slim.core v5).
+func Branch(maxWidth int) Segment {
+	return Segment{
+		Name:  "branch",
+		Needs: []collect.Kind{collect.GitRepo},
+		Render: func(in Input) Output {
+			g := in.Values.Git
+			if !g.Known {
+				return Output{}
+			}
+			name := g.Branch
+			if g.Detached {
+				name = g.Commit
+				if g.Tag != "" {
+					name = g.Tag
+				}
+			}
+			if name == "" {
+				return Output{}
+			}
+			parts := []Part{{Name: "name", Text: name, Cut: &Cut{Max: maxWidth, Min: 8, Style: CutMiddleKeepKey}}}
+			switch g.Dirty {
+			case collect.Dirty:
+				parts = append(parts, Part{Name: "dirty", Text: "*", Attach: true})
+			case collect.DirtyUnknown:
+				parts = append(parts, Part{Name: "dirty", Text: "?", Attach: true})
+			case collect.Clean:
+			}
+			if g.Detached {
+				parts = append(parts, Part{Name: "detached", Text: "(detached)", Optional: true})
+			}
+			return Output{Parts: parts}
+		},
+	}
+}
+
 // percent is a whole-number percentage.
 func percent(v float64) string {
 	return fmt.Sprintf("%d%%", int(math.Round(v)))

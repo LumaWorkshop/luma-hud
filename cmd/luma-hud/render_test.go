@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -133,5 +134,29 @@ func TestStyleReachSegment(t *testing.T) {
 	got := renderFixtureWith(t, "past-best-over-pace", false, map[string]string{"LUMA_HUD_STYLE_REACH": "segment"})
 	if got != want {
 		t.Errorf("got  %q\nwant %q", got, want)
+	}
+}
+
+// TestRenderReadsTheSessionsRepository runs render as Claude Code would, with
+// workspace.current_dir in a repository with uncommitted changes.
+func TestRenderReadsTheSessionsRepository(t *testing.T) {
+	t.Parallel()
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not installed")
+	}
+	dir := t.TempDir()
+	for _, args := range [][]string{{"init", "-q", "-b", "feature/LUMA-42-branch"}, {"commit", "-q", "--allow-empty", "-m", "first"}} {
+		cmd := exec.CommandContext(t.Context(), "git", append([]string{"-C", dir, "-c", "user.name=t", "-c", "user.email=t@example.com", "-c", "commit.gpgsign=false"}, args...)...) //nolint:gosec // git with a test's own arguments
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(dir, "new"), []byte("x\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	snap := strings.Replace(fixture(t, "standard"), `"session_id": "fixture",`, `"session_id": "fixture", "workspace": {"current_dir": "`+dir+`"},`, 1)
+	s := newSandbox(t, true)
+	if out, _ := s.runAt(fixedNow(), snap, "render"); out != "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | feature/LUMA-42-branch*\n" {
+		t.Errorf("got %q", out)
 	}
 }

@@ -27,6 +27,9 @@ type Snapshot struct {
 	Cost *Cost
 	// SessionID identifies the session.
 	SessionID string
+	// Dir is the folder the session is working in, where Git is read; empty
+	// when the harness sent none.
+	Dir string
 }
 
 // Context is how full the context window is.

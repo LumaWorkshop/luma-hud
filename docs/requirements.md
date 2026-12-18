@@ -15,7 +15,7 @@ review. Numbers in checks marked *(proposed threshold)* are starting points.
 | # | Requirement | Priority | Check |
 |---|---|---|---|
 | R1 | The slim view is one line. One line is always preferred; two is acceptable but not ideal, and never more. | Must | A full day's sessions: the status line is never taller than two rows unless a full view was summoned. |
-| R2 | The line fits a normal terminal without truncation. *(proposed)* | Must | With `slim.core` shown, the line is 76 columns or fewer in an 80-column terminal, for every harness snapshot in the test corpus. Although the smallest target size might be for a 13" laptop. Undecided. |
+| R2 | The line fits the terminal it's in, using the width the harness gives (`COLUMNS`). Branch takes the room left, cut by the middle; anything else too long is left to the harness, which cuts the end with `…`. A harness that does not cut long lines gets the same cut from Luma HUD, decided when that harness is added. *Stated by the maintainer 2026-12-17, replacing an inferred 76 columns in an 80-column terminal.* | Must | Tested at 60, 80 and 120 columns: branch never takes more than `COLUMNS` minus 4 minus what comes before it, nor more than 50. |
 | R3 | The line is readable without interpretation: a person recognises the state in a glance. | Must | Show the line to someone who has not seen Luma HUD for two seconds; they say which model is in use and whether context is a concern. |
 | R4 | No special font and no emoji are needed. *(proposed)* | Must | The line renders correctly in Terminal.app with a stock monospace font. |
 | R5 | Color is sparing and optional. *(proposed)* | Must | Color appears only where a threshold table says so; `NO_COLOR` set gives the same information with no escape codes. |

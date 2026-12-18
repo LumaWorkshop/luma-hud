@@ -61,7 +61,9 @@ Each segment part has:
 | Emphasis | Dim, normal or strong; normal when not given. |
 | Kind | Text, the default; or a gauge, which the renderer draws from props: `Percent`, required, and `Cells`, optional. |
 | Value | Marks the part that is the segment's value, such as its percent. How far a segment's style class reaches, the value alone or every part, is the renderer's, from a setting. |
-| Cut | Optional, for text that can grow: a maximum width and a cut style (the end, the middle, or the middle keeping a Jira-style key). The renderer does the cutting. |
+| Cut | Optional, for text that can grow: a maximum width, a minimum below which the segment hides, and a cut style (the end, the middle, or the middle keeping a Jira-style key). The renderer does the cutting. |
+| Attach | Draws the part right after the one before it, with no space: the `*` in `main*`. Added 2026-12-17 for branch. |
+| Optional | Dropped first when the line is short of room, before a part is cut: `(detached)`. Added 2026-12-17 for branch. |
 
 A sketch, not code to copy:
 
@@ -69,7 +71,9 @@ A sketch, not code to copy:
 {Name: "name",   Text: "Opus 4.5"}
 {Name: "effort", Text: "(max)", Class: "warn"}
 {Name: "gauge",  Gauge: Gauge{Percent: 93, Cells: 8}, Class: "error", Emphasis: Strong}
-{Name: "branch", Text: branch, Cut: Cut{Max: 30, Style: MiddleKeepKey}}
+{Name: "name",     Text: branch, Cut: Cut{Max: 50, Min: 8, Style: MiddleKeepKey}}
+{Name: "dirty",    Text: "*", Attach: true}
+{Name: "detached", Text: "(detached)", Optional: true}
 ```
 
 - **A segment may set a default class and emphasis**; a segment part with
@@ -82,8 +86,8 @@ A sketch, not code to copy:
   setting, and a cut style, as it gives a gauge's props. It never cuts its
   own text. This keeps cut rules in one place, tested once, and leaves the
   renderer free to tighten a cap when the line is short, rather than only
-  dropping whole segments. How the line shortens is still open; this
-  keeps that open rather than deciding it.
+  dropping whole segments. It does, from v0.2: see *What the renderer
+  does*. How the rest of the line shortens is left to the harness (R2).
 
 **What the renderer does**
 
@@ -99,7 +103,12 @@ A sketch, not code to copy:
 - **Recovers from a segment that crashes**: hides it, logs the reason in
   the state directory, and renders the rest.
 - **Cuts segment parts** to their declared maximum width in their declared
-  style. Whether it ever tightens a cap to fit the line is not decided.
+  style, or tighter to fit the line: a part that may be cut gets the room
+  the line has left, the terminal's width from the harness (`COLUMNS`)
+  less the harness's margin and everything drawn before it. Optional parts
+  go first, then the part is cut, and with less room than its minimum the
+  segment hides. Without a width it keeps its maximum. Agreed 2026-12-17
+  for branch (R2, `slim.core` v5); a segment still never knows the width.
 - **Joins segments** into the view's view layout of segment groups.
 
 **Not decided here**

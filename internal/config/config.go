@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"path/filepath"
+	"time"
 
 	"github.com/lumaworkshop/luma-hud/internal/collect"
 )
@@ -21,6 +22,11 @@ type Settings struct {
 	// StyleReach is style.reach: "value" colors only a segment's value, such
 	// as its percent; "segment" colors the whole segment.
 	StyleReach string
+	// BranchCap is branch.cap: the most columns the branch takes, however
+	// wide the terminal.
+	BranchCap int
+	// Deadline bounds all collection for one render (ADR-0015).
+	Deadline time.Duration
 }
 
 // Defaults are the built-in settings. Every number is a proposal to revisit
@@ -30,6 +36,10 @@ func Defaults() Settings {
 		Separator:  "|",
 		GaugeCells: 8,
 		StyleReach: "value",
+		BranchCap:  50,
+		// git status takes about 5 ms in a small repository; 40 ms leaves
+		// room under R7's 50 ms for the render itself. Measured 2026-12-17.
+		Deadline: 40 * time.Millisecond,
 		Context: collect.ContextThresholds{
 			// Where Opus 5 and Sonnet 5 first score a tenth below their
 			// short-context score on Context Arena's MRCR; other families

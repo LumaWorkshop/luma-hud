@@ -38,6 +38,10 @@ type raw struct {
 	Cost *struct {
 		TotalCostUSD *float64 `json:"total_cost_usd"`
 	} `json:"cost"`
+	Workspace *struct {
+		CurrentDir string `json:"current_dir"`
+	} `json:"workspace"`
+	Cwd string `json:"cwd"`
 }
 
 // errEmpty means the harness sent nothing.
@@ -83,6 +87,10 @@ func Parse(r io.Reader) (snapshot.Snapshot, error) {
 			w.ResetsAt = time.Unix(rl.FiveHour.ResetsAt, 0)
 		}
 		out.FiveHour = w
+	}
+	out.Dir = in.Cwd
+	if in.Workspace != nil && in.Workspace.CurrentDir != "" {
+		out.Dir = in.Workspace.CurrentDir
 	}
 	if in.Cost != nil && in.Cost.TotalCostUSD != nil {
 		out.Cost = &snapshot.Cost{USD: *in.Cost.TotalCostUSD}

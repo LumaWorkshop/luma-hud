@@ -56,17 +56,27 @@ could not be tested from fixtures alone.
   never needed for correctness: deleting it costs time, not a decision.
 - **v0.1 caches nothing.**
 
-**In v0.1**
+**The collected values**
 
-| Collected value | Source | Used by |
-|---|---|---|
-| The current time | The clock | Five-hour pace |
+| Collected value | Source | Used by | From |
+|---|---|---|---|
+| The current time | The clock | Five-hour pace | v0.1 |
+| The repository | The branch from `HEAD`, a file read that is never late; `git status` for uncommitted changes and, on a detached HEAD, `git tag --points-at HEAD`, both under the deadline, both local | Branch | v0.2 |
 
-Git arrives in v0.2 as the second collector, under the same contract.
+- **The deadline is 40 ms** for all collection, measured 2026-12-17: `git
+  status` takes about 5 ms in a small repository, and a whole render with
+  branch about 8 ms, against R7's 50 ms. On the roadmap's *To revisit*,
+  for large repositories.
+- **What the Git collector reads in time, it keeps.** When `git status`
+  misses the deadline, the branch name, read from `HEAD`, still shows, with
+  `?` for the unknown state (`slim.core` v5). If the collector has not
+  returned a moment after the deadline, the whole value is absent.
+- **No cache yet.** At about 5 ms, `git status` on every update costs less
+  than a cache would save; a cache waits for a repository where it does
+  not.
 
 **Not decided here**
 
-- The deadline's value.
 - How memory between updates is kept for stateful pace in v0.5: it is
   state, not cache, and needs its own record (R12, ADR-0002).
 - Which collectors run in parallel and which in order, beyond "parallel by

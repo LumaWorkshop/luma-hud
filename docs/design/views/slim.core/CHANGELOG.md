@@ -3,6 +3,25 @@
 Each version of the view's mockup, newest first: what changed and why.
 Dates are when the version was written; a status change gets its own line.
 
+## v5, 2026-12-17, for v0.2
+
+- Accepted by the maintainer: the version v0.2 implements.
+- Proposed: branch joins `slim.core`, last, in a segment group of its own,
+  for v0.2. The name with `*` for uncommitted changes, cut by the middle
+  to 29 columns, never through the first Jira-style key, as agreed in the
+  research. `*` kept after checking it is a convention most developers
+  know, from VS Code's status bar and Git's own prompt.
+- Branch fits the room the terminal leaves, from `COLUMNS` minus four, up
+  to 50 columns: agreed with the maintainer, in place of a fixed cap of 29.
+  80 columns was an agent's assumption, never stated; and Claude Code cuts
+  an overlong line at its end, which would lose the part of a branch the
+  middle cut keeps. So Luma HUD cuts first.
+- Agreed with the maintainer: a detached HEAD shown as its tag or short
+  commit, then `(detached)`, dropped first when short; `?` when `git
+  status` misses the deadline, rather than no mark, which would claim a
+  clean tree; and hiding below 8 columns of room.
+- v4 as accepted: `git show 944527d:docs/design/views/slim.core/mockup.md`.
+
 ## v4, 2026-12-17, released in v0.1.4
 
 - Accepted by the maintainer, to ship as v0.1.4.

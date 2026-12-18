@@ -13,21 +13,22 @@ type View struct {
 }
 
 // SlimCore is the default slim view, as its accepted mockup shows
-// (docs/design/views/slim.core/mockup-v1.md).
+// (docs/design/views/slim.core/mockup.md).
 func SlimCore() View {
 	return View{
 		Name:   "slim.core",
-		Groups: [][]string{{"model", "context"}, {"five_hour", "cost"}},
+		Groups: [][]string{{"model", "context"}, {"five_hour", "cost"}, {"branch"}},
 	}
 }
 
-// Segments are the segments v0.1 knows, by name.
-func Segments(gaugeCells int) map[string]segment.Segment {
+// Segments are the segments Luma HUD knows, by name.
+func Segments(gaugeCells, branchCap int) map[string]segment.Segment {
 	all := []segment.Segment{
 		segment.Model(),
 		segment.Context(gaugeCells),
 		segment.FiveHour(),
 		segment.Cost(),
+		segment.Branch(branchCap),
 	}
 	byName := make(map[string]segment.Segment, len(all))
 	for _, s := range all {

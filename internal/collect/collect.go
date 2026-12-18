@@ -1,6 +1,7 @@
 package collect
 
 import (
+	"context"
 	"time"
 
 	"github.com/lumaworkshop/luma-hud/internal/snapshot"
@@ -9,8 +10,13 @@ import (
 // Kind names a collected value a segment can declare it needs.
 type Kind string
 
-// Clock is the current time. In v0.1 it is the only collected value.
-const Clock Kind = "clock"
+// The collected values.
+const (
+	// Clock is the current time.
+	Clock Kind = "clock"
+	// GitRepo is the repository the session works in.
+	GitRepo Kind = "git"
+)
 
 // Level is how a value stands against its thresholds.
 type Level int
@@ -31,16 +37,32 @@ type Values struct {
 	Context Level
 	// FiveHour is where the five-hour window's pace stands.
 	FiveHour Level
+	// Git is the repository, or zero when it was not needed, there is none,
+	// or it missed the deadline.
+	Git Git
 }
 
-// Gather collects the values the segments that are on need, then works out
-// the derived values from them and the normalized snapshot. In v0.1 the only
-// collector is the clock, which cannot miss its deadline.
-func Gather(needs []Kind, clock func() time.Time, s snapshot.Snapshot, ct ContextThresholds, p Pace) Values {
+// Sources are where collected values come from, so tests can replace them.
+type Sources struct {
+	Clock func() time.Time
+	Git   func(ctx context.Context, dir string) Git
+	// Deadline bounds all collection for one render (ADR-0015).
+	Deadline time.Duration
+}
+
+// Gather collects the values the segments that are on need, under one
+// deadline, then works out the derived values from them and the normalized
+// snapshot. A value that misses the deadline is absent (ADR-0015).
+func Gather(needs []Kind, src Sources, s snapshot.Snapshot, ct ContextThresholds, p Pace) Values {
 	var v Values
+	ctx, cancel := context.WithTimeout(context.Background(), src.Deadline)
+	defer cancel()
 	for _, k := range needs {
-		if k == Clock {
-			v.Now = clock()
+		switch k {
+		case Clock:
+			v.Now = src.Clock()
+		case GitRepo:
+			v.Git = gatherGit(ctx, src.Git, s.Dir)
 		}
 	}
 	v.Context = ContextLevel(s.Context, s.ModelFamily, ct)
@@ -149,3 +171,28 @@ func FiveHourLevel(w *snapshot.Window, now time.Time, p Pace) Level {
 	}
 	return Plain
 }
+
+// gatherGit runs the Git collector, which honours ctx itself; if it has still
+// not returned a moment after the deadline, its value is absent.
+func gatherGit(ctx context.Context, read func(context.Context, string) Git, dir string) Git {
+	if read == nil || dir == "" {
+		return Git{}
+	}
+	done := make(chan Git, 1)
+	go func() { done <- read(ctx, dir) }()
+	select {
+	case g := <-done:
+		return g
+	case <-ctx.Done():
+		select {
+		case g := <-done:
+			return g
+		case <-time.After(gitGrace):
+			return Git{}
+		}
+	}
+}
+
+// gitGrace is how long past the deadline Gather waits for the Git collector to
+// hand back what it read before git was stopped.
+const gitGrace = 5 * time.Millisecond
