@@ -12,6 +12,7 @@ question, and follow its links.
 | [glossary.md](glossary.md) | The words for Luma HUD's concepts, with a status for each. Use a term only once it's here. Agents change it only with approval. |
 | [decisions/](decisions/README.md) | One record per settled decision, `ADR-NNNN`, with the reasoning. Records are what bind. |
 | [policy/](policy/) | House policies adopted by a decision record and copied here so they travel with the repository: how the command line is designed, what it prints, its exit codes and marks; which Go guides win and what the linters enforce; where configuration, state and cache live. |
+| [design/mvp-pivot-proposal.md](design/mvp-pivot-proposal.md) | A proposal under review: replace slim and full views with control over what matters and the room it takes, changed by talking to the agent. Lists what it would change in the vision, requirements, glossary, records and code. |
 | [design/release-plan.md](design/release-plan.md) | The releases from v0.1 to the MVP, and the seams v0.1 must build so later releases add code rather than reshape it. Says when it expires. |
 | [design/mvp-roadmap.md](design/mvp-roadmap.md) | The plan: phases to the MVP, each with what to agree first, the pieces, and the proof. The live document. |
 | [design/research-cli.md](design/research-cli.md) | The command line: every command, its release, install scopes, help and exit codes, and the alternatives weighed. Research: dead ends are recorded. |

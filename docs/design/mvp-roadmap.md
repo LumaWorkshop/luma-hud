@@ -124,10 +124,10 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
 
 **Next, in order:**
 
-1. **v0.4: full views**, `full.overview`, `full.git`, `full.context`,
-   with `hud toggle`, `full`, `slim`, `views` and `print`
-   ([release-plan.md](release-plan.md)). Each full view mocked up first
-   (ADR-0011).
+1. **On hold: v0.4's full views.** A proposal to replace slim and full
+   views is under the maintainer's review:
+   [mvp-pivot-proposal.md](mvp-pivot-proposal.md). Until it is decided, v0.4 is
+   not started; the current plan stands but is not built on.
 
 **Alongside:** the muted color pair, `muted-dark` and `muted-light`,
 proposed with sample colors to try in real terminals, and added to
