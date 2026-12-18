@@ -36,12 +36,17 @@ func newRenderCommand(e env) *cobra.Command {
 	}
 }
 
-// renderLine reads the harness snapshot and draws slim.core. It never fails:
+// renderLine reads the harness snapshot and draws the slim view slim.default
+// names. It never fails:
 // when nothing can be shown it returns the fallback line, and the reason is
 // written for luma-hud doctor (R9).
 func renderLine(e env) string {
-	settings := config.Resolve(e.getenv)
-	color := e.getenv("NO_COLOR") == ""
+	resolved := config.Resolve(e.getenv)
+	settings := resolved.Settings
+	color := e.getenv("NO_COLOR") == "" && settings.Scheme != "none"
+	if err := settingsFailure(resolved); err != nil {
+		recordFailure(e, err)
+	}
 
 	raw, err := io.ReadAll(e.stdin)
 	if err != nil {
@@ -54,17 +59,19 @@ func renderLine(e env) string {
 		recordFailure(e, err)
 		line := render.Fallback(color)
 		if debugOn {
-			logUpdate(e, raw, snap, line, map[string]string{"all": "failed: " + err.Error()})
+			logUpdate(e, raw, snap, line, map[string]string{"all": "failed: " + err.Error()}, settings.LogMaxSize)
 		}
 		return line
 	}
 
 	segs := render.Segments(settings.GaugeCells, settings.BranchCap)
-	view := render.SlimCore()
+	view := render.ViewNamed(settings.View)
 	var needs []collect.Kind
 	for _, group := range view.Groups {
 		for _, name := range group {
-			needs = append(needs, segs[name].Needs...)
+			if !settings.Disabled[name] {
+				needs = append(needs, segs[name].Needs...)
+			}
 		}
 	}
 	values := collect.Gather(needs, collect.Sources{
@@ -79,6 +86,7 @@ func renderLine(e env) string {
 		Color:      color,
 		GaugeCells: settings.GaugeCells,
 		Reach:      settings.StyleReach,
+		Disabled:   settings.Disabled,
 		Columns:    columnsFrom(e.getenv),
 	}
 	line, failures, err := render.Draw(view, segs, in, opt)
@@ -90,7 +98,7 @@ func renderLine(e env) string {
 		line = render.Fallback(color)
 	}
 	if debugOn {
-		logUpdate(e, raw, snap, line, render.Explain(view, segs, in, opt))
+		logUpdate(e, raw, snap, line, render.Explain(view, segs, in, opt), settings.LogMaxSize)
 	}
 	return line
 }
@@ -131,7 +139,7 @@ type debugLine struct {
 // that decide what shows.
 type normalizedFacts struct {
 	Model          string   `json:"model,omitempty"`
-	ModelFamily    string   `json:"model_family,omitempty"`
+	ModelKey       string   `json:"model_key,omitempty"`
 	Effort         string   `json:"effort,omitempty"`
 	ContextKnown   bool     `json:"context_known"`
 	ContextPercent float64  `json:"context_percent,omitempty"`
@@ -143,7 +151,7 @@ type normalizedFacts struct {
 
 // logUpdate appends this update to the session's log. Best effort: a log that
 // cannot be written never costs the line.
-func logUpdate(e env, raw []byte, snap snapshot.Snapshot, composite string, segments map[string]string) {
+func logUpdate(e env, raw []byte, snap snapshot.Snapshot, composite string, segments map[string]string, maxTotal int64) {
 	l := debugLine{
 		Time:      e.now().UTC(),
 		Level:     "debug",
@@ -153,7 +161,7 @@ func logUpdate(e env, raw []byte, snap snapshot.Snapshot, composite string, segm
 		Segments:  segments,
 		Normalized: normalizedFacts{
 			Model:          snap.Model,
-			ModelFamily:    snap.ModelFamily,
+			ModelKey:       snap.ModelKey,
 			Effort:         snap.Effort,
 			ContextKnown:   snap.Context.Known,
 			ContextPercent: snap.Context.UsedPercent,
@@ -179,7 +187,7 @@ func logUpdate(e env, raw []byte, snap snapshot.Snapshot, composite string, segm
 	if err != nil {
 		return
 	}
-	_ = appendLog(e, snap.SessionID, data)
+	_ = appendLog(e, snap.SessionID, data, maxTotal)
 }
 
 // recordFailure keeps the last failure in the state directory for
@@ -194,4 +202,16 @@ func recordFailure(e env, reason error) {
 	}
 	msg := fmt.Sprintf("%s\t%s\n", e.now().Format(time.RFC3339), strings.ReplaceAll(reason.Error(), "\n", "; "))
 	_ = os.WriteFile(filepath.Join(dir, "last-failure"), []byte(msg), 0o600)
+}
+
+// settingsFailure is what was wrong in the settings file, for luma-hud
+// doctor; unknown keys are only warned about there, not recorded (S7).
+func settingsFailure(r config.Resolved) error {
+	var errs []error
+	for _, p := range r.Problems {
+		if !p.Unknown {
+			errs = append(errs, errors.New("settings: "+p.String()))
+		}
+	}
+	return errors.Join(errs...)
 }

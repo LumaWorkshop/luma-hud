@@ -69,35 +69,35 @@ func TestFiveHourPaceTimeline(t *testing.T) {
 	}
 }
 
-// TestContextLevelByWindow checks the points that matter by model family and
+// TestContextLevelByWindow checks the points that matter by model and
 // window size, from slim.core v4 and docs/design/views/slim.core/research.md.
 func TestContextLevelByWindow(t *testing.T) {
 	t.Parallel()
 	th := config.Defaults().Context
 	tests := []struct {
 		name   string
-		family string
+		model  string
 		window float64 // the auto-compact window, in tokens
 		tokens int
 		want   collect.Level
 	}{
-		{"opus 400K, typical start", "opus", 400_000, 20_000, collect.Plain},
-		{"opus 400K, just under yellow", "opus", 400_000, 127_999, collect.Plain},
-		{"opus 400K, yellow", "opus", 400_000, 128_000, collect.Warn},
-		{"opus 400K, red", "opus", 400_000, 330_000, collect.Critical},
-		{"opus 1M, yellow at 13%", "opus", 1_000_000, 128_000, collect.Warn},
-		{"opus 1M, red", "opus", 1_000_000, 870_000, collect.Critical},
-		{"opus 200K, red comes before yellow", "opus", 200_000, 127_500, collect.Critical},
-		{"sonnet 400K, just under yellow", "sonnet", 400_000, 31_999, collect.Plain},
-		{"sonnet 400K, yellow", "sonnet", 400_000, 32_000, collect.Warn},
-		{"sonnet 400K, red", "sonnet", 400_000, 330_000, collect.Critical},
-		{"haiku takes opus's", "haiku", 400_000, 127_999, collect.Plain},
-		{"fable takes opus's", "fable", 400_000, 128_000, collect.Warn},
-		{"no family takes opus's", "", 400_000, 128_000, collect.Warn},
+		{"opus 400K, typical start", "claude-opus-5-5", 400_000, 20_000, collect.Plain},
+		{"opus 400K, just under yellow", "claude-opus-5-5", 400_000, 127_999, collect.Plain},
+		{"opus 400K, yellow", "claude-opus-5-5", 400_000, 128_000, collect.Warn},
+		{"opus 400K, red", "claude-opus-5-5", 400_000, 330_000, collect.Critical},
+		{"opus 1M, yellow at 13%", "claude-opus-5-5", 1_000_000, 128_000, collect.Warn},
+		{"opus 1M, red", "claude-opus-5-5", 1_000_000, 870_000, collect.Critical},
+		{"opus 200K, red comes before yellow", "claude-opus-5-5", 200_000, 127_500, collect.Critical},
+		{"sonnet 400K, just under yellow", "claude-sonnet-4-5", 400_000, 31_999, collect.Plain},
+		{"sonnet 400K, yellow", "claude-sonnet-4-5", 400_000, 32_000, collect.Warn},
+		{"sonnet 400K, red", "claude-sonnet-4-5", 400_000, 330_000, collect.Critical},
+		{"haiku takes the default", "claude-haiku-4-5", 400_000, 127_999, collect.Plain},
+		{"fable takes the default", "claude-fable-5", 400_000, 128_000, collect.Warn},
+		{"no id takes the default", "", 400_000, 128_000, collect.Warn},
 	}
 	for _, tt := range tests {
 		c := snapshot.Context{Known: true, Tokens: tt.tokens, UsedPercent: float64(tt.tokens) / tt.window * 100}
-		if got := collect.ContextLevel(c, tt.family, th); got != tt.want {
+		if got := collect.ContextLevel(c, tt.model, th); got != tt.want {
 			t.Errorf("%s: got %v, want %v", tt.name, got, tt.want)
 		}
 	}
@@ -105,7 +105,7 @@ func TestContextLevelByWindow(t *testing.T) {
 
 func TestContextLevelUnknownIsPlain(t *testing.T) {
 	t.Parallel()
-	if got := collect.ContextLevel(snapshot.Context{}, "opus", config.Defaults().Context); got != collect.Plain {
+	if got := collect.ContextLevel(snapshot.Context{}, "claude-opus-5-5", config.Defaults().Context); got != collect.Plain {
 		t.Errorf("got %v", got)
 	}
 }

@@ -12,15 +12,6 @@ import (
 	"github.com/lumaworkshop/luma-hud/internal/config"
 )
 
-// The log is kept under logMaxTotal in all (ADR-0008). Each session writes its
-// own file, so sessions never share one and need no lock; a file rotates at a
-// tenth of the total, and the oldest files go once the folder passes it. The
-// total becomes a setting in v0.3.
-const (
-	logMaxTotal = 100 << 20
-	logMaxFile  = logMaxTotal / 10
-)
-
 // logDir is the log's folder in the state directory.
 func logDir(e env) (string, error) {
 	dir, err := config.StateDir(e.getenv)
@@ -31,9 +22,12 @@ func logDir(e env) (string, error) {
 }
 
 // appendLog adds one line to a session's log, rotating and pruning as it
-// goes. An ordinary call appends and asks the open file its size; pruning
-// lists the folder only when a file appears.
-func appendLog(e env, session string, line []byte) error {
+// goes. The log is kept under maxTotal in all, log.max_size (ADR-0008). Each
+// session writes its own file, so sessions never share one and need no lock;
+// a file rotates at a tenth of the total, and the oldest files go once the
+// folder passes it. An ordinary call appends and asks the open file its
+// size; pruning lists the folder only when a file appears.
+func appendLog(e env, session string, line []byte, maxTotal int64) error {
 	dir, err := logDir(e)
 	if err != nil {
 		return err
@@ -61,14 +55,14 @@ func appendLog(e env, session string, line []byte) error {
 	if err != nil {
 		return err
 	}
-	if info.Size() >= logMaxFile {
+	if info.Size() >= maxTotal/10 {
 		if err := os.Rename(file, filepath.Join(dir, name+"."+strconv.Itoa(nextRotation(dir, name))+".jsonl")); err != nil {
 			return err
 		}
 		created = true
 	}
 	if created {
-		return pruneLog(dir, logMaxTotal)
+		return pruneLog(dir, maxTotal)
 	}
 	return nil
 }

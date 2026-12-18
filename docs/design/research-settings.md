@@ -452,6 +452,20 @@ normalizer for every harness. All in
 [slim.core's research](views/slim.core/research.md), *For the revisit:
 models, names and the unknown*.
 
+## Decided while building v0.3
+
+Details the questions above did not settle, chosen while building and
+agreed with the maintainer on 2026-12-18.
+
+| # | Status | Detail | Answer |
+|---|---|---|---|
+| B1 | Agreed | Where `set` and `unset` print | Standard error, as S6 says. `install` and `debug` print to standard output, an inconsistency from before v0.3. |
+| B2 | Agreed | `set` on a file with a syntax error | Refuses, exit 1, until the file is fixed: the same command would fail again. |
+| B3 | Agreed | A table left empty by `unset` | Its header goes too, so no empty `[branch]` is left behind. |
+| B4 | Agreed | What `luma-hud settings` lists for models | A person's `models.*` overrides, not the model table's own entries. |
+| B5 | Agreed | The debug log's model field | `model_family` becomes `model_key`, the model's name normalized. |
+| B6 | Agreed | Width of `luma-hud settings --help` | Some description lines run past 80 columns, up to about 120. |
+
 ## Also to decide later
 
 - **The TOML library: `BurntSushi/toml`.** Agreed with the maintainer on

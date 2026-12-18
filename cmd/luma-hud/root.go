@@ -40,6 +40,9 @@ func newRootCommand(e env) *cobra.Command {
 		newUninstallCommand(e),
 		newRenderCommand(e),
 		newDebugCommand(e),
+		newSettingsCommand(e),
+		newSetCommand(e),
+		newUnsetCommand(e),
 	)
 	root.SetHelpFunc(func(c *cobra.Command, _ []string) {
 		_, _ = fmt.Fprint(c.OutOrStdout(), help(c))
@@ -53,6 +56,9 @@ func help(c *cobra.Command) string {
 	var b strings.Builder
 	if c.HasParent() {
 		fmt.Fprintf(&b, "%s\n\nUSAGE\n  %s\n", c.Short, c.UseLine())
+		if c.Long != "" {
+			fmt.Fprintf(&b, "\n%s", c.Long)
+		}
 		if c.HasAvailableSubCommands() {
 			// In the order the command names, by use, as the style guide asks.
 			b.WriteString("\nCOMMANDS\n")
@@ -87,6 +93,7 @@ func help(c *cobra.Command) string {
 func helpLayoutFor() []helpGroup {
 	return []helpGroup{
 		{groupStart, []string{"install", "doctor", "uninstall"}},
+		{groupSettings, []string{"settings", "set", "unset"}},
 		{groupDebug, []string{"debug"}},
 		{groupHarness, []string{"render"}},
 	}

@@ -1,0 +1,307 @@
+package main
+
+import (
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+
+	"github.com/spf13/cobra"
+
+	"github.com/lumaworkshop/luma-hud/internal/collect"
+	"github.com/lumaworkshop/luma-hud/internal/config"
+)
+
+// groupSettings is the help heading for settings.
+const groupSettings = "SETTINGS"
+
+// newSettingsCommand is luma-hud settings: every setting, its value and
+// where it came from (docs/design/research-settings.md, S9).
+func newSettingsCommand(e env) *cobra.Command {
+	return &cobra.Command{
+		Use:         "settings",
+		Short:       "Show every setting and where its value came from",
+		Long:        settingsReference(),
+		Annotations: map[string]string{"group": groupSettings},
+		Args:        cobra.NoArgs,
+		RunE: func(c *cobra.Command, _ []string) error {
+			return showSettings(e, c.OutOrStdout(), c.ErrOrStderr())
+		},
+	}
+}
+
+// newSetCommand is luma-hud set: one verb for any setting, by its key in the
+// file (S5, S6).
+func newSetCommand(e env) *cobra.Command {
+	return &cobra.Command{
+		Use:         "set <key> <value>",
+		Short:       "Change a setting, in your config.toml",
+		Annotations: map[string]string{"group": groupSettings},
+		Args:        cobra.ExactArgs(2),
+		RunE: func(c *cobra.Command, args []string) error {
+			return setSetting(e, c.ErrOrStderr(), args[0], args[1])
+		},
+	}
+}
+
+// newUnsetCommand is luma-hud unset: a setting back to its default.
+func newUnsetCommand(e env) *cobra.Command {
+	return &cobra.Command{
+		Use:         "unset <key>",
+		Short:       "Put a setting back to its default",
+		Annotations: map[string]string{"group": groupSettings},
+		Args:        cobra.ExactArgs(1),
+		RunE: func(c *cobra.Command, args []string) error {
+			return unsetSetting(e, c.ErrOrStderr(), args[0])
+		},
+	}
+}
+
+// settingsReference is every setting and what it is for, from the settings
+// table: the help for luma-hud settings.
+func settingsReference() string {
+	var b strings.Builder
+	b.WriteString("SETTINGS\n")
+	width := 0
+	for _, s := range config.Table() {
+		width = max(width, len(s.Key))
+	}
+	for _, s := range config.Table() {
+		fmt.Fprintf(&b, "  %-*s  %s\n", width, s.Key, s.Description)
+	}
+	b.WriteString("\nFor one model, put models.<name>. in front of " +
+		"context.thresholds.warn_tokens,\nsuch as models.claude-sonnet.context.thresholds.warn_tokens.\n")
+	return b.String()
+}
+
+// showSettings lists every effective setting, defaults dim on a terminal so
+// what was changed stands out. Problems in the file go to standard error.
+func showSettings(e env, out, errOut io.Writer) error {
+	r := config.Resolve(e.getenv)
+	keys := make([]string, 0, len(r.Values))
+	for _, s := range config.Table() {
+		keys = append(keys, s.Key)
+	}
+	var models []string
+	for k := range r.Values {
+		if strings.HasPrefix(k, "models.") {
+			models = append(models, k)
+		}
+	}
+	sort.Strings(models)
+	keys = append(keys, models...)
+
+	color := colorOut(e)
+	keyWidth, valueWidth := len("SETTING"), len("VALUE")
+	for _, k := range keys {
+		keyWidth = max(keyWidth, len(k))
+		valueWidth = max(valueWidth, columns(shown(r.Values[k].Written)))
+	}
+	_, _ = fmt.Fprintf(out, "%-*s  %-*s  %s\n", keyWidth, "SETTING", valueWidth, "VALUE", "FROM")
+	for _, k := range keys {
+		v := r.Values[k]
+		value := shown(v.Written)
+		row := fmt.Sprintf("%-*s  %s%s  %s", keyWidth, k, value, strings.Repeat(" ", valueWidth-columns(value)), v.From)
+		if color && v.From == config.FromDefault {
+			row = "\x1b[2m" + row + "\x1b[0m"
+		}
+		_, _ = fmt.Fprintln(out, row)
+	}
+	for _, p := range r.Problems {
+		then := "using the default"
+		if p.Unknown {
+			then = "ignored"
+		}
+		_, _ = fmt.Fprintf(errOut, "luma-hud: config.toml: %s; %s\n", p, then)
+	}
+	if r.Path != "" {
+		_, _ = fmt.Fprintf(errOut, "\nYour settings are in %s\n", tilde(e, r.Path))
+	}
+	return nil
+}
+
+// shown is a value as luma-hud settings prints it: quoted when spaces at its
+// ends would otherwise vanish.
+func shown(v string) string {
+	if v == "" || strings.TrimSpace(v) != v {
+		return strconv.Quote(v)
+	}
+	return v
+}
+
+// columns is how wide text is in the terminal, one column a character.
+func columns(s string) int { return len([]rune(s)) }
+
+// setSetting checks a value and writes it into config.toml, changing only
+// that key's line.
+func setSetting(e env, w io.Writer, key, value string) error {
+	s, model, err := config.Lookup(key)
+	if err != nil {
+		return refuseUnknown(w, key, "luma-hud set "+config.Nearest(key)+" "+value)
+	}
+	written, err := s.Parse(value)
+	if err != nil {
+		_, _ = fmt.Fprintf(w, "%s cannot be %s\n  %s\n", key, value, err)
+		return exitError(exitCouldNt)
+	}
+	path, text, err := readSettingsFile(e)
+	if err != nil {
+		return err
+	}
+	if err := refuseBroken(w, e, path, text); err != nil {
+		return err
+	}
+	before := config.Resolve(e.getenv)
+	was := describe(before, key, model)
+	shownPath := tilde(e, path)
+	if v, ok := before.Values[key]; ok && v.From == config.FromFile && v.Written == written {
+		_, _ = fmt.Fprintf(w, "set  %s = %s\n  %s\n  already %s\n", key, written, shownPath, written)
+		return nil
+	}
+	after, err := config.Set(text, key, s.TOML(written))
+	if err == nil {
+		err = config.Verify(text, after, key, written)
+	}
+	if err != nil {
+		return refuseEdit(w, shownPath, key, err)
+	}
+	if err := writeSettingsFile(path, after); err != nil {
+		return err
+	}
+	_, _ = fmt.Fprintf(w, "set  %s = %s\n  %s\n  was %s\n", key, written, shownPath, was)
+	return nil
+}
+
+// unsetSetting removes a setting's line from config.toml, so it takes its
+// default again.
+func unsetSetting(e env, w io.Writer, key string) error {
+	_, model, err := config.Lookup(key)
+	if err != nil {
+		return refuseUnknown(w, key, "luma-hud unset "+config.Nearest(key))
+	}
+	path, text, err := readSettingsFile(e)
+	if err != nil {
+		return err
+	}
+	if err := refuseBroken(w, e, path, text); err != nil {
+		return err
+	}
+	shownPath := tilde(e, path)
+	after, was, err := config.Unset(text, key)
+	if err == nil && was {
+		err = config.Verify(text, after, key, "")
+	}
+	if err != nil {
+		return refuseEdit(w, shownPath, key, err)
+	}
+	if was {
+		if err := writeSettingsFile(path, after); err != nil {
+			return err
+		}
+	}
+	now := describe(config.Resolve(e.getenv), key, model)
+	if !was {
+		_, _ = fmt.Fprintf(w, "unset  %s\n  %s\n  not set there; %s\n", key, shownPath, now)
+		return nil
+	}
+	_, _ = fmt.Fprintf(w, "unset  %s\n  %s\n  now %s\n", key, shownPath, now)
+	return nil
+}
+
+// describe says a setting's effective value, and that it is the default when
+// it is: "50, the default".
+func describe(r config.Resolved, key, model string) string {
+	if model != "" {
+		if v, ok := r.Values[key]; ok {
+			return v.Written
+		}
+		n, from := r.Settings.Context.WarnFrom(model)
+		if from == collect.FromTable {
+			return strconv.Itoa(n) + ", from the model table"
+		}
+		return strconv.Itoa(n) + ", the default"
+	}
+	v := r.Values[key]
+	if v.From == config.FromDefault {
+		return shown(v.Written) + ", the default"
+	}
+	return shown(v.Written)
+}
+
+// refuseUnknown is the refusal for a key that names no setting, with the
+// nearest key when one is close.
+func refuseUnknown(w io.Writer, key, corrected string) error {
+	_, _ = fmt.Fprintf(w, "No setting is called %s\n", key)
+	if near := config.Nearest(key); near != "" {
+		_, _ = fmt.Fprintf(w, "\nDid you mean:\n  %s\n", corrected)
+	}
+	_, _ = fmt.Fprintf(w, "\nSee every setting with:\n  luma-hud settings\n")
+	return exitError(exitCouldNt)
+}
+
+// refuseBroken refuses to edit a settings file that does not parse: the
+// person fixes it first, since the same command would fail again.
+func refuseBroken(w io.Writer, e env, path, text string) error {
+	_, problems := config.Parse(text)
+	for _, p := range problems {
+		if p.Key == "" {
+			_, _ = fmt.Fprintf(w, "%s has a mistake\n  %s\n\nFix it, then run this again.\n", tilde(e, path), p)
+			return exitError(exitRefused)
+		}
+	}
+	return nil
+}
+
+// refuseEdit is the refusal for a key set can only leave to a person.
+func refuseEdit(w io.Writer, path, key string, err error) error {
+	var edit *config.EditError
+	if errors.As(err, &edit) {
+		_, _ = fmt.Fprintf(w, "%s cannot be changed safely in %s\n  line %d: %s\n\nChange that line by hand.\n", key, path, edit.Line, edit.Msg)
+		return exitError(exitRefused)
+	}
+	_, _ = fmt.Fprintf(w, "%s cannot be changed safely in %s\n  %s\n\nChange it by hand.\n", key, path, err)
+	return exitError(exitRefused)
+}
+
+// readSettingsFile reads config.toml; a file not there yet reads as empty.
+func readSettingsFile(e env) (string, string, error) {
+	path, err := config.File(e.getenv)
+	if err != nil {
+		return "", "", err
+	}
+	data, err := os.ReadFile(filepath.Clean(path))
+	if errors.Is(err, fs.ErrNotExist) {
+		return path, "", nil
+	}
+	if err != nil {
+		return "", "", fmt.Errorf("reading %s: %w", path, err)
+	}
+	return path, string(data), nil
+}
+
+// writeSettingsFile writes config.toml whole to a temporary file, then
+// renames it, so a failure never leaves it half written.
+func writeSettingsFile(path, text string) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(filepath.Dir(path), ".config-*.toml")
+	if err != nil {
+		return err
+	}
+	if _, err := tmp.WriteString(text); err != nil {
+		_ = tmp.Close()
+		_ = os.Remove(tmp.Name())
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		_ = os.Remove(tmp.Name())
+		return err
+	}
+	return os.Rename(tmp.Name(), path)
+}

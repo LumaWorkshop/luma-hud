@@ -10,20 +10,16 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
-	"strconv"
 	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
+
+	"github.com/lumaworkshop/luma-hud/internal/config"
 )
 
 // groupDebug is the help heading for debugging.
 const groupDebug = "DEBUGGING"
-
-// debugDefault is how long debug mode lasts unless told otherwise: long enough
-// to reproduce a bug, short enough that forgetting it costs little. A setting
-// from v0.3.
-const debugDefault = time.Hour
 
 // newDebugCommand is hud debug: on, off and status, kept as state only, never
 // a flag on render (docs/design/research-cli.md, Debugging).
@@ -73,7 +69,9 @@ func debugOn(e env, w io.Writer, forLength string, untilOff bool) error {
 	if forLength != "" && untilOff {
 		return errors.New("use --for or --until-off, not both")
 	}
-	length := debugDefault
+	// debug.for, an hour by default: long enough to reproduce a bug, short
+	// enough that forgetting it costs little.
+	length := config.Resolve(e.getenv).Settings.DebugFor
 	if forLength != "" {
 		var err error
 		if length, err = parseLength(forLength); err != nil {
@@ -237,16 +235,8 @@ func recentUpdates(dir string, n int) []debugLine {
 
 // parseLength reads a length such as 30m, 3h or 2d.
 func parseLength(s string) (time.Duration, error) {
-	var d time.Duration
-	var err error
-	if days, ok := strings.CutSuffix(s, "d"); ok {
-		var n float64
-		n, err = strconv.ParseFloat(days, 64)
-		d = time.Duration(n * float64(24*time.Hour))
-	} else {
-		d, err = time.ParseDuration(s)
-	}
-	if err != nil || d <= 0 {
+	d, err := config.ParseDuration(s)
+	if err != nil {
 		return 0, fmt.Errorf("--for %s: give a length such as 30m, 3h or 2d", s)
 	}
 	return d, nil

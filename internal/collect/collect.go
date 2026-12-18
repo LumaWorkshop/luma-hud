@@ -2,6 +2,7 @@ package collect
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/lumaworkshop/luma-hud/internal/snapshot"
@@ -65,7 +66,7 @@ func Gather(needs []Kind, src Sources, s snapshot.Snapshot, ct ContextThresholds
 			v.Git = gatherGit(ctx, src.Git, s.Dir)
 		}
 	}
-	v.Context = ContextLevel(s.Context, s.ModelFamily, ct)
+	v.Context = ContextLevel(s.Context, s.ModelKey, ct)
 	if !v.Now.IsZero() {
 		v.FiveHour = FiveHourLevel(s.FiveHour, v.Now, p)
 	}
@@ -75,11 +76,14 @@ func Gather(needs []Kind, src Sources, s snapshot.Snapshot, ct ContextThresholds
 // ContextThresholds says when context used turns yellow and red. See
 // docs/design/views/slim.core/research.md, What context used is for.
 type ContextThresholds struct {
-	// WarnTokens: yellow at this many tokens, where the model family's
-	// measured quality has fallen by a tenth, by family. A family not listed
-	// takes WarnTokensOther.
-	WarnTokens      map[string]int
-	WarnTokensOther int
+	// Warn at this many tokens, where the model's measured quality has
+	// fallen by a tenth. Looked up by the model's name, its id normalized:
+	// the longest prefix wins, a person's Overrides first, then the model
+	// table's Models, then WarnTokensDefault for a model nobody knows
+	// (docs/design/research-settings.md, S11).
+	Overrides         map[string]int
+	Models            map[string]int
+	WarnTokensDefault int
 	// WrapUpTokens and WrapUpShare: red when fewer than this many tokens, or
 	// this share of the window, whichever is larger, remain before compaction.
 	WrapUpTokens int
@@ -89,19 +93,55 @@ type ContextThresholds struct {
 	CompactBuffer int
 }
 
-// warnAt is the token count where family's context turns yellow.
-func (t ContextThresholds) warnAt(family string) int {
-	if n, ok := t.WarnTokens[family]; ok {
-		return n
+// WarnAt is the token count where a model's context turns warn.
+func (t ContextThresholds) WarnAt(model string) int {
+	n, _ := t.WarnFrom(model)
+	return n
+}
+
+// Where a model's warn number came from.
+const (
+	FromOverride = "override"
+	FromTable    = "model table"
+	FromDefault  = "default"
+)
+
+// WarnFrom is WarnAt, and where the number came from: a person's override,
+// the model table, or the default.
+func (t ContextThresholds) WarnFrom(model string) (int, string) {
+	for _, src := range []struct {
+		table map[string]int
+		from  string
+	}{{t.Overrides, FromOverride}, {t.Models, FromTable}} {
+		for _, name := range prefixes(model) {
+			if n, ok := src.table[name]; ok {
+				return n, src.from
+			}
+		}
 	}
-	return t.WarnTokensOther
+	return t.WarnTokensDefault, FromDefault
+}
+
+// prefixes are a model's name and each shorter name before a hyphen, longest
+// first: claude-opus-6-0, claude-opus-6, claude-opus, claude.
+func prefixes(model string) []string {
+	var names []string
+	for name := model; name != ""; {
+		names = append(names, name)
+		i := strings.LastIndex(name, "-")
+		if i < 0 {
+			break
+		}
+		name = name[:i]
+	}
+	return names
 }
 
 // ContextLevel says whether the session has started to degrade (Warn) or is
-// close enough to compaction to wrap up (Critical), for a model of family. The
+// close enough to compaction to wrap up (Critical), for a model by name. The
 // auto-compact window is worked out from tokens used and the harness's
 // percentage of it.
-func ContextLevel(c snapshot.Context, family string, t ContextThresholds) Level {
+func ContextLevel(c snapshot.Context, model string, t ContextThresholds) Level {
 	if !c.Known || c.UsedPercent <= 0 || c.Tokens <= 0 {
 		return Plain
 	}
@@ -111,7 +151,7 @@ func ContextLevel(c snapshot.Context, family string, t ContextThresholds) Level 
 	if compactAt-tokens < max(float64(t.WrapUpTokens), t.WrapUpShare*window) {
 		return Critical
 	}
-	if tokens >= float64(t.warnAt(family)) {
+	if tokens >= float64(t.WarnAt(model)) {
 		return Warn
 	}
 	return Plain

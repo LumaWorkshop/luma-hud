@@ -110,6 +110,24 @@ It checks the status line Claude Code will use and that it can run
 shows the command that fixes each problem. If the status line ever reads
 `[Error] run: luma-hud doctor`, this is the command to run.
 
+## Changing what it shows
+
+Everything works without settings. To change something, name the setting:
+
+```sh
+hud set slim.default slim.minimal     a shorter line, for narrow panes
+hud set branch.disabled true          no branch
+hud set layout.separator.default "·"  another separator
+hud unset branch.disabled             back to the default
+hud settings                          every setting, and where each came from
+```
+
+`hud settings --help` lists what each setting is for. The next update shows
+a change. Settings live in `~/.config/luma/luma-hud/config.toml`; you can
+edit it by hand too, and `hud set` changes only the line it needs, keeping
+your comments. A mistake in the file never blanks the status line: the
+default is used, and `hud doctor` says what is wrong.
+
 ## When something looks wrong
 
 If the status line shows something it should not, even for a moment, turn
@@ -122,7 +140,7 @@ luma-hud debug on
 For the next hour (`--for 3h` for longer, `--until-off` until you stop
 it), every update Claude Code sends is logged, with what the status line
 drew from it. `luma-hud debug status` shows the last few; the log is in
-`~/.local/state/luma/luma-hud/log/`, kept under 100 MB. The log holds your
+`~/.local/state/luma/luma-hud/log/`, kept under 100 MB, or `log.max_size`. The log holds your
 paths and project names, so read it before sharing it. `luma-hud debug off`
 stops it early.
 

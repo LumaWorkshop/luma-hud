@@ -23,6 +23,10 @@ type Options struct {
 	// Reach is how far a segment's style class reaches: ReachValue colors
 	// only the part marked as the value, ReachSegment every part.
 	Reach string
+	// Disabled holds the segments and segment parts turned off, by name or
+	// part path, such as "branch" or "model.effort". A segment turned off is
+	// never called (S2).
+	Disabled map[string]bool
 	// Columns is the terminal's width, from the harness. A part that may be
 	// cut is fitted to what is left of it, less Margin; zero leaves every
 	// part at its own maximum (R2).
@@ -54,12 +58,15 @@ func Draw(v View, segs map[string]segment.Segment, in segment.Input, opt Options
 		groupWidth := 0
 		for _, name := range names {
 			s, ok := segs[name]
-			if !ok {
+			if !ok || opt.Disabled[name] {
 				continue
 			}
 			out, err := call(s, in)
 			if err != nil {
 				failures = append(failures, err)
+				continue
+			}
+			if v.WhenStyled[name] && out.Class == "" {
 				continue
 			}
 			lead := 0
@@ -73,7 +80,7 @@ func Draw(v View, segs map[string]segment.Segment, in segment.Input, opt Options
 			if opt.Columns > 0 {
 				budget = opt.Columns - Margin - width - groupWidth - lead
 			}
-			if text, w := drawSegment(out, opt, budget); text != "" {
+			if text, w := drawSegment(name, out, opt, budget); text != "" {
 				shown = append(shown, text)
 				if len(shown) > 1 {
 					groupWidth++
@@ -106,10 +113,16 @@ func Explain(v View, segs map[string]segment.Segment, in segment.Input, opt Opti
 			if !ok {
 				continue
 			}
+			if opt.Disabled[name] {
+				drew[name] = "disabled"
+				continue
+			}
 			out, err := call(s, in)
-			switch text, _ := drawSegment(out, opt, -1); {
+			switch text, _ := drawSegment(name, out, opt, -1); {
 			case err != nil:
 				drew[name] = "failed: " + err.Error()
+			case v.WhenStyled[name] && out.Class == "":
+				drew[name] = "hidden: shown only when styled"
 			case text == "":
 				drew[name] = "hidden"
 			default:
@@ -151,8 +164,8 @@ type piece struct {
 // is fitted to it: optional parts go first, then the part is cut, and with
 // less room than its minimum the segment hides. A budget below zero means no
 // limit beyond each part's own maximum.
-func drawSegment(out segment.Output, opt Options, budget int) (string, int) {
-	pieces := resolve(out, opt)
+func drawSegment(name string, out segment.Output, opt Options, budget int) (string, int) {
+	pieces := resolve(name, out, opt)
 	at := indexOfCut(pieces)
 	if at < 0 {
 		return join(pieces, opt)
@@ -188,10 +201,13 @@ func drawSegment(out segment.Output, opt Options, budget int) (string, int) {
 }
 
 // resolve turns a segment's parts into pieces: gauges drawn, text stripped of
-// control characters, empty parts dropped.
-func resolve(out segment.Output, opt Options) []piece {
+// control characters, empty parts and parts turned off dropped.
+func resolve(name string, out segment.Output, opt Options) []piece {
 	var pieces []piece
 	for _, p := range out.Parts {
+		if opt.Disabled[name+"."+p.Name] {
+			continue
+		}
 		text := p.Text
 		if p.Gauge != nil {
 			cells := p.Gauge.Cells

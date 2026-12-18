@@ -236,7 +236,7 @@ func TestRenderRotatesAtTheFileLimit(t *testing.T) {
 	if err := os.WriteFile(full, nil, 0o600); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Truncate(full, logMaxFile); err != nil {
+	if err := os.Truncate(full, (100<<20)/10); err != nil {
 		t.Fatal(err)
 	}
 	s.runAt(now, fixture(t, "standard"), "render")

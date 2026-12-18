@@ -279,8 +279,9 @@ never both.
 
 Color reaches the value only by default: the percent, never the gauge or
 the `5h` label. With `style.reach = "segment"` the whole segment takes the
-color: the gauge with its percent, the label with its percent. Until
-settings files arrive in v0.3, `LUMA_HUD_STYLE_REACH=segment` sets it.
+color: the gauge with its percent, the label with its percent. Set it with
+`luma-hud set style.reach segment`; `LUMA_HUD_STYLE_REACH`, which set it
+before v0.3, is retired.
 
 `warn` is amber, `rgb(245, 195, 68)`, the color Claude Code uses for its
 own "auto mode on"; `critical` is the terminal's red, as is `error`,

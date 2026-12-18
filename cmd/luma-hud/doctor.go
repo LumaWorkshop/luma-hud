@@ -61,7 +61,9 @@ type checkResult struct {
 
 func doctor(e env, w io.Writer) error {
 	line, exe := statusLineCheck(e)
-	checks := []checkResult{line, commandCheck(e, exe), lastRenderCheck(e)}
+	checks := []checkResult{line, commandCheck(e, exe)}
+	checks = append(checks, settingsChecks(e)...)
+	checks = append(checks, lastRenderCheck(e))
 
 	problems, warnings := 0, 0
 	for _, c := range checks {
@@ -175,6 +177,37 @@ func commandCheck(e env, exe string) checkResult {
 		c.status, c.detail, c.fix = checkProblem, exe+" is not there", "luma-hud install"
 	}
 	return c
+}
+
+// settingsChecks reports what is wrong in config.toml, one row each: a
+// mistake that loses the file or a value is a problem, an unknown key a
+// warning (S7). The line itself never shows a settings error.
+func settingsChecks(e env) []checkResult {
+	r := config.Resolve(e.getenv)
+	if r.Path == "" {
+		return []checkResult{{name: "settings", status: checkSkipped, detail: "no home folder to find config.toml in"}}
+	}
+	path := tilde(e, r.Path)
+	if len(r.Problems) == 0 {
+		if _, err := os.Stat(r.Path); err != nil {
+			return []checkResult{{name: "settings", status: checkOK, detail: "the defaults; no config.toml"}}
+		}
+		return []checkResult{{name: "settings", status: checkOK, detail: path}}
+	}
+	var checks []checkResult
+	for _, p := range r.Problems {
+		c := checkResult{name: "settings", status: checkProblem, detail: "config.toml " + p.String()}
+		switch {
+		case p.Unknown:
+			c.status = checkWarning
+			c.detail = "config.toml: " + p.String()
+		case p.Key != "":
+			c.detail = "config.toml: " + p.String() + "; using the default"
+			c.fix = "luma-hud unset " + p.Key
+		}
+		checks = append(checks, c)
+	}
+	return checks
 }
 
 // lastRenderCheck reports the last time the status line could not be drawn.

@@ -19,7 +19,7 @@ func TestParseFull(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.Model != "Opus 5.5" || s.ModelFamily != "opus" || s.Effort != "high" || s.SessionID != "fixture" {
+	if s.Model != "Opus 5.5" || s.ModelKey != "claude-opus-5-5" || s.Effort != "high" || s.SessionID != "fixture" {
 		t.Errorf("model, effort or session: %+v", s)
 	}
 	if !s.Context.Known || s.Context.UsedPercent != 42 || s.Context.Tokens != 84000 || s.Context.WindowSize != 200000 {
@@ -76,26 +76,23 @@ func TestModelName(t *testing.T) {
 // pinned date is named the same as when it is reached directly.
 func TestModelKey(t *testing.T) {
 	t.Parallel()
-	tests := []struct{ id, want, family string }{
-		{"claude-opus-5-5", "claude-opus-5-5", "opus"},
-		{"claude-sonnet-4-5-20250929", "claude-sonnet-4-5", "sonnet"},
-		{"us.anthropic.claude-sonnet-4-5-20250929-v1:0", "claude-sonnet-4-5", "sonnet"},
-		{"anthropic.claude-haiku-4-5-20251001-v1:0", "claude-haiku-4-5", "haiku"},
-		{"global.anthropic.claude-opus-5-5-v1:0", "claude-opus-5-5", "opus"},
-		{"claude-sonnet-4-5@20250929", "claude-sonnet-4-5", "sonnet"},
-		{"openrouter/anthropic/claude-sonnet-4.5", "claude-sonnet-4-5", "sonnet"},
-		{"claude-opus-5-5[1m]", "claude-opus-5-5", "opus"},
-		{"Claude-Opus-5-5", "claude-opus-5-5", "opus"},
-		{"gpt-5.1-codex", "gpt-5-1-codex", ""},
-		{"gemini-2.5-pro", "gemini-2-5-pro", ""},
-		{"", "", ""},
+	tests := []struct{ id, want string }{
+		{"claude-opus-5-5", "claude-opus-5-5"},
+		{"claude-sonnet-4-5-20250929", "claude-sonnet-4-5"},
+		{"us.anthropic.claude-sonnet-4-5-20250929-v1:0", "claude-sonnet-4-5"},
+		{"anthropic.claude-haiku-4-5-20251001-v1:0", "claude-haiku-4-5"},
+		{"global.anthropic.claude-opus-5-5-v1:0", "claude-opus-5-5"},
+		{"claude-sonnet-4-5@20250929", "claude-sonnet-4-5"},
+		{"openrouter/anthropic/claude-sonnet-4.5", "claude-sonnet-4-5"},
+		{"claude-opus-5-5[1m]", "claude-opus-5-5"},
+		{"Claude-Opus-5-5", "claude-opus-5-5"},
+		{"gpt-5.1-codex", "gpt-5-1-codex"},
+		{"gemini-2.5-pro", "gemini-2-5-pro"},
+		{"", ""},
 	}
 	for _, tt := range tests {
 		if got := modelKey(tt.id); got != tt.want {
 			t.Errorf("modelKey(%q) = %q, want %q", tt.id, got, tt.want)
-		}
-		if got := modelFamily(tt.id); got != tt.family {
-			t.Errorf("modelFamily(%q) = %q, want %q", tt.id, got, tt.family)
 		}
 	}
 }

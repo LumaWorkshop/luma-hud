@@ -87,6 +87,73 @@ func TestSlimCoreVariants(t *testing.T) {
 	}
 }
 
+// TestSlimMinimalVariants checks each variant of the accepted slim.minimal
+// mockup (docs/design/views/slim.minimal/mockup.md), chosen with
+// slim.default: the five-hour window joins only when warn or critical.
+func TestSlimMinimalVariants(t *testing.T) {
+	t.Parallel()
+	minimal := `slim.default = "slim.minimal"` + "\n"
+	tests := []struct {
+		fixture string
+		want    string
+	}{
+		{"standard", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
+		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93% | 5h 52%"},
+		{"past-best-over-pace", "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 61%"},
+		{"effort-unknown", "Opus 4.5 ▓▓▓░░░░░ 42%"},
+		{"session-start", "Opus 4.5 (high) ░░░░░░░░ --%"},
+		{"nothing-readable", "[Error] run: luma-hud doctor"},
+		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% | 5h 100%"},
+		{"api-key", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.fixture, func(t *testing.T) {
+			t.Parallel()
+			if got := renderFixtureWith(t, tt.fixture, true, withSettings(t, minimal)); got != tt.want {
+				t.Errorf("got  %q\nwant %q", got, tt.want)
+			}
+		})
+	}
+}
+
+// TestDisabled checks a segment or segment part turned off with
+// disabled = true never shows (S2).
+func TestDisabled(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		settings string
+		want     string
+	}{
+		{"[model.effort]\ndisabled = true\n", "Opus 4.5 ▓▓▓░░░░░ 42% | 5h 37%"},
+		{"[context.gauge]\ndisabled = true\n", "Opus 4.5 (high) 42% | 5h 37%"},
+		{"[five_hour]\ndisabled = true\n", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
+	}
+	for _, tt := range tests {
+		if got := renderFixtureWith(t, "standard", true, withSettings(t, tt.settings)); got != tt.want {
+			t.Errorf("%q: got %q, want %q", tt.settings, got, tt.want)
+		}
+	}
+}
+
+// TestSchemeNone checks style.scheme = "none" draws no color at all.
+func TestSchemeNone(t *testing.T) {
+	t.Parallel()
+	got := renderFixtureWith(t, "past-best-over-pace", false, withSettings(t, "[style]\nscheme = \"none\"\n"))
+	if want := "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 61%"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
+// TestBadSettingsKeepTheLine checks a broken settings file never costs the
+// line: the defaults draw it (S7).
+func TestBadSettingsKeepTheLine(t *testing.T) {
+	t.Parallel()
+	got := renderFixtureWith(t, "standard", true, withSettings(t, "[branch\ncap = 3\n"))
+	if want := "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%"; got != want {
+		t.Errorf("got %q, want %q", got, want)
+	}
+}
+
 // TestSlimCoreStyles checks the style rules: which segment parts take which
 // style class in each variant.
 func TestSlimCoreStyles(t *testing.T) {
@@ -120,7 +187,22 @@ func TestSlimCoreStyles(t *testing.T) {
 	}
 }
 
-// TestStyleReachSegment checks LUMA_HUD_STYLE_REACH=segment colors the whole
+// withSettings writes a settings file and returns the environment that points
+// Luma HUD at it.
+func withSettings(t *testing.T, toml string) map[string]string {
+	t.Helper()
+	dir := t.TempDir()
+	file := filepath.Join(dir, "luma", "luma-hud", "config.toml")
+	if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(file, []byte(toml), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	return map[string]string{"XDG_CONFIG_HOME": dir}
+}
+
+// TestStyleReachSegment checks style.reach = "segment" colors the whole
 // segment: the gauge with its percent, the label with its percent.
 func TestStyleReachSegment(t *testing.T) {
 	t.Parallel()
@@ -131,7 +213,7 @@ func TestStyleReachSegment(t *testing.T) {
 	)
 	want := "Opus 4.5 (high) " + amber + "▓▓▓░░░░░" + reset + " " + amber + "42%" + reset +
 		" | " + red + "5h" + reset + " " + red + "61%" + reset
-	got := renderFixtureWith(t, "past-best-over-pace", false, map[string]string{"LUMA_HUD_STYLE_REACH": "segment"})
+	got := renderFixtureWith(t, "past-best-over-pace", false, withSettings(t, "[style]\nreach = \"segment\"\n"))
 	if got != want {
 		t.Errorf("got  %q\nwant %q", got, want)
 	}
@@ -158,5 +240,10 @@ func TestRenderReadsTheSessionsRepository(t *testing.T) {
 	s := newSandbox(t, true)
 	if out, _ := s.runAt(fixedNow(), snap, "render"); out != "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | feature/LUMA-42-branch*\n" {
 		t.Errorf("got %q", out)
+	}
+	// Turned off, branch never shows, and Git is never run.
+	s.write(filepath.Join(s.home, ".config", "luma", "luma-hud", "config.toml"), "[branch]\ndisabled = true\n")
+	if out, _ := s.runAt(fixedNow(), snap, "render"); out != "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%\n" {
+		t.Errorf("with branch.disabled, got %q", out)
 	}
 }
