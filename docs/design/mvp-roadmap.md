@@ -13,11 +13,12 @@ behind each choice is in [prior-art.md](prior-art.md), the
 
 ## The goal
 
-Point Claude Code's status line at Luma HUD once. From then on, one line tells
-you what you need to know about the session, in time for every update, and
-when you want more you can expand it and collapse it again. It is good enough to
-use every day from the first release, and better than a minimal hand-written
-status line in every way the requirements name.
+Point Claude Code's status line at Luma HUD once. From then on, it shows
+what matters about the session, in the lines you prefer, in time for every
+update: one line by default, with more appearing when something becomes
+relevant. You change what it shows by asking the agent in your own words.
+It is good enough to use every day from the first release, and better than a
+minimal hand-written status line in every way the requirements name.
 
 ## How we work
 
@@ -41,17 +42,21 @@ requirement first.
 - **Render what the harness gives** (ADR-0004). Native values are facts; Luma
   HUD shows the harness's figure wherever it has one and never recomputes a
   percentage the harness reports (R16).
-- **A slim view of one line** (ADR-0003), two at most. Full views only when a person asks (R22).
+- **Show what matters, in the lines a person prefers** (ADR-0017). Each
+  segment shows never, always or when relevant; the composite grows to show
+  what was asked for, and the agent helps keep it within the preferred line
+  max (R1).
 - **Every collection is bounded.** A deadline, a cache, and a segment that
   hides itself rather than holding up the line (R8).
 - **Always a line.** Whatever the input, the renderer prints something and
   exits 0 (R9).
-- **A few good choices.** A segment is on or off; a metric has a threshold
-  table. Nothing else in the first release (R19).
-- **Formative over informative.** A segment in `slim.core` names the
-  decision it informs (R25). A hint is worth more than a color.
-- **Measure, then set the budget.** R7's 50 ms is a placeholder until phase 2
-  measures real renders.
+- **Control over what matters, not over how it looks** (principle 10, R19).
+  A person chooses what shows and how much room it takes; Luma HUD designs
+  the layout, and offers a few display choices that matter.
+- **Formative over informative.** Each segment names the decision it informs
+  (R25). A hint is worth more than a color.
+- **Measure, then set the budget.** R7's 50 ms is a placeholder until real
+  renders are measured; v0.3 measured about 3 ms.
 
 ## Decided so far
 
@@ -130,29 +135,27 @@ collection (ADR-0015), the command line on Cobra (ADR-0016).
 
 **Next, in order:**
 
-1. **An audit for old terms and concepts,** before v0.4's code: every document
-   and all code, for slim and full views, segment parts, part paths,
-   threshold tables, *item*, and `slim.core` as a view. Each is cleaned up or
-   marked as history; research and archived records keep their history on
-   purpose.
-2. **v0.4: the new model,** from
+1. **v0.4: the new model,** phase 5 below, from
    [mvp-pivot-proposal.md](mvp-pivot-proposal.md) and ADR-0017 to ADR-0021,
    its segment groups and presets mocked up first (ADR-0020). Old setting
-   keys from v0.3 are translated once.
+   keys from v0.3 are translated once, and the code, `README.md` and
+   `setup.md` drop the old concepts with it.
 
-Then v0.5 to v0.8, in [release-plan.md](release-plan.md). The phases below
-predate the pivot and are to be rewritten for these releases.
+Then v0.5 to v0.8, phases 6 to 9, in [release-plan.md](release-plan.md).
+The audit for old terms and concepts is done in the documents, 2026-12-18;
+its code part goes with v0.4.
 
-**Before the MVP release: retire `docs/design/views/`.** Until then it stays
+**After display choices, phase 8: retire `docs/design/views/`.** Until then it stays
 as it is, and much of it is copied into the new `segment-groups/` mockups
 (ADR-0020); retiring it means archiving `slim.core` and `slim.minimal` once
 the presets and segment groups cover them. Agreed with the maintainer on
-2026-12-18.
+2026-12-18, first for before the MVP release, then moved to after display
+choices the same day.
 
-**The audit's approach,** agreed the same day: research documents keep
-their dead ends untouched, but every reference to the roadmap, or to how
-something will be built, is brought up to the new model, so an old plan never
-reads as the current one and old design does not bleed into code; the current
+**The audit's approach,** agreed the same day: research documents are
+brought up to the new model, so an old plan never reads as the current one and
+old design does not bleed into code, with what was superseded summed up in
+their dead ends; the current
 documents get their wording fixed; the catalog's slim and full ratings
 collapse into one column; the phases above are rewritten; code, `README.md`
 and `setup.md` are fixed as part of v0.4, since they describe the released
@@ -181,10 +184,10 @@ where the research lives.
 | Context colors: yellow where the model family's measured quality falls by a tenth, Opus 128K and Sonnet 32K (v4); red within 40K tokens or 10% of compaction | Context Arena or another source publishes per-length results for the 5.5 models; a new model generation ships; Claude Code changes `used_percentage` or auto-compact; or yellow still feels wrong in use. Being tried for a few days from 2026-12-17: does yellow prompt a reset? The maintainer expects to revisit how yellow and red work; models nobody knows, model names and one normalizer for every harness are gathered for then. | [views/slim.core/research.md](views/slim.core/research.md), *What context used is for* and *For the revisit: models, names and the unknown* |
 | Color reaching the value only (`style.reach = value`), and amber for `warn` | After trying both reaches over time; on a light background | [views/slim.core](views/slim.core/mockup.md) |
 | The gauge: eight cells, shade on shade | When it reads wrong at a glance, or a better glyph turns up | The same, and [research-gauge.md](research-gauge.md) |
-| Five-hour colors: stateless pace in v0.1, and every pace number | With v0.1's real usage, before v0.5 adds memory | The same, *The five-hour window: pace* |
-| `slim.minimal` showing the five-hour window only when yellow or red | The segment flickers on and off near the yellow edge and the line jumps; or stateful pace lands in v0.5 | [views/slim.minimal](views/slim.minimal/mockup.md), open question 3 |
+| Five-hour colors: stateless pace in v0.1, and every pace number | With real usage, before pace with memory in v0.8 | The same, *The five-hour window: pace* |
+| The five-hour window shown only when warn or critical, first in `slim.minimal`, now a *relevant* default | The segment flickers on and off near the warn edge and the composite jumps; or pace with memory lands in v0.8 | [views/slim.minimal](views/slim.minimal/mockup.md), open question 3 |
 | Unknown context shown as a dim empty gauge and `--%` (`slim.core` v3) | When someone new reads the line (R3's two-second test), or a harness never reports context and `--%` stays all session | [views/slim.core](views/slim.core/mockup.md), *Before the first response* |
-| Leaving lines too long to the harness, which cuts the end with `…`; only branch is fitted (R2) | A second harness that does not cut long lines, or the cut end looks wrong in real narrow panes | [requirements.md](../requirements.md), R2 |
+| Segment groups falling to the next line, backfill, and shrinking only past the preferred line max (R37 to R40) | Groups moving between lines distracts more than a gap would, then strict order; or a second harness that cuts or wraps lines differently | [mvp-pivot-proposal.md](mvp-pivot-proposal.md), P30; [ADR-0017](../decisions/ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md) |
 | A Homebrew tap per organization, over one shared tap for the Luma family | When tools move between organizations, or people ask for every Luma tool in one place | [release-plan.md](release-plan.md), *How people install Luma HUD* |
 | The installer served from GitHub, attached to each release, with no address of our own | When a short address is wanted, such as for a website; it can point at the per-release script, as uv's does | [research-installer.md](research-installer.md) |
 | The installer checks checksums only: no careful path, no attestation check | When Luma HUD has real users, or a release is ever tampered with | [research-installer.md](research-installer.md), *Checking what it downloads* |
@@ -202,279 +205,186 @@ where the research lives.
 **Housekeeping still open:** the Formative
 row in prior-art.md trimmed to a pointer at principle 9; three bare "Luma"s
 in programming-language-selection.md and the catalog; bundle identifiers in
-the CLI style guide's example listings; phase 7's `compact?` hint, which
+the CLI style guide's example listings; phase 10's `compact?` hint, which
 predates context used being about resetting rather than compacting.
 
 ## Phases
 
-| # | Phase | Proof |
-|---|---|---|
-| 0 | Foundations | Tests pass without Claude Code; a fixture harness snapshot renders a candidate line |
-| 1 | What goes on the line | Three candidate lines, each argued from evidence, ready to try |
-| 2 | The line, from the harness snapshot alone | Each candidate used for days as the only status line; `slim.core` decided by record |
-| 3 | Git, bounded | The line renders in time with `git` replaced by a 5-second sleep |
-| 4 | Settings | Every segment can be turned off and every threshold moved; every setting has a description |
-| 5 | Expand and collapse | Summon the full view and dismiss it, each within one update |
-| 6 | Releasing | Each release in [release-plan.md](release-plan.md), tagged, installable from the README with one download and one settings entry |
-| | *Completing the MVP* | |
-| 7 | Formative signals | A hint appears at a threshold; each segment in `slim.core` names its decision |
-| 8 | Views, and closing on its own | R34 and R35 decided, and whichever is kept, built and proven |
-| 9 | The release that completes the MVP | Everything in the goal, in a v0.x release a newcomer can set up from the README |
+Phases 0 to 4 built v0.1 to v0.3, before the pivot; phase 5 onwards build
+the new model, one release each, as the [release plan](release-plan.md)
+orders them. Every phase runs as *How we work* says: agree first, build in
+pieces, prove it.
 
-### Phase 0 — Foundations
+| # | Phase | Release | Proof |
+|---|---|---|---|
+| 0 | Foundations | v0.1 | Done: tests pass without Claude Code; a fixture renders the first line |
+| 1 | What goes on the line | v0.1 | Done: [research-hud.md](research-hud.md); candidate B became `slim.core` |
+| 2 | The line, from the harness snapshot alone | v0.1 | Done: `slim.core`, shipped |
+| 3 | Git, bounded | v0.2 | Done: the line renders in time with `git` replaced by a 5-second sleep |
+| 4 | Settings | v0.3 | Done: settings in `config.toml`, a bad file never costs the line |
+| 5 | The new model | v0.4 | Segments shown never, always or when relevant; groups that fall, backfill and shrink; presets and the starting point |
+| 6 | Talking to the agent | v0.5 | A change asked for in words reaches the composite within the next update, everywhere or for one session |
+| 7 | Views | v0.6 | A view saved, loaded and listed beside the presets; the *meta* facet shows it |
+| 8 | Display choices | v0.7 | Each color scheme, and gauge cells from 5 to 10, render as their mockups show |
+| 9 | Pace with memory | v0.8 | Warn comes before critical on a steady climb; bursting is warned in time |
+| | *Completing the MVP* | | |
+| 10 | Formative signals | | A hint appears where it changes the next action; each segment names its decision |
+| 11 | The release that completes the MVP | | Everything in the goal, in a v0.x release a newcomer can set up from the README |
 
-*Done 2026-12-17, for v0.1.* Still open from this phase: fixtures captured
-from real sessions (the corpus today is synthetic, scrubbed snapshots); the
-message shape check from output-patterns section 5; the normalized snapshot
-beyond v0.1's fields; a record for color schemes (v0.1 has one, built in,
-with amber for `warn`).
+### Done: phases 0 to 4
 
-**Agree first:**
-- The segment interface: a function from the normalized snapshot and collected data to a
-  string, empty to hide; the renderer joins the segments that are on, in
-  priority order. Segment parts, style classes and color schemes are explored in
-  [research-segment.md](research-segment.md).
-- A first candidate line to build against, so phase 0 has something to
-  render: model with effort, context used as a gauge and percentage, the
-  usage windows when present. Not `slim.core`; phase 1 proposes the
-  candidates and phase 2 decides. **Agreed 2026-12-17:** candidate B
-  without branch, which needs Git (phase 3). On an API-key account, cost
-  takes the five-hour window's place.
-- The separator, the gauge glyphs and width, and the default threshold tables
-  for context used and the usage windows. The gauge research points at `▓`
-  on `░` at five cells.
-- Color schemes: which ship, the default one working on both backgrounds,
-  and `NO_COLOR` forcing none with no SGR at all. Color modes (full, muted,
-  none) are retired into color schemes; the position is in
-  research-segment.md, *Styling*. It needs a record.
-- The fallback line when the harness snapshot is unreadable: the model name, or the
-  command name when even that is missing.
-- A test corpus: harness snapshots captured from real sessions at each stage (before
-  the first response, mid-session, after `/compact`, API-key account, 1M
-  window), kept as fixtures so no test needs Claude Code.
+Recorded in the releases they built, v0.1 to v0.3, and in
+[research-hud.md](research-hud.md), [research-gauge.md](research-gauge.md),
+[research-settings.md](research-settings.md) and the records. **Still open
+from them:** fixtures captured from real sessions and scrubbed, where the
+corpus today is synthetic; the message shape check from output-patterns
+section 5; the normalized snapshot beyond the fields used so far.
 
-**Agreed,** as decision records in [docs/decisions](../decisions/README.md):
-- [ADR-0005](../decisions/ADR-0005-the-command-is-luma-hud-with-hud-as-the-name-to-type.md) The command is `luma-hud`, with `hud` as the name to type
-- [ADR-0006](../decisions/ADR-0006-design-the-command-line-against-clig-dev.md) Design the command line against clig.dev, with the house policies copied in
-- [ADR-0007](../decisions/ADR-0007-write-go-to-the-ranked-guides.md) Write Go to the ranked guides, checked by `scripts/check`
-- [ADR-0008](../decisions/ADR-0008-where-configuration-lives.md) Configuration lives in `.luma/config` and under `~/.config/luma/luma-hud`, following XDG
-- [ADR-0009](../decisions/ADR-0009-package-layout.md) Package layout, with each harness behind its own package
-- [ADR-0011](../decisions/archived/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
-- [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
-- [ADR-0013](../decisions/archived/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
-- [ADR-0014](../decisions/archived/ADR-0014-views-and-view-layouts.md) A view is data: a view layout of segment groups, remembered per session
-- [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) The renderer collects before it renders, under one deadline
-- [ADR-0016](../decisions/archived/ADR-0016-the-command-line.md) The command line: its commands, by release, built on Cobra
+**Releasing,** once a phase of its own, is now how every release is made:
+builds for macOS and Linux on both architectures, the one-line installer and
+`go install`, attested and install-checked on five platforms
+([research-ci.md](research-ci.md), [maintainers.md](../maintainers.md)).
 
-**Pieces:**
-- 0a. Glossary and requirements updated with what phase 0 agreed.
-- 0b. The Go module, `scripts/check` and `.golangci.yml` from the
-  [mechanical-floor](../policy/mechanical-floor.md) policy, including
-  the message shape check that [output-patterns](../policy/output-patterns.md) section 5 describes.
-- 0c. The normalized snapshot type for every field the prior-art survey lists, with
-  null and absent handled as the harness documents.
-- 0d. The segment interface, the renderer, and the fallback line.
-- 0d′. The paths and the settings resolution function from ADR-0008, with
-  only built-in defaults behind it until phase 4.
-- 0e. The fixture corpus and a test that renders each fixture.
+### Phase 5 — The new model
 
-**Proof:** `go test ./...` passes with no Claude Code present; each fixture
-renders the first candidate line; a malformed harness snapshot renders the fallback and exits 0.
-
-### Phase 1 — What goes on the line
-
-The most important design question in the project, answered with evidence
-rather than by fiat. Its output is a design document, `research-hud.md`, with the
-candidates, the evidence for each segment, and a Results table that phase 2
-fills.
+v0.4. The largest piece: segments, segment groups, facets, conditions and
+presets, replacing `slim.core` and `slim.minimal` as views.
 
 **Agree first:**
-- The question each segment must answer to earn a place: which decision does
-  it change, for whom, how often (R20, R25, and the vision's information
-  value test).
-- The evidence to weigh: what the field converges on
-  ([prior-art.md](prior-art.md)); the catalog's Essential rows, all Draft;
-  what the harness supplies natively, so the candidate costs nothing to
-  collect; what the harness already shows on its own, so the line does not
-  duplicate it; what popular tools in and beyond this field show by default
-  and why; and published evidence on glanceable displays, visual encoding,
-  alert fatigue and feedback that changes behaviour.
-- How many candidates to try: three, each a different bet. For example, one
-  that is the field's consensus; one that is only what informs a decision in
-  the next few minutes; one that leans formative, with a hint in place of a
-  segment.
+- The segment groups of the MVP's seven facets, model, context, usage, Git,
+  cost, project and *meta*, each mocked up in every variant (ADR-0020): its
+  segments, their conditions and defaults, join rules, backfill, shrinking
+  (proposal, P15, P21, P29). *meta* is designed here and built in phase 7.
+- The three presets, each defined, with one mockup (ADR-0020); and the
+  starting point, the balanced preset out of the box.
+- How v0.3's keys translate: `disabled = true` to never, `slim.default` to
+  the starting point, and the rest.
+- The segment groups' templates, and what `views/slim.core` hands over.
 
 **Pieces:**
-- 1a. An exploration exercise, by the maintainer and the agent: every
-  candidate segment the harness snapshot and Git can supply, scored for the decision
-  it informs, how often, its width, when it is absent, and its cost; then a
-  first guess at the best one line, with the arithmetic that shows it fits.
-- 1b. Research, by agents, in two directions: what popular projects show by
-  default and what their authors and users say about it, in this field and
-  in shell prompts, multiplexers and editor status bars; and published
-  evidence on what makes a persistent display effective: glanceability,
-  encoding, item count, alert fatigue, feedback that changes behaviour.
-- 1c. `research-hud.md`: the exploration, the research, and the three
-  candidate lines, each with its priority order and an argument.
-- 1d. Daily use of the first guess, with notes on what was glanced at,
-  missed and ignored, running alongside phase 2 rather than before it.
+- 5a. Segments without parts, each named `facet.segment_name` and returning
+  styled text (ADR-0019); the renderer's groups, join rules and the separator
+  as a glyph (ADR-0018).
+- 5b. Never, always and relevant, with conditions and their tags; the
+  required model (ADR-0017).
+- 5c. Fitting: the preferred line max, falling, backfill and shrinking by a
+  segment's design (R2, R37 to R40).
+- 5d. Presets and the starting point.
+- 5e. The project facet, new.
+- 5f. v0.3's keys translated once, saying so.
+- 5g. The code's old concepts removed, and `README.md` and `setup.md`
+  rewritten for the new model.
 
-1a, 1b and 1c are done as of 2026-12-17, pending review; the gauge glyphs
-moved to their own research document.
+**Proof:** every segment group and preset variant renders as its mockup, as
+a test; nothing asked for is lost at 60, 80 or 120 columns; a v0.3
+`config.toml` keeps working, translated; R1, R2, R37 to R41 pass their
+checks.
 
-**Proof:** three candidate lines, each argued from the evidence in
-`research-hud.md`, each renderable from fixtures, ready for phase 2 to try;
-and a first guess named among them.
+### Phase 6 — Talking to the agent
 
-### Phase 2 — The line, from the harness snapshot alone
-
-The thinnest slice good enough to use every day. Nothing collected,
-nothing cached: every segment reads the normalized snapshot (ADR-0004). Phase 1's three
-candidates are each used for real, and `slim.core` is decided from what
-that use shows.
+v0.5.
 
 **Agree first:**
-- How effort is shown after the model: `Opus (high)` or a short badge.
-- What the line shows before the first response, when context used is null.
-- How the line truncates when `COLUMNS` is narrow: last segment first, in
-  priority order, never wrapping.
-- The render budget, set from this phase's measurements and written into R7.
+- The skill: its words, its guidelines G1 to G9 (proposal), and its
+  `allowed-tools`.
+- Per-session state: what it holds, one-session changes and `render`'s last
+  update, and when it is removed (R12).
+- Whether the agent can run Claude Code's built-in commands, such as
+  `/context`, or only suggest them (proposal, G9).
 
 **Pieces:**
-- 2a. Model and effort segment.
-- 2b. Context used segment: gauge, percentage, threshold colors.
-- 2c. Usage-window segments, hidden when absent; reset countdown when a
-  reset is within the hour.
-- 2d. Truncation to `COLUMNS - 4`, and `NO_COLOR`.
-- 2e. The settings entry that makes Luma HUD the harness's status line.
-- 2f. Each candidate line used for several days, with render times logged
-  and notes on what was glanced at, what was missed, and what was ignored.
-- 2g. `slim.core` decided by record, and the chosen rows in the catalog
-  moved from Draft to Provisional by the maintainer.
+- 6a. `--session` on `set` and `unset`, and one-session changes reaching
+  `render` (ADR-0021).
+- 6b. `render` keeping each session's last update and width.
+- 6c. `print`, with `--last`, `--session`, `--with` and `--without`.
+- 6d. The skill.
 
-**Proof:** each candidate used for days as the only status line, and
-`slim.core` chosen by record with `research-hud.md`'s Results table filled. Every
-render within the budget; the line never taller than one row (R1); the
-line fitting the terminal it is in, branch cut to the room left (R2); the line
-readable in Terminal.app with a stock font (R4).
+**Proof:** asking the agent "show me more Git" changes the composite within
+the next update, and the agent says what changed and where (R22, R23);
+"undo that" restores it (R44); `print --with` shows a change and changes
+nothing (R45).
 
-### Phase 3 — Git, bounded
+### Phase 7 — Views
 
-The first collected segment, and the pattern every later collection follows.
+v0.6.
 
 **Agree first:**
-- What the Git segment shows: branch and dirty mark. Worktree is after the
-  MVP.
-- The deadline for `git`, and the cache: keyed by session, invalidated by
-  `.git/HEAD` and `.git/index` modification times, removed when stale.
-- Whether Git is in `slim.core`.
+- The names of the view and preset commands (ADR-0021).
+- The setting that makes the agent ask before unsaved changes are lost, and
+  its name (ADR-0018).
+- Whether Luma HUD ships views at all (proposal, P27).
 
 **Pieces:**
-- 3a. The collection interface: a deadline, a cache, and a result that may
-  be unknown.
-- 3b. The Git segment on it, with `GIT_OPTIONAL_LOCKS=0`.
-- 3c. Cache cleanup for sessions no longer open.
+- 7a. Save, load and list views, presets beside them; the view in use per
+  session; unsaved changes marked.
+- 7b. A view or a preset as the starting point.
+- 7c. The *meta* facet: the view in use, and whether it has unsaved changes.
 
-**Proof:** with `git` on the path replaced by a script that sleeps 5 s, the
-line renders in time without the Git segment (R8). After a day, the cache
-directory holds only files for open sessions (R12).
+**Proof:** load a view, change something, load it again: the saved version
+returns (R42); a preset applies many choices in one step (R43); *meta*
+shows `review*`.
 
-### Phase 4 — Settings
+### Phase 8 — Display choices
 
-Being agreed in [research-settings.md](research-settings.md); where it and
-this phase differ, the research wins once agreed. Agreed so far: a segment
-is turned off with `disabled = true` (S2); v0.3 reads only the built-in
-defaults and your own `config.toml` (S3); per-model numbers are data in
-code, with overrides as `[models.<name>]` (S11).
+v0.7.
 
-**Agree first:**
-- The settings: a segment on or off, a threshold table per metric, the
-  separator, and a plain-text charset. Nothing else (R19). Each placed by
-  [add-a-setting](../policy/add-a-setting.md); where they live and how they
-  resolve is ADR-0008.
-- A companion command that prints the effective settings and which layer
-  each value came from.
+**Agree first:** the colors of the dark-dim and light-dim schemes, tried in
+real terminals; how a color is written (proposal, P34); whether
+`style.reach` and `branch.cap` stay (P10).
 
 **Pieces:**
-- 4a. The settings files in ADR-0008's layers, read once per render through
-  the resolution function, with unknown keys dropped and defaults on any
-  error.
-- 4b. Segments on and off; priority order from the file.
-- 4c. Threshold tables from the file.
-- 4d. The settings companion command.
+- 8a. The five color schemes, and each style class's color per scheme.
+- 8b. Gauge cells from 5 to 10.
+- 8c. Context's tokens segment, `168K` or `168K/400K` (P19).
 
-**Proof:** every segment can be turned off and every threshold moved without
-rebuilding; a broken settings file renders the default line; every setting
-has a description (R19).
+- 8d. `docs/design/views/` retired: `slim.core` and `slim.minimal` archived,
+  now that the presets and segment groups cover them, display choices
+  included.
 
-### Phase 5 — Expand and collapse
+**Proof:** each scheme renders as its mockup in a dark and a light terminal;
+no-color emits no escape codes (R5); nothing in `views/` is still needed.
 
-**Agree first:**
-- What summons the full view: a companion command writing a state file
-  keyed by session is the leading idea, and a skill or slash command that
-  runs it from inside Claude Code (R23).
-- What the full view shows in v0.1: the line, then the segments that are
-  off, then the detail the information value test calls occasional.
-- How the full view uses color, given the harness's warning about escape
-  codes across lines.
+### Phase 9 — Pace with memory
+
+v0.8. Stateful pace, and remembering a session's usage windows, so cost
+never shows for a subscriber: not on resume, not after `/clear`
+([release-plan.md](release-plan.md)).
+
+**Agree first:** the record for the new state (R12, ADR-0002); the cache of
+samples; how bursting and off pace are told.
 
 **Pieces:**
-- 5a. The expand and collapse companion commands and their state.
-- 5b. The full view layout.
-- 5c. The skill or slash command.
+- 9a. The sample cache, keyed by session, removed when stale.
+- 9b. Pace with memory: warn before critical, a fast burn in time, a slow
+  overrun before it runs out, smoothing.
+- 9c. Usage's *bursting* condition (proposal, P17).
 
-**Proof:** summon the full view; it shows within the next update. Dismiss
-it; the line is back within the next update (R22). The line's render time is
-unchanged when no view is summoned.
-
-### Phase 6 — Releasing
-
-*Reworked: v0.1 is now `slim.core` alone, and each later release
-adds one thing; see [release-plan.md](release-plan.md).*
-
-**Agree first:** what each release's README promises: which requirements it
-meets and which wait. Claude Code only.
-
-**Pieces:**
-- 6a. Release builds for macOS and Linux on both architectures, and Windows
-  if phase 2's fixtures covered it.
-- 6b. Install, by every front door in the release plan's *How people
-  install Luma HUD*: a one-line installer, later a Claude Code plugin, and
-  `go install`. Homebrew comes after the MVP.
-- 6c. The README.
-
-**Proof:** a tagged release that someone new installs from the README alone,
-with one download and one settings entry (R13).
+**Proof:** on a steady climb warn comes before critical; a burst is warned
+in time; a resumed subscriber session never shows cost.
 
 ## Completing the MVP
 
-After the early releases, the two things that make Luma HUD more than a tidy status line.
+After those releases, the two things that make Luma HUD more than a tidy
+status line.
 
-### Phase 7 — Formative signals
+### Phase 10 — Formative signals
 
 **Agree first:**
-- The first hints: a word at a context threshold, such as `compact?`, and
-  what else earns one (R26).
-- For each segment in `slim.core`, the decision it informs, written beside it in
-  the settings reference (R25).
+- The first hints: a word where it changes the next action, through
+  conditions, and what earns one (R26). The `compact?` hint first proposed
+  predates context used being about resetting rather than compacting.
+- For each segment, the decision it informs, written beside it in the
+  settings reference (R25).
 - What Luma HUD will never do: streaks, scores, badges (R28).
 
 **Pieces:**
-- 7a. Hints in threshold tables.
-- 7b. The decision each segment informs, in the reference and the README.
+- 10a. Hints, as segments shown when relevant.
+- 10b. The decision each segment informs, in the reference and the README.
 
-**Proof:** context past its warning threshold shows the hint; every
-segment in `slim.core` names its decision.
+**Proof:** a hint appears where it changes the next action; every segment
+names its decision.
 
-### Phase 8 — Views, and closing on its own
-
-**Agree first:** whether a person can switch between views (R34), and
-whether the full view closes on its own (R35). Both are open; this phase
-decides them, by record, and builds what is kept.
-
-**Proof:** whichever is kept, proven as its requirement's check says.
-
-### Phase 9 — The release that completes the MVP
+### Phase 11 — The release that completes the MVP
 
 Still v0.x (ADR-0012).
 
@@ -505,11 +415,11 @@ the release with its files attached and the notes are added after with
 `gh release edit`. The options, the risks it guards (T4, T14 to T16) and
 the new order are in [research-checksums.md](research-checksums.md).
 
-### A cost view
+### More about cost
 
-A `full.cost` view. Cost in the usage slot for API-key accounts was moved
-here and then back into the MVP by the maintainer on 2026-12-17; it is in
-`slim.core`.
+Where the money goes, beyond the session's cost, which is in the MVP's cost
+facet for API-key accounts. Once a `full.cost` view; now segments in the cost
+facet, turned on when wanted.
 
 ### Worktrees
 
@@ -523,13 +433,13 @@ branch*. Parallel agents in worktrees are where it matters most.
 ### A second harness
 
 R36. Chosen by what people use. The proof is the one that matters most to the
-vision: `slim.core` renders for the second harness with no change to the
-segments, only a new source for the normalized snapshot.
+vision: the starting point renders for the second harness with no change to
+the segments, only a new source for the normalized snapshot.
 
 ### Trends across sessions
 
-R27. Tokens per task and work handed to agents, over weeks, in a full
-view. This is the first thing that needs state beyond a session, so it
+R27. Tokens per task and work handed to agents, over weeks, as a later
+facet. This is the first thing that needs state beyond a session, so it
 reopens ADR-0002's question of what Luma HUD keeps.
 
 ### Starship
@@ -542,8 +452,8 @@ by record once v0.1 exists to compare against.
 
 Agents and subagent activity, work items, verification results, hooks and
 telemetry, each as the catalog describes and each behind a collection with a
-deadline. Nothing from this list enters `slim.core` without passing the
-information value test and naming its decision.
+deadline. Nothing from this list enters the starting point without passing
+the information value test and naming its decision.
 
 ### Other platforms
 
