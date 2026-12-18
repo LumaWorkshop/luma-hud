@@ -13,7 +13,7 @@ pay for. Agreed with the maintainer on 2026-12-17. **Draft.**
 > - **The seams.** Once every seam in *Building without cutting corners*
 >   has a decision record and code, that section is history; the records
 >   bind, and this table only explains why they were written first.
-> - **Last checked:** 2026-12-18: v0.2.1 released, a fix for Claude through Bedrock, Vertex and gateways.
+> - **Last checked:** 2026-12-18: v0.3.0 released, settings and `slim.minimal`.
 >
 > Whoever finds it stale updates *Last checked*, or marks the document
 > history at the top. Do not quietly follow a plan that has been overtaken.
@@ -36,7 +36,7 @@ mocked up and accepted before code (ADR-0011).
 |---|---|---|---|---|
 | **v0.1** | `slim.core`: model and effort, the context gauge, the five-hour window or, on API-key accounts, cost. Built-in defaults; stateless pace. Commands: `render`, `install`, `uninstall`, `doctor`, `help` ([research-cli.md](research-cli.md)). | Native data only: the smallest useful thing. Real use starts the clock on tuning everything. | 0, and 2 for `slim.core` alone | `slim.core` v2 |
 | **v0.2**, released 2026-12-17; v0.2.1 on 2026-12-18 | Branch and `*` in `slim.core`: the middle cut, fitted to the terminal up to 50 columns | The first collected value, Git, under a deadline; the most wanted addition. | 3 | `slim.core` v5 (v3 is context never hiding, v4 yellow by model family) |
-| **v0.3** | Settings, with `hud set`, `unset` and `settings`: thresholds, the separator, the branch cap, the log's total size (`log.max_size`, 100 MB until then), segment parts on or off, a muted color scheme, `slim.minimal` | The settings people reach for first: thresholds, the separator, the branch cap (R19). | 4 | `slim.minimal` v1 |
+| **v0.3**, released 2026-12-18 | Settings, with `hud set`, `unset` and `settings`: thresholds, the separator, the branch cap, the log's total size (`log.max_size`), segment parts on or off, `style.scheme` with `default` and `none`, `slim.minimal`. The muted color pair is proposed separately (S10). | The settings people reach for first: thresholds, the separator, the branch cap (R19). | 4 | `slim.minimal` v1 |
 | **v0.4** | Full views: `full.overview`, `full.git`, `full.context`; `hud toggle`, `hud full`, `hud slim`, `hud views`, `hud print` | The largest piece, built once the slim side is settled. | 5 and 8 | The three full views |
 | **v0.5** | Pace with memory, stateful (and remembering a session's usage windows, so cost never shows for a subscriber: not on resume, not after `/clear`, not mid-session when an update arrives without usage windows; see `slim.core`'s changelog, v3): yellow before red, a fast burn warned in time, a slow overrun turned red before it runs out, smoothing; the seven-day window when off pace. Wanted: v0.1's stateless pace is a first step, not the goal. | Needs a small cache of samples; by then real data shows whether stateless pace was enough. | Part of 2's pace work | `slim.core` with pace colors |
 | **v0.x, MVP complete** | Formative hints, and whatever the goal still lacks | What the roadmap calls the MVP. Still v0.x. | 7 and 9 | As needed |

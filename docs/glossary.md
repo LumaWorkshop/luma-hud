@@ -76,6 +76,8 @@ design documents and awaits the maintainer's first review.
 | **Usage window** | Draft | One of the harness's subscription limits: the **five-hour window** or the **seven-day window**, each with a percentage used and a reset time. Absent for API-key accounts. Say "usage window" or name the window; never bare "usage" or "rate limit". |
 | **Session cost** | Draft | The harness's `cost.total_cost_usd` for this session, at list price. Native, so never estimated when present. |
 | **Effort** | Draft | The harness's reasoning effort setting for the model: `low`, `medium`, `high`, `xhigh` or `max`. Shown after the model. Claude Code's term. |
+| **Model name** | Draft | A model as Luma HUD looks it up: its id from the harness, normalized the same way however the model was reached, directly, through a cloud or through a gateway. Lowercase; the routing prefix and the date and build suffixes removed; dots as hyphens: `claude-sonnet-4-5`. Matched by its longest prefix, so `claude-sonnet` covers every Sonnet. Not the name shown on the line, which is the harness's own, such as `Sonnet 4.5`. |
+| **Model table** | Draft | The numbers that differ by model, such as where a model's context turns warn, kept as data in Luma HUD's code, each citing its source. Keyed by model name. A person can override an entry in their settings as `[models.<name>]`, but almost never will. |
 | **Session** | Draft | One conversation in the harness, from start or resume until the harness closes it, with one `session_id`. Luma HUD's caches and expanded-view state are keyed by it. |
 
 ## The project

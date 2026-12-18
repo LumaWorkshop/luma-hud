@@ -75,14 +75,15 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 
 ## Where we are
 
-*Updated 2026-12-18: v0.2.1 is released; v0.3 is being designed.* If this date is far behind the latest commit, this section
+*Updated 2026-12-18: v0.3.0 is released.* If this date is far behind the latest commit, this section
 is stale: check the release plan's *Last checked* and the commit log before
 trusting it.
 
-**v0.2.1 is released**
-([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.2.1)):
-branch in `slim.core` (`slim.core` v5), installed with one line, no Go
-needed ([setup.md](../setup.md)). Releases follow
+**v0.3.0 is released**
+([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.3.0)):
+settings, with `set`, `unset` and `settings`, and `slim.minimal`, on top of
+branch in `slim.core` v5, installed with one line, no Go needed
+([setup.md](../setup.md)). Releases follow
 [release-plan.md](release-plan.md): each adds one thing, and everything
 stays v0.x well past the MVP (ADR-0012). The phases below are the work
 inside those releases; where a phase's own release wording disagrees, the
@@ -98,17 +99,20 @@ release plan wins.
 | v0.1.5 | `luma-hud debug`, and `state.json` |
 | v0.2.0 | `slim.core` v5: branch, with `*` or `?`, fitted to the terminal |
 | v0.2.1 | Claude through Bedrock, Vertex or a gateway shows its version and the right context color |
+| v0.3.0 | Settings in `config.toml`, with `set`, `unset` and `settings`; `slim.minimal`; a model table in code |
 
-| What v0.2 has | Where |
+| What v0.3 has | Where |
 |---|---|
-| `luma-hud render`: `slim.core` v5 from the harness snapshot and Git, about 8 ms a render | `internal/`, `cmd/luma-hud/render.go` |
+| `luma-hud render`: the slim view `slim.default` names, from the harness snapshot, Git and `config.toml`, a few milliseconds a render | `internal/`, `cmd/luma-hud/render.go` |
 | Git read under a 40 ms deadline, no cache, never the network or the index lock | `internal/collect/git.go`, ADR-0015 |
 | A part fitted to the room the terminal leaves, from `COLUMNS` (R2) | `internal/render/render.go`, ADR-0013 |
-| The accepted mockup: color on the value in amber, an eight-cell gauge, context colors by model family, stateless five-hour pace, branch | [views/slim.core/mockup.md](views/slim.core/mockup.md) |
+| The accepted mockups: `slim.core` v5, color on the value in amber, an eight-cell gauge, context colors by model, stateless five-hour pace, branch; `slim.minimal` v1, the five-hour window only when warn or critical | [views/slim.core](views/slim.core/mockup.md), [views/slim.minimal](views/slim.minimal/mockup.md) |
 | `install`, `uninstall`: a `$HOME`-relative command with a not-installed fallback; `--replace`, `--project`, `--local`; `state.json` to restore | `cmd/luma-hud/setup.go`, `state.go` |
 | `doctor`, in the Luma family's shape | `cmd/luma-hud/doctor.go` |
-| `debug on`, `off`, `status`: logs every update while on, expiring; a log under 100 MB | `cmd/luma-hud/debug.go`, `log.go` |
-| `LUMA_HUD_STYLE_REACH=segment` to try coloring the whole segment, until settings files in v0.3 | [ADR-0008](../decisions/ADR-0008-where-configuration-lives.md)'s environment layer |
+| `debug on`, `off`, `status`: logs every update while on, expiring; a log under `log.max_size` | `cmd/luma-hud/debug.go`, `log.go` |
+| Settings: 15 keys, each with a default, a check and a description; read from `config.toml` over the defaults on every render; a bad file never costs the line | `internal/config/`, [research-settings.md](research-settings.md) |
+| `settings`, `set`, `unset`: `set` changes only its key's line; `doctor` reports what is wrong in the file | `cmd/luma-hud/settings.go`, `doctor.go` |
+| A model table in code, looked up by the model's id normalized, longest prefix first; overrides as `[models.<name>]` | `internal/config/models.go`, S11 |
 | The model read the same through Bedrock, Vertex or a gateway: the id normalized first (v0.2.1) | `internal/harness/claudecode/claudecode.go`, [research-settings.md](research-settings.md), S11 |
 | A test for every mockup variant, at several widths, and for Git in real repositories | `scripts/check`, run by CI on every pull request and push to `main` |
 | Releases built, attested and install-checked on five platforms | `.github/workflows/`, [research-ci.md](research-ci.md) |
@@ -120,11 +124,14 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
 
 **Next, in order:**
 
-1. **v0.3: settings**, `hud set`, `unset` and `settings` (R19).
-   Designed: `slim.minimal` v1 is accepted, and every settings question
-   is agreed in [research-settings.md](research-settings.md), S1 to S11.
-   Next: build it, and ship it whole as one release (agreed
-   2026-12-18). The muted color pair is proposed separately (S10).
+1. **v0.4: full views**, `full.overview`, `full.git`, `full.context`,
+   with `hud toggle`, `full`, `slim`, `views` and `print`
+   ([release-plan.md](release-plan.md)). Each full view mocked up first
+   (ADR-0011).
+
+**Alongside:** the muted color pair, `muted-dark` and `muted-light`,
+proposed with sample colors to try in real terminals, and added to
+`style.scheme` if agreed (S10).
 
 **Done since v0.1, and where it is recorded:** the installer and its
 front doors ([research-installer.md](research-installer.md); Homebrew and
