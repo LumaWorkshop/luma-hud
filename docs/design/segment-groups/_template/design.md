@@ -1,5 +1,5 @@
 ---
-type: mockup
+type: design
 group: group.example
 version: 1
 status: draft
@@ -12,16 +12,16 @@ Copy the _template folder to a folder named for the segment group, such as
 git_overview/. A later version is an edit to this file: raise version, set
 status back to proposed, and say what changed and why in CHANGELOG.md,
 naming the commit that holds the version before. Fill every section; one
-with nothing real in it says "None". Delete these comments. The six
-requirements a mockup meets are in ADR-0020. Terms are the glossary's. No
-em-dashes. Short sentences. The examples below are placeholders, not a
+with nothing real in it says "None". Delete these comments. What belongs
+in this file, and what never does, is ADR-0020's *What goes where*; the six
+requirements a design meets are in ADR-0020 too. Terms are the glossary's.
+No em-dashes. Short sentences. The examples below are placeholders, not a
 design.
 -->
 
 # `group.example`
 
-One sentence: what this segment group shows, and the decision it informs.
-Its goals and non-goals are in [purpose.md](purpose.md).
+Why it exists, and what it must do, is in [purpose.md](purpose.md).
 
 ## Standard look
 

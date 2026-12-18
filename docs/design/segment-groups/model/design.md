@@ -1,5 +1,5 @@
 ---
-type: mockup
+type: design
 group: group.model
 version: 1
 status: draft
@@ -9,12 +9,7 @@ date: 2026-12-18
 
 # `group.model`
 
-Which model is doing the work, and how hard it is thinking. Informs whether
-to switch model or change effort. Its goals and non-goals are in
-[purpose.md](purpose.md).
-
-Named by the maintainer on 2026-12-18: first `group.identity`, then
-`group.model`. Context has a segment group of its own.
+Why it exists, and what it must do, is in [purpose.md](purpose.md).
 
 ## Standard look
 
@@ -23,7 +18,7 @@ Opus 4.5 (high)
 ```
 
 `group.context_overview` follows it with a space, not the separator; its
-mockup shows the join.
+design shows the join.
 
 ## Variants
 
@@ -72,10 +67,9 @@ Unknown Model
 ```
 
 The harness snapshot has neither a display name nor a model id.
-`model.name` is never blank, so it says the model is unknown, as the
-maintainer set on 2026-12-18; effort shows after it if known. Whether it
-takes a style class is open (*Open questions*, 2). This replaces v0.3,
-which hid the model. The composite's `[Error] run: luma-hud doctor` line
+`model.name` is never blank, so it says the model is unknown; effort shows
+after it if known. Whether it takes a style class is open (*Open
+questions*, 2). This replaces v0.3, which hid the model. The composite's `[Error] run: luma-hud doctor` line
 stays for a harness snapshot that cannot be read at all.
 
 **Longest likely**
@@ -89,23 +83,14 @@ effort, 19 columns. Plain.
 
 ## Explainer
 
-- **`model.name`** says which model is doing the work. Informs whether a
-  smaller model would do for a simple task, or a larger one is needed for a
-  hard one. Required, so the composite is never blank (P5).
-- **`model.effort`** says how hard the model is thinking. Informs whether to
-  lower effort for simple edits, which burns tokens and time at max, or
-  raise it for hard reasoning, which is shallow at low. Its own segment, on
-  by default, so a person can turn it off and keep the floor at the model
-  alone (P20).
-
-Model and effort share a segment group because effort means nothing without the model
-it belongs to: `(high)` alone on a line, or on another line, would be
-unreadable. The group comes first, so the composite always starts with the
-one thing it always shows.
-
-Left out: extended thinking and fast mode, both native fields with no value
-rated yet in the catalog; the models subagents run on, which are not the
-session's. See [research.md](research.md).
+- **Two segments, not one,** so effort can be turned off and the required
+  floor stays the model alone (P5, P20).
+- **One segment group,** because effort means nothing without the model it
+  belongs to: `(high)` alone, or on another line, would be unreadable.
+- **First in the priority order,** so the composite always starts with the
+  one thing it always shows.
+- **Plain,** because neither value is a problem in itself; an expensive
+  effort shows, when set to relevant, but is not a warning.
 
 ## Logic
 
@@ -154,7 +139,7 @@ which fits any terminal the harness draws a status line in.
 
 | Setting | Default |
 |---|---|
-| `models.<name>.effort_expensive_from` | From the model table, by the longest matching model name: `claude-opus` `xhigh`; `claude-sonnet` `xhigh`; `claude-haiku` `max`; any other model `xhigh`. Agreed with the maintainer on 2026-12-18. A person can override it as `[models.<name>]`, rarely |
+| `models.<name>.effort_expensive_from` | From the model table, by the longest matching model name: `claude-opus` `xhigh`; `claude-sonnet` `xhigh`; `claude-haiku` `max`; any other model `xhigh`. A person can override it as `[models.<name>]`, rarely |
 
 **Width**
 
@@ -169,20 +154,13 @@ which fits any terminal the harness draws a status line in.
 
 ## Open questions
 
-1. **Effort's conditions and style.** *Expensive*, situational, its level
-   per model in the model table, agreed with the maintainer on 2026-12-18.
-   Still open: whether every model offers every level, such as `xhigh` or
-   `max`, to check before the model table is filled. Also weighed: *at
-   low*, for shallow work on a hard task; and a `warn` class when
-   expensive. Neither added, since nothing says an effort is wrong for the
-   task at hand.
-2. **Whether `Unknown Model` takes a style class.** It shows, and is never
-   blank, agreed with the maintainer on 2026-12-18. Not yet decided:
-   whether it is `warn`, `critical` or plain; and whether a skill
+1. **Whether every model offers every effort level,** such as `xhigh` or
+   `max`. To check before the model table's `effort_expensive_from` is
+   filled.
+2. **Whether `Unknown Model` takes a style class:** `warn`, `critical` or
+   plain. Lean: `warn`, since the session still works. And whether a skill
    guideline tells the agent how to look into why, such as running
-   `luma-hud doctor`, then `luma-hud debug`. Weighed: hiding it, v0.3's
-   behavior, which breaks the promise that the model always shows; `?` or
-   `--`, which keep a place but say little.
+   `luma-hud doctor`, then `luma-hud debug`. Lean: yes.
 3. **Long display names.** Through a gateway or on another harness, the
    display name may be long or unfamiliar. Whether it then needs a shrink,
    such as falling back to the model name, is left until such a name is

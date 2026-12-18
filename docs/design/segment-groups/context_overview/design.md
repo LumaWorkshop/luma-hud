@@ -1,5 +1,5 @@
 ---
-type: mockup
+type: design
 group: group.context_overview
 version: 1
 status: draft
@@ -9,9 +9,7 @@ date: 2026-12-18
 
 # `group.context_overview`
 
-How full context is: a gauge, a percent and, when asked for, tokens.
-Informs when to reset and start fresh, and when to wrap up before
-compaction. Its goals and non-goals are in [purpose.md](purpose.md).
+Why it exists, and what it must do, is in [purpose.md](purpose.md).
 
 ## Standard look
 
@@ -170,10 +168,6 @@ read wrongly apart. The colors are about the decision to reset, which
 comes well before compaction; compaction is the late, costly fallback.
 See [research.md](research.md).
 
-Left out: context composition, what is filling context, rated High but
-taking a lot of room; it would be a segment group of its own. Context
-remaining, which is context used inverted.
-
 ## Logic
 
 **Segments**
@@ -266,7 +260,5 @@ is phase 5's (v0.4).
 3. **Tokens past 1M.** `1000K` or `1.0M`. Lean: thousands throughout,
    so the width changes less.
 4. **Whether past its best and compaction close are the right two
-   conditions.** Also weighed, not added: *before the first task*, for a
-   bloated start; *just compacted*, which needs memory between updates.
-5. The context colors' numbers stay on the
-   roadmap's *To revisit*.
+   conditions.** Lean: yes; others weighed are in
+   [research.md](research.md).

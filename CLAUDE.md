@@ -48,8 +48,10 @@ design is in `docs/`.
 - **Every segment group and preset is mocked up before it is built**
   (ADR-0020): segment groups in `docs/design/segment-groups/<group>/`, every
   variant; presets in `docs/design/presets/<preset>/`, their definition and
-  one mockup. The code implements the `accepted` mockups; each variant is a
-  test. A new version is an edit to `mockup.md`, with the reason in the
+  one mockup. Each folder holds `purpose.md`, `design.md`, `CHANGELOG.md`
+  and `research.md`, and ADR-0020's *What goes where* says what belongs in
+  each. The code implements the `accepted` designs; each variant is a test.
+  A new version is an edit to `design.md`, with the reason in the
   changelog.
 - **Run `scripts/check` after every change.** Build, vet, tests,
   golangci-lint and gofmt; it then refreshes `bin/luma-hud`, which a
@@ -154,8 +156,8 @@ before doing anything else. They decide how to remove it.
   stated.
 - Plain words. No em-dashes. Short sentences. Tables for parallel things.
 - **Each fact lives in one place.** A record's stage is in its front matter,
-  a term's status in the glossary, a mockup's status in the mockup; other
-  documents link to it rather than copy it, since copies go stale.
+  a term's status in the glossary, a design's status in its `design.md`;
+  other documents link to it rather than copy it, since copies go stale.
 - **A table of questions or decisions has a Status column**, apart from
   the answer: `Open, lean`, `Agreed`, `Decided <date>`. It comes first; if
   the table has an id column, second, right after it.

@@ -1,14 +1,14 @@
 # `group.git_overview` research
 
 What was weighed for this segment group: evidence and options, not the
-design, which goes in its mockup (ADR-0020).
+design, which goes in its `design.md` (ADR-0020).
 
 ## Candidate marks
 
 **Recorded by the maintainer on 2026-12-18** as options for this group: the
 marks common in shell prompts, each a possible segment, off by default
-unless its mockup decides otherwise. Which to offer, and in what form, is
-decided in the mockup (proposal, P15). Each needs checking against R4: no
+unless its design decides otherwise. Which to offer, and in what form, is
+decided in the design (proposal, P15). Each needs checking against R4: no
 special font, so glyphs such as `⇡` may need a plain form.
 
 | Mark | Means | Seen in |
@@ -384,6 +384,16 @@ takes from the name.
 
 **To decide after the MVP:** which option, which mark, and whether the
 mark is a prefix or a suffix beside `*`.
+
+## Names weighed
+
+Named `group.git_overview` by the maintainer on 2026-12-18: it holds more
+than the branch. First `git.branch`, before segment groups were named
+`group.group_name` (P38). Also weighed: `git_status`, close but the group
+is more than `git status` reports, and "status" collides with the status
+line; `git_state`, `git_work`, `git_tree`, `git_summary`; `git_bearings`,
+exact but a metaphor; `git_core`, which collides with the catalog's
+*Core*; `git`, wrong once Git has a second segment group.
 
 ## Dead ends
 

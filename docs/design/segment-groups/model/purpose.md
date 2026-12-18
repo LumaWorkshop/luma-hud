@@ -4,7 +4,7 @@ Which model is doing the work, and how hard it is thinking. Informs whether
 to switch model or change effort.
 
 Why this segment group exists and what it must do. How it looks and
-works is in [mockup.md](mockup.md).
+works is in [design.md](design.md).
 
 ## Problems it solves
 

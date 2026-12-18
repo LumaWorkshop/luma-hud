@@ -4,7 +4,7 @@ How full context is. Informs when to reset and start fresh, and when to
 wrap up before compaction.
 
 Why this segment group exists and what it must do. How it looks and
-works is in [mockup.md](mockup.md).
+works is in [design.md](design.md).
 
 ## Problems it solves
 

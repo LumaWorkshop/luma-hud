@@ -1,7 +1,7 @@
 # `group.context_overview` research
 
 What was tried, measured or weighed for this segment group alone: evidence
-and options, not the design, which is in its [mockup](mockup.md)
+and options, not the design, which is in its [design](design.md)
 (ADR-0020). Research that applies to every segment group belongs in the
 `research-*.md` documents in `docs/design/` instead.
 **Draft, awaiting the maintainer's review.**
@@ -379,9 +379,15 @@ whose window size the harness reports correctly. Only yellow is a guess.
    Where to record it once chosen, a new record or a line in ADR-0009, is
    the maintainer's call.
 
+## Conditions weighed
+
+Not added in v1 of the design: *before the first task*, for a bloated
+start, which context used already shows; *just compacted*, which needs
+memory between updates.
+
 ## Open questions
 
-None beyond the mockup's.
+None beyond the design's.
 
 ## Dead ends
 

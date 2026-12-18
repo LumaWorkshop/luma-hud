@@ -3,13 +3,18 @@
 One sentence: what this segment group shows, and the decision it informs.
 
 Why this segment group exists and what it must do. How it looks and
-works is in [mockup.md](mockup.md).
+works is in [design.md](design.md).
+
+<!--
+What belongs here, and what never does, is ADR-0020's *What goes where*.
+Delete this comment.
+-->
 
 ## Problems it solves
 
 <!--
 The questions a person has that this segment group answers, in their
-words. Each should trace to a segment in the mockup, and each segment to
+words. Each should trace to a segment in the design, and each segment to
 one of these. Mark inferred problems (proposed).
 -->
 
@@ -29,7 +34,7 @@ apply. Mark inferred goals (proposed); unmarked ones the maintainer stated.
 
 <!--
 What the segment group deliberately does not attempt, however tempting,
-and why. A mockup that reaches for one of these has drifted.
+and why. A design that reaches for one of these has drifted.
 -->
 
 - Non-goal.

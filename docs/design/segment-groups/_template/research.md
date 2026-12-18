@@ -1,7 +1,7 @@
 # `group.example` research
 
 What was tried, measured or weighed for this segment group alone: evidence
-and options, not the design, which is in its [mockup](mockup.md)
+and options, not the design, which is in its [design](design.md)
 (ADR-0020). Research that applies to every segment group belongs in the
 `research-*.md` documents in `docs/design/` instead.
 **Draft, awaiting the maintainer's review.**
@@ -16,6 +16,21 @@ the catalog's value is newer, update this table and cite the catalog.
 | Catalog row | Value | Segment | Why |
 |---|---|---|---|
 | Model and version | Core | `model.name` | |
+
+## Agreed
+
+<!--
+What was agreed with the maintainer, and when, with what was weighed. The
+design keeps only the answer.
+-->
+
+| What | Agreed | Weighed |
+|---|---|---|
+| | | |
+
+## Names weighed
+
+None yet.
 
 ## Open questions
 

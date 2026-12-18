@@ -25,6 +25,7 @@ question, and follow its links.
 | [design/research-lines.md](design/research-lines.md) | One line or several: what is decided, the evidence, and the open questions about a composite of several lines. Research: dead ends are recorded. |
 | [design/research-settings.md](design/research-settings.md) | Settings for v0.3: which keys, how `set`, `unset` and `settings` behave, which layers are read, and what a bad file does. Research: dead ends are recorded. |
 | [design/research-segment.md](design/research-segment.md) | How a segment is shaped: what it returns, style classes and color schemes, segment groups and fitting the terminal. What is agreed and what is open. Research: dead ends are recorded. |
+| [design/segment-groups/](design/segment-groups/) | A folder per segment group: `purpose.md`, why it exists; `design.md`, how it looks and works, in every variant; its changelog; its research. From a template. The code implements the accepted design (ADR-0020, which says what goes where). |
 | [design/views/](design/views/README.md) | A folder per view: its versioned mockups, with style, explainer and logic; its changelog; its own research. From a template. The code implements the accepted mockup (ADR-0011). |
 | [design/prior-art.md](design/prior-art.md) | What exists already, what Luma HUD takes from each tool and what it rejects. |
 | [design/agent-session-data-catalog.md](design/agent-session-data-catalog.md) | Everything Luma HUD could show, with its source and its value, by the vision's *Information Value Test*. Candidates, not a plan. |

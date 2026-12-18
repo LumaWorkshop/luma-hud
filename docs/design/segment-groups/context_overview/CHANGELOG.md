@@ -1,6 +1,6 @@
 # `group.context_overview` changelog
 
-Each version of the segment group's mockup, newest first: what changed and
+Each version of the segment group's design, newest first: what changed and
 why, and the commit holding the version before. Dates are when the version
 was written; a status change gets its own line.
 
