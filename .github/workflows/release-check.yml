@@ -1,0 +1,73 @@
+# Installs each release with the published one-line installer, on every
+# platform it is built for, and checks it runs. Runs when the release workflow
+# succeeds (a release made with the workflow's own token cannot start another
+# workflow directly), or by hand for any version. Free on a public
+# repository. See docs/design/research-ci.md.
+name: release-check
+
+on:
+  workflow_run:
+    workflows: [release]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "The version to check, such as v0.1.5"
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  # The tag the release workflow built, or the version asked for by hand.
+  VERSION: ${{ github.event.workflow_run.head_branch || inputs.version }}
+  LINE: curl -fsSL https://github.com/LumaWorkshop/luma-hud/releases/latest/download/install.sh
+
+jobs:
+  install:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: macOS, Apple silicon
+            runs-on: macos-latest
+          - name: macOS, Intel
+            runs-on: macos-15-intel
+          - name: Linux, amd64
+            runs-on: ubuntu-latest
+          - name: Linux, arm64
+            runs-on: ubuntu-24.04-arm
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.runs-on }}
+    steps:
+      - name: Install with the published line
+        run: $LINE | LUMA_HUD_VERSION="$VERSION" sh
+      - name: Check it
+        run: |
+          set -eu
+          export PATH="$HOME/.local/bin:$PATH"
+          test "$(luma-hud --version)" = "luma-hud $VERSION"
+          test "$(hud --version)" = "luma-hud $VERSION"
+          line=$(echo '{"model":{"id":"claude-opus-5-5","display_name":"Opus"},"context_window":{"used_percentage":null}}' | NO_COLOR=1 luma-hud render)
+          echo "$line"
+          test "$line" = "Opus 5.5 ░░░░░░░░ --%"
+
+  alpine:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    name: Alpine, busybox sh
+    runs-on: ubuntu-latest
+    container: alpine:3.20
+    steps:
+      - name: Install with the published line
+        run: |
+          apk add -q --no-cache curl
+          $LINE | LUMA_HUD_VERSION="$VERSION" sh
+      - name: Check it
+        run: |
+          set -eu
+          export PATH="$HOME/.local/bin:$PATH"
+          test "$(luma-hud --version)" = "luma-hud $VERSION"
+          line=$(echo '{"model":{"id":"claude-opus-5-5","display_name":"Opus"},"context_window":{"used_percentage":null}}' | NO_COLOR=1 luma-hud render)
+          echo "$line"
+          test "$line" = "Opus 5.5 ░░░░░░░░ --%"

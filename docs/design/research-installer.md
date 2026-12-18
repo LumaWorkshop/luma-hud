@@ -163,6 +163,11 @@ built by a GoReleaser dry run, in a temporary home folder:
 | Another status line already set | Installed; `luma-hud install` refuses and shows `--replace` |
 | `latest`, from GitHub | Resolved the newest tag |
 
+## Checked on every release
+
+`.github/workflows/release-check.yml` installs each release with the
+published line on every platform; see [research-ci.md](research-ci.md).
+
 ## Open
 
 - **Tried with v0.1.3, the first real release:** the release carried the
