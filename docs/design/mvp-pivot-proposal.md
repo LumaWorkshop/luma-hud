@@ -93,7 +93,7 @@ each with one job:
 
 | Term | Job | Examples |
 |---|---|---|
-| **Segment** | What is shown: one piece of content. There are no segment parts | `model.name`, `model.effort`, `context.gauge`, `context.percent`, `git.icon`, `git.branch`, `git.dirty` |
+| **Segment** | What is shown: one string of styled text, or one gauge. There are no segment parts | `model.name`, `model.effort`, `context.gauge`, `context.percent`, `git.icon`, `git.branch`, `git.dirty` |
 | **Group** | How segments are laid out together: their order, what goes between them, and keeping them on one line | `group.context.essentials`: gauge, percent and tokens; `group.context.breakdown`: what is loaded |
 | **Facet** | Which concern a segment belongs to, like a tag | Every `context.*` segment, across both of context's groups |
 
@@ -109,7 +109,7 @@ each with one job:
 - **A group owns layout:** the order of its segments, whether a space, a
   separator or nothing goes between two of them, such as no space between
   `git.branch` and `git.dirty` in `main*`, or a separator only when both
-  neighbours show; and how it shrinks when too long (P29). These join rules
+  neighbors show; and how it shrinks when too long (P29). These join rules
   are Luma HUD's to write, never the person's (principle 10).
 - **What segment parts did moves:** decoration such as the parentheses in
   `(high)` stays with its segment, which hides whole; attaching, separating
@@ -532,7 +532,7 @@ Each change needs the maintainer's approval, naming the term.
 | **Default view** | Renamed **Starting point**: any view or preset a new session starts with. Done, approved 2026-12-18 |
 | **View layout** | Kept for Luma HUD's own composition, no longer tied to views a person chooses |
 | **Segment group** | Renamed **Group**, and redefined: segments that keep their order and move together, almost always on one line, with join rules; named `group.group_name` or `group.facet.group_name` (P21, P38) |
-| **Segment**, **Segment part**, **Part path** | *Segment* redefined: one piece of content, named `facet.segment_name`; *Segment part* and *Part path* removed, since there are no parts |
+| **Segment**, **Segment part**, **Part path** | *Segment* redefined: one string of styled text, or one gauge, named `facet.segment_name`; *Segment part* and *Part path* removed, since there are no parts |
 | **Separator** | Kept; whether it stays a setting is open (P10) |
 | **Priority order** | Kept, and central: it decides the order groups fill lines |
 | **Threshold table** | Likely replaced by conditions |
@@ -547,7 +547,7 @@ Each change needs the maintainer's approval, naming the term.
 |---|---|
 | ADR-0003, one line by default, full views on request | Superseded |
 | ADR-0011, mock up every view | Changed: mock up each facet's default and its checkboxes, and the default composite |
-| ADR-0013, the segment contract | Reworked: segments have no parts, each returning one piece of content; each belongs to a facet and offers its conditions, each with a tag; attaching, separators and shrinking move to groups |
+| ADR-0013, the segment contract | Reworked: segments have no parts, each returning styled text, one string or one gauge, and no layout; each belongs to a facet and offers its conditions, each with a tag; attaching, separators and shrinking move to groups |
 | ADR-0014, views and view layouts | Reworked: views become saved settings, changed only by saving; layouts stay Luma HUD's |
 | ADR-0016, the command line | Changed: `hud full`, `slim` and `toggle` replaced by commands to save and switch views, and the skill |
 | ADR-0008, where configuration lives | Holds; saved views are configuration, since deleting one loses a decision |

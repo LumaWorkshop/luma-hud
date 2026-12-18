@@ -69,12 +69,13 @@ stage is in its own front matter, and nowhere else:
 - [ADR-0009](../decisions/ADR-0009-package-layout.md) Package layout, with each harness behind its own package
 - [ADR-0011](../decisions/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
 - [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
-- [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
+- [ADR-0013](../decisions/archived/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
 - [ADR-0014](../decisions/archived/ADR-0014-views-and-view-layouts.md) A view is data: a view layout of segment groups, remembered per session
 - [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) The renderer collects before it renders, under one deadline
 - [ADR-0016](../decisions/ADR-0016-the-command-line.md) The command line: its commands, by release, built on Cobra
 - [ADR-0017](../decisions/ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md) Show what matters, in the lines a person prefers
 - [ADR-0018](../decisions/ADR-0018-views-are-saved-settings-and-segment-groups-lay-out-the-composite.md) Views are saved settings, and segment groups lay out the composite
+- [ADR-0019](../decisions/ADR-0019-the-segment-contract-data-in-styled-text-out.md) The segment contract: data in, styled text out
 
 ## Where we are
 
@@ -172,7 +173,7 @@ where the research lives.
 | Collection's 40 ms deadline, and Git with no cache | A large repository where `git status` misses 40 ms and the `*` turns into `?` too often; then the 5-second cache Claude Code's documentation recommends | [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) |
 | Branch fitting the terminal's room, up to 50 columns | With real branch names in split panes; branch shipped in v0.2.0 | The same, *Truncating long branch names* |
 | The middle cut when a branch has no key | With real branch names from active repositories | The same |
-| The renderer stripping control characters from every segment part's text | If stripping ever removes something legitimate | [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) |
+| The renderer stripping control characters from every segment's text | If stripping ever removes something legitimate | [ADR-0019](../decisions/ADR-0019-the-segment-contract-data-in-styled-text-out.md) |
 | `install` editing a settings file a dotfiles manager generates | When someone's manager reverts the change. `install` and `doctor` could detect a managed file, such as with `chezmoi source-path`, and say to add the entry to its source instead. | [research-cli.md](research-cli.md) |
 | A missed read hides the value, even when a good one was cached | When a slow-changing collected value arrives, or a missed deadline hides something that had not changed. Never for fast-changing values such as branch. Needs a staleness limit, a not-fresh mark, or a choice per value, since it bends the glossary's *Unknown*. | [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) |
 
@@ -239,7 +240,7 @@ with amber for `warn`).
 - [ADR-0009](../decisions/ADR-0009-package-layout.md) Package layout, with each harness behind its own package
 - [ADR-0011](../decisions/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
 - [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
-- [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
+- [ADR-0013](../decisions/archived/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
 - [ADR-0014](../decisions/archived/ADR-0014-views-and-view-layouts.md) A view is data: a view layout of segment groups, remembered per session
 - [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) The renderer collects before it renders, under one deadline
 - [ADR-0016](../decisions/ADR-0016-the-command-line.md) The command line: its commands, by release, built on Cobra

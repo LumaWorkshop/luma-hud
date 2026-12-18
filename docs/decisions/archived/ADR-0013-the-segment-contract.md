@@ -2,11 +2,18 @@
 type: decision
 title: The segment contract - data in, segment parts out
 decided: 2026-12-17
-stage: draft
+stage: archived
+archived: 2026-12-18
+archived_reason: Segments no longer return segment parts; each returns styled text, and layout moved to segment groups, through the pivot proposal.
+superseded_by: ADR-0019
 reopen_trigger: A segment needs to fetch for itself, to know its neighbors or the line's width, or a segment part needs more than one style class.
 ---
 
 # ADR-0013: The segment contract: data in, segment parts out
+
+**Archived 2026-12-18, superseded by
+[ADR-0019](../ADR-0019-the-segment-contract-data-in-styled-text-out.md).**
+Kept as the record of what was decided and why.
 
 ## Summary
 
@@ -18,7 +25,7 @@ else, from turning segments on and off to color and joining, is the
 renderer's.
 
 Turned into a record from
-[research-segment.md](../design/research-segment.md), where each point was
+[research-segment.md](../../design/research-segment.md), where each point was
 agreed with the maintainer on 2026-12-17.
 
 ## Problem
@@ -170,10 +177,10 @@ control characters from every segment part removes something legitimate.
 
 ## References
 
-- [research-segment.md](../design/research-segment.md): every point here,
+- [research-segment.md](../../design/research-segment.md): every point here,
   with the alternatives weighed and the dead ends.
-- [release-plan.md](../design/release-plan.md), *Building without cutting
+- [release-plan.md](../../design/release-plan.md), *Building without cutting
   corners*.
 - ADR-0008, ADR-0009, ADR-0011.
-- [glossary](../glossary.md): *Segment*, *Segment part*, *Part path*,
+- [glossary](../../glossary.md): *Segment*, *Segment part*, *Part path*,
   *Style class*, *Color scheme*, *Untrusted text*.

@@ -75,7 +75,7 @@ layout a view used to carry still has to live somewhere.
 - **A segment group holds segments in order,** and its segments always
   share a line. Segment groups never hold segment groups.
 - **A segment group owns what goes between two of its segments:** a space,
-  the separator, or nothing, and may make it depend on which neighbours
+  the separator, or nothing, and may make it depend on which neighbors
   show, such as a separator only when both do. Only segments that show
   count: nothing leads or trails, and a group whose segments all hide takes
   its separator with it.
@@ -98,7 +98,7 @@ layout a view used to carry still has to live somewhere.
   lets every combination of settings draw without a layout designed per
   view.
 - **Join rules in the segment group** say what belongs together, such as no
-  space in `main*`, without any segment knowing its neighbours.
+  space in `main*`, without any segment knowing its neighbors.
 - **A glyph-only separator** lets a person choose the glyph, while spacing
   stays consistent everywhere.
 - **Recording the view per session** lets sessions differ when asked, and
