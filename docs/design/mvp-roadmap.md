@@ -176,7 +176,7 @@ predates context used being about resetting rather than compacting.
 | 1 | What goes on the line | Three candidate lines, each argued from evidence, ready to try |
 | 2 | The line, from the harness snapshot alone | Each candidate used for days as the only status line; `slim.core` decided by record |
 | 3 | Git, bounded | The line renders in time with `git` replaced by a 5-second sleep |
-| 4 | Settings | Every segment can be turned off and every threshold moved; the reference fits one screen |
+| 4 | Settings | Every segment can be turned off and every threshold moved; every setting has a description |
 | 5 | Expand and collapse | Summon the full view and dismiss it, each within one update |
 | 6 | Releasing | Each release in [release-plan.md](release-plan.md), tagged, installable from the README with one download and one settings entry |
 | | *Completing the MVP* | |
@@ -361,8 +361,8 @@ directory holds only files for open sessions (R12).
 - 4d. The settings companion command.
 
 **Proof:** every segment can be turned off and every threshold moved without
-rebuilding; a broken settings file renders the default line; the settings
-reference fits on one screen.
+rebuilding; a broken settings file renders the default line; every setting
+has a description (R19).
 
 ### Phase 5 — Expand and collapse
 

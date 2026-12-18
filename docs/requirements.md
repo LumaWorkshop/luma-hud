@@ -47,7 +47,7 @@ review. Numbers in checks marked *(proposed threshold)* are starting points.
 | # | Requirement | Priority | Check |
 |---|---|---|---|
 | R18 | `slim.core` works with no configuration and is the right answer for most people. | Must | A new user changes nothing in the first week. *(proposed check)* |
-| R19 | Every choice is a segment or segment part on or off, a threshold, a width cap, the separator, the default views, how far color reaches, or the color scheme. Luma HUD ships its color schemes and its views. No user-defined color schemes, layouts or per-element colors in the MVP. *(proposed)* | Must | The settings reference fits on one screen. |
+| R19 | Every choice is a segment or segment part on or off, a threshold, a width cap, the separator, the default views, how far color reaches, or the color scheme. Luma HUD ships its color schemes and its views. No user-defined color schemes, layouts or per-element colors in the MVP. *(proposed)* | Must | Every setting is one of the kinds listed, and each has a description. *The check stated by the maintainer, 2026-12-17, replacing "the settings reference fits on one screen": a nice thing to have, not a requirement.* |
 | R20 | Luma HUD offers few choices, each a best practice, rather than everything the catalog holds. | Must | Each segment offered cites the decision it informs, per the vision's information value test. |
 | R21 | Someone who already uses Starship's Claude Code mode has a reason to switch. *(proposed)* | Should | Luma HUD shows at least one segment, in `slim.core`, that Starship's three Claude modules do not. Or Luma HUD makes using best practices easier and more streamlined than it's prior art. |
 

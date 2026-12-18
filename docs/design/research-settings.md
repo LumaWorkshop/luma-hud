@@ -1,0 +1,342 @@
+# Settings research
+
+What v0.3's settings are, how `hud set`, `unset` and `settings` behave,
+and what happens when a file is wrong. **Draft, awaiting the maintainer.**
+Nothing here is agreed unless it says so; every lean is an agent's.
+
+Already settled elsewhere, and not reopened here:
+
+| Settled | Where |
+|---|---|
+| Where the files live, the six layers and their order, read on every run | [ADR-0008](../decisions/ADR-0008-where-configuration-lives.md), [policy](../policy/configuration-precedence.md) |
+| One verb sets any setting by the key written in the file; `unset` returns it to the default; `settings` lists them with their files | [research-cli.md](research-cli.md), *Settings* |
+| What a setting may be: a segment or segment part on or off, a threshold, a width cap, the separator, the default views, how far color reaches, the color scheme | [requirements.md](../requirements.md), R19 |
+| One settings table in code: key, default, check, description; unknown keys reported | [research-segment.md](research-segment.md) |
+| Settings are shared between views: a threshold set once applies to both slim views | [views/slim.minimal](views/slim.minimal/mockup.md) |
+
+Terms are the [glossary](../glossary.md)'s. "Key" means a setting's dotted
+name, such as `branch.cap`, as written in the file and typed after
+`hud set`.
+
+## The goal
+
+A person changes what they see by typing one command, or by editing one
+small file, and the next update shows it. Every setting is one of R19's
+kinds and has a description (R19's check). A short list is nice to have,
+not a requirement. A mistake in a file never blanks the status
+line (R9); it says where the mistake is.
+
+## The questions
+
+| # | Question | Lean |
+|---|---|---|
+| S1 | Which settings v0.3 offers | The 17 keys below |
+| S2 | How a segment or segment part is turned off | **Agreed:** `disabled = true` on its own key |
+| S3 | Which layers v0.3 reads | **Agreed:** built-in defaults and your `config.toml` only; the project file later, with its override |
+| S4 | The `LUMA_HUD_STYLE_REACH` variable | Retired, replaced by `style.reach` |
+| S5 | How `hud set` edits a file someone also edits by hand | Change only the key's line, or add one; never rewrite the file |
+| S6 | What `set` does with a bad key or value | Refuses, exit 2, with the nearest keys or the allowed values |
+| S7 | What `render` does with a bad file or value | Ignores what is bad, uses the default, records why for `doctor` |
+| S8 | How values are written | As a person says them: `500MB`, `4h`, `10%` |
+| S9 | What `hud settings` prints | Every setting, one line each, with where it came from |
+| S10 | A muted color scheme in v0.3 | Name the key now; the scheme gets its own proposal |
+
+Each is below, with what it looks like.
+
+## S1. The settings v0.3 offers
+
+The release plan lists thresholds, the separator, the branch cap, the
+log's total size, segment parts on or off, a muted color scheme and
+`slim.minimal`. As keys:
+
+| Key | Default | Allowed | Why someone changes it |
+|---|---|---|---|
+| `slim.default` | `slim.core` | `slim.core`, `slim.minimal` | A narrow pane. The only way to choose `slim.minimal` until `hud slim` in v0.4. |
+| `context.thresholds.warn_tokens.opus` | `128000` | 1,000 or more | Yellow sooner or later for Opus |
+| `context.thresholds.warn_tokens.sonnet` | `32000` | The same | The same for Sonnet |
+| `context.thresholds.warn_tokens.other` | `128000` | The same | Every other family, Haiku and Fable included |
+| `context.thresholds.wrap_up_tokens` | `40000` | 0 or more | Red sooner or later before compaction |
+| `context.thresholds.wrap_up_share` | `10%` | 0% to 50% | The same, as a share of the window |
+| `five_hour.pace.red_margin` | `5` | 0 to 50 points | Red sooner or later on the five-hour window |
+| `layout.separator.default` | `\|` | Any text, at most 3 columns | Taste: `│`, `·`, ` ` |
+| `branch.cap` | `50` | 8 or more | Long branch names wanted whole, or kept short |
+| `style.reach` | `value` | `value`, `segment` | Color the whole segment, not only its value |
+| `style.scheme` | `default` | `default`, `none`, and `muted` if S10 says so | Quieter color, or none |
+| `log.max_size` | `100MB` | 10MB or more | Longer debug sessions |
+| `debug.for` | `1h` | 1m or more | A longer default for `hud debug on` |
+| `model.effort.disabled` | `false` | `true`, `false` | Effort not wanted |
+| `context.gauge.disabled` | `false` | `true`, `false` | The percent alone |
+| `five_hour.disabled` | `false` | `true`, `false` | The five-hour window not wanted |
+| `branch.disabled` | `false` | `true`, `false` | Branch not wanted |
+
+17 keys, each one someone has a reason to change, as the last column
+says.
+
+**Left out on purpose, for now:**
+
+| Not offered | Why |
+|---|---|
+| The pace tolerance curve | Five numbers that only make sense together; real use should tune the built-in curve first. Stateful pace in v0.5 may replace it. |
+| Context `compact_buffer`, the gauge's cell count, the Git deadline | Facts about the harness or the code, not preferences. |
+| `cost.disabled` | Cost shows only on API-key accounts, in the five-hour window's place. Offered if someone asks. |
+| `full.default` | No full views until v0.4. |
+| Per-view settings | Settings are shared between views (agreed for `slim.minimal`). |
+
+## S2. Turning a segment or segment part off
+
+**Agreed with the maintainer on 2026-12-17: `disabled`.**
+
+```toml
+[branch]
+disabled = true
+```
+
+```
+hud set branch.disabled true      branch never shows
+hud unset branch.disabled         back to the default: the view decides
+```
+
+Everything is on unless disabled. Most people leave the line as it is, or
+turn one thing off, so the setting names the exception. `disabled = true`
+is a promise: it never shows. Left unset, it promises nothing: the view
+still decides when, as `slim.minimal` does with the five-hour window. A
+disabled segment is never called, so disabling branch also means Git is
+not run. Starship uses the same word, `disabled = true`, for the same
+switch.
+
+TOML cannot make one key both a value and a table, so `branch = false`
+cannot sit beside `branch.cap = 50`; the switch needs a key of its own.
+The research in [research-segment.md](research-segment.md) sketched
+`percent = false` under `[context]`; this is that, made safe for parts
+that gain settings of their own, and turned to name the exception.
+
+**Weighed:**
+
+| Shape or word | Why not |
+|---|---|
+| `show = true`, on by default | Claims it will show, but `slim.minimal` hides the five-hour window on pace while `show` is true |
+| `visible`, `enabled`, `allowed`, `allow`, `included`, `can_show` | Positive words, so the setting is written to say "on", the usual case; and most claim more than "may show" |
+| `display = auto \| never` | Room for `always` later, but a word to learn for each value |
+| `hide = true` | Close; less familiar than `disabled`, and the glossary already uses "hide" for a segment hiding itself |
+| `remove = true`, `omit`, `off` | `remove` sounds like a one-off act; `omit` is a less everyday word; `off = true` reads oddly |
+| A list, `hide = ["branch", "model.effort"]` | `set` would need list editing |
+| A table of switches, `[show]` `branch = false` | The switch sits apart from the segment's other settings |
+
+**If everything is turned off,** the line would be blank, which R9
+forbids. Lean: `model` cannot be turned off, so there is always a name on
+the line.
+
+## S3. The layers v0.3 reads
+
+ADR-0008 gives six layers. The catch with shipping the project file
+without its override: your `config.toml` is layer 2 and the project's
+`[defaults]` is layer 3, so in a project that suggests `branch.cap = 30`,
+your `hud set branch.cap 60` does nothing there. Overriding it needs
+layer 4, `projects/<id>.toml`, which needs the project's `id`.
+
+| | Layers | `hud set` | Cost |
+|---|---|---|---|
+| **A. Yours only** (agreed) | 1 defaults, 2 `config.toml` | Writes `config.toml` | The least. The project file and `--project` come later, together with layer 4 |
+| B. Yours and the project's suggestions | 1, 2, 3 | Adds `--project` | A setting of yours that a project silently beats, with no way around it |
+| C. All of ADR-0008 | 1 to 6 | Adds `--project`, and a flag for "mine, this project" | Project ids, `[require]`, and a flag to name; most of it unasked for |
+
+**Agreed with the maintainer on 2026-12-17: A.** A status line is personal far more often than it is a project's,
+and no one has yet asked for a project to suggest one. `config.Resolve`
+stays the one place layers are read, so the rest slot in later
+(ADR-0008). `--project` stays in research-cli.md for that later release.
+
+## S4. `LUMA_HUD_STYLE_REACH`
+
+v0.1 read `style.reach` from the environment "until settings files in
+v0.3". The variable would sit in Claude Code's settings entry, the
+persistent switch hidden in another tool's file that
+[configuration-precedence](../policy/configuration-precedence.md) warns
+against, and that debug mode avoided for the same reason.
+
+| | |
+|---|---|
+| **A. Retire it** (lean) | `style.reach` in `config.toml` replaces it. The release notes say so, with the command: `hud set style.reach segment`. |
+| B. Keep it as layer 6 | Two ways to do one thing; the variable beats the file, silently. |
+
+## S5. How `hud set` edits the file
+
+A person may edit `config.toml` by hand, with comments and their own
+order. Go's common TOML libraries read and write values; as far as known,
+none round-trips comments and layout. To check when choosing the library.
+
+| | Keeps comments and order | Cost |
+|---|---|---|
+| A. Read, change, write the whole file | No: comments lost, keys reordered | Simplest code |
+| **B. Change only the key's line** (lean) | Yes | About 100 lines: find the key's line, replace its value; or add it under its table, adding the table at the end if missing. `unset` removes the line. |
+| C. Never edit; print what to add | Yes | A settings command that does not set |
+
+Lean B. When the key is written in a form B cannot edit safely, such as
+inside an inline table `branch = { cap = 30 }`, `set` refuses and says
+which line to change by hand. Written whole to a temporary file, then
+renamed, as `state.json` is. A missing file is created, with its folder;
+the file is never created by `render`.
+
+## S6. `hud set` and `unset`: what they print
+
+Following [output-patterns](../policy/output-patterns.md). A report goes
+to standard error; the verb leads.
+
+**Something changed:**
+
+```
+$ hud set branch.cap 30
+set  branch.cap = 30
+  ~/.config/luma/luma-hud/config.toml
+  was 50, the default
+```
+
+**Nothing to do,** exit 0, the same shape:
+
+```
+$ hud set branch.cap 30
+set  branch.cap = 30
+  ~/.config/luma/luma-hud/config.toml
+  already 30
+```
+
+**Unset:**
+
+```
+$ hud unset branch.cap
+unset  branch.cap
+  ~/.config/luma/luma-hud/config.toml
+  now 50, the default
+```
+
+**An unknown key,** a refusal:
+
+```
+$ hud set brnach.cap 30
+No setting is called brnach.cap
+
+Did you mean:
+  hud set branch.cap 30
+
+See every setting with:
+  hud settings
+```
+
+**A bad value,** a refusal that names what is allowed:
+
+```
+$ hud set style.reach all
+style.reach cannot be all
+  allowed: value, segment
+```
+
+Exit codes: a bad key or value is a usage failure, fixed by changing the
+command, so it exits 2, as a bad flag does. A file `set` cannot edit
+safely (S5) is a refusal, exit 1.
+
+| | Lean | Other |
+|---|---|---|
+| Bad key or value | **2, usage** | 1, refused |
+| Value printed back | **Normalized**: `500MB` typed `500mb` prints `500MB` | As typed |
+
+## S7. `render` and a bad file
+
+`render` must always print a line (R9). What it does with each mistake:
+
+| Mistake | `render` | `doctor` |
+|---|---|---|
+| The file is not valid TOML | Every setting at its default | `[problem]  settings  config.toml line 4: expected "="` |
+| One value is out of range or the wrong type | That setting at its default; the rest as written | `[problem]  settings  branch.cap = 3: must be 8 or more` |
+| An unknown key | Ignored | `[warning]  settings  unknown key brnach.cap` with the nearest key |
+| The file cannot be read | Every setting at its default | `[problem]` with the reason |
+
+`render` records the problem in `last-failure`, as it does for an
+unreadable harness snapshot, so `doctor` can explain it. The line itself
+never shows a settings error: a settings mistake is not worth a status
+line, and the default is a working line.
+
+Lean: as above. The other way, showing `[Error] run: luma-hud doctor`
+for a bad file, is louder and would be seen sooner, at the cost of the
+whole line for one typo.
+
+## S8. How values are written
+
+The same forms everywhere: in the file, after `hud set`, and in
+`hud settings`.
+
+| Kind | Written | Not |
+|---|---|---|
+| Size | `100MB`, `1GB` | `104857600` |
+| Duration | `1h`, `30m`, `2d`, as `hud debug on --for` takes | `3600` |
+| Share | `10%` | `0.1` |
+| Tokens | `128000`, and `128_000` in the file, as TOML allows | `128K` |
+| Switch | `true`, `false` | `on`, `yes` |
+
+In the file, a size, duration or share is a string, `log.max_size =
+"500MB"`; a number or a switch is bare. Lean: tokens as plain numbers,
+since `128K` invites asking whether K is 1,000 or 1,024.
+
+## S9. `hud settings`
+
+Data, so standard output, one setting per line
+([style guide](../policy/command-line-style-guide.md), *many things, one
+line each*):
+
+```
+$ hud settings
+SETTING                                VALUE         FROM
+slim.default                           slim.minimal  config.toml
+context.thresholds.warn_tokens.opus    128000        default
+context.thresholds.warn_tokens.sonnet  32000         default
+context.thresholds.warn_tokens.other   128000        default
+context.thresholds.wrap_up_tokens      40000         default
+context.thresholds.wrap_up_share       10%           default
+five_hour.pace.red_margin              5             default
+layout.separator.default               │             config.toml
+branch.cap                             50            default
+style.reach                            value         default
+style.scheme                           default       default
+log.max_size                           100MB         default
+debug.for                              1h            default
+model.effort.disabled                  false         default
+context.gauge.disabled                 false         default
+five_hour.disabled                     false         default
+branch.disabled                        false         default
+
+Your settings are in ~/.config/luma/luma-hud/config.toml
+```
+
+64 columns. Defaults dim on a terminal, so what was changed stands out.
+The file's path is said once, at the end, so the column stays short.
+
+| | Lean | Other |
+|---|---|---|
+| Which settings | **Every one**, so it is the one place to look | Only those changed; `--all` for every one |
+| What each means | `hud help settings`, a page of descriptions from the settings table | A fourth column, which would pass 120 columns |
+| Machine-readable | `--json`, later, when something needs it | Now |
+
+## S10. A muted color scheme
+
+The release plan puts a muted color scheme in v0.3. A muted scheme works
+on one background only ([research-segment.md](research-segment.md)), so
+it is a pair, `muted-dark` and `muted-light`, and its colors need trying
+in real terminals before they are written down.
+
+| | |
+|---|---|
+| **A. The key now, the scheme proposed separately** (lean) | `style.scheme` ships with `default` and `none`. The muted pair is proposed with sample colors, tried, and added to v0.3 if agreed. |
+| B. The muted pair in this research | Colors picked without trying them |
+| C. Muted after v0.3 | `style.scheme` ships with `default` and `none` only |
+
+`none` is no color, as `NO_COLOR` gives, for someone who wants it always.
+
+## Also to decide later
+
+- **The TOML library.** Two common ones, `BurntSushi/toml` and
+  `pelletier/go-toml/v2`, both without dependencies of their own. Chosen
+  when the code is written, against [writing-go](../policy/writing-go.md).
+- **Reading time.** One small file per update, well inside R7's 50 ms;
+  measured once built.
+
+## Dead ends
+
+None yet.
