@@ -3,7 +3,7 @@ type: decision
 title: Render in a short-lived process, with no background service
 decided: 2026-12-17
 stage: draft
-reopen_trigger: A segment in `slim.core` needs state that cannot be kept in a small per-session cache, or a measured render cannot meet R7 without a warm process.
+reopen_trigger: A segment in the starting point needs state that cannot be kept in a small per-session cache, or a measured render cannot meet R7 without a warm process.
 ---
 
 # ADR-0002: Render in a short-lived process, with no background service
@@ -36,5 +36,5 @@ stale (R12).
 
 ## Revisit When
 
-A segment in `slim.core` needs state that cannot be kept in a small per-session
+A segment in the starting point needs state that cannot be kept in a small per-session
 cache, or a measured render cannot meet R7 without a warm process.

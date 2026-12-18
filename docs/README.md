@@ -12,7 +12,7 @@ question, and follow its links.
 | [glossary.md](glossary.md) | The words for Luma HUD's concepts, with a status for each. Use a term only once it's here. Agents change it only with approval. |
 | [decisions/](decisions/README.md) | One record per settled decision, `ADR-NNNN`, with the reasoning. Records are what bind. |
 | [policy/](policy/) | House policies adopted by a decision record and copied here so they travel with the repository: how the command line is designed, what it prints, its exit codes and marks; which Go guides win and what the linters enforce; where configuration, state and cache live. |
-| [design/mvp-pivot-proposal.md](design/mvp-pivot-proposal.md) | A proposal under review: replace slim and full views with control over what matters and the room it takes, changed by talking to the agent. Lists what it would change in the vision, requirements, glossary, records and code. |
+| [design/mvp-pivot-proposal.md](design/mvp-pivot-proposal.md) | The pivot, agreed and being applied: slim and full views replaced by control over what matters and the room it takes, changed by talking to the agent. Lists what it would change in the vision, requirements, glossary, records and code. |
 | [design/release-plan.md](design/release-plan.md) | The releases from v0.1 to the MVP, and the seams v0.1 must build so later releases add code rather than reshape it. Says when it expires. |
 | [design/mvp-roadmap.md](design/mvp-roadmap.md) | The plan: phases to the MVP, each with what to agree first, the pieces, and the proof. The live document. |
 | [design/research-cli.md](design/research-cli.md) | The command line: every command, its release, install scopes, help and exit codes, and the alternatives weighed. Research: dead ends are recorded. |
@@ -27,7 +27,7 @@ question, and follow its links.
 | [design/research-segment.md](design/research-segment.md) | How a segment is shaped: segment parts and part paths, style classes and color schemes, shortening. What is agreed and what is open. Research: dead ends are recorded. |
 | [design/views/](design/views/README.md) | A folder per view: its versioned mockups, with style, explainer and logic; its changelog; its own research. From a template. The code implements the accepted mockup (ADR-0011). |
 | [design/prior-art.md](design/prior-art.md) | What exists already, what Luma HUD takes from each tool and what it rejects. |
-| [design/agent-session-data-catalog.md](design/agent-session-data-catalog.md) | Everything Luma HUD could show, with its source and a priority for slim and for full views. Candidates, not a plan. |
+| [design/agent-session-data-catalog.md](design/agent-session-data-catalog.md) | Everything Luma HUD could show, with its source and its value, by the vision's *Information Value Test*. Candidates, not a plan. |
 | [design/programming-language-selection.md](design/programming-language-selection.md) | Why Go, with the alternatives weighed. |
 
 How the documents relate: the **principles** say why; the **requirements** say

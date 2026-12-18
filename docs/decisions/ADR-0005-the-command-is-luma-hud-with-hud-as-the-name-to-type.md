@@ -24,8 +24,8 @@ things from it.
   Homebrew formula, in a release archive, in `ps` output and in error
   messages. A generic word fails here: `hud` could be anything.
 - **People** need a name short enough to type many times a day. Luma HUD's
-  companion commands (`full`, `slim`, `doctor`) are typed; `luma-hud full`
-  is a mouthful where `hud full` is not.
+  companion commands (`set`, `print`, `doctor`) are typed; `luma-hud print`
+  is a mouthful where `hud print` is not.
 
 Luma HUD is also one of a family of tools. Naming each tool `luma-<tool>`
 keeps a door open that a bare name closes: `git` and `kubectl` both resolve

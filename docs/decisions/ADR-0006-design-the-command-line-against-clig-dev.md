@@ -86,8 +86,8 @@ licence into this repository. It is pointed at and read whole.
   licence. The cost, that a fresh clone has a URL and nothing else, is paid
   down by the local cache the guidelines policy describes.
 - **The glyph set** matches the HUD itself, which already uses Unicode block
-  glyphs for its gauge, and it is narrower, which matters in the one-line
-  HUD and in the full view. Its marks come from old, widely covered
+  glyphs for its gauge, and it is narrower, which matters in a composite
+  of one line or a few. Its marks come from old, widely covered
   Unicode blocks, which is what R4's stock-font requirement needs.
 - **Three exit codes** are what the style guide's template assumes, and
   nothing in the first release fails in a way that needs a fourth. Adding

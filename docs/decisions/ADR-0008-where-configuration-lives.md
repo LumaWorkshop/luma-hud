@@ -20,9 +20,9 @@ are re-read on every run. Three documents copied into
 
 ## Problem
 
-Luma HUD will have settings (which segments are on, threshold tables, the
-separator), caches (Git results per session), state (the full view's
-summoned-until time, logs) and, possibly, a project's own suggestions about
+Luma HUD will have settings (when each segment shows, its conditions, the
+separator), caches (Git results per session), state (the view each session
+has loaded, logs) and, possibly, a project's own suggestions about
 how its sessions should be displayed. Each needs a home, and the wrong home
 has a specific failure: a decision stored under a cache path is silently
 reverted when someone clears caches; a personal setting committed to a
@@ -53,7 +53,7 @@ for every tool; adopting it here means copying the settlement in.
   | `.luma/config/luma-hud.toml` | What a project declares, committed: `[defaults]` it suggests, `[require]` it mandates, and its `id`. Optional; Luma HUD never creates `.luma/` in someone's project on its own. |
   | `~/.config/luma/luma-hud/config.toml` | A person's settings for every project |
   | `~/.config/luma/luma-hud/projects/<id>.toml` | A person's settings for one project, keyed by the committed `id` |
-  | `~/.local/state/luma/luma-hud/` | Logs, and the full view's summoned state per session: deleting it loses a decision someone made, so it is not cache |
+  | `~/.local/state/luma/luma-hud/` | Logs, and per-session state such as the view loaded and changes made for one session: deleting it loses a decision someone made, so it is not cache |
   | `~/.cache/luma/luma-hud/` | Derived and regenerable: Git results per session, cached guides |
   | `~/.local/share/luma/luma-hud/` | Anything Luma HUD installs and manages, such as a skill it provides |
 
@@ -72,7 +72,7 @@ for every tool; adopting it here means copying the settlement in.
   | `state.json` | What commands must remember: under `install`, the status lines it replaced, for `uninstall` to restore; under `debug`, when debug mode ends (`until`, in UTC, or none). Written whole to a temporary file, then renamed. | `install`, `uninstall`, `hud debug` |
   | `last-failure` | The last time the status line could not be drawn, and why, for `doctor` | `render` |
   | `log/<session-id>.jsonl` | Each session's log, one JSON object per line with a `level`; debug mode adds a `debug` line per update. Rotates at 10 MB to `<session-id>.1.jsonl` and on; the oldest files are removed once the folder passes 100 MB, a setting from v0.3. | `render` |
-  | `sessions/<id>.json` | Per-session view memory, from v0.4: the slim view in use and the full view last open; removed when stale (R12) | The view commands and `render` |
+  | `sessions/<id>.json` | Per-session state: the view loaded for the session, changes made for it alone, and `render`'s last update and width, which `print` replays; removed when stale (R12) | The settings and view commands, and `render` |
 
   `install.json`, the first form of `install`'s state, is read once and
   folded into `state.json`. One state file for everything was weighed and

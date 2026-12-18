@@ -1,9 +1,10 @@
 # Luma HUD
 
 A heads-up display for your AI agent: a status line for Claude Code and,
-later, other agent harnesses. Written in Go. v0.1 is built: `slim.core`,
-with `render`, `install`, `uninstall`, `doctor` and `help`. The design is
-in `docs/`.
+later, other agent harnesses. Written in Go. v0.3 is released; the design
+is pivoting to facets, segment groups and presets, changed by talking to the
+agent (`docs/design/mvp-pivot-proposal.md`, ADR-0017 to ADR-0021). The
+design is in `docs/`.
 
 ## Read first
 
@@ -37,6 +38,10 @@ in `docs/`.
 - **Commit only when the maintainer asks.** They ask often, usually as
   "commit push": commit and push together, after the privacy check.
 - **Research documents record dead ends on purpose.** Do not tidy them away.
+  In general, research holds evidence, options and what was weighed, not
+  solutions or implementation details, which belong in records, mockups and
+  the roadmap; where research needs to describe one, it points there. A
+  leaning, not a rule.
 - **Every segment group and preset is mocked up before it is built**
   (ADR-0020): segment groups in `docs/design/segment-groups/<group>/`, every
   variant; presets in `docs/design/presets/<preset>/`, their definition and

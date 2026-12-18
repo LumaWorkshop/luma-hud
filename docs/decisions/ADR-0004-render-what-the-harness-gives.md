@@ -3,7 +3,7 @@ type: decision
 title: Render what the harness gives before reading anything else
 decided: 2026-12-17
 stage: draft
-reopen_trigger: A segment in `slim.core` needs a value the harness snapshot does not carry and the harness shows no sign of adding.
+reopen_trigger: A segment in the starting point needs a value the harness snapshot does not carry and the harness shows no sign of adding.
 ---
 
 # ADR-0004: Render what the harness gives before reading anything else
@@ -27,7 +27,7 @@ We will treat the harness snapshot as the source for every native value and show
 harness's figure wherever it has one (R14, R33). Git is the one collected source
 in the first release, under a deadline and a cache (R8, R12). Transcript
 parsing, telemetry and integrations wait for a segment that cannot be built
-without them, and go in the full view first.
+without them, and are offered first as segments people turn on, never in the starting point.
 
 ## Why
 
@@ -47,5 +47,5 @@ without them, and go in the full view first.
 
 ## Revisit When
 
-A segment in `slim.core` needs a value the harness snapshot does not carry and the harness
+A segment in the starting point needs a value the harness snapshot does not carry and the harness
 shows no sign of adding.

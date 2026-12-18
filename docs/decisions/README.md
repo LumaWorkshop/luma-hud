@@ -25,7 +25,7 @@ here in `docs/decisions/`.
   in the design documents; a record's Why links to them.
 - **Records state needs, not roadmap ids.** A record says what's needed and
   why ("to fit one line, Luma HUD must…"). Where timing matters, it describes the
-  work ("when the full view is built"), never by phase number or piece
+  work ("when presets are built"), never by phase number or piece
   id, since those change.
 - **Sections:** Summary, Problem, Decision and Why always; Alternatives,
   Tradeoffs, Assumptions, Revisit When, Follow-up and References only when they

@@ -3,7 +3,7 @@ type: decision
 title: Write Luma HUD in Go
 decided: 2026-12-17
 stage: draft
-reopen_trigger: A measured render of `slim.core` misses the budget in R7 for reasons the language causes.
+reopen_trigger: A measured render of the starting point misses the budget in R7 for reasons the language causes.
 ---
 
 # ADR-0001: Write Luma HUD in Go
@@ -59,5 +59,5 @@ supported operating system and CPU architecture.
 
 ## Revisit When
 
-A measured render of `slim.core` misses the budget in R7 for reasons the
+A measured render of the starting point misses the budget in R7 for reasons the
 language causes.

@@ -35,8 +35,7 @@ could not be tested from fixtures alone.
 - **Collection runs in parallel, under one deadline** for the whole render.
   The deadline is set from measurement against R7, not guessed here.
 - **A value that misses the deadline, or fails, is absent.** The segments
-  that need it hide, or hide the segment parts that need it; the rest of
-  the line renders (R8). A failure is logged in the state directory, for
+  that need it hide; the rest of the composite renders (R8). A failure is logged in the state directory, for
   `luma-hud doctor`.
 - **No collector touches the network** on the render path (R10).
 

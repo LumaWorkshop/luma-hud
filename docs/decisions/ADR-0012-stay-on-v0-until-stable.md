@@ -19,7 +19,7 @@ unlikely, not when the MVP is complete.
 A 1.0 tells people the settings, the command line and the behavior will not
 break without warning. Luma HUD will ship small releases early (the
 [release plan](../design/release-plan.md)), and much of what it shows is
-still being tuned against real use: thresholds, pace, the default view.
+still being tuned against real use: thresholds, pace, the starting point.
 Settings keys and views may change shape as that use teaches us.
 
 ## Decision

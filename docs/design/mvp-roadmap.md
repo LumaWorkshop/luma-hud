@@ -143,6 +143,21 @@ collection (ADR-0015), the command line on Cobra (ADR-0016).
 Then v0.5 to v0.8, in [release-plan.md](release-plan.md). The phases below
 predate the pivot and are to be rewritten for these releases.
 
+**Before the MVP release: retire `docs/design/views/`.** Until then it stays
+as it is, and much of it is copied into the new `segment-groups/` mockups
+(ADR-0020); retiring it means archiving `slim.core` and `slim.minimal` once
+the presets and segment groups cover them. Agreed with the maintainer on
+2026-12-18.
+
+**The audit's approach,** agreed the same day: research documents keep
+their dead ends untouched, but every reference to the roadmap, or to how
+something will be built, is brought up to the new model, so an old plan never
+reads as the current one and old design does not bleed into code; the current
+documents get their wording fixed; the catalog's slim and full ratings
+collapse into one column; the phases above are rewritten; code, `README.md`
+and `setup.md` are fixed as part of v0.4, since they describe the released
+product, which still has slim views until then.
+
 **Done since v0.1, and where it is recorded:** the installer and its
 front doors ([research-installer.md](research-installer.md); Homebrew and
 immutable releases moved to *After the MVP*), release integrity
