@@ -75,34 +75,41 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 
 ## Where we are
 
-*Updated 2026-12-17, end of the first session: v0.1.5 is released.* If this date is far behind the latest commit, this section
+*Updated 2026-12-17, end of the first session: v0.2.0 is released.* If this date is far behind the latest commit, this section
 is stale: check the release plan's *Last checked* and the commit log before
 trusting it.
 
-**v0.1.5 is released**
-([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.1.5)),
-installed with one line, no Go needed ([setup.md](../setup.md)). v0.1.3
-brought attested binaries and the one-line installer; v0.1.4 implements
-`slim.core` v4, context turning yellow by model family; v0.1.5 adds
-`luma-hud debug`. v0.1.1 fixed cost flashing for
-subscribers when the five-hour window resets. v0.1.2 implements `slim.core`
-v3: context never hides, shown as a dim empty gauge and `--%` until the
-harness reports it. Releases follow
-[release-plan.md](release-plan.md): v0.1 is `slim.core` alone, each later
-release adds one thing, and everything stays v0.x well past the MVP
-(ADR-0012). The phases below are the work inside those releases; where a
-phase's own release wording disagrees, the release plan wins.
+**v0.2.0 is released**
+([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.2.0)):
+branch in `slim.core` (`slim.core` v5), installed with one line, no Go
+needed ([setup.md](../setup.md)). Releases follow
+[release-plan.md](release-plan.md): each adds one thing, and everything
+stays v0.x well past the MVP (ADR-0012). The phases below are the work
+inside those releases; where a phase's own release wording disagrees, the
+release plan wins.
 
-| What v0.1 has | Where |
+| Release | Added |
 |---|---|
-| `debug on`, `off`, `status`: logs every update while on, expiring; `state.json`; a log under 100 MB | `cmd/luma-hud/debug.go`, `log.go`, `state.go` |
-| `luma-hud render`: `slim.core` v4 from the harness snapshot, about 3 ms a render | `internal/`, `cmd/luma-hud/render.go` |
-| The accepted mockup it implements: color on the value in amber, an eight-cell gauge, context colors by window size, stateless five-hour pace | [views/slim.core/mockup.md](views/slim.core/mockup.md) |
-| `install`, `uninstall`: a `$HOME`-relative command with a not-installed fallback; `--replace`, `--project`, `--local`; `install.json` to restore | `cmd/luma-hud/setup.go` |
+| v0.1.0 | `slim.core`: model and effort, the context gauge, the five-hour window or cost; `render`, `install`, `uninstall`, `doctor` |
+| v0.1.1 | Cost no longer flashes for subscribers when the five-hour window resets |
+| v0.1.2 | `slim.core` v3: context never hides, a dim empty gauge and `--%` until reported |
+| v0.1.3 | Attested release binaries and the one-line installer |
+| v0.1.4 | `slim.core` v4: context turns yellow by model family, on trial |
+| v0.1.5 | `luma-hud debug`, and `state.json` |
+| v0.2.0 | `slim.core` v5: branch, with `*` or `?`, fitted to the terminal |
+
+| What v0.2 has | Where |
+|---|---|
+| `luma-hud render`: `slim.core` v5 from the harness snapshot and Git, about 8 ms a render | `internal/`, `cmd/luma-hud/render.go` |
+| Git read under a 40 ms deadline, no cache, never the network or the index lock | `internal/collect/git.go`, ADR-0015 |
+| A part fitted to the room the terminal leaves, from `COLUMNS` (R2) | `internal/render/render.go`, ADR-0013 |
+| The accepted mockup: color on the value in amber, an eight-cell gauge, context colors by model family, stateless five-hour pace, branch | [views/slim.core/mockup.md](views/slim.core/mockup.md) |
+| `install`, `uninstall`: a `$HOME`-relative command with a not-installed fallback; `--replace`, `--project`, `--local`; `state.json` to restore | `cmd/luma-hud/setup.go`, `state.go` |
 | `doctor`, in the Luma family's shape | `cmd/luma-hud/doctor.go` |
+| `debug on`, `off`, `status`: logs every update while on, expiring; a log under 100 MB | `cmd/luma-hud/debug.go`, `log.go` |
 | `LUMA_HUD_STYLE_REACH=segment` to try coloring the whole segment, until settings files in v0.3 | [ADR-0008](../decisions/ADR-0008-where-configuration-lives.md)'s environment layer |
-| A test for every mockup variant and its styles, and for the cut, pace, context and parser logic | `scripts/check` |
-| Setup for users, and a no-reinstall build for maintainers | [setup.md](../setup.md), [maintainers.md](../maintainers.md) |
+| A test for every mockup variant, at several widths, and for Git in real repositories | `scripts/check`, run by CI on every pull request and push to `main` |
+| Releases built, attested and install-checked on five platforms | `.github/workflows/`, [research-ci.md](research-ci.md) |
 
 **Records:** ADR-0001 to ADR-0009 and ADR-0011 to ADR-0016, all drafts;
 ADR-0010 was withdrawn unreviewed. The four written before code: the
@@ -111,28 +118,20 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
 
 **Next, in order:**
 
-1. **Use v0.1** for a while. Most of the *To revisit* list below waits on
-   real use: the gauge, the context thresholds, pace, the `5h` label, how
-   far color reaches.
-2. **Release binaries, then the one-line installer**, the front doors in
-   the release plan's *How people install Luma HUD*. Homebrew moved to
-   *After the MVP* on 2026-12-17.
-   **Before branch, on purpose:** v0.1 works, but only Go developers can
-   install it; this is the largest gap between Luma HUD and its first
-   users, and it lets real use of v0.1 build up before the line grows.
-   Each public step (a tap repository, release artifacts, a script people
-   run) needs the maintainer's OK. **Binaries are set up:** GoReleaser in
-   GitHub Actions, approved, builds them on every version tag from the next
-   release on; v0.1.2 and earlier stay without. Each is attested, so
-   anyone can check it came from this repository's workflow (approved
-   2026-12-17). Immutable releases moved to *After the MVP*; see
-   [research-checksums.md](research-checksums.md). **The one-line
-   installer shipped in v0.1.3**
-   ([research-installer.md](research-installer.md)); `setup.md` leads with
-   it. Tried on macOS and on Linux, arm64 and amd64; still to try: a shell
-   under Rosetta.
-3. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v5:
-   Git under a deadline and a cache, the middle cut, the `*` mark.
+1. **Use v0.2** for a while. Most of the *To revisit* list below waits on
+   real use: v4's yellow (does it prompt a reset?), branch in split panes
+   and large repositories, the gauge, pace, the `5h` label, how far color
+   reaches. `luma-hud debug on` captures anything odd.
+2. **v0.3: settings**, `hud set`, `unset` and `settings`, once real use
+   shows which settings people reach for (R19); `slim.minimal` mocked up
+   first.
+
+**Done since v0.1, and where it is recorded:** the installer and its
+front doors ([research-installer.md](research-installer.md); Homebrew and
+immutable releases moved to *After the MVP*), release integrity
+([research-checksums.md](research-checksums.md)), CI and the release check
+([research-ci.md](research-ci.md)), debug mode
+([research-cli.md](research-cli.md), *Debugging*).
 
 **Alongside, when there is room:** the phase 0 gaps (fixtures
 captured from real sessions and scrubbed, the output-patterns message
