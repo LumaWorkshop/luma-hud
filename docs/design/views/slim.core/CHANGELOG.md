@@ -3,6 +3,24 @@
 Each version of the view's mockup, newest first: what changed and why.
 Dates are when the version was written; a status change gets its own line.
 
+## v4, 2026-12-17, released in v0.1.4
+
+- Accepted by the maintainer, to ship as v0.1.4.
+- Proposed: yellow for context comes where the model family's measured
+  quality has fallen by a tenth: 128K tokens for Opus, 32K for Sonnet;
+  Haiku, Fable and any other family take the Opus number. Replaces 120K
+  tokens or half the window, which was a judgment between older studies,
+  and the half-window cap, a design choice with no data behind it. On a
+  1M auto-compact window, 120K read as about 12%, and the yellow felt too
+  early to be useful; the Claude 5 evidence puts the drop at 128K for
+  Opus, so on 1M it is still early, at 13%, and that is the data. Chosen
+  by the maintainer over a 5% drop (earlier), the coding scores (later,
+  weaker evidence) and one number for every model (late for Sonnet), to
+  try and see. Red is unchanged.
+- Two variants added: *Sonnet, past its best sooner* and *On a 1M
+  auto-compact window*.
+- v3 as accepted: `git show b8ce2eb:docs/design/views/slim.core/mockup.md`.
+
 ## v3, 2026-12-17, released in v0.1.2
 
 - Known issue, 2026-12-17: cost still shows for a subscriber at times,

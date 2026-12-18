@@ -69,30 +69,35 @@ func TestFiveHourPaceTimeline(t *testing.T) {
 	}
 }
 
-// TestContextLevelByWindow checks the points that matter on three window
-// sizes, from docs/design/views/slim.core/research.md.
+// TestContextLevelByWindow checks the points that matter by model family and
+// window size, from slim.core v4 and docs/design/views/slim.core/research.md.
 func TestContextLevelByWindow(t *testing.T) {
 	t.Parallel()
 	th := config.Defaults().Context
 	tests := []struct {
 		name   string
+		family string
 		window float64 // the auto-compact window, in tokens
 		tokens int
 		want   collect.Level
 	}{
-		{"400K, typical start", 400_000, 20_000, collect.Plain},
-		{"400K, just under yellow", 400_000, 119_000, collect.Plain},
-		{"400K, yellow", 400_000, 120_000, collect.Warn},
-		{"400K, red", 400_000, 330_000, collect.Error},
-		{"200K, under half", 200_000, 99_000, collect.Plain},
-		{"200K, yellow at half", 200_000, 100_000, collect.Warn},
-		{"200K, red", 200_000, 130_000, collect.Error},
-		{"1M auto-compact, yellow", 1_000_000, 120_000, collect.Warn},
-		{"1M auto-compact, red", 1_000_000, 870_000, collect.Error},
+		{"opus 400K, typical start", "opus", 400_000, 20_000, collect.Plain},
+		{"opus 400K, just under yellow", "opus", 400_000, 127_999, collect.Plain},
+		{"opus 400K, yellow", "opus", 400_000, 128_000, collect.Warn},
+		{"opus 400K, red", "opus", 400_000, 330_000, collect.Error},
+		{"opus 1M, yellow at 13%", "opus", 1_000_000, 128_000, collect.Warn},
+		{"opus 1M, red", "opus", 1_000_000, 870_000, collect.Error},
+		{"opus 200K, red comes before yellow", "opus", 200_000, 127_500, collect.Error},
+		{"sonnet 400K, just under yellow", "sonnet", 400_000, 31_999, collect.Plain},
+		{"sonnet 400K, yellow", "sonnet", 400_000, 32_000, collect.Warn},
+		{"sonnet 400K, red", "sonnet", 400_000, 330_000, collect.Error},
+		{"haiku takes opus's", "haiku", 400_000, 127_999, collect.Plain},
+		{"fable takes opus's", "fable", 400_000, 128_000, collect.Warn},
+		{"no family takes opus's", "", 400_000, 128_000, collect.Warn},
 	}
 	for _, tt := range tests {
 		c := snapshot.Context{Known: true, Tokens: tt.tokens, UsedPercent: float64(tt.tokens) / tt.window * 100}
-		if got := collect.ContextLevel(c, th); got != tt.want {
+		if got := collect.ContextLevel(c, tt.family, th); got != tt.want {
 			t.Errorf("%s: got %v, want %v", tt.name, got, tt.want)
 		}
 	}
@@ -100,7 +105,7 @@ func TestContextLevelByWindow(t *testing.T) {
 
 func TestContextLevelUnknownIsPlain(t *testing.T) {
 	t.Parallel()
-	if got := collect.ContextLevel(snapshot.Context{}, config.Defaults().Context); got != collect.Plain {
+	if got := collect.ContextLevel(snapshot.Context{}, "opus", config.Defaults().Context); got != collect.Plain {
 		t.Errorf("got %v", got)
 	}
 }

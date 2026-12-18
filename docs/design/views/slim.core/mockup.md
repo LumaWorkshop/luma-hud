@@ -1,12 +1,12 @@
 ---
 type: mockup
 view: slim.core
-version: 3
+version: 4
 status: accepted
 date: 2026-12-17
 ---
 
-# `slim.core` v3
+# `slim.core` v4
 
 The default slim view: which model is working, how full context is, and how
 much of the five-hour window is used, or, on an API-key account, what the
@@ -32,10 +32,31 @@ Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%
 Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 61%
 ```
 
-Context is past 120K tokens, here 168K of a 400K auto-compact window, where
-the model starts to work less well, so the percent is `warn`: think about
-resetting. The five-hour window is over pace and on course to stay over,
+Context is past 128K tokens, here 168K of a 400K auto-compact window,
+past the point where an Opus model's measured quality has fallen by a
+tenth, so the percent is `warn`: think about resetting. The five-hour window is over pace and on course to stay over,
 61% used with 40% of the window gone, so its percent is `error`.
+
+**Sonnet, past its best sooner**
+
+```
+Sonnet 5.5 (high) ░░░░░░░░ 12% | 5h 37%
+```
+
+48K tokens of a 400K window. A Sonnet model's measured quality falls by a
+tenth far sooner than an Opus model's, from 32K tokens, so the percent is
+`warn` at only 12%, before the gauge fills its first cell. The threshold
+is per model family; the gauge is not.
+
+**On a 1M auto-compact window**
+
+```
+Opus 5.5 (high) ▓░░░░░░░ 15% | 5h 37%
+```
+
+150K tokens of a 1M window, set with `/autocompact`. Past 128K, so
+`warn`, though the gauge is barely filled: most of a 1M window lies past
+the point where quality holds. Red still comes near compaction, at 87%.
 
 **Compaction close, five-hour a little over pace**
 
@@ -173,7 +194,7 @@ never both.
 | Segment part | Class | Emphasis | When |
 |---|---|---|---|
 | `context` | | dim | `context.used is unknown` |
-| `context.percent` | `warn` | | `context.tokens >= min(context.thresholds.warn_tokens, context.thresholds.warn_share × context.compact_window)` |
+| `context.percent` | `warn` | | `context.tokens >= context.thresholds.warn_tokens[model.family]` |
 | `context.percent` | `error` | | `context.compact_at - context.tokens < max(context.thresholds.wrap_up_tokens, context.thresholds.wrap_up_share × context.compact_window)` |
 | `five_hour.percent` | `warn` | | `five_hour.used - five_hour.elapsed > five_hour.pace.tolerance(five_hour.elapsed)`: see research.md, *v0.1: stateless pace* |
 | `five_hour.percent` | `error` | | `five_hour.used - five_hour.elapsed > min(five_hour.pace.tolerance(five_hour.elapsed), 5) + five_hour.pace.red_margin`, or `five_hour.used >= 100` |
@@ -190,8 +211,7 @@ own "auto mode on"; `error` is the terminal's red.
 
 | Setting | Default |
 |---|---|
-| `context.thresholds.warn_tokens` | 120,000 |
-| `context.thresholds.warn_share` | 50% of the auto-compact window |
+| `context.thresholds.warn_tokens` | By model family, from the model id: `opus` 128,000; `sonnet` 32,000; any other family, `haiku` and `fable` included, the Opus number |
 | `context.thresholds.wrap_up_tokens` | 40,000 |
 | `context.thresholds.wrap_up_share` | 10% of the auto-compact window |
 | `five_hour.pace.tolerance` | A U-shaped curve over elapsed: 15 points at the start, 3 from 20% to 50%, 10 at the reset |
@@ -199,7 +219,8 @@ own "auto mode on"; `error` is the terminal's red.
 | `layout.separator.default` | `\|` |
 | `style.reach` | `value`; `segment` colors the whole segment |
 
-Yellow for context means effectiveness is dropping, in absolute tokens;
+Yellow for context means measured quality has fallen by a tenth for this
+model family, in absolute tokens;
 red means compaction is close. Five-hour colors are about pace, not level.
 All numbers are proposals from [research.md](research.md), to tune with
 phase 2's logs.
@@ -234,6 +255,8 @@ phase 2's logs.
 | API-key account, cost unknown | 28 |
 | Effort unknown | 30 |
 | Before the first response | 28 |
+| Sonnet, past its best sooner | 39 |
+| On a 1M auto-compact window | 37 |
 | Longest likely | 43 |
 | Nothing readable | 28 |
 
@@ -247,11 +270,13 @@ phase 2's logs.
    [research-segment.md](../../research-segment.md).
 5. How the five-hour window is labelled. Leaning `5h 37%`, a best guess;
    `5h: 37%` and `5h (37%)` remain. Weighed in [research.md](research.md).
-6. Context thresholds: proposed yellow at 120K tokens or half the
-   auto-compact window, and red when fewer than 40K tokens or 10% of it
-   remain before compaction. From the evidence in
-   [research.md](research.md), *What context used is for*, which says when
-   to review it.
+6. Context thresholds: yellow where a model family's measured quality
+   has fallen by a tenth, 128K tokens for Opus and 32K for Sonnet, from
+   the only per-length data for the Claude 5 generation (Opus 5 and
+   Sonnet 5, retrieval only); red when fewer than 40K tokens or 10% of the
+   window remain before compaction. Haiku and Fable have no usable data
+   and take the Opus number. Retest when Context Arena adds the 5.5
+   models; see [research.md](research.md), *What context used is for*.
 7. The five-hour pace formula: average pace, or position and direction
    with a small shared cache. See [research.md](research.md), *The
    five-hour window: pace*.

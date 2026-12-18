@@ -599,11 +599,20 @@ may change without changing it.
   share of the auto-compact window. Both adjust when the window or the
   auto-compact setting changes.
 
-### Proposed numbers
+### Agreed numbers
 
-- **Yellow** at 120K tokens, or half the auto-compact window, whichever
-  comes first. Tokens because degradation is measured in tokens; the cap so
-  that small windows still warn in time.
+- **Yellow where the model family's measured quality has fallen by a
+  tenth**: 128K tokens for Opus, 32K for Sonnet, from Context Arena's MRCR
+  results for Opus 5 and Sonnet 5 (*Evidence for the Claude 5 generation*
+  above). Haiku, Fable and any other family take the Opus number: Haiku
+  5.5's only data is anecdotal, and Fable has none. Agreed with the
+  maintainer on 2026-12-17, to try and see; a 10% drop means the score
+  is a tenth below the model's short-context score, not 10% of the window
+  used. On a 200K window Opus's yellow would come just after red, so red
+  takes over; every Claude 5 model has a 1M window.
+- *Superseded the same day:* yellow at 120K tokens, or half the
+  auto-compact window, whichever came first. 120K was a judgment between
+  older studies; the half-window cap was a design choice with no data.
 - **Red** when fewer than 40K tokens, or 10% of the auto-compact window,
   whichever is larger, remain before compaction.
 - **The auto-compact window is derived**, not configured: tokens used

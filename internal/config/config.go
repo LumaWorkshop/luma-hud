@@ -31,11 +31,14 @@ func Defaults() Settings {
 		GaugeCells: 8,
 		StyleReach: "value",
 		Context: collect.ContextThresholds{
-			WarnTokens:    120_000,
-			WarnShare:     0.5,
-			WrapUpTokens:  40_000,
-			WrapUpShare:   0.1,
-			CompactBuffer: 33_000,
+			// Where Opus 5 and Sonnet 5 first score a tenth below their
+			// short-context score on Context Arena's MRCR; other families
+			// have no usable data and take Opus's (slim.core v4).
+			WarnTokens:      map[string]int{"opus": 128_000, "sonnet": 32_000},
+			WarnTokensOther: 128_000,
+			WrapUpTokens:    40_000,
+			WrapUpShare:     0.1,
+			CompactBuffer:   33_000,
 		},
 		Pace: collect.Pace{
 			Start: 15, Floor: 3, FloorFrom: 20, FloorUntil: 50, End: 10,

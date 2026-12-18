@@ -8,6 +8,9 @@ import "time"
 type Snapshot struct {
 	// Model is the model's name with its version, such as "Opus 5.5".
 	Model string
+	// ModelFamily is the model's family from its id, such as "opus" or
+	// "sonnet", or empty when the id names none.
+	ModelFamily string
 	// Effort is the reasoning effort, such as "high", or empty.
 	Effort string
 	// Context is how full the context window is.

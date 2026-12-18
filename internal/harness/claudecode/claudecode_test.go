@@ -19,7 +19,7 @@ func TestParseFull(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.Model != "Opus 5.5" || s.Effort != "high" || s.SessionID != "fixture" {
+	if s.Model != "Opus 5.5" || s.ModelFamily != "opus" || s.Effort != "high" || s.SessionID != "fixture" {
 		t.Errorf("model, effort or session: %+v", s)
 	}
 	if !s.Context.Known || s.Context.UsedPercent != 42 || s.Context.Tokens != 84000 || s.Context.WindowSize != 200000 {

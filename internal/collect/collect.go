@@ -43,7 +43,7 @@ func Gather(needs []Kind, clock func() time.Time, s snapshot.Snapshot, ct Contex
 			v.Now = clock()
 		}
 	}
-	v.Context = ContextLevel(s.Context, ct)
+	v.Context = ContextLevel(s.Context, s.ModelFamily, ct)
 	if !v.Now.IsZero() {
 		v.FiveHour = FiveHourLevel(s.FiveHour, v.Now, p)
 	}
@@ -53,10 +53,11 @@ func Gather(needs []Kind, clock func() time.Time, s snapshot.Snapshot, ct Contex
 // ContextThresholds says when context used turns yellow and red. See
 // docs/design/views/slim.core/research.md, What context used is for.
 type ContextThresholds struct {
-	// WarnTokens and WarnShare: yellow at this many tokens, or this share of
-	// the auto-compact window, whichever comes first.
-	WarnTokens int
-	WarnShare  float64
+	// WarnTokens: yellow at this many tokens, where the model family's
+	// measured quality has fallen by a tenth, by family. A family not listed
+	// takes WarnTokensOther.
+	WarnTokens      map[string]int
+	WarnTokensOther int
 	// WrapUpTokens and WrapUpShare: red when fewer than this many tokens, or
 	// this share of the window, whichever is larger, remain before compaction.
 	WrapUpTokens int
@@ -66,10 +67,19 @@ type ContextThresholds struct {
 	CompactBuffer int
 }
 
+// warnAt is the token count where family's context turns yellow.
+func (t ContextThresholds) warnAt(family string) int {
+	if n, ok := t.WarnTokens[family]; ok {
+		return n
+	}
+	return t.WarnTokensOther
+}
+
 // ContextLevel says whether the session has started to degrade (Warn) or is
-// close enough to compaction to wrap up (Error). The auto-compact window is
-// worked out from tokens used and the harness's percentage of it.
-func ContextLevel(c snapshot.Context, t ContextThresholds) Level {
+// close enough to compaction to wrap up (Error), for a model of family. The
+// auto-compact window is worked out from tokens used and the harness's
+// percentage of it.
+func ContextLevel(c snapshot.Context, family string, t ContextThresholds) Level {
 	if !c.Known || c.UsedPercent <= 0 || c.Tokens <= 0 {
 		return Plain
 	}
@@ -79,7 +89,7 @@ func ContextLevel(c snapshot.Context, t ContextThresholds) Level {
 	if compactAt-tokens < max(float64(t.WrapUpTokens), t.WrapUpShare*window) {
 		return Error
 	}
-	if tokens >= min(float64(t.WarnTokens), t.WarnShare*window) {
+	if tokens >= float64(t.warnAt(family)) {
 		return Warn
 	}
 	return Plain

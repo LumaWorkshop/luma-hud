@@ -73,6 +73,8 @@ func TestSlimCoreVariants(t *testing.T) {
 		// Before the first response context used is unknown and there are no
 		// usage windows yet; $0.00 shows nothing.
 		{"session-start", "Opus 4.5 (high) ░░░░░░░░ --%"},
+		{"sonnet-past-best-sooner", "Sonnet 5.5 (high) ░░░░░░░░ 12% | 5h 37%"},
+		{"one-million-window", "Opus 5.5 (high) ▓░░░░░░░ 15% | 5h 37%"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.fixture, func(t *testing.T) {
@@ -104,6 +106,8 @@ func TestSlimCoreStyles(t *testing.T) {
 		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ " + red + "100%" + reset + " | 5h " + red + "100%" + reset},
 		{"nothing-readable", red + "[Error]" + reset + " run: luma-hud doctor"},
 		{"session-start", "Opus 4.5 (high) " + dim + "░░░░░░░░" + reset + " " + dim + "--%" + reset},
+		{"sonnet-past-best-sooner", "Sonnet 5.5 (high) ░░░░░░░░ " + amber + "12%" + reset + " | 5h 37%"},
+		{"one-million-window", "Opus 5.5 (high) ▓░░░░░░░ " + amber + "15%" + reset + " | 5h 37%"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.fixture, func(t *testing.T) {

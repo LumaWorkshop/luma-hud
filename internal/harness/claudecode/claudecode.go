@@ -61,6 +61,7 @@ func Parse(r io.Reader) (snapshot.Snapshot, error) {
 	out := snapshot.Snapshot{SessionID: in.SessionID}
 	if in.Model != nil {
 		out.Model = modelName(in.Model.DisplayName, in.Model.ID)
+		out.ModelFamily = modelFamily(in.Model.ID)
 	}
 	if in.Effort != nil {
 		out.Effort = in.Effort.Level
@@ -92,6 +93,17 @@ func Parse(r io.Reader) (snapshot.Snapshot, error) {
 // modelVersion finds the version in a model id such as "claude-opus-5-5" or
 // "claude-sonnet-4-5-20250929".
 var modelVersion = regexp.MustCompile(`^claude-[a-z]+-(\d+)-(\d{1,2})(?:-|$)`)
+
+// modelFamily is the family in a model id, such as "opus" in
+// "claude-opus-5-5", or empty.
+func modelFamily(id string) string {
+	if m := modelFamilyID.FindStringSubmatch(id); m != nil {
+		return m[1]
+	}
+	return ""
+}
+
+var modelFamilyID = regexp.MustCompile(`^claude-([a-z]+)-`)
 
 // modelName is the display name without a "Claude " prefix, with the version
 // from the model id added when the display name carries none.
