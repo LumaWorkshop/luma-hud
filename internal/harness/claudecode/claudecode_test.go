@@ -62,10 +62,40 @@ func TestModelName(t *testing.T) {
 		{"Opus", "", "Opus"},
 		{"Haiku", "claude-3-5-haiku-20241022", "Haiku"},
 		{"", "claude-opus-5-5", ""},
+		{"Sonnet", "us.anthropic.claude-sonnet-4-5-20250929-v1:0", "Sonnet 4.5"},
+		{"Opus", "claude-opus-5-5[1m]", "Opus 5.5"},
 	}
 	for _, tt := range tests {
 		if got := modelName(tt.display, tt.id); got != tt.want {
 			t.Errorf("modelName(%q, %q) = %q, want %q", tt.display, tt.id, got, tt.want)
+		}
+	}
+}
+
+// TestModelKey checks that a model reached through a cloud, a gateway or a
+// pinned date is named the same as when it is reached directly.
+func TestModelKey(t *testing.T) {
+	t.Parallel()
+	tests := []struct{ id, want, family string }{
+		{"claude-opus-5-5", "claude-opus-5-5", "opus"},
+		{"claude-sonnet-4-5-20250929", "claude-sonnet-4-5", "sonnet"},
+		{"us.anthropic.claude-sonnet-4-5-20250929-v1:0", "claude-sonnet-4-5", "sonnet"},
+		{"anthropic.claude-haiku-4-5-20251001-v1:0", "claude-haiku-4-5", "haiku"},
+		{"global.anthropic.claude-opus-5-5-v1:0", "claude-opus-5-5", "opus"},
+		{"claude-sonnet-4-5@20250929", "claude-sonnet-4-5", "sonnet"},
+		{"openrouter/anthropic/claude-sonnet-4.5", "claude-sonnet-4-5", "sonnet"},
+		{"claude-opus-5-5[1m]", "claude-opus-5-5", "opus"},
+		{"Claude-Opus-5-5", "claude-opus-5-5", "opus"},
+		{"gpt-5.1-codex", "gpt-5-1-codex", ""},
+		{"gemini-2.5-pro", "gemini-2-5-pro", ""},
+		{"", "", ""},
+	}
+	for _, tt := range tests {
+		if got := modelKey(tt.id); got != tt.want {
+			t.Errorf("modelKey(%q) = %q, want %q", tt.id, got, tt.want)
+		}
+		if got := modelFamily(tt.id); got != tt.family {
+			t.Errorf("modelFamily(%q) = %q, want %q", tt.id, got, tt.family)
 		}
 	}
 }

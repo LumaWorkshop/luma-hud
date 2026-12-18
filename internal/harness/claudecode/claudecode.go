@@ -103,9 +103,9 @@ func Parse(r io.Reader) (snapshot.Snapshot, error) {
 var modelVersion = regexp.MustCompile(`^claude-[a-z]+-(\d+)-(\d{1,2})(?:-|$)`)
 
 // modelFamily is the family in a model id, such as "opus" in
-// "claude-opus-5-5", or empty.
+// "claude-opus-5-5" or "us.anthropic.claude-opus-5-5-v1:0", or empty.
 func modelFamily(id string) string {
-	if m := modelFamilyID.FindStringSubmatch(id); m != nil {
+	if m := modelFamilyID.FindStringSubmatch(modelKey(id)); m != nil {
 		return m[1]
 	}
 	return ""
@@ -120,8 +120,39 @@ func modelName(display, id string) string {
 	if name == "" || strings.ContainsAny(name, "0123456789") {
 		return name
 	}
-	if m := modelVersion.FindStringSubmatch(id); m != nil {
+	if m := modelVersion.FindStringSubmatch(modelKey(id)); m != nil {
 		return name + " " + m[1] + "." + m[2]
 	}
 	return name
 }
+
+// modelKey is a model id as Luma HUD names the model, whichever way it
+// was reached: lowercase, without the routing prefix a gateway or cloud
+// adds, without date and build suffixes, with dots as hyphens. So
+// "us.anthropic.claude-sonnet-4-5-20250929-v1:0" and
+// "claude-sonnet-4-5@20250929" are both "claude-sonnet-4-5".
+func modelKey(id string) string {
+	k := strings.ToLower(strings.TrimSpace(id))
+	k = modelSuffix.ReplaceAllString(k, "")
+	k = k[strings.LastIndex(k, "/")+1:]
+	k = modelRoute.ReplaceAllString(k, "")
+	for {
+		trimmed := modelBuild.ReplaceAllString(k, "")
+		if trimmed == k {
+			break
+		}
+		k = trimmed
+	}
+	return strings.ReplaceAll(k, ".", "-")
+}
+
+var (
+	// modelSuffix is a context-size mark, such as "[1m]".
+	modelSuffix = regexp.MustCompile(`\[[^\]]*\]$`)
+	// modelRoute is Bedrock's region or profile and provider, such as
+	// "us.anthropic." or "global.anthropic.".
+	modelRoute = regexp.MustCompile(`^(?:[a-z-]+\.)?(?:anthropic|amazon|meta|mistral|cohere|deepseek|openai|qwen)\.`)
+	// modelBuild is a date or build at the end: "-20250929", "@20250929",
+	// "-v1:0", "-v2".
+	modelBuild = regexp.MustCompile(`(?:[-@]\d{8}|-v\d+(?::\d+)?)$`)
+)
