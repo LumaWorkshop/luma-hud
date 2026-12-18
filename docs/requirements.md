@@ -29,7 +29,7 @@ review. Numbers in checks marked *(proposed threshold)* are starting points.
 
 | # | Requirement | Priority | Check |
 |---|---|---|---|
-| R7 | The line updates without a noticeable delay, and a render is never cancelled before it shows. | Must | With `slim.core` shown, 95 of 100 renders finish in under 50 ms, and every render in under 150 ms. *(proposed threshold: recommended by an agent and accepted to move on, not measured.)* How the numbers were reached: Claude Code cancels a render still running when the next update arrives, which can be as soon as its 300 ms debounce allows, so 300 ms is the hard limit; a delay of about 100 ms is the common threshold for noticing one (Nielsen; Card, Moran and Newell). Each was halved to leave room for a busy machine, several sessions at once, or a slow disk. Halving is a rule of thumb, not a calculation: 200 or 250 for the ceiling would be as defensible. To replace with data: render times and gaps between updates from debug mode, under load and in a large repository. |
+| R7 | The line updates without a noticeable delay, and a render is never cancelled before it shows. | Must | With the starting point shown, 95 of 100 renders finish in under 50 ms, and every render in under 150 ms. *(proposed threshold: recommended by an agent and accepted to move on, not measured.)* How the numbers were reached: Claude Code cancels a render still running when the next update arrives, which can be as soon as its 300 ms debounce allows, so 300 ms is the hard limit; a delay of about 100 ms is the common threshold for noticing one (Nielsen; Card, Moran and Newell). Each was halved to leave room for a busy machine, several sessions at once, or a slow disk. Halving is a rule of thumb, not a calculation: 200 or 250 for the ceiling would be as defensible. To replace with data: render times and gaps between updates from debug mode, under load and in a large repository. |
 | R8 | Every collection has a deadline, and a missed deadline costs only that segment. *(proposed)* | Must | If `git` were replaced by a script that sleeps 5 s, the line still renders in time, without the Git segment. |
 | R9 | The renderer never leaves the status line blank. *(proposed)* | Must | Malformed JSON, an empty harness snapshot and a missing field each still print at least the model name, and exit 0. |
 | R10 | Nothing on the render path uses the network directly. *(proposed)* | Must | No connection is opened during 100 renders. |
@@ -53,25 +53,33 @@ review. Numbers in checks marked *(proposed threshold)* are starting points.
 | R18 | The starting point works with no configuration and is the right answer for most people. | Must | A new user changes nothing in the first week. *(proposed check)* |
 | R19 | A person controls what matters and how much room it takes. How it is displayed is mostly Luma HUD's, with a few display choices a person can change where they matter to usability or adoption. Settings include: a facet off; a segment's never, always or relevant, and its conditions; presets; views; the starting point; the preferred line max; and display choices such as the separator, the gauge's cells, the color scheme and its class colors. A person never writes a layout, a condition or a per-segment color. *Replaced entirely on 2026-12-18: the old wording was inferred by an agent, never the maintainer's.* | Must | Every setting has a description, and each display choice says what it does for usability or adoption. |
 | R20 | Luma HUD offers few choices, each a best practice, rather than everything the catalog holds. | Must | Each segment offered cites the decision it informs, per the vision's information value test. |
-| R21 | Someone who already uses Starship's Claude Code mode has a reason to switch. *(proposed)* | Should | Luma HUD shows at least one segment, in `slim.core`, that Starship's three Claude modules do not. Or Luma HUD makes using best practices easier and more streamlined than it's prior art. |
+| R21 | Someone who already uses Starship's Claude Code mode has a reason to switch. *(proposed)* | Should | Luma HUD shows at least one segment, in the starting point, that Starship's three Claude modules do not. Or Luma HUD makes using best practices easier and more streamlined than it's prior art. |
 
-## Understanding more, briefly
+## Seeing what matters, when it matters
 
 | # | Requirement | Priority | Check |
 |---|---|---|---|
-| R22 | A person can expand the HUD to see more, and collapse it back to the slim view. | Should | Summon a full view; it shows within the next update. Dismiss it; the slim view is back within the next update. |
-| R34 | A person can tab between full views that show different things, such as `git`, `context`, `cost` or `agents`. *(proposed)* | Should | Tab; the next update shows the next full view, and it stays until tabbed again or dismissed. |
-| R35 | The full view can close on its own after a period, so a person never has to remember to collapse it. *(proposed)* | Later | With a period set, the line is back within the next update after it ends, with no second command. Whether this is wanted is open. |
-| R23 | Expanding is possible from inside the harness without leaving the prompt. *(proposed)* | Should | A slash command or skill summons the full view. |
-| R24 | The full view is where occasional detail lives, so the line stays spare. *(proposed)* | Should | No segment is added to the line that the information value test says is valuable only occasionally. |
+| R22 | A person can change what the composite shows by asking the agent, in their own words, and see the result within the next update. | Must | Asking "show me more Git" changes the settings; the next update shows it; the agent names what it changed. |
+| R23 | A person changes the HUD from inside the harness, through a skill, without leaving the prompt. A change applies everywhere unless the person asks for this session only. | Must | In a session, a change asked for "just for now" shows in that session only; one asked for plainly shows in every session. |
+| R24 | Occasional detail shows when it is relevant, so the composite stays spare. | Should | No segment is shown always by default that the information value test says is valuable only occasionally. |
+| R41 | Each segment shows never, always, or when relevant, by conditions Luma HUD curates for it. Required segments always show. | Must | Every segment offers the three choices, and every condition has a description. |
+| R42 | A person can save the settings as a view, load a view, and choose the starting point, a view or a preset. A saved view changes only when saved. | Should | Load a view, change something, load it again: the saved version returns. |
+| R43 | A preset applies many choices in one step. | Should | Applying a preset changes each segment it covers, and is listed beside views. |
+| R44 | Every change the agent makes is shown and can be undone. | Must | After any change, the agent has named what changed and where; asking "undo that" restores the settings before it. |
+| R45 | A person or the agent can see the composite, or what a change would do, without changing anything. | Should | `print` shows the composite; `print --with` shows a change, and the settings are unchanged afterwards. |
+
+*Removed on 2026-12-18 with the pivot from slim and full views
+([mvp-pivot-proposal.md](design/mvp-pivot-proposal.md)): R34, tabbing
+between full views, and R35, a full view closing on its own. Their numbers
+are not reused.*
 
 ## Making the user better
 
 | # | Requirement | Priority | Check |
 |---|---|---|---|
-| R25 | The HUD shows signals that change the next decision: when to compact, when to delegate, when a cheaper model or lower effort would do. | Must | Each segment in `slim.core` names the decision it informs. |
+| R25 | The HUD shows signals that change the next decision: when to compact, when to delegate, when a cheaper model or lower effort would do. | Must | Each segment in the starting point names the decision it informs. |
 | R26 | At a threshold, the HUD can say what to do, briefly. *(proposed)* | Should | Context past its warning threshold shows a one-word hint, such as `compact?`, not only a color. |
-| R27 | A person can see whether they are spending fewer tokens and delegating more over time. | Later | The full view shows a trend across sessions for tokens per task and work handed to agents. |
+| R27 | A person can see whether they are spending fewer tokens and delegating more over time. | Later | A segment shows a trend across sessions for tokens per task and work handed to agents. |
 | R28 | Luma HUD never gamifies a metric that does not correlate with a better outcome. | Must | No streaks, scores or badges. |
 
 ## Scope
@@ -79,7 +87,7 @@ review. Numbers in checks marked *(proposed threshold)* are starting points.
 | # | Requirement | Priority | Check |
 |---|---|---|---|
 | R29 | Claude Code is the first harness, not the only one. Luma HUD is meant for any agent harness a person works in. | Must | — |
-| R36 | A second harness is supported, chosen by what people use, so that the model of a session and the segments are proven to be Luma HUD's rather than Claude Code's. *(proposed)* | Later | `slim.core` renders for a second harness with no change to the segments, only a new source for the normalized snapshot. |
+| R36 | A second harness is supported, chosen by what people use, so that the model of a session and the segments are proven to be Luma HUD's rather than Claude Code's. *(proposed)* | Later | The starting point renders for a second harness with no change to the segments, only a new source for the normalized snapshot. |
 | R30 | Works on macOS and Linux. | Must | — |
 | R31 | Works on Windows. *(proposed)* | Should | — |
 | R32 | Nothing in the first release rules out another harness: a choice that only works for Claude Code is made knowingly and kept behind the normalized snapshot. | Must | Each design choice names what it would be for another runtime, or why that's not known yet. |
@@ -90,12 +98,8 @@ review. Numbers in checks marked *(proposed threshold)* are starting points.
 - **What is the render budget?** R7's 50 ms is a guess. claude-stat publishes
   5–20 ms for a Node script; a Go binary should do better, and the number
   should come from measurement.
-- **Do usage windows belong in `slim.core`?** They are absent for API-key
-  accounts, so the default line would differ by account type.
-- **What summons the full view?** A companion command writing a state
-  file is the leading idea.
-- **Should the full view close on its own?** R35 says it would be nice;
-  whether it is a requirement is not yet known.
+- **Do usage windows belong in the starting point?** They are absent for
+  API-key accounts, so the default composite would differ by account type.
 - **Should Luma HUD build on Starship rather than beside it?** Starship
   renders a Claude Code line today and can run a command per segment, so
   Luma HUD could supply segments to a Starship profile instead of rendering
@@ -104,5 +108,3 @@ review. Numbers in checks marked *(proposed threshold)* are starting points.
   which strains R13, and layout decisions made in Starship's config rather
   than Luma HUD's. Not decided either way; nothing in the first release
   should rule it out.
-- **Is a Git segment in `slim.core`?** It is the one candidate for `slim.core`
-  that needs collection, and so the one that can miss a deadline.

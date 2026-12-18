@@ -593,7 +593,8 @@ Order agreed with the maintainer on 2026-12-18.
    with the maintainer's approval, and the design principles for anything
    the settled questions add. **Done 2026-12-18:** glossary batches 1
    and 2, *Starting point* and *Separator*; principle 11.
-4. Change the requirements.
+4. Change the requirements. **Done 2026-12-18:** batches 1 and 2, and wording
+   fixes, each approved by the maintainer.
 5. Supersede or rework the decision records.
 6. Replan the releases from v0.4.
 
