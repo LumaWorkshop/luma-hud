@@ -55,11 +55,12 @@ requirement first.
 
 ## Decided so far
 
-As decision records in [docs/decisions](../decisions/README.md), all drafts:
+As decision records in [docs/decisions](../decisions/README.md). Each record's
+stage is in its own front matter, and nowhere else:
 
 - [ADR-0001](../decisions/ADR-0001-write-luma-in-go.md) Write Luma HUD in Go
 - [ADR-0002](../decisions/ADR-0002-render-in-a-short-lived-process.md) Render in a short-lived process, with no background service
-- [ADR-0003](../decisions/archived/ADR-0003-one-line-by-default.md) A slim view of one line, with full views on request *(archived 2026-12-18, superseded by ADR-0017)*
+- [ADR-0003](../decisions/archived/ADR-0003-one-line-by-default.md) A slim view of one line, with full views on request
 - [ADR-0004](../decisions/ADR-0004-render-what-the-harness-gives.md) Render what the harness gives before reading anything else
 - [ADR-0005](../decisions/ADR-0005-the-command-is-luma-hud-with-hud-as-the-name-to-type.md) The command is `luma-hud`, with `hud` as the name to type
 - [ADR-0006](../decisions/ADR-0006-design-the-command-line-against-clig-dev.md) Design the command line against clig.dev, with the house policies copied in
@@ -69,10 +70,11 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 - [ADR-0011](../decisions/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
 - [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
 - [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
-- [ADR-0014](../decisions/ADR-0014-views-and-view-layouts.md) A view is data: a view layout of segment groups, remembered per session
+- [ADR-0014](../decisions/archived/ADR-0014-views-and-view-layouts.md) A view is data: a view layout of segment groups, remembered per session
 - [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) The renderer collects before it renders, under one deadline
 - [ADR-0016](../decisions/ADR-0016-the-command-line.md) The command line: its commands, by release, built on Cobra
-- [ADR-0017](../decisions/ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md) Show what matters, in the lines a person prefers *(draft)*
+- [ADR-0017](../decisions/ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md) Show what matters, in the lines a person prefers
+- [ADR-0018](../decisions/ADR-0018-views-are-saved-settings-and-segment-groups-lay-out-the-composite.md) Views are saved settings, and segment groups lay out the composite
 
 ## Where we are
 
@@ -118,10 +120,10 @@ release plan wins.
 | A test for every mockup variant, at several widths, and for Git in real repositories | `scripts/check`, run by CI on every pull request and push to `main` |
 | Releases built, attested and install-checked on five platforms | `.github/workflows/`, [research-ci.md](research-ci.md) |
 
-**Records:** ADR-0001 to ADR-0009 and ADR-0011 to ADR-0016, all drafts;
-ADR-0010 was withdrawn unreviewed. The four written before code: the
-segment contract (ADR-0013), views and view layouts (ADR-0014), collection
-(ADR-0015), the command line on Cobra (ADR-0016).
+**Records:** listed under *Decided so far*; each record's front matter
+says its stage. ADR-0010 was withdrawn unreviewed. The four written before
+code: the segment contract (ADR-0013), views and view layouts (ADR-0014),
+collection (ADR-0015), the command line on Cobra (ADR-0016).
 
 **Next, in order:**
 
@@ -145,8 +147,8 @@ immutable releases moved to *After the MVP*), release integrity
 captured from real sessions and scrubbed, the output-patterns message
 shape check); and the housekeeping below.
 
-**The maintainer's, on their own timing:** reviewing ADR-0013 to ADR-0016,
-still drafts. Do not prompt for it.
+**The maintainer's, on their own timing:** reviewing the records. Do not
+prompt for it.
 
 **To revisit.** Choices made on today's best evidence, each to be
 challenged when its trigger comes. Whoever revisits one records the outcome
@@ -238,7 +240,7 @@ with amber for `warn`).
 - [ADR-0011](../decisions/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
 - [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
 - [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
-- [ADR-0014](../decisions/ADR-0014-views-and-view-layouts.md) A view is data: a view layout of segment groups, remembered per session
+- [ADR-0014](../decisions/archived/ADR-0014-views-and-view-layouts.md) A view is data: a view layout of segment groups, remembered per session
 - [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) The renderer collects before it renders, under one deadline
 - [ADR-0016](../decisions/ADR-0016-the-command-line.md) The command line: its commands, by release, built on Cobra
 

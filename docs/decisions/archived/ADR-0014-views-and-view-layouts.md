@@ -2,11 +2,18 @@
 type: decision
 title: A view is data - a view layout of segment groups, remembered per session
 decided: 2026-12-17
-stage: draft
+stage: archived
+archived: 2026-12-18
+archived_reason: Views became saved settings, and layout moved wholly to segment groups designed by Luma HUD, through the pivot proposal.
+superseded_by: ADR-0018
 reopen_trigger: A view needs nesting deeper than segment groups, a separator that changes line, or a person needs to define a view of their own.
 ---
 
 # ADR-0014: A view is data: a view layout of segment groups, remembered per session
+
+**Archived 2026-12-18, superseded by
+[ADR-0018](../ADR-0018-views-are-saved-settings-and-segment-groups-lay-out-the-composite.md).**
+Kept as the record of what was decided and why.
 
 ## Summary
 
@@ -18,9 +25,9 @@ need arrives. Which view is showing is remembered per session.
 
 Builds on ADR-0003, which records the two kinds of view, the five views the
 MVP ships and the default pointers. Turned into a record from
-[research-segment.md](../design/research-segment.md),
-[research-lines.md](../design/research-lines.md) and
-[research-cli.md](../design/research-cli.md), agreed with the maintainer on
+[research-segment.md](../../design/research-segment.md),
+[research-lines.md](../../design/research-lines.md) and
+[research-cli.md](../../design/research-cli.md), agreed with the maintainer on
 2026-12-17.
 
 ## Problem
@@ -131,9 +138,9 @@ line, or a person needs to define a view of their own.
 ## References
 
 - ADR-0003, ADR-0008, ADR-0011, ADR-0013.
-- [research-segment.md](../design/research-segment.md),
-  [research-lines.md](../design/research-lines.md),
-  [research-cli.md](../design/research-cli.md),
-  [views/README.md](../design/views/README.md).
-- [glossary](../glossary.md): *View*, *Slim view*, *Full view*, *Default
+- [research-segment.md](../../design/research-segment.md),
+  [research-lines.md](../../design/research-lines.md),
+  [research-cli.md](../../design/research-cli.md),
+  [views/README.md](../../design/views/README.md).
+- [glossary](../../glossary.md): *View*, *Slim view*, *Full view*, *Default
   view*, *View layout*, *Segment group*, *Separator*.

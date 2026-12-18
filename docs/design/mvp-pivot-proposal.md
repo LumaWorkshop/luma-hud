@@ -340,13 +340,12 @@ and make any view the default.
    view is a known setup to return to, so it changes only when saved.
 5. **When saving, the agent shows every view** and names the one in use,
    then asks: save under a new name, or over the current view?
-6. **Before unsaved changes would be lost,** such as on loading another
-   view, the agent asks: save them, discard them, or cancel. Kept for the
-   MVP only because it is very easy, agreed with the maintainer on
-   2026-12-18: knowing there are unsaved changes is needed anyway for the
-   list, and the load command can refuse without a `--discard`, as
-   `install` refuses without `--replace`. If building it proves otherwise,
-   the MVP simply loses the changes.
+6. **Unsaved changes are lost by default,** agreed with the maintainer on
+   2026-12-18, such as on loading another view. The agent says so when it
+   happens, and mentions the setting that makes it ask first instead: save,
+   discard or cancel. Asking every time would mostly annoy; losing them is
+   a problem only the first time, when the agent explains. First agreed the
+   other way the same day, asking every time.
 
 Like a document: open it, edit freely, and only "save" changes the saved
 copy. Switching views changes the settings, not the code that draws them.

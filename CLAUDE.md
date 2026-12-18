@@ -143,6 +143,9 @@ before doing anything else. They decide how to remove it.
 - Requirements marked *(proposed)* were inferred; unmarked ones the maintainer
   stated.
 - Plain words. No em-dashes. Short sentences. Tables for parallel things.
+- **Each fact lives in one place.** A record's stage is in its front matter,
+  a term's status in the glossary, a mockup's status in the mockup; other
+  documents link to it rather than copy it, since copies go stale.
 - **A table of questions or decisions has a Status column**, apart from
   the answer: `Open, lean`, `Agreed`, `Decided <date>`. It comes first; if
   the table has an id column, second, right after it.
