@@ -1,0 +1,388 @@
+# `group.context_overview` research
+
+What was tried, measured or weighed for this segment group alone: evidence
+and options, not the design, which is in its [mockup](mockup.md)
+(ADR-0020). Research that applies to every segment group belongs in the
+`research-*.md` documents in `docs/design/` instead.
+**Draft, awaiting the maintainer's review.**
+
+The gauge's glyphs and cells are in
+[research-gauge.md](../../research-gauge.md). The sections from *What
+context used is for* to *For the revisit* were moved here on 2026-12-18
+from the research of the first design, before the pivot.
+
+## Catalog rows
+
+The rows of the [catalog](../../agent-session-data-catalog.md) considered
+for this segment group. Research flows both ways: when this research sets
+or corrects a value, update the catalog row and cite this document; when
+the catalog's value is newer, update this table and cite the catalog.
+
+| Catalog row | Value | Segment | Why |
+|---|---|---|---|
+| Context percentage | Core | `context.gauge`, `context.percent` | Without it, you keep going past the point where the model works well, and miss a bloated start |
+| Context capacity | Medium | `context.tokens`, with the window | A percent means different things in different windows; matters for planning large work |
+| Context input tokens | Undetermined | `context.tokens`, perhaps | Whether this field is the tokens context used counts, or the same figure v0.3 derives, is to check |
+| Context remaining percentage | Excluded | None | Context used, inverted |
+| Context composition | High | None | Takes a lot of room; a segment group of its own, if any |
+
+## What context used is for
+
+Recorded 2026-12-17, from the maintainer. Compaction is a small part of why
+context used matters:
+
+1. **The baseline.** Context used before the first task shows how much the
+   setup costs: the system prompt, CLAUDE.md, skills, MCP servers. A high
+   start is a bloated setup, and something to fix.
+2. **Usefulness drops before compaction.** Models and sessions become less
+   reliable past some threshold well below the auto-compact point. The
+   decision context used informs is *when to reset and start fresh*.
+3. **Compaction is the fallback.** It is costly and less effective than
+   resetting with a good memory system in place. Needing it often suggests
+   sessions run too long.
+
+**Consequences:**
+
+- **The thresholds are compaction-oriented.** The placeholders, warn 70 and
+  error 85 from claude-hud, aim at compaction, and Claude Code measures
+  context used against the auto-compact threshold, not the full window
+  (prior-art.md). If quality drops much earlier, warn belongs much lower,
+  and perhaps the measure should be the full window instead.
+- **The baseline may deserve its own signal**: context used at the first
+  update of a session, shown or remembered.
+
+**Evidence for the Claude 5 generation**, gathered 2026-12-17, because the Claude 4.6-era evidence below says little about Opus
+5.5. It supersedes that evidence where it reaches; where it does not, the
+older evidence is kept, marked, as a dead end on purpose.
+
+**What exists.** Anthropic publishes no score at different context lengths
+for Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.1. The only measurements by
+length for the generation:
+
+*Context Arena, MRCR v2 with 8 needles* (retrieval and telling similar
+items apart; not reasoning or coding). Opus 5 and Sonnet 5, the 5.0 models
+before 5.5, so stand-ins. Reasoning at max. Bins in tokens, to 512K;
+tokenizer and exact run date not stated (a mirror samples them in late
+August 2026). From the site's data endpoint,
+`contextarena.ai/api/leaderboard?needles=8`.
+
+| Tokens | Opus 5 | Sonnet 5 | n |
+|---|---|---|---|
+| 4K–8K | 98.74 | 96.42 | 80 |
+| 8K–16K | 99.93 | 94.91 | 80 |
+| 16K–32K | 99.26 | 87.89 | 136 |
+| 32K–64K | 99.95 | 68.04 | 85 |
+| 64K–128K | 91.31 | 52.91 | 103 |
+| 128K–256K | 65.64 | 52.22 | 141 |
+| 256K–512K | 42.53 | 32.01 | 236 |
+
+*OpenRouter's context-rot test* (December 2026): synthetic coding-agent
+sessions with four planted facts to recall; Haiku 5.5, low effort, three
+seeds per size, so 12 answers each. 27K: 12 of 12; 105K: 11; 405K: 9;
+806K: 10. Too small to rely on, and not monotonic.
+
+*Anthropic's system cards* report one long-context coding score each,
+ProgramBench over episodes "up to the full 1M token window", with no
+breakdown by length: Opus 5.5 91.2%, Fable 5.1 87.6%, Haiku 5.5 82.0%,
+Sonnet 5.5 79.7%.
+
+**Where each first drops below its short-context score**, the first bin
+as the baseline:
+
+| Benchmark, model | 5% lower | 10% lower | 20% lower |
+|---|---|---|---|
+| MRCR, Opus 5 | 64K–128K (91.31, −7.5%) | 128K–256K (65.64, −33.5%) | 128K–256K |
+| MRCR, Sonnet 5 | 16K–32K (87.89, −8.8%) | 32K–64K (68.04, −29.4%) | 32K–64K |
+| Agent recall, Haiku 5.5 | about 105K | about 405K | about 405K |
+
+**What it says.** For an Opus-class Claude 5 model, hard retrieval holds
+near its best to 64K and falls clearly somewhere from 64K to 256K; Sonnet
+5 falls far sooner, from 16K to 64K. Retrieval likely overstates the drop
+for coding: the ProgramBench scores, over sessions up to 1M, stay at 80%
+to 91%. **No published data supports one token count for Opus 5.5**, or
+any 5.5 model. Any number chosen from this is a lean, to retest when
+Context Arena adds the 5.5 models.
+
+**Claude Code, current docs.** On Opus 5.5 and other 1M models the
+default auto-compact window, `auto`, is 400K, and compaction runs near
+367K. It runs later when set with `/autocompact`,
+`CLAUDE_CODE_AUTO_COMPACT_WINDOW` or `autoCompactWindow` (with 1M, near
+967K), in a session whose system prompt and tools pass about 180K, when
+resuming a conversation already past 400K, and in Claude Code before
+v2.1.334. `used_percentage` is `total_input_tokens` as a share of the
+auto-compact window. So the same token count reads very differently: 128K
+is 32% of a 400K window and 13% of a 1M one.
+
+**Anthropic's guidance** still gives no token count: "As token count
+grows, accuracy and recall degrade, a phenomenon known as context rot";
+"`/clear` between tasks is still worth doing, because a focused context
+gets you better answers and costs less"; context is "a performance
+gradient rather than a hard cliff".
+
+**Dead ends:** Fiction.LiveBench is on hiatus, newest Claude Opus 4.6.
+LongBench v2, NoLiMa, RULER, HELMET, LongCodeBench and third-party
+GraphWalks have no Claude 5 results. Chroma's report is still July 2025.
+Single-score evaluations, such as Artificial Analysis's MLCR and AA-LCR,
+give no breakdown by length.
+
+Sources: [Context Arena](https://contextarena.ai/),
+[OpenRouter context rot](https://openrouter.ai/blog/tutorials/context-rot/),
+[Opus 5.5 announcement and system card](https://www.anthropic.com/news/claude-opus-5-5),
+[Sonnet 5.5 system card](https://www.anthropic.com/claude-sonnet-5-5-system-card),
+[Haiku 5.5 system card](https://www.anthropic.com/claude-haiku-5-5-system-card),
+[Fable 5.1 system card](https://www.anthropic.com/claude-fable-5-1-mythos-5-1-system-card),
+[Model configuration](https://code.claude.com/docs/en/model-config.md),
+[Status line](https://code.claude.com/docs/en/statusline.md),
+[Best practices](https://code.claude.com/docs/en/best-practices.md),
+[Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows),
+[Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents).
+
+**Superseded where the above reaches: the Claude 4.6-era evidence**,
+gathered 2026-12-17 from published evaluations and vendor
+documentation. [M] measured; [G] guidance.
+
+- **Quality falls as context grows, with no cliff at a fixed share of the
+  window.** [M] Chroma's *Context Rot* (July 2025, 18 models): every model
+  loses reliability with length, unevenly; focused prompts of about 300
+  tokens beat full prompts of about 113K for every model. NoLiMa (2025):
+  at 32K tokens, 11 of 13 models score below half their short-context
+  score on retrieval without literal overlap. Du et al. (2025): 14 to 85
+  percent drops within the claimed window, including code (HumanEval),
+  even with whitespace padding. RULER: many models claiming 128K to 1M are
+  effective only to 16K to 64K.
+- **Current frontier models hold longer on retrieval, then bend.** [M]
+  Opus 4.6 about 93% at 256K and 76% at 1M on 8-needle MRCR; Sonnet 4.6
+  about 90% and 66%; GPT-5.4 slides to about 79% by 128K to 256K, then
+  falls hard. Reasoning and multi-turn reliability likely drop earlier than
+  retrieval; no current-model measurement was found.
+- **Multi-turn hurts on its own.** [M] Laban et al. (2025, 15 models): an
+  average 39% drop from single-turn to multi-turn, from models committing
+  early to wrong assumptions.
+- **Agentic coding runs that succeed stay short.** [M] On SWE-bench with
+  small models, successful runs typically stay under 20K to 30K tokens.
+  Correlation, small models only.
+- **Measured in absolute tokens, not share of the window.** Every benchmark
+  reports at fixed token counts, and the same window size behaves very
+  differently across models.
+- **Anthropic's guidance agrees.** [G] "As token count grows, accuracy and
+  recall degrade, a phenomenon known as context rot" (Claude API docs).
+  "The model is at its least intelligent point when compacting"; "when you
+  start a new task, you should also start a new session" (Claude Code
+  session management article, April 2026). Best practices now favor
+  `/clear` between tasks for focus and cost.
+- **The baseline.** [M, illustrative] Claude Code's documented example uses
+  about 7,850 tokens before the first prompt; real `/context` readings show
+  about 20K, and heavy MCP setups add tens of thousands, past 80K in one
+  report. About 8K to 25K is normal.
+- **How `used_percentage` is computed.** [Docs] Input tokens from the last
+  response as a percentage of the auto-compact window, or of the full
+  window when auto-compact is off. On current 1M models the default
+  auto-compact window is 400K, and compaction runs at about 367K. So the
+  placeholder 70% is already about 280K tokens.
+
+Sources: [Context Rot](https://www.trychroma.com/research/context-rot),
+[NoLiMa](https://arxiv.org/abs/2502.05167),
+[RULER](https://github.com/nvidia/RULER),
+[Context length alone hurts](https://arxiv.org/abs/2510.05381),
+[Lost in multi-turn](https://arxiv.org/abs/2505.06120),
+[Agentic bug fixing](https://arxiv.org/abs/2602.16069),
+[Claude Opus 4.6](https://www.anthropic.com/news/claude-opus-4-6),
+[Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents),
+[Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows),
+[Session management and 1M context](https://claude.com/resources/articles/using-claude-code-session-management-and-1m-context),
+[Best practices](https://code.claude.com/docs/en/best-practices.md),
+[Context window](https://code.claude.com/docs/en/context-window.md),
+[Status line](https://code.claude.com/docs/en/statusline.md),
+[Model configuration](https://code.claude.com/docs/en/model-config.md).
+No study measures quality against tokens for the newest Claude models or
+for real Claude Code sessions; uncertainty is high.
+
+> **Review this evidence; it will change.** As of 2026-12-17. Review it
+> when a new model generation ships, when new long-context evaluations are
+> published, or when Claude Code changes how `used_percentage` or
+> auto-compact work. Whoever reviews it updates *Last reviewed*, and
+> challenges the numbers below against what is then known.
+>
+> **Last reviewed:** 2026-12-17, for the Claude 5 generation: thin for
+> the 5.5 models; retest when Context Arena adds them.
+
+### The goal for context used's colors
+
+Agreed with the maintainer on 2026-12-17. The numbers below serve it and
+may change without changing it.
+
+- **Yellow: the session has started to degrade.** The model is past the
+  point where it works at its best. Think about wrapping up the task and
+  starting fresh with a good memory in place.
+- **Red: compaction is close; wrap up now.** Early enough that there is
+  plenty of room to finish, save notes and reset before compaction is
+  forced.
+- **The same meaning on every window size.** Yellow follows where quality
+  slides, which is in tokens; red follows the compaction point, which is a
+  share of the auto-compact window. Both adjust when the window or the
+  auto-compact setting changes.
+
+### Agreed numbers
+
+- **Yellow where the model family's measured quality has fallen by a
+  tenth**: 128K tokens for Opus, 32K for Sonnet, from Context Arena's MRCR
+  results for Opus 5 and Sonnet 5 (*Evidence for the Claude 5 generation*
+  above). Haiku, Fable and any other family take the Opus number: Haiku
+  5.5's only data is anecdotal, and Fable has none. Agreed with the
+  maintainer on 2026-12-17, to try and see; a 10% drop means the score
+  is a tenth below the model's short-context score, not 10% of the window
+  used. On a 200K window Opus's yellow would come just after red, so red
+  takes over; every Claude 5 model has a 1M window.
+- **Being tried from 2026-12-17, for a few days.** On a 1M auto-compact
+  window yellow comes at 13%, so it can be on for most of a session. A
+  color that is always on carries no information, so the test is whether
+  yellow changes what is done: **when it appears, is the session reset at
+  the next break?** If so, it is rarely on for long. If not, it is noise,
+  and the alternatives are:
+
+  | What yellow could mean | On a 1M window |
+  |---|---|
+  | Quality has measurably dropped (v4) | from 13% |
+  | Reset now: a firmer point, such as a third lower | Opus about 256K, 26% |
+  | Nothing on large windows: red only, near compaction | red near 87% |
+  | A one-time note from `doctor` about the window size instead of a color | plain until red |
+- *Superseded:* yellow at 120K tokens, or half the
+  auto-compact window, whichever came first. 120K was a judgment between
+  older studies; the half-window cap was a design choice with no data.
+- **Red** when fewer than 40K tokens, or 10% of the auto-compact window,
+  whichever is larger, remain before compaction.
+- **The auto-compact window is derived**, not configured: tokens used
+  divided by `used_percentage`. Compaction fires a buffer below it, about
+  33K on the 400K default. *Assumed:* the same buffer on a 200K window,
+  which puts compaction near 167K; not documented.
+
+What the gauge shows at each point that matters. Shows is Claude Code's
+context percentage, the share of the auto-compact window. Cells fill by
+whole steps, rounding down.
+
+```
+1M model, default (400K auto-compact)
+                                      tokens  shows   5 cells   6 cells    8 cells     10 cells
+  baseline, typical start                20K     5%   ░░░░░     ░░░░░░     ░░░░░░░░    ░░░░░░░░░░
+  older models halve on hard tasks       32K     8%   ░░░░░     ░░░░░░     ░░░░░░░░    ░░░░░░░░░░
+  yellow: starts sliding                120K    30%   ▓░░░░     ▓░░░░░     ▓▓░░░░░░    ▓▓▓░░░░░░░
+  red: time to wrap up                  327K    82%   ▓▓▓▓░     ▓▓▓▓░░     ▓▓▓▓▓▓░░    ▓▓▓▓▓▓▓▓░░
+  compaction fires                      367K    92%   ▓▓▓▓░     ▓▓▓▓▓░     ▓▓▓▓▓▓▓░    ▓▓▓▓▓▓▓▓▓░
+
+200K model
+  baseline, typical start                20K    10%   ░░░░░     ░░░░░░     ░░░░░░░░    ▓░░░░░░░░░
+  older models halve on hard tasks       32K    16%   ░░░░░     ░░░░░░     ▓░░░░░░░    ▓░░░░░░░░░
+  yellow: starts sliding                100K    50%   ▓▓░░░     ▓▓▓░░░     ▓▓▓▓░░░░    ▓▓▓▓▓░░░░░
+  red: time to wrap up                  127K    64%   ▓▓▓░░     ▓▓▓░░░     ▓▓▓▓▓░░░    ▓▓▓▓▓▓░░░░
+  compaction fires                      167K    84%   ▓▓▓▓░     ▓▓▓▓▓░     ▓▓▓▓▓▓░░    ▓▓▓▓▓▓▓▓░░
+
+1M model, auto-compact set to 1M
+  baseline, typical start                20K     2%   ░░░░░     ░░░░░░     ░░░░░░░░    ░░░░░░░░░░
+  yellow: starts sliding                120K    12%   ░░░░░     ░░░░░░     ░░░░░░░░    ▓░░░░░░░░░
+  red: time to wrap up                  867K    87%   ▓▓▓▓░     ▓▓▓▓▓░     ▓▓▓▓▓▓░░    ▓▓▓▓▓▓▓▓░░
+  compaction fires                      967K    97%   ▓▓▓▓░     ▓▓▓▓▓░     ▓▓▓▓▓▓▓░    ▓▓▓▓▓▓▓▓▓░
+```
+
+- **Color carries the warning, not the fill.** Yellow can show with one
+  cell filled, or none: the session degrades while the window is mostly
+  empty. The fill cannot carry this, since degradation sits at a different
+  fill on every window size.
+- **On a 200K model, degradation and compaction are close together**, so
+  yellow and red are too: the colors report that rather than hide it.
+- **Compaction never shows a full gauge**: it fires before 100%.
+- **Cells:** eight is the smallest count that visibly moves between every
+  point that matters on every window size; five cannot tell 82% from 92%.
+  Six sits between. **Chosen for v0.1: eight**, shade on shade, to
+  revisit once real lines have been used for a while.
+
+### For the revisit: models, names and the unknown
+
+Recorded on 2026-12-17, while designing v0.3's settings. The maintainer
+expects to revisit how yellow and red work for context, so these are
+gathered here, **not settled**, so nothing is overlooked then. Settled
+parts are marked.
+
+**Model data and overrides.** *Settled for v0.3* in
+[research-settings.md](../../research-settings.md), S11: per-model numbers
+are data in code, `internal/config/models.go`, each citing its source;
+a person can override them in `config.toml` as `[models.<name>]`, but
+almost never will.
+
+**A model's name is its id, normalized.** *Settled*, S11. Lowercase; the
+routing prefix a cloud or gateway adds removed; date and build suffixes
+removed; dots as hyphens. The longest prefix wins, so
+`claude-opus-6-0` tries `claude-opus-6-0`, `claude-opus-6`, `claude-opus`,
+`claude`, then the plain default.
+
+**A bug this found, fixed for v0.2.x.** v0.2 read the family only from
+ids starting `claude-`, so Claude through Bedrock
+(`us.anthropic.claude-sonnet-4-5-20250929-v1:0`) had no family: Sonnet
+there turned yellow at Opus's 128K, not 32K, and showed no version.
+
+**Two kinds of model the table does not have:**
+
+| Kind | Example | What it gets today |
+|---|---|---|
+| Known, not measured | Haiku, Fable | Opus's number, by falling through |
+| Not recognized | A Claude model released after this version of Luma HUD; `gpt-5-1-codex`; a model from Hugging Face served locally | The plain default, 128K |
+
+What a line looks like then:
+
+```
+Nova 1 (high) ▓▓░░░░░░ 34%           a new Claude family, Luma HUD not yet updated
+qwen3-coder:30b ▓░░░░░░░ 18%         a Hugging Face model through Ollama
+```
+
+The name, gauge and percent work for any model. Red works for any model
+whose window size the harness reports correctly. Only yellow is a guess.
+
+**Open, for the revisit:**
+
+1. **Yellow for a model nobody knows.** Options weighed, none chosen:
+
+   | | Yellow at | Honest? | Useful? |
+   |---|---|---|---|
+   | The plain default, 128K (an agent's lean) | 128K | A guess | Still prompts a reset |
+   | None; red only near compaction | never | Yes: no data, no claim | Loses the signal |
+   | A lower, cautious default | about 64K | A guess | Sooner, may nag on strong models |
+
+2. **Known but unmeasured families**, Haiku and Fable, could get entries
+   of their own in the model table, each saying it borrows Opus's number
+   and why, so the borrowing is written down rather than a fall-through.
+3. **A vendor-level entry**, `claude`, so a new Claude family gets a
+   number chosen for Claude models rather than the general guess. Tiers:
+   model, family, vendor, plain default.
+4. **Red may be wrong for models the harness does not know.** Red depends
+   on the window size the harness reports. A harness reaching a model
+   through a gateway may report a default size rather than the real one.
+   Unverified for Claude Code; if so, red comes at the wrong time and
+   Luma HUD cannot tell.
+5. **Display names.** A harness may send only the raw id for a model it
+   does not know, so the line shows `qwen3-coder:30b`. Whether to tidy it,
+   or show it as given, is open.
+6. **The rule misses `:`**, which Ollama tags use, `qwen3-coder:30b`, and
+   which TOML keys cannot hold. It should become a hyphen, as dots do.
+7. **The debug log could note an unrecognized model**, so the first person
+   to use one shows what the table lacks.
+8. **How a person finds a model's name** to override it: `hud debug
+   status` could show it, or the settings reference could carry examples.
+9. **One normalizer for every harness.** Most of an id's shape comes from
+   how the model was reached, not which harness asked: a Bedrock id looks
+   the same anywhere. Options weighed, none chosen:
+
+   | | How | Fits ADR-0009? |
+   |---|---|---|
+   | Each harness writes its own | Copied per harness; drifts | Yes |
+   | One shared rule (an agent's lean) | `snapshot.ModelKey(id)` beside the normalized snapshot; every harness fills a `Snapshot.ModelKey` field with it, after stripping its own quirks such as `[1m]`; one table of test ids every harness runs; `ModelFamily` goes | Yes: `snapshot` is already the shared contract |
+   | A `Harness` interface method | Written now | No: ADR-0009 waits for two real harnesses |
+
+   Where to record it once chosen, a new record or a line in ADR-0009, is
+   the maintainer's call.
+
+## Open questions
+
+None beyond the mockup's.
+
+## Dead ends
+
+None yet.

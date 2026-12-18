@@ -70,7 +70,7 @@ func TestFiveHourPaceTimeline(t *testing.T) {
 }
 
 // TestContextLevelByWindow checks the points that matter by model and
-// window size, from slim.core v4 and docs/design/views/slim.core/research.md.
+// window size, from docs/design/segment-groups/context_overview/research.md.
 func TestContextLevelByWindow(t *testing.T) {
 	t.Parallel()
 	th := config.Defaults().Context

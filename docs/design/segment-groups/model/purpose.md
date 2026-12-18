@@ -1,22 +1,14 @@
-# `group.identity` segment group
+# `group.model` purpose
 
 Which model is doing the work, and how hard it is thinking. Informs whether
 to switch model or change effort.
 
-| | |
-|---|---|
-| Kind | Segment group (ADR-0018, ADR-0020) |
-| Facets | Model |
-| Mockup | [mockup.md](mockup.md), v1 |
-| Status | `draft` |
-| Implemented | In part: as the `model` segment of `slim.core` v5, in v0.2 |
-
-Named by the maintainer on 2026-12-18. The folder is named for the
-segment group without its `group.` prefix.
+Why this segment group exists and what it must do. How it looks and
+works is in [mockup.md](mockup.md).
 
 ## Problems it solves
 
-All *(proposed)*, carried over from `slim.core`.
+All *(proposed)*.
 
 - "Which model is doing this work?"
 - "How hard is it thinking, and is that right for this task?"
@@ -40,10 +32,3 @@ All *(proposed)*.
   if any.
 - **The context window's size.** Context's segment group says how full it
   is; the size is in the model table.
-
-## Files
-
-- [mockup.md](mockup.md): the standard look, every variant, the logic.
-- [CHANGELOG.md](CHANGELOG.md): each version, what changed and why.
-- [research.md](research.md): what was weighed for this segment group
-  alone, and the catalog rows it considered.

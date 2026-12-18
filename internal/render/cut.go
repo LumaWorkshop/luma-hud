@@ -16,7 +16,8 @@ var jiraKey = regexp.MustCompile(`(?i)(?:^|[^a-z0-9])([a-z][a-z0-9_]{1,9}-[0-9]{
 const ellipsis = "…"
 
 // cut shortens text to its maximum width in its cut style. See
-// docs/design/views/slim.core/research.md, Truncating long branch names.
+// docs/design/segment-groups/git_overview/research.md, Truncating long
+// branch names.
 func cut(text string, c segment.Cut) string {
 	r := []rune(text)
 	if c.Max <= 0 || len(r) <= c.Max {

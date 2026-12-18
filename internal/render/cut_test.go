@@ -7,7 +7,8 @@ import (
 )
 
 // TestCutKeepingKey checks the branch cut against the examples in
-// docs/design/views/slim.core/research.md, at the 24-column stress width.
+// docs/design/segment-groups/git_overview/research.md, at the 24-column
+// stress width.
 func TestCutKeepingKey(t *testing.T) {
 	t.Parallel()
 	tests := []struct{ name, want string }{

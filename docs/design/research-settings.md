@@ -456,7 +456,7 @@ the Claude Code adapter by normalizing the id first, for a v0.2.x patch.
 knows, known but unmeasured families, a vendor-level entry, `:` in the
 rule, display names, how a person finds a model's name, and one
 normalizer for every harness. All in
-[slim.core's research](views/slim.core/research.md), *For the revisit:
+[context's research](segment-groups/context_overview/research.md), *For the revisit:
 models, names and the unknown*.
 
 ## Decided while building v0.3

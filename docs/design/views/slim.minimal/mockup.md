@@ -110,7 +110,7 @@ new must read in two seconds (R3):
 - **Model and effort**: which model is doing the work, and how hard it is
   thinking. Informs whether to switch model or lower effort.
 - **Context used**, as a gauge and a percentage. Informs when to reset and
-  start fresh. See [slim.core's research](../slim.core/research.md),
+  start fresh. See [context's research](../../segment-groups/context_overview/research.md),
   *What context used is for*.
 
 And one only when it needs acting on:

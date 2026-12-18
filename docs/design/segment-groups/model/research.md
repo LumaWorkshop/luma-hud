@@ -1,4 +1,4 @@
-# `group.identity` research
+# `group.model` research
 
 What was tried, measured or weighed for this segment group alone: evidence
 and options, not the design, which is in its [mockup](mockup.md)

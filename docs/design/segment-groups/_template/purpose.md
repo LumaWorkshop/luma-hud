@@ -1,17 +1,9 @@
-# `group.example` segment group
+# `group.example` purpose
 
 One sentence: what this segment group shows, and the decision it informs.
 
-| | |
-|---|---|
-| Kind | Segment group (ADR-0018, ADR-0020) |
-| Facets | The facet of each of its segments, such as Git |
-| Mockup | [mockup.md](mockup.md), v1 |
-| Status | `draft` |
-| Implemented | No |
-
-The segment group is named `group.group_name` (P38); the folder is named
-for it without its `group.` prefix, such as `identity/`.
+Why this segment group exists and what it must do. How it looks and
+works is in [mockup.md](mockup.md).
 
 ## Problems it solves
 
@@ -41,10 +33,3 @@ and why. A mockup that reaches for one of these has drifted.
 -->
 
 - Non-goal.
-
-## Files
-
-- [mockup.md](mockup.md): the standard look, every variant, the logic.
-- [CHANGELOG.md](CHANGELOG.md): each version, what changed and why.
-- [research.md](research.md): what was weighed for this segment group
-  alone, and the catalog rows it considered.

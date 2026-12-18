@@ -3,6 +3,7 @@ type: mockup
 group: group.example
 version: 1
 status: draft
+implemented: no
 date: YYYY-MM-DD
 ---
 
@@ -17,27 +18,22 @@ em-dashes. Short sentences. The examples below are placeholders, not a
 design.
 -->
 
-# `group.example` v1
+# `group.example`
 
 One sentence: what this segment group shows, and the decision it informs.
-Its goals and non-goals are in [README.md](README.md).
+Its goals and non-goals are in [purpose.md](purpose.md).
 
 ## Standard look
 
 <!--
-The typical state, plain, exactly as printed: the segment group alone,
-then in a composite, so its place among the others shows. Other segment
-groups in the composite are drawn as the balanced preset would show them.
+The typical state, plain, exactly as printed: the segment group alone.
+Whole composites belong to presets, in docs/design/presets/. Where a join
+rule names a neighbor, such as no_separator_after, show that neighbor and
+no other, so the join can be seen.
 -->
 
 ```
 5h 37%
-```
-
-In a composite:
-
-```
-Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | main
 ```
 
 ## Variants
@@ -55,8 +51,8 @@ The kinds to consider, where they apply:
 - falling to the next line, and backfilling;
 - the longest likely.
 
-Each entry: a bold name, the segment group (in a composite where its
-neighbors matter), then a sentence or two saying when it happens, which
+Each entry: a bold name, the segment group alone (with a neighbor only
+where a join rule names it), then a sentence or two saying when it happens, which
 segments show and why, and what is styled. Together they show every
 condition, style rule, join rule and shrink in the Logic section at least
 once. Each becomes a test once code exists.

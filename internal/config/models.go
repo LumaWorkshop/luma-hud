@@ -9,7 +9,8 @@ package config
 func models() map[string]int {
 	return map[string]int{
 		// Context Arena MRCR, Opus 5: a tenth below its short-context score at
-		// 128K tokens (docs/design/views/slim.core/research.md, Agreed numbers).
+		// 128K tokens (docs/design/segment-groups/context_overview/research.md,
+		// Agreed numbers).
 		"claude-opus": 128_000,
 		// The same source, Sonnet 5: from 32K tokens.
 		"claude-sonnet": 32_000,

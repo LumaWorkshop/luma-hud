@@ -1,0 +1,11 @@
+# `group.model` changelog
+
+Each version of the segment group's mockup, newest first: what changed and
+why, and the commit holding the version before. Dates are when the version
+was written; a status change gets its own line.
+
+## v1, 2026-12-18
+
+- First version: what v0.2 shows, now two segments, `model.name` and
+  `model.effort`, with effort's *expensive* condition added, its level per
+  model in the model table.

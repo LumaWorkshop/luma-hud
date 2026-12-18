@@ -74,7 +74,8 @@ func Gather(needs []Kind, src Sources, s snapshot.Snapshot, ct ContextThresholds
 }
 
 // ContextThresholds says when context used turns yellow and red. See
-// docs/design/views/slim.core/research.md, What context used is for.
+// docs/design/segment-groups/context_overview/research.md, What context
+// used is for.
 type ContextThresholds struct {
 	// Warn at this many tokens, where the model's measured quality has
 	// fallen by a tenth. Looked up by the model's name, its id normalized:

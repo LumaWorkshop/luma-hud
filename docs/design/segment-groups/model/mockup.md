@@ -1,19 +1,20 @@
 ---
 type: mockup
-group: group.identity
+group: group.model
 version: 1
 status: draft
+implemented: in part, v0.2
 date: 2026-12-18
 ---
 
-# `group.identity` v1
+# `group.model`
 
 Which model is doing the work, and how hard it is thinking. Informs whether
 to switch model or change effort. Its goals and non-goals are in
-[README.md](README.md).
+[purpose.md](purpose.md).
 
-Named by the maintainer on 2026-12-18. Context has a segment group of its
-own.
+Named by the maintainer on 2026-12-18: first `group.identity`, then
+`group.model`. Context has a segment group of its own.
 
 ## Standard look
 
@@ -21,14 +22,8 @@ own.
 Opus 4.5 (high)
 ```
 
-In a composite, with the balanced preset's other segment groups as
-`slim.core` v5 shows them. Context is a segment group of its own, joined
-to this one by a space, with no separator, as the maintainer set on
-2026-12-18: model and context read as one phrase about the session.
-
-```
-Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | main
-```
+`group.context_overview` follows it with a space, not the separator; its
+mockup shows the join.
 
 ## Variants
 

@@ -49,9 +49,14 @@ segment's design in every preset that shows it.
   it backfills; and how its segments shrink, if they support it.
 - **Facets have no folder.** A facet is a tag on segments; each segment
   group mockup names the facet of each segment.
-- **Each folder holds** a `README.md` naming what it is for and its status,
-  `mockup.md`, `CHANGELOG.md` and `research.md`, from the template for its
-  kind: `presets/_template/` or `segment-groups/_template/`.
+- **Each folder holds** `purpose.md`, `mockup.md`, `CHANGELOG.md` and
+  `research.md`, from the template for its kind: `presets/_template/` or
+  `segment-groups/_template/`. `purpose.md` says why it exists and what it
+  must do: the problems it solves, its goals and non-goals, and later its
+  own requirements. `mockup.md` holds its status, version and whether it is
+  implemented, in its front matter, and how it looks and works. No
+  `README.md`, agreed with the maintainer on 2026-12-18: it copied the
+  mockup's status and version, which went stale, and held little else.
 - **A new version is an edit to `mockup.md`:** its version raised and its
   status set back to `proposed`; the changelog says what changed and why,
   and names the commit holding the version before.
@@ -89,6 +94,12 @@ segment's design in every preset that shows it.
   one picture is enough to see a preset.
 - **No preset mockup at all, a definition only.** Weighed: little to
   maintain, but no picture of the whole preset before code exists.
+- **A `README.md` in each folder,** as ADR-0011 had. Replaced on
+  2026-12-18 by `purpose.md`: the README's only content of its own was the
+  problems, goals and non-goals; the rest copied the mockup. Also weighed
+  for the file: `requirements.md`, which collides with
+  `docs/requirements.md`; `design.md` and `reasoning.md`, which overlap
+  the mockup and its research; for the mockup, `spec.md` and `design.md`.
 - **A folder per facet.** Rejected: a facet is a tag, and places nothing.
 - **One shared file for every segment's logic.** Rejected: it grows without
   limit, and a segment group's changelog and research would have no home.

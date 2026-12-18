@@ -221,7 +221,7 @@ Three things, each tied to a decision a person makes during a session:
   Also shows how much context is gone before the first task, a sign of a
   bloated setup. Compaction is the late, costly fallback. The gauge is read
   at a glance; the percent is there when the exact figure matters. See
-  [research.md](research.md), *What context used is for*.
+  [context's research](../../segment-groups/context_overview/research.md), *What context used is for*.
 - **The five-hour window**: how much of the subscription's short window is
   used. Informs whether to slow down or hand work off.
 - **Session cost**, on API-key accounts only, in the five-hour window's
@@ -241,7 +241,7 @@ it is about spending, not the session's engine.
 
 | Candidate | Where it would go | Notes |
 |---|---|---|
-| Worktree with branch | In the branch segment | After the MVP. Until then branch shows the branch as it is, `worktree-<name>` included. Five options and the mark are weighed in [research.md](research.md). |
+| Worktree with branch | In the branch segment | After the MVP. Until then branch shows the branch as it is, `worktree-<name>` included. Five options and the mark are weighed in [the Git segment group's research](../../segment-groups/git_overview/research.md). |
 | Seven-day window | After the five-hour window | Only worth showing when off pace. |
 | Project | Before branch, capped at 16 columns | A live candidate in research-hud.md. |
 
@@ -303,7 +303,7 @@ which is kept for something gone wrong, such as `[Error]`.
 Yellow for context means measured quality has fallen by a tenth for this
 model family, in absolute tokens;
 red means compaction is close. Five-hour colors are about pace, not level.
-All numbers are proposals from [research.md](research.md), to tune with
+All numbers are proposals from [research.md](research.md) and [context's research](../../segment-groups/context_overview/research.md), to tune with
 phase 2's logs.
 
 **Other rules**
@@ -364,7 +364,7 @@ phase 2's logs.
    Sonnet 5, retrieval only); red when fewer than 40K tokens or 10% of the
    window remain before compaction. Haiku and Fable have no usable data
    and take the Opus number. Retest when Context Arena adds the 5.5
-   models; see [research.md](research.md), *What context used is for*.
+   models; see [context's research](../../segment-groups/context_overview/research.md), *What context used is for*.
 7. The five-hour pace formula: average pace, or position and direction
    with a small shared cache. See [research.md](research.md), *The
    five-hour window: pace*.
