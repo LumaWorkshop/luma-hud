@@ -109,6 +109,12 @@ recorded in [research-installer.md](research-installer.md):
 The release check replaces the last three rows' manual runs, and covers
 macOS Intel on a real machine for the first time.
 
+**First run, 2026-12-17, by hand against v0.1.5:** all five jobs passed,
+each installing v0.1.5 with the published line and drawing
+`Opus 5.5 ░░░░░░░░ --%`. The first test of the Intel macOS build and of
+Linux arm64 on a real machine rather than emulated. Rosetta is still
+untried.
+
 ## CI on every push
 
 **Agreed to put on the roadmap, 2026-12-17; not yet built.** What it
