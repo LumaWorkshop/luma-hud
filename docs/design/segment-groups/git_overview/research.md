@@ -1,4 +1,4 @@
-# `git.branch` research
+# `group.git_overview` research
 
 What was weighed for this segment group: evidence and options, not the
 design, which goes in its mockup (ADR-0020).

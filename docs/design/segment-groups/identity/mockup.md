@@ -73,14 +73,15 @@ shown as given. Plain, like the standard look; listed because it is a test.
 **Model unknown**
 
 ```
-▓▓▓░░░░░ 42% | 5h 37% | main
+Unknown Model
 ```
 
-The harness snapshot has neither a display name nor a model id. The
-required segment returns empty text and hides, and the rest of the
-composite renders as usual. If nothing else can be shown either, the
-composite's `[Error] run: luma-hud doctor` line takes its place (R9).
-This is v0.3's behavior; see *Open questions*, 2.
+The harness snapshot has neither a display name nor a model id.
+`model.name` is never blank, so it says the model is unknown, as the
+maintainer set on 2026-12-18; effort shows after it if known. Whether it
+takes a style class is open (*Open questions*, 2). This replaces v0.3,
+which hid the model. The composite's `[Error] run: luma-hud doctor` line
+stays for a harness snapshot that cannot be read at all.
 
 **Longest likely**
 
@@ -115,10 +116,10 @@ session's. See [research.md](research.md).
 
 **Segments**
 
-| Segment | Facet | Text | Default | Hides when |
-|---|---|---|---|---|
-| `model.name` | Model | The harness's display name, `Claude ` removed from its start: "Opus 4.5". When it has no digit, the version from the model name is added: `Opus` and `claude-opus-4-5` give "Opus 4.5" | Required | `model is unknown`: no display name and no model id |
-| `model.effort` | Model | The effort as the harness gives it, in parentheses: "(high)" | Always | `effort is unknown` |
+| Segment | Facet | Text | Default | Hides when it doesn't apply | When unknown |
+|---|---|---|---|---|---|
+| `model.name` | Model | The harness's display name, `Claude ` removed from its start: "Opus 4.5". When it has no digit, the version from the model name is added: `Opus` and `claude-opus-4-5` give "Opus 4.5" | Required | Never | Shows "Unknown Model", with no display name and no model id: the model is never blank |
+| `model.effort` | Model | The effort as the harness gives it, in parentheses: "(high)" | Always | Never | Hides, parentheses included: nothing is wrong, and a guess would mislead |
 
 **Conditions**
 
@@ -168,7 +169,7 @@ which fits any terminal the harness draws a status line in.
 | Effort unknown, or set to never | 8 |
 | Effort set to relevant | 8, 16, 9, 15 |
 | Version not in the display name | 8 |
-| Model unknown | 0 |
+| Model unknown | 13 |
 | Longest likely | 19 |
 
 ## Open questions
@@ -180,12 +181,13 @@ which fits any terminal the harness draws a status line in.
    low*, for shallow work on a hard task; and a `warn` class when
    expensive. Neither added, since nothing says an effort is wrong for the
    task at hand.
-2. **The required segment when the model is unknown.** Hiding it breaks
-   the promise that the model always shows; showing `?` or `--` keeps its
-   place but says little. R9's test expects at least the model name when a
-   field is missing, which is met whenever the model itself is readable.
-   The maintainer leans to showing `Unknown model`, perhaps in `warn` or
-   `critical`, with the agent able to look into why; not yet decided.
+2. **Whether `Unknown Model` takes a style class.** It shows, and is never
+   blank, agreed with the maintainer on 2026-12-18. Not yet decided:
+   whether it is `warn`, `critical` or plain; and whether a skill
+   guideline tells the agent how to look into why, such as running
+   `luma-hud doctor`, then `luma-hud debug`. Weighed: hiding it, v0.3's
+   behavior, which breaks the promise that the model always shows; `?` or
+   `--`, which keep a place but say little.
 3. **Long display names.** Through a gateway or on another harness, the
    display name may be long or unfamiliar. Whether it then needs a shrink,
    such as falling back to the model name, is left until such a name is

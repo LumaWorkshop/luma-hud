@@ -23,7 +23,7 @@ review. Numbers in checks marked *(proposed threshold)* are starting points.
 | R3 | The line is readable without interpretation: a person recognises the state in a glance. | Must | Show the line to someone who has not seen Luma HUD for two seconds; they say which model is in use and whether context is a concern. |
 | R4 | No special font and no emoji are needed. *(proposed)* | Must | The line renders correctly in Terminal.app with a stock monospace font. |
 | R5 | Color is sparing and optional. *(proposed)* | Must | Color appears only where a condition's tag says so; `NO_COLOR` set gives the same information with no escape codes. |
-| R6 | Empty or unknown values leave no placeholder. | Should | An API-key session shows no usage-window segment and no gap where it would be. |
+| R6 | A segment whose value doesn't apply leaves no placeholder. A segment whose value is unknown is hidden or shown as unknown, decided per segment in its mockup: hidden when nothing is lost, shown when hiding would hide a problem or make the composite blink or jump. | Should | An API-key session shows no usage-window segment and no gap where it would be. Each segment group mockup says, for every segment, what happens when its value is unknown, and why. |
 
 ## Fast and reliable
 

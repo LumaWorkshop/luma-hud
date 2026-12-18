@@ -8,7 +8,7 @@ date: YYYY-MM-DD
 
 <!--
 Copy the _template folder to a folder named for the segment group, such as
-git.branch/. A later version is an edit to this file: raise version, set
+git_overview/. A later version is an edit to this file: raise version, set
 status back to proposed, and say what changed and why in CHANGELOG.md,
 naming the commit that holds the version before. Fill every section; one
 with nothing real in it says "None". Delete these comments. The six
@@ -92,14 +92,18 @@ paths. Where several style rules match, the later one wins.
 
 <!--
 Every segment of this segment group, in order. Default is the curated
-choice, never, always or relevant, or Required. Hides when: when the
-segment returns empty text, whatever its choice.
+choice, never, always or relevant, or Required. Hides when it doesn't
+apply: when the segment returns empty text, whatever its choice, because
+its value has no meaning here. When unknown: whether the segment hides or
+shows as unknown when its value should be there but can't be read, and
+why; hidden when nothing is lost, shown when hiding would hide a problem
+or make the composite blink or jump (R6).
 -->
 
-| Segment | Facet | Text | Default | Hides when |
-|---|---|---|---|---|
-| `example.label` | Example | "5h" | Relevant | `five_hour is absent` |
-| `example.percent` | Example | "37%" | Relevant | `five_hour is absent` |
+| Segment | Facet | Text | Default | Hides when it doesn't apply | When unknown |
+|---|---|---|---|---|---|
+| `example.label` | Example | "5h" | Relevant | `five_hour is absent`: an API-key account | Hides, with `example.percent` |
+| `example.percent` | Example | "37%" | Relevant | `five_hour is absent`: an API-key account | Hides: nothing is lost before the first response |
 
 **Conditions**
 

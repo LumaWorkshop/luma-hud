@@ -91,7 +91,7 @@ first, that belongs with the segment groups that now own layout (ADR-0018).
   warn, critical or situational, and any number it takes, with a default.
   Curated by Luma HUD; a person ticks them, never writes them.
 - **An unknown value hides the segment,** or shows it as unknown, rather than
-  being guessed.
+  being guessed: decided per segment, in its mockup (R6).
 
 **What moved to segment groups** (ADR-0018)
 
