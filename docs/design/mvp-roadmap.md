@@ -67,15 +67,17 @@ stage is in its own front matter, and nowhere else:
 - [ADR-0007](../decisions/ADR-0007-write-go-to-the-ranked-guides.md) Write Go to the ranked guides, checked by `scripts/check`
 - [ADR-0008](../decisions/ADR-0008-where-configuration-lives.md) Configuration lives in `.luma/config` and under `~/.config/luma/luma-hud`, following XDG
 - [ADR-0009](../decisions/ADR-0009-package-layout.md) Package layout, with each harness behind its own package
-- [ADR-0011](../decisions/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
+- [ADR-0011](../decisions/archived/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
 - [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
 - [ADR-0013](../decisions/archived/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
 - [ADR-0014](../decisions/archived/ADR-0014-views-and-view-layouts.md) A view is data: a view layout of segment groups, remembered per session
 - [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) The renderer collects before it renders, under one deadline
-- [ADR-0016](../decisions/ADR-0016-the-command-line.md) The command line: its commands, by release, built on Cobra
+- [ADR-0016](../decisions/archived/ADR-0016-the-command-line.md) The command line: its commands, by release, built on Cobra
 - [ADR-0017](../decisions/ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md) Show what matters, in the lines a person prefers
 - [ADR-0018](../decisions/ADR-0018-views-are-saved-settings-and-segment-groups-lay-out-the-composite.md) Views are saved settings, and segment groups lay out the composite
 - [ADR-0019](../decisions/ADR-0019-the-segment-contract-data-in-styled-text-out.md) The segment contract: data in, styled text out
+- [ADR-0020](../decisions/ADR-0020-mock-up-every-preset-and-segment-group-before-building-it.md) Mock up every preset and segment group before building it
+- [ADR-0021](../decisions/ADR-0021-the-command-line-and-the-skill-that-drives-it.md) The command line, and the skill that drives it
 
 ## Where we are
 
@@ -238,12 +240,12 @@ with amber for `warn`).
 - [ADR-0007](../decisions/ADR-0007-write-go-to-the-ranked-guides.md) Write Go to the ranked guides, checked by `scripts/check`
 - [ADR-0008](../decisions/ADR-0008-where-configuration-lives.md) Configuration lives in `.luma/config` and under `~/.config/luma/luma-hud`, following XDG
 - [ADR-0009](../decisions/ADR-0009-package-layout.md) Package layout, with each harness behind its own package
-- [ADR-0011](../decisions/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
+- [ADR-0011](../decisions/archived/ADR-0011-mock-up-every-view-before-implementing-it.md) Mock up every view before implementing it
 - [ADR-0012](../decisions/ADR-0012-stay-on-v0-until-stable.md) Stay on v0.x until stable, MVP included
 - [ADR-0013](../decisions/archived/ADR-0013-the-segment-contract.md) The segment contract: data in, segment parts out
 - [ADR-0014](../decisions/archived/ADR-0014-views-and-view-layouts.md) A view is data: a view layout of segment groups, remembered per session
 - [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) The renderer collects before it renders, under one deadline
-- [ADR-0016](../decisions/ADR-0016-the-command-line.md) The command line: its commands, by release, built on Cobra
+- [ADR-0016](../decisions/archived/ADR-0016-the-command-line.md) The command line: its commands, by release, built on Cobra
 
 **Pieces:**
 - 0a. Glossary and requirements updated with what phase 0 agreed.

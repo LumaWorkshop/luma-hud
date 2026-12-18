@@ -2,11 +2,18 @@
 type: decision
 title: Mock up every view before implementing it
 decided: 2026-12-17
-stage: draft
+stage: archived
+archived: 2026-12-18
+archived_reason: Views became saved settings with nothing to mock up; segment groups and presets are mocked up instead, through the pivot proposal.
+superseded_by: ADR-0020
 reopen_trigger: Mockups stop matching what the code prints, or the template costs more than the views it describes.
 ---
 
 # ADR-0011: Mock up every view before implementing it
+
+**Archived 2026-12-18, superseded by
+[ADR-0020](../ADR-0020-mock-up-every-preset-and-segment-group-before-building-it.md).**
+Kept as the record of what was decided and why.
 
 ## Summary
 
@@ -17,7 +24,7 @@ the view first, then its style, explainer and logic. The code implements
 the accepted mockup.
 
 *ADR-0010 was an earlier record, withdrawn unreviewed before it was
-committed; see [research-segment.md](../design/research-segment.md),
+committed; see [research-segment.md](../../design/research-segment.md),
 Dead ends.*
 
 ## Problem
@@ -40,13 +47,13 @@ is dearer and the reasoning is lost.
   status set back to `proposed`. The changelog says what changed and why,
   and names the commit holding the version before. *Reworded:
   the first form of this record kept each version as its own file.*
-- **Every view starts from [_template/](../design/views/_template/)**: a
+- **Every view starts from [_template/](../../design/views/_template/)**: a
   README with the problems the view solves, its goals and its
   non-goals; a mockup with the standard look, every variant as a short
   entry with prose, an explainer, the logic stated once, and open
   questions; a changelog; a research document.
 - **A mockup meets six requirements**, in
-  [views/README.md](../design/views/README.md): standard look first; every
+  [views/README.md](../../design/views/README.md): standard look first; every
   variant that looks different, one per kind; prose for each variant; the
   logic stated once; each variant a test once code exists; cheap to keep.
 - **Research for one view lives in its folder**; research for every view

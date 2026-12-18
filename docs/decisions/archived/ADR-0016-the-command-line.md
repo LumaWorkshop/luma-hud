@@ -2,11 +2,18 @@
 type: decision
 title: The command line - its commands, by release, built on Cobra
 decided: 2026-12-17
-stage: draft
+stage: archived
+archived: 2026-12-18
+archived_reason: The commands for slim and full views were dropped; settings change everywhere unless for one session, print shows what render shows, and a skill drives the commands, through the pivot proposal.
+superseded_by: ADR-0021
 reopen_trigger: render cannot meet R7 because of the command-line library, or the command set grows past what the style guide's groups can hold.
 ---
 
 # ADR-0016: The command line: its commands, by release, built on Cobra
+
+**Archived 2026-12-18, superseded by
+[ADR-0021](../ADR-0021-the-command-line-and-the-skill-that-drives-it.md).**
+Kept as the record of what was decided and why.
 
 ## Summary
 
@@ -14,7 +21,7 @@ reopen_trigger: render cannot meet R7 because of the command-line library, or th
 the style guide's own format. v0.1 has five commands: `render` for the
 harness, and `install`, `uninstall`, `doctor` and `help` for people. Later
 releases add settings and views. Turned into a record from
-[research-cli.md](../design/research-cli.md), agreed with the maintainer
+[research-cli.md](../../design/research-cli.md), agreed with the maintainer
 on 2026-12-17, where every alternative weighed is kept.
 
 ## Problem
@@ -32,7 +39,7 @@ library is chosen.
    variables and no `init()`. So `gochecknoglobals` and `gochecknoinits`
    turn on, settling what ADR-0007 left open.
 2. **Help is Luma HUD's own**, in the
-   [style guide's](../policy/command-line-style-guide.md) format, not
+   [style guide's](../../policy/command-line-style-guide.md) format, not
    Cobra's default.
 3. **`render` is measured against R7** once it exists, and does nothing
    it does not need.
@@ -46,8 +53,8 @@ library is chosen.
 | v0.1 | `hud uninstall` | Removes that entry, restoring what was there before |
 | v0.1 | `hud doctor` | Checks the setup, explains the last failure, gives the command that fixes each problem |
 | v0.1 | `hud help`, `--help`, `--version` | |
-| v0.1.x | `hud debug on [--for <duration> \| --until-off]`, `hud debug off`, `hud debug status` | Debug mode: logs every update for an hour by default, kept as state, never a flag on `render` ([research-cli.md](../design/research-cli.md), *Debugging*) |
-| v0.3 | `hud set <key> <value>`, `hud unset <key>`, `hud settings` | Any setting, by the key in the file, in your own `config.toml`. `--project`, for the committed project file (ADR-0008), comes in a later release with the per-project override: agreed 2026-12-17, [research-settings.md](../design/research-settings.md), S3 |
+| v0.1.x | `hud debug on [--for <duration> \| --until-off]`, `hud debug off`, `hud debug status` | Debug mode: logs every update for an hour by default, kept as state, never a flag on `render` ([research-cli.md](../../design/research-cli.md), *Debugging*) |
+| v0.3 | `hud set <key> <value>`, `hud unset <key>`, `hud settings` | Any setting, by the key in the file, in your own `config.toml`. `--project`, for the committed project file (ADR-0008), comes in a later release with the per-project override: agreed 2026-12-17, [research-settings.md](../../design/research-settings.md), S3 |
 | v0.4 | `hud toggle` | Flips between slim and full |
 | v0.4 | `hud full [name \| next \| prev]`, `hud slim [name \| next \| prev]` | Shows a view; the kind is the command |
 | v0.4 | `hud views`, `hud print [view]` | Lists views; prints one here, once |
@@ -121,7 +128,7 @@ command set grows past what the style guide's groups can hold.
 ## References
 
 - ADR-0005, ADR-0006, ADR-0007, ADR-0008, ADR-0014.
-- [research-cli.md](../design/research-cli.md),
-  [release-plan.md](../design/release-plan.md).
-- [docs/policy](../policy/): the command-line style guide, output
+- [research-cli.md](../../design/research-cli.md),
+  [release-plan.md](../../design/release-plan.md).
+- [docs/policy](../../policy/): the command-line style guide, output
   patterns, exit codes, the mechanical floor.

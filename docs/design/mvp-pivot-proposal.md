@@ -594,7 +594,9 @@ Order agreed with the maintainer on 2026-12-18.
    and 2, *Starting point* and *Separator*; principle 11.
 4. Change the requirements. **Done 2026-12-18:** batches 1 and 2, and wording
    fixes, each approved by the maintainer.
-5. Supersede or rework the decision records.
+5. Supersede or rework the decision records. **Done 2026-12-18:** ADR-0017 to
+   ADR-0021 supersede ADR-0003, ADR-0014, ADR-0013, ADR-0011 and ADR-0016, each
+   archived by the maintainer.
 6. Replan the releases from v0.4.
 
 ## Dead ends

@@ -37,10 +37,12 @@ in `docs/`.
 - **Commit only when the maintainer asks.** They ask often, usually as
   "commit push": commit and push together, after the privacy check.
 - **Research documents record dead ends on purpose.** Do not tidy them away.
-- **Every view is mocked up before it is built** (ADR-0011), in
-  `docs/design/views/<view>/`. The code implements the `accepted` mockup;
-  each of its variants is a test. A new version is an edit to `mockup.md`,
-  with the reason in the view's changelog.
+- **Every segment group and preset is mocked up before it is built**
+  (ADR-0020): segment groups in `docs/design/segment-groups/<group>/`, every
+  variant; presets in `docs/design/presets/<preset>/`, their definition and
+  one mockup. The code implements the `accepted` mockups; each variant is a
+  test. A new version is an edit to `mockup.md`, with the reason in the
+  changelog.
 - **Run `scripts/check` after every change.** Build, vet, tests,
   golangci-lint and gofmt; it then refreshes `bin/luma-hud`, which a
   maintainer's installed command may follow, so a change that fails never
