@@ -610,6 +610,19 @@ may change without changing it.
   is a tenth below the model's short-context score, not 10% of the window
   used. On a 200K window Opus's yellow would come just after red, so red
   takes over; every Claude 5 model has a 1M window.
+- **Being tried from 2026-12-17, for a few days.** On a 1M auto-compact
+  window yellow comes at 13%, so it can be on for most of a session. A
+  color that is always on carries no information, so the test is whether
+  yellow changes what is done: **when it appears, is the session reset at
+  the next break?** If so, it is rarely on for long. If not, it is noise,
+  and the alternatives are:
+
+  | What yellow could mean | On a 1M window |
+  |---|---|
+  | Quality has measurably dropped (v4) | from 13% |
+  | Reset now: a firmer point, such as a third lower | Opus about 256K, 26% |
+  | Nothing on large windows: red only, near compaction | red near 87% |
+  | A one-time note from `doctor` about the window size instead of a color | plain until red |
 - *Superseded the same day:* yellow at 120K tokens, or half the
   auto-compact window, whichever came first. 120K was a judgment between
   older studies; the half-window cap was a design choice with no data.

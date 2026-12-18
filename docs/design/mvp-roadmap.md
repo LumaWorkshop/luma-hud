@@ -147,7 +147,7 @@ where the research lives.
 
 | Choice | Revisit when | Research |
 |---|---|---|
-| Context colors: yellow where the model family's measured quality falls by a tenth, Opus 128K and Sonnet 32K (v4); red within 40K tokens or 10% of compaction | Context Arena or another source publishes per-length results for the 5.5 models; a new model generation ships; Claude Code changes `used_percentage` or auto-compact; or yellow still feels wrong in use | [views/slim.core/research.md](views/slim.core/research.md), *What context used is for* |
+| Context colors: yellow where the model family's measured quality falls by a tenth, Opus 128K and Sonnet 32K (v4); red within 40K tokens or 10% of compaction | Context Arena or another source publishes per-length results for the 5.5 models; a new model generation ships; Claude Code changes `used_percentage` or auto-compact; or yellow still feels wrong in use. Being tried for a few days from 2026-12-17: does yellow prompt a reset? | [views/slim.core/research.md](views/slim.core/research.md), *What context used is for* |
 | Color reaching the value only (`style.reach = value`), and amber for `warn` | After trying both reaches over time; on a light background | [views/slim.core](views/slim.core/mockup.md) |
 | The gauge: eight cells, shade on shade | After a few weeks of using v0.1 | The same, and [research-gauge.md](research-gauge.md) |
 | Five-hour colors: stateless pace in v0.1, and every pace number | With v0.1's real usage, before v0.5 adds memory | The same, *The five-hour window: pace* |
