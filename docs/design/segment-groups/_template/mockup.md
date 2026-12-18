@@ -151,6 +151,9 @@ disabled, it keeps its place in order. Set by Luma HUD, with the reason.
 | `no_separator_after` | None: the separator before it, after any segment group |
 | Backfill | Enabled: it reads alone, so moving up loses nothing |
 
+A segment group takes no settings; a person controls what shows through
+its segments.
+
 **Shrinking**
 
 <!--
