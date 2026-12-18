@@ -75,15 +75,16 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 
 ## Where we are
 
-*Updated 2026-12-17, end of the first session: v0.1.4 is released.* If this date is far behind the latest commit, this section
+*Updated 2026-12-17, end of the first session: v0.1.5 is released.* If this date is far behind the latest commit, this section
 is stale: check the release plan's *Last checked* and the commit log before
 trusting it.
 
-**v0.1.4 is released**
-([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.1.4)),
+**v0.1.5 is released**
+([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.1.5)),
 installed with one line, no Go needed ([setup.md](../setup.md)). v0.1.3
 brought attested binaries and the one-line installer; v0.1.4 implements
-`slim.core` v4, context turning yellow by model family. v0.1.1 fixed cost flashing for
+`slim.core` v4, context turning yellow by model family; v0.1.5 adds
+`luma-hud debug`. v0.1.1 fixed cost flashing for
 subscribers when the five-hour window resets. v0.1.2 implements `slim.core`
 v3: context never hides, shown as a dim empty gauge and `--%` until the
 harness reports it. Releases follow
@@ -94,6 +95,7 @@ phase's own release wording disagrees, the release plan wins.
 
 | What v0.1 has | Where |
 |---|---|
+| `debug on`, `off`, `status`: logs every update while on, expiring; `state.json`; a log under 100 MB | `cmd/luma-hud/debug.go`, `log.go`, `state.go` |
 | `luma-hud render`: `slim.core` v4 from the harness snapshot, about 3 ms a render | `internal/`, `cmd/luma-hud/render.go` |
 | The accepted mockup it implements: color on the value in amber, an eight-cell gauge, context colors by window size, stateless five-hour pace | [views/slim.core/mockup.md](views/slim.core/mockup.md) |
 | `install`, `uninstall`: a `$HOME`-relative command with a not-installed fallback; `--replace`, `--project`, `--local`; `install.json` to restore | `cmd/luma-hud/setup.go` |
@@ -132,9 +134,7 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
 3. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v5:
    Git under a deadline and a cache, the middle cut, the `*` mark.
 
-**Alongside, when there is room:** `hud debug on`, `off` and `status` are
-built ([research-cli.md](research-cli.md), *Debugging*; ADR-0008 and
-ADR-0016 edited for it), to release as v0.1.5; the phase 0 gaps (fixtures
+**Alongside, when there is room:** the phase 0 gaps (fixtures
 captured from real sessions and scrubbed, the output-patterns message
 shape check); and the housekeeping below.
 

@@ -13,7 +13,7 @@ pay for. Agreed with the maintainer on 2026-12-17. **Draft.**
 > - **The seams.** Once every seam in *Building without cutting corners*
 >   has a decision record and code, that section is history; the records
 >   bind, and this table only explains why they were written first.
-> - **Last checked:** 2026-12-17: v0.1.4 released, `slim.core` v4.
+> - **Last checked:** 2026-12-17: v0.1.5 released, `luma-hud debug`.
 >
 > Whoever finds it stale updates *Last checked*, or marks the document
 > history at the top. Do not quietly follow a plan that has been overtaken.
