@@ -157,7 +157,8 @@ where the research lives.
 | The installer checks checksums only: no careful path, no attestation check | When Luma HUD has real users, or a release is ever tampered with | [research-installer.md](research-installer.md), *Checking what it downloads* |
 | Debug mode's numbers: an hour by default, files rotating at 10 MB, the `log/` folder kept under 100 MB | After the first real use measures a debug line's size and the update rate | [research-cli.md](research-cli.md), *Debugging* |
 | The five-hour label, `5h 37%` | When someone new reads the line (R3's two-second test) | The same, *How the five-hour window is labelled* |
-| Collection's 40 ms deadline, and Git with no cache | A large repository where `git status` misses 40 ms and the `*` turns into `?` too often; then a cache, or a longer deadline for Git | [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) |
+| R7's 50 ms typical and 150 ms ceiling, recommended by an agent from a 100 ms noticing threshold and Claude Code's 300 ms cancel window, each halved; not measured | Renders feel slow or the line goes stale; or someone measures render times and update gaps with debug mode | [requirements.md](../requirements.md), R7 |
+| Collection's 40 ms deadline, and Git with no cache | A large repository where `git status` misses 40 ms and the `*` turns into `?` too often; then the 5-second cache Claude Code's documentation recommends | [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) |
 | Branch fitting the terminal's room, up to 50 columns | When branch ships, in v0.2, and with real branch names in split panes | The same, *Truncating long branch names* |
 | The middle cut when a branch has no key | With real branch names from active repositories | The same |
 | The renderer stripping control characters from every segment part's text | If stripping ever removes something legitimate | [ADR-0013](../decisions/ADR-0013-the-segment-contract.md) |
@@ -389,7 +390,7 @@ unchanged when no view is summoned.
 
 ### Phase 6 — Releasing
 
-*Reworked 2026-12-17: v0.1 is now `slim.core` alone, and each later release
+*Reworked: v0.1 is now `slim.core` alone, and each later release
 adds one thing; see [release-plan.md](release-plan.md).*
 
 **Agree first:** what each release's README promises: which requirements it
@@ -457,7 +458,7 @@ created, and Linux. Everything learned is in
 
 ### Immutable releases
 
-Moved here by the maintainer on 2026-12-17, after Homebrew. A GitHub
+Moved here by the maintainer, after Homebrew. A GitHub
 setting that stops anyone changing a published release's files or moving
 its tag: prevention where build attestations, already in place, only
 detect. It needs the release order flipped first, so GoReleaser publishes

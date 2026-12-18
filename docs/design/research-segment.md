@@ -388,7 +388,7 @@ as Starship's modules do. Too soon to say; start with a few.
    both backgrounds, muted dark and muted light, or fewer.
 4. Whether a color scheme can target a part path as well as a style class,
    the way CSS targets an id as well as a class. Not needed to start.
-5. R19 reworded on 2026-12-17 to allow shipped color schemes, and marked
+5. R19 reworded to allow shipped color schemes, and marked
    *(proposed)*: it had been unmarked, but was inferred, not stated by the
    maintainer.
 6. The vocabulary for color scheme entries: the exact words, for the
@@ -402,7 +402,7 @@ as Starship's modules do. Too soon to say; start with a few.
 
 ## Dead ends
 
-- **ADR-0010, withdrawn unreviewed on 2026-12-17.** An agent wrote it from
+- **ADR-0010, withdrawn unreviewed.** An agent wrote it from
   little direction. It fixed one style per segment, exactly four styles
   (Plain, Identity, Warn, Alert), and segments blind to width with only
   whole-segment dropping. The maintainer rejected each as a rule made before

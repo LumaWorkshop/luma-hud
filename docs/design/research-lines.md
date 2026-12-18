@@ -15,7 +15,7 @@ carries is [research-hud.md](research-hud.md).
 
 | Source | Says |
 |---|---|
-| [ADR-0003](../decisions/ADR-0003-one-line-by-default.md), draft | Reworded 2026-12-17 to match *Agreed so far* below. Before that: one line by default, never wrapping, shortened by priority order when narrow. A full view a person summons and dismisses. |
+| [ADR-0003](../decisions/ADR-0003-one-line-by-default.md), draft | Reworded to match *Agreed so far* below. Before that: one line by default, never wrapping, shortened by priority order when narrow. A full view a person summons and dismisses. |
 | R1 | One line by default. |
 | R22 | A person can expand the HUD to more lines and collapse it back to one; each change shows within the next update. |
 | R34 *(proposed)* | A person can switch between views that show different things, such as cost or agents. |
@@ -27,8 +27,8 @@ several views, and whether it closes on its own.
 ## Agreed so far
 
 Agreed in conversation on 2026-12-17. To be confirmed by record. *View*,
-*slim view*, *full view* and *default view* entered the glossary
-the same day, and R1 was reworded to match.
+*slim view*, *full view* and *default view* entered the glossary,
+and R1 was reworded to match.
 
 - **Views come in two kinds: slim and full.** The HUD shows a slim view or
   a full view; no "mode" term is needed.
@@ -125,7 +125,7 @@ again for this document.
 
 ## Idea: switch a view, or print it as a report
 
-*Superseded on 2026-12-17 by [research-cli.md](research-cli.md): views
+*Superseded by [research-cli.md](research-cli.md): views
 are switched with `hud full` and `hud slim`, and printed with `hud print`.
 Kept as the record of how the idea began.*
 

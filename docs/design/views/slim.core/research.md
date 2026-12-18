@@ -144,7 +144,7 @@ now:
    29 fits; the cap is to revisit with branch in v0.2. It is a starting
    point, not settled: the default may change once branch is used for real,
    or when other segments join `slim.core` and take some of the room.
-   **Superseded 2026-12-17, agreed with the maintainer:** branch takes the
+   **Superseded, agreed with the maintainer:** branch takes the
    room the terminal leaves, `COLUMNS` minus four minus what comes before
    it, up to 50 columns. The 76 behind 30 and 29 came from an 80-column
    terminal an agent assumed, never a stated need; and Claude Code cuts an
@@ -196,7 +196,7 @@ What the examples show:
   for handling worktree branches specially; see the worktree question.
 
 A first version of the rule, the end cut when a key was found and the
-middle cut otherwise, was dropped the same day: lowercase matching caught
+middle cut otherwise, was dropped: lowercase matching caught
 `thread-8jsza4`, `param-9b1a` and `parser-8.19.1` as keys and then cut away
 the parts that told branches apart, and a late key left the cut shorter
 than its cap.
@@ -434,8 +434,7 @@ context used matters:
 - **The baseline may deserve its own signal**: context used at the first
   update of a session, shown or remembered.
 
-**Evidence for the Claude 5 generation**, gathered 2026-12-17, later the
-same day, because the Claude 4.6-era evidence below says little about Opus
+**Evidence for the Claude 5 generation**, gathered 2026-12-17, because the Claude 4.6-era evidence below says little about Opus
 5.5. It supersedes that evidence where it reaches; where it does not, the
 older evidence is kept, marked, as a dead end on purpose.
 
@@ -630,7 +629,7 @@ may change without changing it.
   | Reset now: a firmer point, such as a third lower | Opus about 256K, 26% |
   | Nothing on large windows: red only, near compaction | red near 87% |
   | A one-time note from `doctor` about the window size instead of a color | plain until red |
-- *Superseded the same day:* yellow at 120K tokens, or half the
+- *Superseded:* yellow at 120K tokens, or half the
   auto-compact window, whichever came first. 120K was a judgment between
   older studies; the half-window cap was a design choice with no data.
 - **Red** when fewer than 40K tokens, or 10% of the auto-compact window,
@@ -876,7 +875,7 @@ flickered on exact pace and gave yellow for 25 minutes after an early
 burst. Half recent and half average smoothed bursts fully but held red for
 about 90 minutes after slowing. Three quarters recent is the balance.
 
-This blend was superseded the same day by the model below.
+This blend was superseded by the model below.
 
 **The maintainer's refinements:**
 

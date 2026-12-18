@@ -64,7 +64,7 @@ for every tool; adopting it here means copying the settlement in.
   locking: `render` runs in every session at once. What only hand-run
   commands write shares one file, `state.json`, since a person runs one
   command at a time. Added 2026-12-17; `state.json` and `log/` reworked
-  the same day for `hud debug` ([research-cli.md](../design/research-cli.md),
+  for `hud debug` ([research-cli.md](../design/research-cli.md),
   *Debugging*).
 
   | File | Holds | Written by |

@@ -125,7 +125,7 @@ replacement.
 
 ## Color modes
 
-**Superseded on 2026-12-17.** Color modes are retired: full, muted and none
+**Superseded.** Color modes are retired: full, muted and none
 became color schemes, each recording the backgrounds it works on, and the
 default is a scheme that works on both, not muted. See
 [research-segment.md](research-segment.md), *Styling*. This section is kept

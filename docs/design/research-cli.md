@@ -382,7 +382,7 @@ Weighed and dropped on 2026-12-17.
 | `debug/` and `debug.json` | A folder of debug records, and a switch file of its own | "Debug" would mean both a folder and, once logs have levels, a level; the switch joins `state.json`, the records the leveled log |
 | One state file for everything | `state.json` holding the log and per-session state too | `render` writes from every session at once: it would need locking, rewrite megabytes per update, and a bad write would lose everything (ADR-0008) |
 | Rotating at 200 lines, keeping one | | Lines vary from 100 bytes to 5 KB, and a busy hour would rotate past the bug |
-| Ten files kept per session, removed after 30 days | Each session's log capped on its own, old sessions removed by age | Agreed, then replaced the same day: the cap was per session, so the total had no bound but age, and an age rule is one more thing to explain |
+| Ten files kept per session, removed after 30 days | Each session's log capped on its own, old sessions removed by age | Agreed, then replaced: the cap was per session, so the total had no bound but age, and an age rule is one more thing to explain |
 | One shared log for every session | `log/luma-hud.jsonl` and ten rotated files | Many sessions write at once, so rotation would need a lock; per-session files need none |
 | Ten log files in all | Per-session files, the oldest removed past ten files | The maintainer's idea, and nearly the agreed one; but ten tiny warning logs would fill every slot, so the cap went by size instead |
 | `switch` | `hud switch` to flip, `hud switch full git` to jump | One more word on the most-typed commands; a bare `switch` reads as "switch to what?", and in `git switch` it is an error; verb then noun then verb breaks the noun-then-verb shape |

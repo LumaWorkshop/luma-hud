@@ -71,7 +71,7 @@ silicon and Intel, built automatically when a version is tagged.
 **Order:** release binaries first, since the rest depend on them; then the
 one-line installer, the default in [setup.md](../setup.md) for anyone;
 the Claude Code plugin after it has proven out. Homebrew comes after the
-MVP, moved there by the maintainer on 2026-12-17; the roadmap's *After the
+MVP, moved there by the maintainer; the roadmap's *After the
 MVP* says what is agreed and open.
 `go install` stays, listed last. Which of these the v0.1.0 tag waits for is
 the maintainer's call.

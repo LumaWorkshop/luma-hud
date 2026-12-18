@@ -182,7 +182,7 @@ there.
 
 ## Open
 
-Homebrew moved to the roadmap's *After the MVP* on 2026-12-17; these wait
+Homebrew moved to the roadmap's *After the MVP*; these wait
 until then. Not yet decided by the maintainer:
 
 1. The recipe: a GoReleaser cask, a prebuilt-binary formula, or a

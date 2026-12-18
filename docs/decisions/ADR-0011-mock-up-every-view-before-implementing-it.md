@@ -38,7 +38,7 @@ is dearer and the reasoning is lost.
   `research.md`.
 - **A new version is an edit to `mockup.md`**: its version raised and its
   status set back to `proposed`. The changelog says what changed and why,
-  and names the commit holding the version before. *Reworded 2026-12-17:
+  and names the commit holding the version before. *Reworded:
   the first form of this record kept each version as its own file.*
 - **Every view starts from [_template/](../design/views/_template/)**: a
   README with the problems the view solves, its goals and its

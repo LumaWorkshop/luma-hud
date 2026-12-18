@@ -15,7 +15,7 @@ but not ideal, never more. A person summons a full view to see more
 about one concern, tabs between full views, and dismisses them to
 return. Which view of each kind comes first is a setting that points at it.
 
-*Reworded on 2026-12-17, while a draft, with the maintainer's approval. It
+*Reworded while a draft, with the maintainer's approval. It
 first said the HUD is one line by default and rejected two lines outright.*
 
 ## Problem

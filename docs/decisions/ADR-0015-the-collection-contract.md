@@ -65,8 +65,10 @@ could not be tested from fixtures alone.
 
 - **The deadline is 40 ms** for all collection, measured 2026-12-17: `git
   status` takes about 5 ms in a small repository, and a whole render with
-  branch about 8 ms, against R7's 50 ms. On the roadmap's *To revisit*,
-  for large repositories.
+  branch about 8 ms, against R7's 50 ms typical and 150 ms ceiling. On the
+  roadmap's *To revisit*, for large repositories, where the next step is
+  the 5-second cache Claude Code's documentation recommends, not a longer
+  deadline: a longer one would slow every render there.
 - **What the Git collector reads in time, it keeps.** When `git status`
   misses the deadline, the branch name, read from `HEAD`, still shows, with
   `?` for the unknown state (`slim.core` v5). If the collector has not
