@@ -597,7 +597,10 @@ Order agreed with the maintainer on 2026-12-18.
 5. Supersede or rework the decision records. **Done 2026-12-18:** ADR-0017 to
    ADR-0021 supersede ADR-0003, ADR-0014, ADR-0013, ADR-0011 and ADR-0016, each
    archived by the maintainer.
-6. Replan the releases from v0.4.
+6. Replan the releases from v0.4. **Done 2026-12-18,** order approved by the
+   maintainer: an audit for old terms first; v0.4 the new model, translating
+   old keys; v0.5 talking to the agent; v0.6 views; v0.7 display choices;
+   v0.8 pace with memory; then the MVP's formative hints.
 
 ## Dead ends
 

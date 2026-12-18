@@ -29,18 +29,22 @@ the MVP does not make it v1.0. See ADR-0012.
 
 ## The releases
 
-Each release adds one thing people notice. Each view it changes or adds is
-mocked up and accepted before code (ADR-0011).
+Each release adds one thing people notice. Each segment group and preset it
+changes or adds is mocked up and accepted before code (ADR-0020).
 
 | Release | Adds | Why this order | Roadmap phases | Mockups to accept first |
 |---|---|---|---|---|
 | **v0.1** | `slim.core`: model and effort, the context gauge, the five-hour window or, on API-key accounts, cost. Built-in defaults; stateless pace. Commands: `render`, `install`, `uninstall`, `doctor`, `help` ([research-cli.md](research-cli.md)). | Native data only: the smallest useful thing. Real use starts the clock on tuning everything. | 0, and 2 for `slim.core` alone | `slim.core` v2 |
 | **v0.2**, released 2026-12-17; v0.2.1 on 2026-12-18 | Branch and `*` in `slim.core`: the middle cut, fitted to the terminal up to 50 columns | The first collected value, Git, under a deadline; the most wanted addition. | 3 | `slim.core` v5 (v3 is context never hiding, v4 yellow by model family) |
 | **v0.3**, released 2026-12-18 | Settings, with `hud set`, `unset` and `settings`: thresholds, the separator, the branch cap, the log's total size (`log.max_size`), segment parts on or off, `style.scheme` with `default` and `none`, `slim.minimal`. The muted color pair is proposed separately (S10). | The settings people reach for first: thresholds, the separator, the branch cap (R19). | 4 | `slim.minimal` v1 |
-| **v0.4** | Full views: `full.overview`, `full.git`, `full.context`; `hud toggle`, `hud full`, `hud slim`, `hud views`, `hud print` | The largest piece, built once the slim side is settled. | 5 and 8 | The three full views |
-| **v0.5** | Pace with memory, stateful (and remembering a session's usage windows, so cost never shows for a subscriber: not on resume, not after `/clear`, not mid-session when an update arrives without usage windows; see `slim.core`'s changelog, v3): yellow before red, a fast burn warned in time, a slow overrun turned red before it runs out, smoothing; the seven-day window when off pace. Wanted: v0.1's stateless pace is a first step, not the goal. | Needs a small cache of samples; by then real data shows whether stateless pace was enough. | Part of 2's pace work | `slim.core` with pace colors |
-| **v0.x, MVP complete** | Formative hints, and whatever the goal still lacks | What the roadmap calls the MVP. Still v0.x. | 7 and 9 | As needed |
-| Later | Worktrees, `full.cost`, `full.agents`, a second harness, trends | Already in the roadmap's *After the MVP*. | | |
+| **Before v0.4** | An audit of every document and all code for the old terms and concepts: slim and full views, segment parts, part paths, threshold tables, *item*, `slim.core` as a view. Each is cleaned up or marked as history. | The pivot changed the vocabulary and the model (mvp-pivot-proposal.md); v0.4's code should start from documents that say only what is true now. Research and archived records keep their history on purpose. | To write | None |
+| **v0.4** | **The new model:** segments without parts, segment groups, facets as tags; each segment never, always or relevant, by curated conditions; the required model; the preferred line max, with falling, backfill and shrinking; the presets minimal, balanced and detailed, and the starting point; the facets model, context, usage, Git, cost and project. **Old setting keys from v0.3 are translated once,** and Luma HUD says so. | Everything after builds on it. Agreed with the maintainer on 2026-12-18, through the pivot. | To write | The segment groups; the three presets |
+| **v0.5** | **Talking to the agent:** the skill; `--session` for one session; `print` with `--last`, `--session`, `--with` and `--without`; `render` keeping each session's last update | The main way people change the HUD; needs v0.4's model to change | To write | None |
+| **v0.6** | **Views:** save, load and list, with presets beside them; a view as the starting point; the *meta* facet, showing the view in use | Needs the skill and the settings; *meta* only makes sense with views | To write | *meta*'s segment group |
+| **v0.7** | **Display choices:** the color schemes no-color, dark, dark-dim, light and light-dim, and class colors per scheme; the gauge's cells, 5 to 10; context's tokens segment | Small and independent | To write | Context's segment group, revised |
+| **v0.8** | **Pace with memory,** stateful (and remembering a session's usage windows, so cost never shows for a subscriber: not on resume, not after `/clear`, not mid-session when an update arrives without usage windows; see `slim.core`'s changelog, v3): bursting, warn before critical, a fast burn warned in time, a slow overrun turned critical before it runs out, smoothing; the seven-day window when off pace. | Needs a small cache of samples; three more releases of stateless pace show what is needed first. Placed after display choices by the maintainer, 2026-12-18. | Part of 2's pace work | Usage's segment group, revised |
+| **v0.x, MVP complete** | Formative hints, through conditions, and whatever the goal still lacks | What the roadmap calls the MVP. Still v0.x. | 7 and 9 | As needed |
+| Later | Worktrees, the cache, task, approvals and agents facets, a second harness, trends | Already in the roadmap's *After the MVP*. | | |
 
 **v0.1's decisions, before code:**
 

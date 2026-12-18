@@ -130,14 +130,18 @@ collection (ADR-0015), the command line on Cobra (ADR-0016).
 
 **Next, in order:**
 
-1. **On hold: v0.4's full views.** A proposal to replace slim and full
-   views is under the maintainer's review:
-   [mvp-pivot-proposal.md](mvp-pivot-proposal.md). Until it is decided, v0.4 is
-   not started; the current plan stands but is not built on.
+1. **An audit for old terms and concepts,** before v0.4's code: every document
+   and all code, for slim and full views, segment parts, part paths,
+   threshold tables, *item*, and `slim.core` as a view. Each is cleaned up or
+   marked as history; research and archived records keep their history on
+   purpose.
+2. **v0.4: the new model,** from
+   [mvp-pivot-proposal.md](mvp-pivot-proposal.md) and ADR-0017 to ADR-0021,
+   its segment groups and presets mocked up first (ADR-0020). Old setting
+   keys from v0.3 are translated once.
 
-**Alongside:** the muted color pair, `muted-dark` and `muted-light`,
-proposed with sample colors to try in real terminals, and added to
-`style.scheme` if agreed (S10).
+Then v0.5 to v0.8, in [release-plan.md](release-plan.md). The phases below
+predate the pivot and are to be rewritten for these releases.
 
 **Done since v0.1, and where it is recorded:** the installer and its
 front doors ([research-installer.md](research-installer.md); Homebrew and
