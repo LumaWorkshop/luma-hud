@@ -1,8 +1,9 @@
 # Settings research
 
 What v0.3's settings are, how `hud set`, `unset` and `settings` behave,
-and what happens when a file is wrong. **Draft, awaiting the maintainer.**
-Nothing here is agreed unless it says so; every lean is an agent's.
+and what happens when a file is wrong. **Every question is agreed**, S1 to
+S11, with the maintainer on 2026-12-17 and 2026-12-18. What is still open
+is listed under each, and in *Also to decide later*.
 
 Already settled elsewhere, and not reopened here:
 
@@ -30,7 +31,7 @@ line (R9); it says where the mistake is.
 
 | # | Status | Question | Answer |
 |---|---|---|---|
-| S1 | Open, lean | Which settings v0.3 offers | The 15 keys below |
+| S1 | Agreed | Which settings v0.3 offers | The 15 keys below |
 | S2 | Agreed | How a segment or segment part is turned off | `disabled = true` on its own key |
 | S3 | Agreed | Which layers v0.3 reads | Built-in defaults and your `config.toml` only; the project file later, with its override |
 | S4 | Agreed | The `LUMA_HUD_STYLE_REACH` variable | Retired, replaced by `style.reach` |
@@ -39,12 +40,14 @@ line (R9); it says where the mistake is.
 | S7 | Agreed | What `render` does with a bad file or value | Ignores what is bad, uses the default, records why for `doctor` |
 | S8 | Agreed | How values are written | As a person says them: `500MB`, `4h`, `10%` |
 | S9 | Agreed | What `hud settings` prints | Every setting, one line each, with where it came from |
-| S10 | Open, lean | A muted color scheme in v0.3 | Name the key now; the scheme gets its own proposal |
+| S10 | Agreed | A muted color scheme in v0.3 | The key now, with `default` and `none`; the muted pair gets its own proposal |
 | S11 | Agreed | Where per-model numbers live, and how they are overridden | In code, not TOML; an override in `config.toml` as `[models.<name>]`, the name the model's id normalized |
 
 Each is below, with what it looks like.
 
 ## S1. The settings v0.3 offers
+
+**Agreed with the maintainer on 2026-12-18.**
 
 The release plan lists thresholds, the separator, the branch cap, the
 log's total size, segment parts on or off, a muted color scheme and
@@ -321,6 +324,8 @@ The file's path is said once, at the end, so the column stays short.
 
 ## S10. A muted color scheme
 
+**Agreed with the maintainer on 2026-12-18: A.**
+
 The release plan puts a muted color scheme in v0.3. A muted scheme works
 on one background only ([research-segment.md](research-segment.md)), so
 it is a pair, `muted-dark` and `muted-light`, and its colors need trying
@@ -328,7 +333,7 @@ in real terminals before they are written down.
 
 | | |
 |---|---|
-| **A. The key now, the scheme proposed separately** (lean) | `style.scheme` ships with `default` and `none`. The muted pair is proposed with sample colors, tried, and added to v0.3 if agreed. |
+| **A. The key now, the scheme proposed separately** (agreed) | `style.scheme` ships with `default` and `none`. The muted pair is proposed with sample colors, tried, and added to v0.3 if agreed. |
 | B. The muted pair in this research | Colors picked without trying them |
 | C. Muted after v0.3 | `style.scheme` ships with `default` and `none` only |
 
@@ -449,9 +454,22 @@ models, names and the unknown*.
 
 ## Also to decide later
 
-- **The TOML library.** Two common ones, `BurntSushi/toml` and
-  `pelletier/go-toml/v2`, both without dependencies of their own. Chosen
-  when the code is written, against [writing-go](../policy/writing-go.md).
+- **The TOML library: `BurntSushi/toml`.** Agreed with the maintainer on
+  2026-12-18. Pure Go, MIT, no dependencies of its own; Luma HUD's second
+  dependency, after Cobra. Chosen because `MetaData.Undecoded()` lists
+  every key the file has that was not read, which is S7's unknown-key
+  report, while the good values are still read; and a syntax error carries
+  its line, for `doctor`. Checked against v1.6.0 on 2026-12-18:
+
+  ```
+  undecoded: [branch.brnach …]
+  parse error line: 2 msg: expected '.' or '=', but got '3' instead
+  ```
+
+  | Weighed | Why not |
+  |---|---|
+  | `pelletier/go-toml/v2` | Close. Faster, which a 20-line file does not need. Its strict mode stops decoding at unknown keys, so keeping the good values means decoding twice. |
+  | A parser for a subset of TOML | People write any valid TOML; a partial parser rejects valid files, and the line falls back to defaults without saying why. |
 - **Reading time.** One small file per update, well inside R7's 50 ms;
   measured once built.
 
