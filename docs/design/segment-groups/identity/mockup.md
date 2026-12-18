@@ -47,13 +47,17 @@ included. The model name is required and stays.
 
 ```
 Opus 4.5
-Opus 4.5 (max)
+Opus 4.5 (xhigh)
+Haiku 4.5
+Haiku 4.5 (max)
 ```
 
 With `model.effort` set to relevant and its default condition ticked,
-effort shows only at `max`: the first line at `high`, the second at `max`.
-Max is worth a glance because it is the costliest setting, easy to leave
-on after the hard part of a task is done.
+effort shows only when it is expensive for the model in use: for Opus,
+from `xhigh`, so hidden at `high` and shown at `xhigh`; for Haiku, from
+`max`, so hidden at `xhigh` and shown at `max`. An expensive effort is
+worth a glance because it is easy to leave on after the hard part of a
+task is done.
 
 **Version not in the display name**
 
@@ -120,13 +124,15 @@ session's. See [research.md](research.md).
 
 | Segment | Condition | Tag | Ticked by default | True when |
 |---|---|---|---|---|
-| `model.effort` | At max | situational | Yes | `effort == "max"` |
+| `model.effort` | Expensive | situational | Yes | `effort >= models[model].effort_expensive_from`, in the order `low`, `medium`, `high`, `xhigh`, `max` |
 
-One condition, so *relevant* has no checkboxes: it means at max.
+One condition, so *relevant* has no checkboxes: it means expensive. What
+expensive means differs by model, so it is in the model table, not the
+condition.
 
 **Style rules**
 
-None. Model and effort are always plain; effort at max takes no style
+None. Model and effort are always plain; an expensive effort takes no style
 class in this version (*Open questions*, 1).
 
 **Join rules**
@@ -150,7 +156,9 @@ which fits any terminal the harness draws a status line in.
 
 **Settings read**
 
-None. The model table is read by context's segment group, not this one.
+| Setting | Default |
+|---|---|
+| `models.<name>.effort_expensive_from` | From the model table, by the longest matching model name: `claude-opus` `xhigh`; `claude-sonnet` `xhigh`; `claude-haiku` `max`; any other model `xhigh`. Agreed with the maintainer on 2026-12-18. A person can override it as `[models.<name>]`, rarely |
 
 **Width**
 
@@ -158,22 +166,26 @@ None. The model table is read by context's segment group, not this one.
 |---|---|
 | Standard look | 15 |
 | Effort unknown, or set to never | 8 |
-| Effort set to relevant | 8, 14 |
+| Effort set to relevant | 8, 16, 9, 15 |
 | Version not in the display name | 8 |
 | Model unknown | 0 |
 | Longest likely | 19 |
 
 ## Open questions
 
-1. **Effort's conditions and style.** Lean: *at max*, situational, as P20
-   suggested. Also weighed: *at low*, for shallow work on a hard task; and
-   a `warn` class at max. Neither added, since nothing says max or low is
-   wrong for the task at hand.
+1. **Effort's conditions and style.** *Expensive*, situational, its level
+   per model in the model table, agreed with the maintainer on 2026-12-18.
+   Still open: whether every model offers every level, such as `xhigh` or
+   `max`, to check before the model table is filled. Also weighed: *at
+   low*, for shallow work on a hard task; and a `warn` class when
+   expensive. Neither added, since nothing says an effort is wrong for the
+   task at hand.
 2. **The required segment when the model is unknown.** Hiding it breaks
    the promise that the model always shows; showing `?` or `--` keeps its
    place but says little. R9's test expects at least the model name when a
    field is missing, which is met whenever the model itself is readable.
-   Lean: keep v0.3's behavior.
+   The maintainer leans to showing `Unknown model`, perhaps in `warn` or
+   `critical`, with the agent able to look into why; not yet decided.
 3. **Long display names.** Through a gateway or on another harness, the
    display name may be long or unfamiliar. Whether it then needs a shrink,
    such as falling back to the model name, is left until such a name is

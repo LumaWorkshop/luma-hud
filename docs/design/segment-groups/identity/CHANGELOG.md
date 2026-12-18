@@ -9,4 +9,4 @@ was written; a status change gets its own line.
 - First version, from the `model` segment of `slim.core` v5
   ([views/slim.core/mockup.md](../../views/slim.core/mockup.md)): the same
   look, now two segments, `model.name` and `model.effort`, with effort's
-  *at max* condition added.
+  *expensive* condition added, its level per model in the model table.
