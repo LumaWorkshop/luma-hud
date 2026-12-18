@@ -2,11 +2,18 @@
 type: decision
 title: A slim view of one line, with full views on request
 decided: 2026-12-17
-stage: draft
+stage: archived
+archived: 2026-12-18
+archived_reason: Slim and full views were replaced by segments shown never, always or when relevant, guided by a preferred line max, through the pivot proposal.
+superseded_by: ADR-0017
 reopen_trigger: A slim view cannot be made to fit in two lines, or a full view proves to be what people leave on.
 ---
 
 # ADR-0003: A slim view of one line, with full views on request
+
+**Archived 2026-12-18, superseded by
+[ADR-0017](../ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md).**
+Kept as the record of what was decided and why.
 
 ## Summary
 
@@ -35,7 +42,7 @@ behind, needs several lines to be useful at all.
 - **A slim view is one line.** One line is always preferred; two is
   acceptable but not ideal, and never more (R1). It never wraps. When the
   terminal is narrow, it shortens; how is open
-  ([research-segment.md](../design/research-segment.md), *Shortening*).
+  ([research-segment.md](../../design/research-segment.md), *Shortening*).
 - **Full views are summoned and dismissed** (R22). Each is several
   lines about one concern. A person tabs between them (R34).
 - **View names are namespaced by kind**, `slim.core`,
@@ -93,7 +100,7 @@ are not decided here.
 - Decide how a full view is summoned and dismissed, and whether it
   closes on its own, when full views are built.
 - Decide what earns a slim view its second line
-  ([research-lines.md](../design/research-lines.md)).
+  ([research-lines.md](../../design/research-lines.md)).
 
 ## Revisit When
 

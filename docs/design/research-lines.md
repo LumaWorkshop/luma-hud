@@ -15,7 +15,7 @@ carries is [research-hud.md](research-hud.md).
 
 | Source | Says |
 |---|---|
-| [ADR-0003](../decisions/ADR-0003-one-line-by-default.md), draft | Reworded to match *Agreed so far* below. Before that: one line by default, never wrapping, shortened by priority order when narrow. A full view a person summons and dismisses. |
+| [ADR-0003](../decisions/archived/ADR-0003-one-line-by-default.md), draft | Reworded to match *Agreed so far* below. Before that: one line by default, never wrapping, shortened by priority order when narrow. A full view a person summons and dismisses. |
 | R1 | One line by default. |
 | R22 | A person can expand the HUD to more lines and collapse it back to one; each change shows within the next update. |
 | R34 *(proposed)* | A person can switch between views that show different things, such as cost or agents. |

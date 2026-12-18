@@ -59,7 +59,7 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 
 - [ADR-0001](../decisions/ADR-0001-write-luma-in-go.md) Write Luma HUD in Go
 - [ADR-0002](../decisions/ADR-0002-render-in-a-short-lived-process.md) Render in a short-lived process, with no background service
-- [ADR-0003](../decisions/ADR-0003-one-line-by-default.md) A slim view of one line, with full views on request
+- [ADR-0003](../decisions/archived/ADR-0003-one-line-by-default.md) A slim view of one line, with full views on request *(archived 2026-12-18, superseded by ADR-0017)*
 - [ADR-0004](../decisions/ADR-0004-render-what-the-harness-gives.md) Render what the harness gives before reading anything else
 - [ADR-0005](../decisions/ADR-0005-the-command-is-luma-hud-with-hud-as-the-name-to-type.md) The command is `luma-hud`, with `hud` as the name to type
 - [ADR-0006](../decisions/ADR-0006-design-the-command-line-against-clig-dev.md) Design the command line against clig.dev, with the house policies copied in
@@ -72,6 +72,7 @@ As decision records in [docs/decisions](../decisions/README.md), all drafts:
 - [ADR-0014](../decisions/ADR-0014-views-and-view-layouts.md) A view is data: a view layout of segment groups, remembered per session
 - [ADR-0015](../decisions/ADR-0015-the-collection-contract.md) The renderer collects before it renders, under one deadline
 - [ADR-0016](../decisions/ADR-0016-the-command-line.md) The command line: its commands, by release, built on Cobra
+- [ADR-0017](../decisions/ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md) Show what matters, in the lines a person prefers *(draft)*
 
 ## Where we are
 
