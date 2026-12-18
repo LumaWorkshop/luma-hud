@@ -75,6 +75,10 @@ A gauge reports state. This tool should also coach and help users become more ef
 
 A person decides what matters to them, how much room they will give it, and how much it may distract them. Luma HUD decides how it is displayed: the layout, the order, the glyphs, the colors. A few small appearance preferences may be offered where they matter to usability or adoption, such as the separator or the number of cells in the gauge; never just to allow changes. Each has a best-practice default, and nobody needs to touch one. Luma HUD just works for most people, most of the time; control is there for when it matters.
 
+### 11. Help the person get what they asked for
+
+Show what the person asked for. If it doesn't fit, help them make it fit: suggest what could be removed, offer to raise the limit, or help them cancel the request. A limit a person sets tells Luma HUD what they're aiming for; it guides, and is never enforced on them. Luma HUD is here to help.
+
 ## Information Value Test
 
 Before adding anything to the default display, ask whether it:

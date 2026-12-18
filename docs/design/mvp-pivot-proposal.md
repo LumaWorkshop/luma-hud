@@ -51,10 +51,13 @@ We still might keep things configurable just so maintainers can figure out what
 best practices work and which ones don't; for example we may allow configuration
 of the separator but we won't expect most people to use it.
 
-**Never argue with the person, agreed with the maintainer on
+**Help the person get what they asked for, agreed with the maintainer on
 2026-12-18:** show what the person asked for. If it does not fit, help them
-make it fit, or ask whether a bigger limit is all right. The limit tells
-the agent what the person is aiming for; it is not enforced on them.
+make it fit: suggest what could be removed, offer to raise the limit, or help them
+cancel the request. The limit tells the agent what the person is aiming
+for; it guides, and is never enforced on them. Luma HUD is here to help.
+Stated in the positive on purpose: "don't argue" could mislead an agent,
+where "help them make it fit" says what to do.
 
 ## How it would feel
 
@@ -240,7 +243,8 @@ so. Only going over matters; nobody minds a composite smaller than their
 preference.
 
 Named *preferred line max*, agreed with the maintainer on 2026-12-18:
-"max" says only going over matters (P31).
+"max" says only going over matters (P31). It is one setting for everywhere,
+never part of a view: loading a view never changes it.
 
 ### Groups and lines
 
@@ -253,7 +257,7 @@ Named *preferred line max*, agreed with the maintainer on 2026-12-18:
 3. **Passing the preferred line max is asked, never assumed.** When a
    change a person asks for would need more lines than they prefer, the
    agent helps: it asks whether more lines are all right, or suggests
-   what could go to make space, or cancels. It never refuses.
+   what could be removed to make space, or cancels. It never refuses.
 
 What follows from those, and what is still open:
 
@@ -293,7 +297,8 @@ No rule satisfies every goal; each gives one up:
 | Stay still: nothing moves when something else grows | Partly: everything after the big group moves | Gives it up: groups move between lines |
 
 Backfill was chosen because lines are the scarcest thing, and one line the
-preferred default. The test: does a group moving between lines distract more than a
+preferred default. **Each group can have backfill enabled or disabled**
+(agreed 2026-12-18): a group with it disabled keeps its place in order. The test: does a group moving between lines distract more than a
 gap would? If so, strict order instead.
 
 **When a group does not fit** on the line it would go on, it moves down
@@ -304,9 +309,10 @@ mockup designs, so that what matters survives (P29).
 
 ### Views, as saved settings
 
-A view is a saved set of the settings above: which facets are off, each
-segment's choice and conditions, and the preferred line max. Luma HUD ships a
-default,
+A view is a saved set of the settings above: which facets are off, and each
+segment's choice and conditions. The preferred line max is not part of a
+view: it is one setting for everywhere, agreed with the maintainer on
+2026-12-18. Luma HUD ships a default,
 and perhaps a few for common situations; a person can save their own,
 and make any view the default.
 
@@ -345,7 +351,7 @@ Presets:
 Your views:
 -> review (modified, unsaved)
    git analysis
-   core (default)
+   core (starting point)
 ```
 
 Presets are listed beside the views, as alternatives, when a person asks
@@ -355,12 +361,14 @@ applied (agreed with the maintainer on 2026-12-18).
 The arrow marks the view in use, so the word "current" is not needed.
 "Modified, unsaved" shows when its settings have drifted from what was
 saved, so it is clear that changes are kept only by asking to save. The
-default is marked. A command lists the
+starting point is marked. A command lists the
 same, so the agent shows what Luma HUD reports rather than recalling it.
 
-**The default is a choice, agreed with the maintainer on 2026-12-18:** any
-view can be made the default, the view a new session starts with. Luma
-HUD's own view is only the default until a person chooses another.
+**The starting point is a choice, agreed with the maintainer on
+2026-12-18:** any view or any preset can be made the *starting point*,
+what a new session starts with. Out of the box it is a preset, likely
+balanced, until a person chooses another. Named *starting point*, not
+*default*, which already means every setting's default value.
 
 **An idea, not yet designed:** the composite itself could show which view
 is loaded, and whether it has unsaved changes, as an optional segment in its
@@ -390,7 +398,7 @@ rather than follow one fixed rule. **Agreed with the maintainer on
 | G1 | Asks for a change, saying nothing about how long | Changes every session and keeps it, writing `config.toml`, and says so |
 | G2 | Says "for now", "while I…", "just this session", or that it is temporary | Changes this session only, and says so |
 | G3 | Makes the same temporary change again and again | Offers to keep it; never does it unasked |
-| G4 | Asks for something that would need more lines than they prefer | Helps: asks whether more lines are all right, or suggests what could go, or cancels. Never refuses |
+| G4 | Asks for something that would need more lines than they prefer | Helps: asks whether more lines are all right, or suggests what could be removed, or cancels. Never refuses |
 | G5 | Asks in their own words, "show me more Git" | Translates it to the few segments and conditions that serve it, and names what it changed |
 | G6 | Is unclear, about what they want or how long | Asks |
 | G7 | Says "back to normal" or "undo that" | Reverses its own changes, the latest first |
@@ -425,13 +433,13 @@ or every session.
 | P21 | Settled, in part | What is a group? | **Defined by the maintainer on 2026-12-18: a set of segments that cannot be reordered or put on separate lines.** Backfill moves whole groups, never what is inside one. This adds "never reordered" to the glossary's *Segment group*. Still decided per facet, in its mockup: which segments form each group; one group per facet is the simplest start, though some facets may need two |
 | P22 | Settled, for the MVP | In what order do groups fill lines? | **Agreed with the maintainer on 2026-12-18, for the MVP, though not sure:** priority order, set by Luma HUD: model, context, usage or cost, Git, project; confirmed in the mockups. An idea to test with backfill: urgent first, a segment shown by a critical condition moving ahead so it lands on the first line. Weighed: the person's own order, a display preference (P11); a fixed order per facet, which could leave an urgent segment on a second line |
 | P23 | Settled, revised by P36 | How does the agent know whether a change fits? | **Agreed with the maintainer on 2026-12-18:** two parts. `render` notes for its session, on each update, the lines it drew and the width it had, so the agent can see when a change took too many. And `luma-hud preview` is `render` with settings passed in: it takes a whole list of changes, the same keys `set` takes, replays the session's last update, and prints the composite that would result, with its lines and width, so the agent can show a change before making it (G4). For this `render` keeps the session's last update, which holds paths and project names like debug mode's log: local, one small file per session, removed when stale (R12), and measured against R7. The agent cannot run `render` itself, which needs the update Claude Code pipes in. Weighed: a check that reports only the lines needed; no check in the MVP |
-| P24 | Settled | When the composite needs more lines than preferred, does `render` hide things to keep to it? | **Agreed with the maintainer on 2026-12-18: no.** `render` shows what was asked for and grows; the preferred line max guides only the agent, which helps and asks (G4). Weighed: hiding the lowest-priority groups, which argues with the person; a setting for hide or allow, not needed once the max is a preference |
+| P24 | Settled | When the composite needs more lines than preferred, does `render` hide things to keep to it? | **Agreed with the maintainer on 2026-12-18: no.** `render` shows what was asked for and grows; the preferred line max guides only the agent, which helps and asks (G4). Weighed: hiding the lowest-priority groups, which refuses what the person asked for; a setting for hide or allow, not needed once the max is a preference |
 | P25 | Open, rarely needed | What does the hidden mark look like, and where does it go? | Needed only if a group still does not fit once shrunk as its design allows, which a good design should prevent. If it is ever needed: small, such as `+1` at the end of the last line, needing no special font (R4) |
 | P26 | Settled | How does a person see that the settings have drifted from the view they loaded? | **Agreed with the maintainer on 2026-12-18:** where views are listed, as in *Listing views*: an arrow marks the view in use, and "modified, unsaved" shows when it has drifted. Showing it in the composite too is an idea for an optional segment, off by default (P28) |
 | P27 | Open | Does Luma HUD ship views at all, and if it does, can a person overwrite them? | Too soon to say (maintainer, 2026-12-18). Allowing overwrites: why should a person have to keep what Luma HUD gives them. Against: upgrades get messy. One option: Luma HUD ships only presets, and every view is the person's own; then overwriting is always allowed, upgrades never touch a view, and "back to the default" applies the balanced preset. Its cost: an upgrade can change what a preset shows, so release notes must say so |
 | P28 | Settled | Should the composite show the loaded view and its unsaved state? | **Agreed with the maintainer on 2026-12-18:** yes, in a new facet about Luma HUD itself, whose segment *view* shows the view in use and `*` when it has unsaved changes, such as `review*`, off by default. Other segments that could live there later: debug mode on, so it is not forgotten; a mistake in `config.toml`, pointing to `doctor`. Named *meta* (P37), and in the MVP, agreed the same day: most useful while trying views out, and cheap, using only Luma HUD's own data |
 | P29 | Settled | A group wider than the whole terminal: what happens? | **Agreed with the maintainer on 2026-12-18: a group that can grow too long designs its own way of shrinking,** in its mockup, so that what matters survives: the branch's middle cut, keeping its ticket key, its suffix and its `*`, is one such design. How a group shrinks is display, so Luma HUD's (principle 10). Weighed: leaving it, which lets Claude Code cut the end blindly, losing a branch's suffix and `*`; wrapping between segments, which breaks the rule that a group is never split; dropping or hiding parts, which loses what was asked for |
-| P30 | Agreed, to test | When a group moves down, do later groups fill the gap, or keep strict order? | **Agreed with the maintainer on 2026-12-18: backfill, to test in use;** strict order if groups moving between lines proves distracting. See *Groups and lines* |
+| P30 | Agreed, to test | When a group moves down, do later groups fill the gap, or keep strict order? | **Agreed with the maintainer on 2026-12-18: backfill, to test in use;** strict order if groups moving between lines proves distracting. See *Groups and lines*. **Per group, agreed with the maintainer on 2026-12-18:** each group can have backfill enabled or disabled: enabled, it may move up to fill a gap on an earlier line; disabled, it keeps its place in order, such as a group that only makes sense right after another. **Set by Luma HUD in each group's design, not a person's setting, agreed with the maintainer the same day, at least for the MVP,** since layout is Luma HUD's (principle 10) |
 | P31 | Settled | *Preferred line max* or *preferred line limit*? | **Agreed with the maintainer on 2026-12-18: preferred line max.** "Max" says only going over matters; "limit" leans towards enforcement |
 | P32 | Settled, for the MVP | Does `render` know the preferred line max at all, or is it entirely the agent's? | **Agreed with the maintainer on 2026-12-18, for the MVP: `render` does not know it.** It draws what was asked for, as many lines as that takes; the max is the agent's, to help the person keep to it. To revisit if going over unnoticed matters in use, when something turns relevant mid-session: `render` could then note it in per-session state for the agent, adding nothing to the composite. Weighed: a mark on the composite when over |
 | P33 | Settled, for now | What are the three presets called? | **Agreed with the maintainer on 2026-12-18: minimal, balanced, detailed,** for now, to rename once it is clearer what each does. Weighed for the first: essential, briefly chosen the same day, then changed; quiet; undistracting; for balanced: recommended, normal, heads-up, relevant; for detailed: full, informative, "full" carrying the old full views' meaning |
@@ -476,6 +484,7 @@ proposal's aim. Proposed changes to
 | Design goals, *Adaptable* | **Done, agreed 2026-12-18:** adapts to what matters, the room given and how much to be interrupted, with only a few small appearance preferences |
 | Principle 4, *Progressive disclosure* | Unchanged: its wording never named full views, and detail shown when relevant fits it |
 | Non-goals | **Done, agreed 2026-12-18:** "Offering display preferences for their own sake" |
+| Guiding principles | **Done, agreed 2026-12-18:** principle 11, *Help the person get what they asked for* |
 
 ### Requirements
 
@@ -496,7 +505,7 @@ the maintainer states them.
 | New | A person controls what matters and the room it takes; how it is displayed is Luma HUD's | The principle |
 | New | Every segment shows never, always, or when relevant by its own curated conditions; required segments always | The model |
 | New | A preset sets many segments at once by their conditions' tags | Presets |
-| New | The agent never passes the preferred line max without asking; `render` never hides what was asked for | Never argue |
+| New | The agent never passes the preferred line max without asking; `render` never hides what was asked for | Help the person get what they asked for |
 | New | A person can change the HUD by asking the agent; every change is shown and reversible | The skill |
 | New | A person can save the settings as a view and switch between views | Snapshots |
 | Open questions | "What summons the full view?" and "Should the full view close on its own?" removed | |
@@ -508,7 +517,8 @@ Each change needs the maintainer's approval, naming the term.
 | Term | Change |
 |---|---|
 | **View** | Redefined: a saved set of settings, not a set of segments in a layout |
-| **Slim view**, **Full view**, **Default view** | Removed, or replaced by the default view under the new meaning |
+| **Slim view**, **Full view** | Removed |
+| **Default view** | Renamed **Starting point**: any view or preset a new session starts with. Done, approved 2026-12-18 |
 | **View layout** | Kept for Luma HUD's own composition, no longer tied to views a person chooses |
 | **Segment group** | Renamed **Group**, and redefined: segments that keep their order and move together, almost always on one line, with join rules; named `group.group_name` or `group.facet.group_name` (P21, P38) |
 | **Segment**, **Segment part**, **Part path** | *Segment* redefined: one piece of content, named `facet.segment_name`; *Segment part* and *Part path* removed, since there are no parts |
@@ -541,7 +551,7 @@ Each change needs the maintainer's approval, naming the term.
 | [research-lines.md](research-lines.md), [research-cli.md](research-cli.md) | Views and switching sections superseded; research keeps its dead ends |
 | [research-cli.md](research-cli.md) | Gains the views list from *Listing views*, as command output, beside `doctor` and `debug status` |
 | [views/](views/README.md) | `slim.core` becomes the default view under the new meaning; `slim.minimal` goes away, its idea living on as the minimal or quiet preset (maintainer, 2026-12-18); mockups per facet |
-| [research-settings.md](research-settings.md) | Display settings questioned (P10); `slim.default` replaced by choosing a view |
+| [research-settings.md](research-settings.md) | Display settings questioned (P10); `slim.default` replaced by choosing the starting point, a view or a preset |
 
 ### The code
 
@@ -569,7 +579,8 @@ Order agreed with the maintainer on 2026-12-18.
 2. Settle the open questions, one at a time, to finish the proposal.
 3. **First, once the proposal is finished:** update the glossary, each term
    with the maintainer's approval, and the design principles for anything
-   the settled questions add.
+   the settled questions add. **Done 2026-12-18:** glossary batches 1
+   and 2, *Starting point* and *Separator*; principle 11.
 4. Change the requirements.
 5. Supersede or rework the decision records.
 6. Replan the releases from v0.4.

@@ -42,27 +42,23 @@ design documents and awaits the maintainer's first review.
 | Term | Status | Meaning |
 |---|---|---|
 | **Segment** | Draft | One piece of content in the composite, such as the model's name or the context gauge, named `facet.segment_name`: `model.effort`, `context.gauge`. Like a React component: a function given the normalized snapshot and collected data, which never fetches anything itself, and returns its text, or nothing to hide itself. It belongs to one facet, shows never, always or when relevant, and is placed by its segment group. There are no segment parts. |
-| **Style class** | Draft | A word for an outcome, carried by a segment or a segment part, that sets its color: `warn`, `critical`, `error`. `critical` is a threshold that says act now, though nothing is wrong; `error` is something that went wrong. Like a semantic CSS class: named for the outcome, never for an element, so `warn` and never `model`. One per segment or segment part, never combined. Color only: how loud is emphasis. What the color is, is the color scheme's. The set is open, and small: about 3 to 20. |
-| **Emphasis** | Draft | How loud a segment or segment part is: dim, normal or strong. Normal when not set. Separate from the style class, which sets color, so a part can be `error` and strong. A segment part without one takes its segment's. The color scheme decides how each looks, usually dim and bold; under `NO_COLOR` there is none. |
-| **Color scheme** | Draft | The look of every style class, such as `warn` as yellow, and the backgrounds it works on: light, dark or both. Luma HUD ships its color schemes; a person chooses one by name, or none for no color. Like a stylesheet, or Vim's colorscheme. |
-| **Composite** | Draft | The assembled output of the segments that are on, as the renderer prints it for one update: the lines of the view being shown. |
-| **Priority order** | Draft | The order segments appear, which is also the order they survive truncation: when the line is too wide, the last segment goes first. |
+| **Style class** | Draft | A word for an outcome, carried by a segment, that sets its color: `warn`, `critical`, `error`. `critical` is a threshold that says act now, though nothing is wrong; `error` is something that went wrong. Like a semantic CSS class: named for the outcome, never for an element, so `warn` and never `model`. One per segment, never combined. Color only: how loud is emphasis. What the color is, is the color scheme's. The set is open, and small: about 3 to 20. |
+| **Emphasis** | Draft | How loud a segment is: dim, normal or strong. Normal when not set. Separate from the style class, which sets color, so a segment can be `critical` and strong. The color scheme decides how each looks, usually dim and bold; under `NO_COLOR` there is none. |
+| **Color scheme** | Draft | The look of every style class, and of emphasis, for one kind of background. Luma HUD ships five: no-color, dark, dark-dim, light and light-dim. A scheme may set emphasis as well as color. A person chooses one by name, and can change each style class's color per scheme, never per segment. Like a stylesheet, or Vim's colorscheme. |
+| **Composite** | Draft | The assembled output of the segments that are on, as the renderer prints it for one update: the lines it takes. |
+| **Priority order** | Draft | The order segment groups fill lines, set by Luma HUD: the first group goes first on the first line. With backfill, a later group may fill a gap an earlier one left. |
 | **Line** | Draft | One line of the composite. Fits within the harness's columns minus the margin the harness documents, and is never wrapped. |
-| **View** | Draft | A named set of segments the HUD can show, and the lines they take. Each view is a slim view or a full view. Luma HUD ships its views; a person chooses between them, never defines one. Its name is namespaced by its kind, `slim.core` or `full.git`, and is always written in full. |
-| **Slim view** | Draft | A view of one line, two at most, one preferred, shown whenever no full view is summoned. Every line it takes is paid for all session. Luma HUD ships `slim.core`, the default, and `slim.minimal`. |
-| **Full view** | Draft | A view of several lines about one concern that a person summons, by a companion command, and dismisses to return to the slim view. A person tabs between full views. Luma HUD ships `full.overview`, the default, `full.git` and `full.context`. Whether they close on their own is open (R35). |
-| **Default view** | Draft | A reserved name in each kind, `slim.default` and `full.default`, that points at one view of that kind, like a symlink: the slim view shown normally, and the full view that opens first. Set in the settings. Not a view itself. |
-| **Threshold table** | Draft | An ordered list of `{threshold, class, hidden}` entries for one metric, such as context used or a usage window, each naming a style class. The highest matching entry wins; `hidden` below a floor keeps uninteresting values off the line. After Starship. |
+| **View** | Draft | A saved set of settings: which facets are off, and each segment's choice and conditions. A person names, saves and loads views. Loading one gives exactly what was saved; changes never alter a saved view until it is saved again. A view can be the starting point. Not a preset. The preferred line max is not part of a view. |
+| **Starting point** | Draft | What a new session starts with: any view or any preset. Out of the box, the *balanced* preset. A person can make any view or preset the starting point. Replaces *default view*, since the starting point can be a preset. |
 | **Gauge** | Draft | A run of bar glyphs showing a percentage: `▓` filled, `░` empty. Say "gauge", not "bar", which also means the menu bar and the status bar. |
-| **View layout** | Draft | How a view arranges its segments: a list of segment groups, plus how they are placed, such as line breaks and alignment in full views. Shipped with the view; a person never writes one (R19). In code and config, `layout`. |
 | **Segment group** | Draft | Segments that keep their order and move around together, almost always on one line. A segment group owns layout: the order of its segments, what goes between two of them (a space, a separator or nothing), and how it shrinks when too long. Usually one segment group per facet, but not necessarily. Named such as `group.context.essentials` or `group.essentials`; whether a segment group may mix facets is open. Luma HUD designs segment groups; a person never writes one. In code and config, `groups`. |
 | **Facet** | Draft | A dimension of concern, such as context, usage, Git, cost, project, or *meta*, which is about Luma HUD itself. Like a tag: each segment belongs to one facet, and turning a facet off turns off all its segments. A facet places nothing; layout is the segment groups'. |
 | **Relevant** | Draft | A segment's choice to show when it is useful, and hide when it is not: it shows when any of its ticked conditions is true. The other choices are *never* and *always*. Each segment's conditions for relevance can be different, unique to that segment or its facet. |
 | **Condition** | Draft | A situation in which a segment is worth showing, such as "changes are uncommitted" for the branch. Curated by Luma HUD, a few per segment, never written by a person. Conditions are joined by *or*, may take a number, and each carries a tag: warn, critical or situational. |
 | **Required** | Draft | A segment always shown, so the composite is never blank. For now, only the model. |
 | **Preset** | Draft | A set of choices Luma HUD gives a person to apply in one step, by the tags on conditions: minimal, balanced, detailed. Applying one changes the settings in use. A preset is not a view: it can't be saved over or changed, and it isn't one of a person's views. But it behaves like one when applied, so when a person asks what they can load, presets are shown beside their views, as alternatives. |
-| **Preferred line max** | Draft | How many lines a person would like the composite to take, at most. A preference that guides the agent, which asks before going over it; `render` never enforces it. |
-| **Separator** | Draft | A glyph, with a space either side, between segment groups on the same line. Never a line break; full views break lines by their view layout. One default for every view, set by `layout.separator.default`, built-in `\|`. A view or segment may override it or use none. |
+| **Preferred line max** | Draft | How many lines a person would like the composite to take, at most. A preference that guides the agent, which asks before going over it; `render` never enforces it. One setting for everywhere, never part of a view. |
+| **Separator** | Draft | A glyph that may go between two segments in a segment group, or between segment groups on the same line. The glyph only: the spacing around it is layout, decided by the segment group, and almost always a space either side. Never a line break. One setting for everywhere, `layout.separator.default`, built-in `\|`. |
 | **Formative signal** | Draft | A segment or hint whose job is to change what the person does next, or to teach a habit, rather than to report state: a compaction hint, a delegation ratio, a trend across sessions. Named for principle 9 of the [vision](design/design-principles.md). |
 
 ## Data
@@ -79,7 +75,7 @@ design documents and awaits the maintainer's first review.
 | **Context used** | Draft | The share of the context window in use, as the harness reports it in `used_percentage`. Always "used", never "left" or "remaining". Never bare "usage". |
 | **Usage window** | Draft | One of the harness's subscription limits: the **five-hour window** or the **seven-day window**, each with a percentage used and a reset time. Absent for API-key accounts. Say "usage window" or name the window; never bare "usage" or "rate limit". |
 | **Session cost** | Draft | The harness's `cost.total_cost_usd` for this session, at list price. Native, so never estimated when present. |
-| **Effort** | Draft | The harness's reasoning effort setting for the model: `low`, `medium`, `high`, `xhigh` or `max`. Shown after the model. Claude Code's term. |
+| **Effort** | Draft | The harness's reasoning effort setting for the model: `low`, `medium`, `high`, `xhigh` or `max`. Shown after the model. Claude Code's term. Shown by the segment `model.effort`. |
 | **Model name** | Draft | A model as Luma HUD looks it up: its id from the harness, normalized the same way however the model was reached, directly, through a cloud or through a gateway. Lowercase; the routing prefix and the date and build suffixes removed; dots as hyphens: `claude-sonnet-4-5`. Matched by its longest prefix, so `claude-sonnet` covers every Sonnet. Not the name shown on the line, which is the harness's own, such as `Sonnet 4.5`. |
 | **Model table** | Draft | The numbers that differ by model, such as where a model's context turns warn, kept as data in Luma HUD's code, each citing its source. Keyed by model name. A person can override an entry in their settings as `[models.<name>]`, but almost never will. |
 | **Session** | Draft | One conversation in the harness, from start or resume until the harness closes it, with one `session_id`. Luma HUD's caches and expanded-view state are keyed by it. |
@@ -94,11 +90,11 @@ design documents and awaits the maintainer's first review.
 | **Release** | Draft | Only ever a published version of software. Never used for our own concepts. |
 
 Chain: the **harness** runs the **renderer** once per **update** with a
-**harness snapshot**, turned into a **normalized snapshot**; the renderer evaluates each **segment** in the **view** being shown,
-in **priority order**, each returning **segment parts** with **style
-classes**; the renderer applies the **color scheme** and prints the
-**composite** into the **HUD**: the **slim view**, or a **full
-view** when one has been summoned.
+**harness snapshot**, turned into a **normalized snapshot**; the renderer
+evaluates each **segment** that is on, in its **segment group**, each
+returning its text with a **style class**; the renderer places the groups in
+**priority order**, applies the **color scheme**, and prints the
+**composite** into the **HUD**.
 
 ## Rules
 
@@ -117,7 +113,7 @@ view** when one has been summoned.
   harness sends, or normalized snapshot for what segments see.
 - **Never name Luma HUD's own concepts** palette (elsewhere it means raw
   colors), theme, role, component, element, widget or module. Say color
-  scheme, style class, segment and segment part. Never say token for them
+  scheme, style class, segment and segment group. Never say token for them
   either: a token is the model's.
 - **Never say "bar" for a gauge,** and never say "HUD" for another tool's
   display.
