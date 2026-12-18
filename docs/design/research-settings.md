@@ -40,6 +40,7 @@ line (R9); it says where the mistake is.
 | S8 | How values are written | As a person says them: `500MB`, `4h`, `10%` |
 | S9 | What `hud settings` prints | Every setting, one line each, with where it came from |
 | S10 | A muted color scheme in v0.3 | Name the key now; the scheme gets its own proposal |
+| S11 | Where per-model numbers live, and how they are overridden | **Agreed:** in code, not TOML; an override in `config.toml` as `[models.<name>]`, the name the model's id normalized |
 
 Each is below, with what it looks like.
 
@@ -52,9 +53,7 @@ log's total size, segment parts on or off, a muted color scheme and
 | Key | Default | Allowed | Why someone changes it |
 |---|---|---|---|
 | `slim.default` | `slim.core` | `slim.core`, `slim.minimal` | A narrow pane. The only way to choose `slim.minimal` until `hud slim` in v0.4. |
-| `context.thresholds.warn_tokens.opus` | `128000` | 1,000 or more | Yellow sooner or later for Opus |
-| `context.thresholds.warn_tokens.sonnet` | `32000` | The same | The same for Sonnet |
-| `context.thresholds.warn_tokens.other` | `128000` | The same | Every other family, Haiku and Fable included |
+| `context.thresholds.warn_tokens` | `128000` | 1,000 or more | Yellow sooner or later for a model the model table does not know; see S11 |
 | `context.thresholds.wrap_up_tokens` | `40000` | 0 or more | Red sooner or later before compaction |
 | `context.thresholds.wrap_up_share` | `10%` | 0% to 50% | The same, as a share of the window |
 | `five_hour.pace.red_margin` | `5` | 0 to 50 points | Red sooner or later on the five-hour window |
@@ -69,7 +68,7 @@ log's total size, segment parts on or off, a muted color scheme and
 | `five_hour.disabled` | `false` | `true`, `false` | The five-hour window not wanted |
 | `branch.disabled` | `false` | `true`, `false` | Branch not wanted |
 
-17 keys, each one someone has a reason to change, as the last column
+15 keys, each one someone has a reason to change, as the last column
 says.
 
 **Left out on purpose, for now:**
@@ -285,9 +284,7 @@ line each*):
 $ hud settings
 SETTING                                VALUE         FROM
 slim.default                           slim.minimal  config.toml
-context.thresholds.warn_tokens.opus    128000        default
-context.thresholds.warn_tokens.sonnet  32000         default
-context.thresholds.warn_tokens.other   128000        default
+context.thresholds.warn_tokens         128000        default
 context.thresholds.wrap_up_tokens      40000         default
 context.thresholds.wrap_up_share       10%           default
 five_hour.pace.red_margin              5             default
@@ -328,6 +325,119 @@ in real terminals before they are written down.
 | C. Muted after v0.3 | `style.scheme` ships with `default` and `none` only |
 
 `none` is no color, as `NO_COLOR` gives, for someone who wants it always.
+
+## S11. Per-model numbers: data, and the rare override
+
+**Agreed with the maintainer on 2026-12-17:** the numbers that differ by
+model are data Luma HUD ships, and data does not live in TOML. They live
+in code. People can override them in `config.toml`, but almost never
+will; TOML is for a one-off override, never for the data itself.
+
+| | Who edits it | Where | Format |
+|---|---|---|---|
+| **The model table:** each model's measured numbers, each citing its source | Maintainers, when a model ships or new data appears | `internal/config/models.go` | Go: checked when it builds, tested, one place |
+| **An override** | A person, rarely | Their `config.toml` | TOML |
+
+```go
+// internal/config/models.go, roughly
+var models = []Model{
+	// Context Arena MRCR, Opus 5: a tenth below its short-context score at 128K.
+	{Name: "claude-opus", WarnTokens: 128_000},
+	// The same source, Sonnet 5: from 32K.
+	{Name: "claude-sonnet", WarnTokens: 32_000},
+}
+```
+
+Adding a model is one entry and a test. A data file, TOML or JSON, would
+pay only if people outside the code edited it or Luma HUD fetched it, and
+neither holds: `render` never uses the network (ADR-0015), and model data
+changes with releases. A file of overrides of its own was weighed and set
+aside: a second place to look, a new home ADR-0008 does not give, for
+something rarely used.
+
+**The override's shape. Agreed with the maintainer on 2026-12-17:** a
+block per model, holding the same keys as everywhere else.
+
+```toml
+[context.thresholds]
+warn_tokens = 128000             # any model nobody knows
+
+[models.claude-sonnet]
+context.thresholds.warn_tokens = 40000
+
+[models.gpt-5]
+context.thresholds.warn_tokens = 100000
+```
+
+```
+hud set models.claude-sonnet.context.thresholds.warn_tokens 40000
+```
+
+One rule: put `models.<name>.` in front of a setting to change it for
+that model. A setting may take it only if the settings table marks it
+per-model; today that is `context.thresholds.warn_tokens` alone. A new
+model needs no new key, and a new per-model setting needs only the mark.
+
+**A model's name is its id, normalized** (agreed). Model ids are not
+consistent: Anthropic's own come in three orders, clouds and gateways add
+prefixes and suffixes, and other vendors put dots in versions, which TOML
+reads as nesting. So the name is made from the id, the same way whichever
+way the model was reached: lowercase; the routing prefix a cloud or
+gateway adds removed; date and build suffixes removed; dots as hyphens.
+Done once, in code, per harness, and tested with real ids.
+
+| Model id | Name |
+|---|---|
+| `claude-opus-5-5` | `claude-opus-5-5` |
+| `claude-sonnet-4-5-20250929` | `claude-sonnet-4-5` |
+| `us.anthropic.claude-sonnet-4-5-20250929-v1:0`, on Bedrock | `claude-sonnet-4-5` |
+| `claude-sonnet-4-5@20250929`, on Vertex | `claude-sonnet-4-5` |
+| `openrouter/anthropic/claude-sonnet-4.5` | `claude-sonnet-4-5` |
+| `claude-opus-5-5[1m]` | `claude-opus-5-5` |
+| `gpt-5.1-codex` | `gpt-5-1-codex` |
+| `gemini-2.5-pro` | `gemini-2-5-pro` |
+
+The vendor stays in the name, so `mini`, `pro` and `flash`, which several
+vendors use, never clash, and no one has to pick a family name for each
+new model.
+
+**Which number applies: the longest prefix wins**, your `config.toml`
+before the model table, then the plain key. For `claude-opus-6-0`:
+
+1. `models.claude-opus-6-0`, `models.claude-opus-6`, `models.claude-opus`,
+   `models.claude` in your `config.toml`
+2. The same names, in that order, in the model table
+3. `context.thresholds.warn_tokens`, for a model nobody knows
+
+A version needs nothing special; it is a longer prefix. The table gets a
+version entry only once two versions of a family are measured to differ.
+Prefix matching is a fallback, not a guarantee: `gpt-5-mini` borrows
+`gpt-5`'s number until the table lists it, as Haiku borrows Opus's today.
+Anthropic's older order, `claude-3-5-sonnet`, matches only `claude-3-5`,
+`claude-3` and `claude`; an alias in the table can fix that if anyone
+still uses those models.
+
+**Shapes weighed:**
+
+| Shape | Why not |
+|---|---|
+| `context.thresholds.warn_tokens.opus`, with a magic `other` | TOML cannot make `warn_tokens` both a number and a table, so the default needs a reserved name |
+| `context.thresholds.opus.warn_tokens` | Shorter, but each per-model setting grows its own family level; a model's overrides are spread across segments |
+| `model.context.thresholds…` | Splits the context segment's settings in two; a key starts with the segment it changes |
+| Matching blocks, `[[when]] model = "claude-opus-*"` | Patterns, and which block wins when several match; lets any setting vary by model, against R19's few choices |
+| Family names Luma HUD picks, `models.opus` | Someone picks a name for every model; `mini`, `pro` and `flash` clash across vendors; dots need quoting |
+
+**Found on the way, 2026-12-17:** v0.2 read the family only from ids
+starting `claude-`, so Claude through Bedrock had no family: Sonnet there
+turned yellow at Opus's 128K, not 32K, and showed no version. Fixed in
+the Claude Code adapter by normalizing the id first, for a v0.2.x patch.
+
+**Open, gathered for the revisit of context colors:** models nobody
+knows, known but unmeasured families, a vendor-level entry, `:` in the
+rule, display names, how a person finds a model's name, and one
+normalizer for every harness. All in
+[slim.core's research](views/slim.core/research.md), *For the revisit:
+models, names and the unknown*.
 
 ## Also to decide later
 

@@ -678,6 +678,90 @@ whole steps, rounding down.
   Six sits between. **Chosen for v0.1: eight**, shade on shade, to
   revisit once real lines have been used for a while.
 
+### For the revisit: models, names and the unknown
+
+Recorded on 2026-12-17, while designing v0.3's settings. The maintainer
+expects to revisit how yellow and red work for context, so these are
+gathered here, **not settled**, so nothing is overlooked then. Settled
+parts are marked.
+
+**Model data and overrides.** *Settled for v0.3* in
+[research-settings.md](../../research-settings.md), S11: per-model numbers
+are data in code, `internal/config/models.go`, each citing its source;
+a person can override them in `config.toml` as `[models.<name>]`, but
+almost never will.
+
+**A model's name is its id, normalized.** *Settled*, S11. Lowercase; the
+routing prefix a cloud or gateway adds removed; date and build suffixes
+removed; dots as hyphens. The longest prefix wins, so
+`claude-opus-6-0` tries `claude-opus-6-0`, `claude-opus-6`, `claude-opus`,
+`claude`, then the plain default.
+
+**A bug this found, fixed for v0.2.x.** v0.2 read the family only from
+ids starting `claude-`, so Claude through Bedrock
+(`us.anthropic.claude-sonnet-4-5-20250929-v1:0`) had no family: Sonnet
+there turned yellow at Opus's 128K, not 32K, and showed no version.
+
+**Two kinds of model the table does not have:**
+
+| Kind | Example | What it gets today |
+|---|---|---|
+| Known, not measured | Haiku, Fable | Opus's number, by falling through |
+| Not recognized | A Claude model released after this version of Luma HUD; `gpt-5-1-codex`; a model from Hugging Face served locally | The plain default, 128K |
+
+What a line looks like then:
+
+```
+Nova 1 (high) ▓▓░░░░░░ 34%           a new Claude family, Luma HUD not yet updated
+qwen3-coder:30b ▓░░░░░░░ 18%         a Hugging Face model through Ollama
+```
+
+The name, gauge and percent work for any model. Red works for any model
+whose window size the harness reports correctly. Only yellow is a guess.
+
+**Open, for the revisit:**
+
+1. **Yellow for a model nobody knows.** Options weighed, none chosen:
+
+   | | Yellow at | Honest? | Useful? |
+   |---|---|---|---|
+   | The plain default, 128K (an agent's lean) | 128K | A guess | Still prompts a reset |
+   | None; red only near compaction | never | Yes: no data, no claim | Loses the signal |
+   | A lower, cautious default | about 64K | A guess | Sooner, may nag on strong models |
+
+2. **Known but unmeasured families**, Haiku and Fable, could get entries
+   of their own in the model table, each saying it borrows Opus's number
+   and why, so the borrowing is written down rather than a fall-through.
+3. **A vendor-level entry**, `claude`, so a new Claude family gets a
+   number chosen for Claude models rather than the general guess. Tiers:
+   model, family, vendor, plain default.
+4. **Red may be wrong for models the harness does not know.** Red depends
+   on the window size the harness reports. A harness reaching a model
+   through a gateway may report a default size rather than the real one.
+   Unverified for Claude Code; if so, red comes at the wrong time and
+   Luma HUD cannot tell.
+5. **Display names.** A harness may send only the raw id for a model it
+   does not know, so the line shows `qwen3-coder:30b`. Whether to tidy it,
+   or show it as given, is open.
+6. **The rule misses `:`**, which Ollama tags use, `qwen3-coder:30b`, and
+   which TOML keys cannot hold. It should become a hyphen, as dots do.
+7. **The debug log could note an unrecognized model**, so the first person
+   to use one shows what the table lacks.
+8. **How a person finds a model's name** to override it: `hud debug
+   status` could show it, or the settings reference could carry examples.
+9. **One normalizer for every harness.** Most of an id's shape comes from
+   how the model was reached, not which harness asked: a Bedrock id looks
+   the same anywhere. Options weighed, none chosen:
+
+   | | How | Fits ADR-0009? |
+   |---|---|---|
+   | Each harness writes its own | Copied per harness; drifts | Yes |
+   | One shared rule (an agent's lean) | `snapshot.ModelKey(id)` beside the normalized snapshot; every harness fills a `Snapshot.ModelKey` field with it, after stripping its own quirks such as `[1m]`; one table of test ids every harness runs; `ModelFamily` goes | Yes: `snapshot` is already the shared contract |
+   | A `Harness` interface method | Written now | No: ADR-0009 waits for two real harnesses |
+
+   Where to record it once chosen, a new record or a line in ADR-0009, is
+   the maintainer's call.
+
 ## The five-hour window: pace
 
 ### The goal
