@@ -64,6 +64,31 @@ func Draw(v View, segs map[string]segment.Segment, in segment.Input, opt Options
 	return strings.Join(groups, " "+opt.Separator+" "), failures, nil
 }
 
+// Explain says what each segment in v drew for one update: its text as
+// drawn, "hidden", or why it failed. Debug mode logs it; ordinary updates
+// never call it.
+func Explain(v View, segs map[string]segment.Segment, in segment.Input, opt Options) map[string]string {
+	drew := map[string]string{}
+	for _, names := range v.Groups {
+		for _, name := range names {
+			s, ok := segs[name]
+			if !ok {
+				continue
+			}
+			out, err := call(s, in)
+			switch text := drawSegment(out, opt); {
+			case err != nil:
+				drew[name] = "failed: " + err.Error()
+			case text == "":
+				drew[name] = "hidden"
+			default:
+				drew[name] = text
+			}
+		}
+	}
+	return drew
+}
+
 // Fallback is the line printed when nothing else can be: it names the
 // command that explains what went wrong (R9).
 func Fallback(color bool) string {

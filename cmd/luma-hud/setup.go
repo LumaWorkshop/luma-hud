@@ -2,17 +2,13 @@ package main
 
 import (
 	"encoding/json"
-	"errors"
 	"fmt"
 	"io"
-	"io/fs"
-	"os"
 	"path/filepath"
 	"strings"
 
 	"github.com/spf13/cobra"
 
-	"github.com/lumaworkshop/luma-hud/internal/config"
 	"github.com/lumaworkshop/luma-hud/internal/harness/claudecode"
 )
 
@@ -212,81 +208,31 @@ func tilde(e env, path string) string {
 	return path
 }
 
-// installFile holds what install needs to remember, in the state
-// directory (ADR-0008). It is state, not cache: deleting it loses the status
-// lines install replaced.
-const installFile = "install.json"
-
-// installRecord is install.json's contents.
-type installRecord struct {
-	// ReplacedStatusLines are the status lines install replaced, by the
-	// settings file they were in, for uninstall to restore.
-	ReplacedStatusLines map[string]json.RawMessage `json:"replaced_status_lines,omitempty"`
-}
-
-func readInstall(e env) (installRecord, string, error) {
-	dir, err := config.StateDir(e.getenv)
-	if err != nil {
-		return installRecord{}, "", err
-	}
-	file := filepath.Join(dir, installFile)
-	var r installRecord
-	data, err := os.ReadFile(filepath.Clean(file))
-	if errors.Is(err, fs.ErrNotExist) {
-		return r, file, nil
-	}
-	if err != nil {
-		return installRecord{}, "", err
-	}
-	if err := json.Unmarshal(data, &r); err != nil {
-		return installRecord{}, "", fmt.Errorf("reading %s: %w", file, err)
-	}
-	return r, file, nil
-}
-
-// writeInstall writes install.json, or removes it when there is nothing to
-// remember.
-func writeInstall(file string, r installRecord) error {
-	if len(r.ReplacedStatusLines) == 0 {
-		err := os.Remove(file)
-		if errors.Is(err, fs.ErrNotExist) {
-			return nil
-		}
-		return err
-	}
-	data, err := json.MarshalIndent(r, "", "  ")
-	if err != nil {
-		return err
-	}
-	if err := os.MkdirAll(filepath.Dir(file), 0o700); err != nil {
-		return err
-	}
-	return os.WriteFile(file, append(data, '\n'), 0o600)
-}
-
+// keepReplaced remembers a status line install replaced, in state.json.
 func keepReplaced(e env, path string, entry json.RawMessage) error {
-	r, file, err := readInstall(e)
+	s, file, err := readState(e)
 	if err != nil {
 		return err
 	}
-	if r.ReplacedStatusLines == nil {
-		r.ReplacedStatusLines = map[string]json.RawMessage{}
+	if s.Install.ReplacedStatusLines == nil {
+		s.Install.ReplacedStatusLines = map[string]json.RawMessage{}
 	}
-	r.ReplacedStatusLines[path] = entry
-	return writeInstall(file, r)
+	s.Install.ReplacedStatusLines[path] = entry
+	return writeState(file, s)
 }
 
+// takeReplaced returns and forgets the status line install replaced in path.
 func takeReplaced(e env, path string) (json.RawMessage, error) {
-	r, file, err := readInstall(e)
+	s, file, err := readState(e)
 	if err != nil {
 		return nil, err
 	}
-	entry, ok := r.ReplacedStatusLines[path]
+	entry, ok := s.Install.ReplacedStatusLines[path]
 	if !ok {
 		return nil, nil
 	}
-	delete(r.ReplacedStatusLines, path)
-	return entry, writeInstall(file, r)
+	delete(s.Install.ReplacedStatusLines, path)
+	return entry, writeState(file, s)
 }
 
 // onPath reports whether luma-hud can be found on PATH, as Claude Code

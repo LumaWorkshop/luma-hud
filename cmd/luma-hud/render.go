@@ -1,8 +1,11 @@
 package main
 
 import (
+	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
@@ -14,6 +17,7 @@ import (
 	"github.com/lumaworkshop/luma-hud/internal/config"
 	"github.com/lumaworkshop/luma-hud/internal/harness/claudecode"
 	"github.com/lumaworkshop/luma-hud/internal/render"
+	"github.com/lumaworkshop/luma-hud/internal/snapshot"
 )
 
 // newRenderCommand is what the harness runs on every update.
@@ -38,10 +42,20 @@ func renderLine(e env) string {
 	settings := config.Resolve(e.getenv)
 	color := e.getenv("NO_COLOR") == ""
 
-	snap, err := claudecode.Parse(e.stdin)
+	raw, err := io.ReadAll(e.stdin)
 	if err != nil {
 		recordFailure(e, err)
 		return render.Fallback(color)
+	}
+	debugOn := debugIsOn(e)
+	snap, err := claudecode.Parse(bytes.NewReader(raw))
+	if err != nil {
+		recordFailure(e, err)
+		line := render.Fallback(color)
+		if debugOn {
+			logUpdate(e, raw, snap, line, map[string]string{"all": "failed: " + err.Error()})
+		}
+		return line
 	}
 
 	segs := render.Segments(settings.GaugeCells)
@@ -54,20 +68,103 @@ func renderLine(e env) string {
 	}
 	values := collect.Gather(needs, e.now, snap, settings.Context, settings.Pace)
 
-	line, failures, err := render.Draw(view, segs, render.Inputs(snap, values), render.Options{
+	in := render.Inputs(snap, values)
+	opt := render.Options{
 		Separator:  settings.Separator,
 		Color:      color,
 		GaugeCells: settings.GaugeCells,
 		Reach:      settings.StyleReach,
-	})
+	}
+	line, failures, err := render.Draw(view, segs, in, opt)
 	if len(failures) > 0 {
 		recordFailure(e, errors.Join(failures...))
 	}
 	if err != nil {
 		recordFailure(e, err)
-		return render.Fallback(color)
+		line = render.Fallback(color)
+	}
+	if debugOn {
+		logUpdate(e, raw, snap, line, render.Explain(view, segs, in, opt))
 	}
 	return line
+}
+
+// debugIsOn reads state.json for debug mode. Any trouble reading it means off:
+// the line comes first.
+func debugIsOn(e env) bool {
+	s, _, err := readState(e)
+	return err == nil && s.Debug.on(e.now())
+}
+
+// debugLine is one update in the log, at the debug level, in the glossary's
+// words (docs/design/research-cli.md, Debugging).
+type debugLine struct {
+	Time       time.Time         `json:"time"`
+	Level      string            `json:"level"`
+	Msg        string            `json:"msg"`
+	SessionID  string            `json:"session_id,omitempty"`
+	Composite  string            `json:"composite"`
+	Segments   map[string]string `json:"segments"`
+	Normalized normalizedFacts   `json:"normalized_snapshot"`
+	// HarnessSnapshot is what the harness sent, as it sent it; HarnessText
+	// holds it instead when it is not JSON.
+	HarnessSnapshot json.RawMessage `json:"harness_snapshot,omitempty"`
+	HarnessText     string          `json:"harness_snapshot_text,omitempty"`
+}
+
+// normalizedFacts is what Luma HUD read from the harness snapshot, the facts
+// that decide what shows.
+type normalizedFacts struct {
+	Model          string   `json:"model,omitempty"`
+	ModelFamily    string   `json:"model_family,omitempty"`
+	Effort         string   `json:"effort,omitempty"`
+	ContextKnown   bool     `json:"context_known"`
+	ContextPercent float64  `json:"context_percent,omitempty"`
+	ContextTokens  int      `json:"context_tokens,omitempty"`
+	UsageWindows   bool     `json:"usage_windows"`
+	FiveHour       *float64 `json:"five_hour_percent,omitempty"`
+	CostUSD        *float64 `json:"cost_usd,omitempty"`
+}
+
+// logUpdate appends this update to the session's log. Best effort: a log that
+// cannot be written never costs the line.
+func logUpdate(e env, raw []byte, snap snapshot.Snapshot, composite string, segments map[string]string) {
+	l := debugLine{
+		Time:      e.now().UTC(),
+		Level:     "debug",
+		Msg:       "update",
+		SessionID: snap.SessionID,
+		Composite: composite,
+		Segments:  segments,
+		Normalized: normalizedFacts{
+			Model:          snap.Model,
+			ModelFamily:    snap.ModelFamily,
+			Effort:         snap.Effort,
+			ContextKnown:   snap.Context.Known,
+			ContextPercent: snap.Context.UsedPercent,
+			ContextTokens:  snap.Context.Tokens,
+			UsageWindows:   snap.UsageWindows,
+		},
+	}
+	if snap.FiveHour != nil {
+		l.Normalized.FiveHour = &snap.FiveHour.UsedPercent
+	}
+	if snap.Cost != nil {
+		l.Normalized.CostUSD = &snap.Cost.USD
+	}
+	if json.Valid(raw) {
+		var compact bytes.Buffer
+		if json.Compact(&compact, raw) == nil {
+			l.HarnessSnapshot = compact.Bytes()
+		}
+	} else {
+		l.HarnessText = string(raw)
+	}
+	data, err := json.Marshal(l)
+	if err != nil {
+		return
+	}
+	_ = appendLog(e, snap.SessionID, data)
 }
 
 // recordFailure keeps the last failure in the state directory for

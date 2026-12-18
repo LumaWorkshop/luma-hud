@@ -110,6 +110,22 @@ It checks the status line Claude Code will use and that it can run
 shows the command that fixes each problem. If the status line ever reads
 `[Error] run: luma-hud doctor`, this is the command to run.
 
+## When something looks wrong
+
+If the status line shows something it should not, even for a moment, turn
+on debug mode and keep working until it happens again:
+
+```sh
+luma-hud debug on
+```
+
+For the next hour (`--for 3h` for longer, `--until-off` until you stop
+it), every update Claude Code sends is logged, with what the status line
+drew from it. `luma-hud debug status` shows the last few; the log is in
+`~/.local/state/luma/luma-hud/log/`, kept under 100 MB. The log holds your
+paths and project names, so read it before sharing it. `luma-hud debug off`
+stops it early.
+
 ## Removing it
 
 ```sh

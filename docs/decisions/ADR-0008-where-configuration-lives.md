@@ -59,19 +59,26 @@ for every tool; adopting it here means copying the settlement in.
 
   `<application>` is never truncated: `luma/luma-hud`, never `luma/hud`.
 
-- **Files in the state directory**, one per concern, so a writer touches
-  only its own file and needs no locking: `render` runs in every session at
-  once, `install` rarely, by hand. Added 2026-12-17.
+- **Files in the state directory.** What `render` writes is kept one
+  concern per file, so a writer touches only its own file and needs no
+  locking: `render` runs in every session at once. What only hand-run
+  commands write shares one file, `state.json`, since a person runs one
+  command at a time. Added 2026-12-17; `state.json` and `log/` reworked
+  the same day for `hud debug` ([research-cli.md](../design/research-cli.md),
+  *Debugging*).
 
   | File | Holds | Written by |
   | --- | --- | --- |
-  | `install.json` | What `install` must remember, such as the status lines it replaced, for `uninstall` to restore; removed when empty | `install`, `uninstall` |
+  | `state.json` | What commands must remember: under `install`, the status lines it replaced, for `uninstall` to restore; under `debug`, when debug mode ends (`until`, in UTC, or none). Written whole to a temporary file, then renamed. | `install`, `uninstall`, `hud debug` |
   | `last-failure` | The last time the status line could not be drawn, and why, for `doctor` | `render` |
+  | `log/<session-id>.jsonl` | Each session's log, one JSON object per line with a `level`; debug mode adds a `debug` line per update. Rotates at 10 MB to `<session-id>.1.jsonl` and on; the oldest files are removed once the folder passes 100 MB, a setting from v0.3. | `render` |
   | `sessions/<id>.json` | Per-session view memory, from v0.4: the slim view in use and the full view last open; removed when stale (R12) | The view commands and `render` |
 
-  One general state file was weighed and set aside: concurrent sessions
-  would need locking to avoid losing each other's writes, and a corrupt
-  write would lose everything at once.
+  `install.json`, the first form of `install`'s state, is read once and
+  folded into `state.json`. One state file for everything was weighed and
+  set aside: `render`'s writes from every session would need locking, would
+  rewrite everything on every update, and a corrupt write would lose
+  everything at once.
   The committed file is `luma-hud.toml` and not a shortened name, because
   ADR-0005 says nothing in this tool is called `hud`.
 

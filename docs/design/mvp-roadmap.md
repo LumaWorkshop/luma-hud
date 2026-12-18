@@ -132,9 +132,9 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
 3. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v5:
    Git under a deadline and a cache, the middle cut, the `*` mark.
 
-**Alongside, when there is room:** `hud debug on`, `off` and `status`,
-agreed 2026-12-17 ([research-cli.md](research-cli.md), *Debugging*),
-which needs a record for its state first; the phase 0 gaps (fixtures
+**Alongside, when there is room:** `hud debug on`, `off` and `status` are
+built ([research-cli.md](research-cli.md), *Debugging*; ADR-0008 and
+ADR-0016 edited for it), to release as v0.1.5; the phase 0 gaps (fixtures
 captured from real sessions and scrubbed, the output-patterns message
 shape check); and the housekeeping below.
 

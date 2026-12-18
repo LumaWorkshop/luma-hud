@@ -129,9 +129,9 @@ func TestReplaceThenUninstallRestores(t *testing.T) {
 	if out, code := s.run("install", "--replace"); code != exitOK || !strings.Contains(out, "replaced other.sh") {
 		t.Fatalf("exit %d: %s", code, out)
 	}
-	record := filepath.Join(s.home, "state", "luma", "luma-hud", "install.json")
+	record := filepath.Join(s.home, "state", "luma", "luma-hud", "state.json")
 	if got := s.read(record); !strings.Contains(got, `"replaced_status_lines"`) || !strings.Contains(got, "other.sh") {
-		t.Errorf("install.json does not keep the replaced line:\n%s", got)
+		t.Errorf("state.json does not keep the replaced line:\n%s", got)
 	}
 	got := s.read(s.userSettings())
 	if !strings.Contains(got, "luma-hud render") || strings.Index(got, "theme") > strings.Index(got, "model") {
@@ -144,7 +144,29 @@ func TestReplaceThenUninstallRestores(t *testing.T) {
 		t.Errorf("not restored:\n%s", got)
 	}
 	if _, err := os.Stat(record); !os.IsNotExist(err) {
-		t.Errorf("install.json should be gone once there is nothing to remember: %v", err)
+		t.Errorf("state.json should be gone once there is nothing to remember: %v", err)
+	}
+}
+
+// TestInstallJSONIsFoldedIn checks that v0.1.4's install.json is read, moved
+// into state.json and removed, so uninstall still restores what it kept.
+func TestInstallJSONIsFoldedIn(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	stateDir := filepath.Join(s.home, "state", "luma", "luma-hud")
+	s.write(s.userSettings(), `{"statusLine": {"type": "command", "command": "$HOME/bin/luma-hud render"}}`)
+	s.write(filepath.Join(stateDir, "install.json"), `{"replaced_status_lines": {"`+s.userSettings()+`": {"type": "command", "command": "other.sh"}}}`)
+	if out, code := s.run("debug", "on"); code != exitOK {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	if _, err := os.Stat(filepath.Join(stateDir, "install.json")); !os.IsNotExist(err) {
+		t.Errorf("install.json should be folded into state.json and removed: %v", err)
+	}
+	if got := s.read(filepath.Join(stateDir, "state.json")); !strings.Contains(got, "other.sh") || !strings.Contains(got, `"until"`) {
+		t.Errorf("state.json should hold install's and debug's state:\n%s", got)
+	}
+	if out, code := s.run("uninstall"); code != exitOK || !strings.Contains(out, "restored other.sh") {
+		t.Fatalf("exit %d: %s", code, out)
 	}
 }
 
