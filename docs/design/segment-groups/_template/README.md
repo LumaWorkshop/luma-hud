@@ -1,4 +1,4 @@
-# `example.group` segment group
+# `group.example` segment group
 
 One sentence: what this segment group shows, and the decision it informs.
 
@@ -10,9 +10,8 @@ One sentence: what this segment group shows, and the decision it informs.
 | Status | `draft` |
 | Implemented | No |
 
-The segment group's name follows `group.facet.group_name` or
-`group.group_name`, whichever P38 settles; the folder is named for the
-segment group without its `group.` prefix, such as `git.branch/`.
+The segment group is named `group.group_name` (P38); the folder is named
+for it without its `group.` prefix, such as `identity/`.
 
 ## Problems it solves
 

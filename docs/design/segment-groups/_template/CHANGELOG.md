@@ -1,4 +1,4 @@
-# `example.group` changelog
+# `group.example` changelog
 
 Each version of the segment group's mockup, newest first: what changed and
 why, and the commit holding the version before. Dates are when the version

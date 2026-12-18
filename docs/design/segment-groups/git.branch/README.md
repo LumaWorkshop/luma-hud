@@ -10,8 +10,8 @@ Segments of the Git facet, kept together on one line.
 | Status | `draft` |
 | Implemented | In part: the branch and `*` shipped in v0.2, as segment parts of `slim.core` v5 |
 
-The group's name follows `group.facet.group_name` or `group.group_name`,
-whichever P38 settles; the folder is named for the group.
+Segment groups are named `group.group_name` (P38), so this one needs a new
+name, and its folder with it; not yet chosen.
 
 ## Files
 

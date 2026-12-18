@@ -1,6 +1,6 @@
 ---
 type: mockup
-group: example.group
+group: group.example
 version: 1
 status: draft
 date: YYYY-MM-DD
@@ -17,7 +17,7 @@ em-dashes. Short sentences. The examples below are placeholders, not a
 design.
 -->
 
-# `example.group` v1
+# `group.example` v1
 
 One sentence: what this segment group shows, and the decision it informs.
 Its goals and non-goals are in [README.md](README.md).
@@ -134,17 +134,17 @@ separator, or nothing; and when, if it depends on which neighbors show.
 **Placement**
 
 <!--
-Where this segment group sits in the priority order; what joins it to the
-segment group before it on the same line, the separator by default, or a
-space where the two read as one phrase; and whether it backfills: enabled,
-it may move up to fill a gap on an earlier line; disabled, it keeps its
-place in order. Set by Luma HUD, with the reason.
+Where this segment group sits in the priority order. no_separator_after:
+the segment groups it joins by a space, not the separator, when it follows
+one of them on the same line, because the two read as one phrase (P40).
+Backfill: enabled, it may move up to fill a gap on an earlier line;
+disabled, it keeps its place in order. Set by Luma HUD, with the reason.
 -->
 
 | | |
 |---|---|
-| Priority | After `group.example.before`, before `group.example.after` |
-| Joins the segment group before it by | The separator |
+| Priority | After `group.before`, before `group.after` |
+| `no_separator_after` | None: the separator before it, after any segment group |
 | Backfill | Enabled: it reads alone, so moving up loses nothing |
 
 **Shrinking**

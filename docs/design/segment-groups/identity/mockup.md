@@ -146,7 +146,7 @@ class in this version (*Open questions*, 1).
 | | |
 |---|---|
 | Priority | First, before context's segment group |
-| Joins the segment group before it by | Nothing: it is always first on the first line |
+| `no_separator_after` | None: it is always first on the first line, with nothing before it |
 | Backfill | Disabled: it is always first on the first line, so it never has a gap to fill |
 
 **Shrinking**
