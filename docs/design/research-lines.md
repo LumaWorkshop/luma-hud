@@ -61,7 +61,7 @@ and R1 was reworded to match.
 | Kind | View | Shows |
 |---|---|---|
 | Slim | `slim.core` | The default. The winner of phase 2's candidate lines. |
-| Slim | `slim.minimal` | Model and context used only, for narrow terminals. Proves more than one slim view works. |
+| Slim | `slim.minimal` | Model and context used, for narrow terminals; the five-hour window only when over pace ([mockup](views/slim.minimal/mockup.md)). Proves more than one slim view works. |
 | Full | `full.overview` | The default. The session at a glance, before tabbing on. |
 | Full | `full.git` | What matters about the repository: how much is uncommitted, how far ahead or behind. |
 | Full | `full.context` | What is loaded into context, how many skills, what is using it. |

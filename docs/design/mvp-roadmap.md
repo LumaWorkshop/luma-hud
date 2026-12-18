@@ -145,6 +145,7 @@ where the research lives.
 | Color reaching the value only (`style.reach = value`), and amber for `warn` | After trying both reaches over time; on a light background | [views/slim.core](views/slim.core/mockup.md) |
 | The gauge: eight cells, shade on shade | When it reads wrong at a glance, or a better glyph turns up | The same, and [research-gauge.md](research-gauge.md) |
 | Five-hour colors: stateless pace in v0.1, and every pace number | With v0.1's real usage, before v0.5 adds memory | The same, *The five-hour window: pace* |
+| `slim.minimal` showing the five-hour window only when yellow or red | The segment flickers on and off near the yellow edge and the line jumps; or stateful pace lands in v0.5 | [views/slim.minimal](views/slim.minimal/mockup.md), open question 3 |
 | Unknown context shown as a dim empty gauge and `--%` (`slim.core` v3) | When someone new reads the line (R3's two-second test), or a harness never reports context and `--%` stays all session | [views/slim.core](views/slim.core/mockup.md), *Before the first response* |
 | Leaving lines too long to the harness, which cuts the end with `…`; only branch is fitted (R2) | A second harness that does not cut long lines, or the cut end looks wrong in real narrow panes | [requirements.md](../requirements.md), R2 |
 | A Homebrew tap per organization, over one shared tap for the Luma family | When tools move between organizations, or people ask for every Luma tool in one place | [release-plan.md](release-plan.md), *How people install Luma HUD* |
