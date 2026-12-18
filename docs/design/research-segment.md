@@ -296,6 +296,10 @@ error  = { fg = "red", bold = true }
 - **Start with two or three style classes**, enough to prove more than one
   works. Candidates: `subtle` for identity segment parts such as model and
   branch, `warn` and `error` for thresholds.
+
+  *Changed on 2026-12-18:* thresholds that say act now take `critical`,
+  and `error` is kept for something gone wrong, such as the `[Error]`
+  line. Agreed with the maintainer, with the glossary's *Style class*.
 - **A color scheme records its backgrounds**: light, dark or both. There is
   no separate background setting.
 - **Color mode is retired.** Full, muted and none, proposed in

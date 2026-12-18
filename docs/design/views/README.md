@@ -60,7 +60,7 @@ A variant entry:
 > Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93% | 5h 37%
 > ```
 > Fewer than 40K tokens remain before compaction, by default, so the
-> percent is `error`. The gauge stays plain.
+> percent is `critical`. The gauge stays plain.
 
 **Conditions** in the logic section are short expressions over normalized
 snapshot fields and setting paths, in the names the code will use, such as

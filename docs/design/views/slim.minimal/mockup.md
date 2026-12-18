@@ -43,7 +43,7 @@ Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93%
 ```
 
 Fewer than 40K tokens remain before compaction, so the percent is
-`error`.
+`critical`.
 
 **Five-hour a little over pace**
 
@@ -61,7 +61,7 @@ might still make it to the reset. Back within pace, it hides again.
 Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 61%
 ```
 
-61% used with 40% of the window gone, so the percent is `error`: you will
+61% used with 40% of the window gone, so the percent is `critical`: you will
 not make it to the reset unless you change something now.
 
 **Effort unknown**
@@ -99,7 +99,7 @@ Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% | 5h 100%
 
 The longest model name and effort, both values at their widest.
 Compaction is close and the five-hour window is used up, so both percents
-are `error`. 43 columns, the most this view takes; 33 without the
+are `critical`. 43 columns, the most this view takes; 33 without the
 five-hour window.
 
 ## Explainer
@@ -162,9 +162,9 @@ See [slim.core's logic](../slim.core/mockup.md#logic).
 |---|---|---|---|
 | `context` | | dim | `context.used is unknown` |
 | `context.percent` | `warn` | | `context.tokens >= context.thresholds.warn_tokens[model.family]` |
-| `context.percent` | `error` | | `context.compact_at - context.tokens < max(context.thresholds.wrap_up_tokens, context.thresholds.wrap_up_share × context.compact_window)` |
+| `context.percent` | `critical` | | `context.compact_at - context.tokens < max(context.thresholds.wrap_up_tokens, context.thresholds.wrap_up_share × context.compact_window)` |
 | `five_hour.percent` | `warn` | | `five_hour.used - five_hour.elapsed > five_hour.pace.tolerance(five_hour.elapsed)` |
-| `five_hour.percent` | `error` | | `five_hour.used - five_hour.elapsed > min(five_hour.pace.tolerance(five_hour.elapsed), 5) + five_hour.pace.red_margin`, or `five_hour.used >= 100` |
+| `five_hour.percent` | `critical` | | `five_hour.used - five_hour.elapsed > min(five_hour.pace.tolerance(five_hour.elapsed), 5) + five_hour.pace.critical_margin`, or `five_hour.used >= 100` |
 
 `style.reach` applies as in `slim.core`.
 
@@ -176,7 +176,7 @@ See [slim.core's logic](../slim.core/mockup.md#logic).
 | `context.thresholds.wrap_up_tokens` | 40,000 |
 | `context.thresholds.wrap_up_share` | 10% of the auto-compact window |
 | `five_hour.pace.tolerance` | As `slim.core` |
-| `five_hour.pace.red_margin` | 5 points |
+| `five_hour.pace.critical_margin` | 5 points |
 | `layout.separator.default` | `\|` |
 | `style.reach` | `value` |
 

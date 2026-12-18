@@ -52,7 +52,7 @@ func Defaults() Settings {
 		},
 		Pace: collect.Pace{
 			Start: 15, Floor: 3, FloorFrom: 20, FloorUntil: 50, End: 10,
-			RedCap: 5, RedMargin: 5,
+			CriticalCap: 5, CriticalMargin: 5,
 		},
 	}
 }

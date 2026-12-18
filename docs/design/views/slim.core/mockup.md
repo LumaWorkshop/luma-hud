@@ -39,7 +39,7 @@ Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 61%
 Context is past 128K tokens, here 168K of a 400K auto-compact window,
 past the point where an Opus model's measured quality has fallen by a
 tenth, so the percent is `warn`: think about resetting. The five-hour window is over pace and on course to stay over,
-61% used with 40% of the window gone, so its percent is `error`.
+61% used with 40% of the window gone, so its percent is `critical`.
 
 **Sonnet, past its best sooner**
 
@@ -69,7 +69,7 @@ Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93% | 5h 52%
 ```
 
 Fewer than 40K tokens remain before compaction, so it is time to wrap up
-and the percent is `error`. The five-hour window is a little over pace, 52% used
+and the percent is `critical`. The five-hour window is a little over pace, 52% used
 with 46% of the window gone, past the tolerance but not the red margin, so
 its percent is `warn`: you might still make it.
 
@@ -207,7 +207,7 @@ Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% | 5h 100% | feature/LUMA-1234�
 
 The longest model name and effort, both values at their widest, and a
 long branch with `*`. Compaction is close and the five-hour window is used
-up, so both percents are `error`. Branch fits the 29 columns left: 76 in
+up, so both percents are `critical`. Branch fits the 29 columns left: 76 in
 all, the most an 80-column terminal allows.
 
 ## Explainer
@@ -273,9 +273,9 @@ never both.
 |---|---|---|---|
 | `context` | | dim | `context.used is unknown` |
 | `context.percent` | `warn` | | `context.tokens >= context.thresholds.warn_tokens[model.family]` |
-| `context.percent` | `error` | | `context.compact_at - context.tokens < max(context.thresholds.wrap_up_tokens, context.thresholds.wrap_up_share × context.compact_window)` |
+| `context.percent` | `critical` | | `context.compact_at - context.tokens < max(context.thresholds.wrap_up_tokens, context.thresholds.wrap_up_share × context.compact_window)` |
 | `five_hour.percent` | `warn` | | `five_hour.used - five_hour.elapsed > five_hour.pace.tolerance(five_hour.elapsed)`: see research.md, *v0.1: stateless pace* |
-| `five_hour.percent` | `error` | | `five_hour.used - five_hour.elapsed > min(five_hour.pace.tolerance(five_hour.elapsed), 5) + five_hour.pace.red_margin`, or `five_hour.used >= 100` |
+| `five_hour.percent` | `critical` | | `five_hour.used - five_hour.elapsed > min(five_hour.pace.tolerance(five_hour.elapsed), 5) + five_hour.pace.critical_margin`, or `five_hour.used >= 100` |
 
 Color reaches the value only by default: the percent, never the gauge or
 the `5h` label. With `style.reach = "segment"` the whole segment takes the
@@ -283,7 +283,8 @@ color: the gauge with its percent, the label with its percent. Until
 settings files arrive in v0.3, `LUMA_HUD_STYLE_REACH=segment` sets it.
 
 `warn` is amber, `rgb(245, 195, 68)`, the color Claude Code uses for its
-own "auto mode on"; `error` is the terminal's red.
+own "auto mode on"; `critical` is the terminal's red, as is `error`,
+which is kept for something gone wrong, such as `[Error]`.
 
 **Settings read**
 
@@ -293,7 +294,7 @@ own "auto mode on"; `error` is the terminal's red.
 | `context.thresholds.wrap_up_tokens` | 40,000 |
 | `context.thresholds.wrap_up_share` | 10% of the auto-compact window |
 | `five_hour.pace.tolerance` | A U-shaped curve over elapsed: 15 points at the start, 3 from 20% to 50%, 10 at the reset |
-| `five_hour.pace.red_margin` | 5 points |
+| `five_hour.pace.critical_margin` | 5 points |
 | `layout.separator.default` | `\|` |
 | `style.reach` | `value`; `segment` colors the whole segment |
 | `branch.cap` | 50 columns: the most branch takes, however wide the terminal |

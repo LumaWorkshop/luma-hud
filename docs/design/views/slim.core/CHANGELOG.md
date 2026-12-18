@@ -5,6 +5,10 @@ Dates are when the version was written; a status change gets its own line.
 
 ## v5, 2026-12-17, for v0.2
 
+- 2026-12-18, a wording change, no new version: thresholds that say
+  act now take the style class `critical`, not `error`, and
+  `five_hour.pace.red_margin` is `five_hour.pace.critical_margin`. What is
+  shown is unchanged.
 - Accepted by the maintainer: the version v0.2 implements.
 - Proposed: branch joins `slim.core`, last, in a segment group of its own,
   for v0.2. The name with `*` for uncommitted changes, cut by the middle

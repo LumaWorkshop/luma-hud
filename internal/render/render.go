@@ -282,7 +282,7 @@ func style(text, class string, emphasis segment.Emphasis, color bool) string {
 	switch class {
 	case segment.ClassWarn:
 		codes = append(codes, "38;2;245;195;68") // amber, as Claude Code's own
-	case segment.ClassError:
+	case segment.ClassCritical, segment.ClassError:
 		codes = append(codes, "31")
 	}
 	if len(codes) == 0 {

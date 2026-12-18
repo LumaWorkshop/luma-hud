@@ -56,7 +56,7 @@ log's total size, segment parts on or off, a muted color scheme and
 | `context.thresholds.warn_tokens` | `128000` | 1,000 or more | Yellow sooner or later for a model the model table does not know; see S11 |
 | `context.thresholds.wrap_up_tokens` | `40000` | 0 or more | Red sooner or later before compaction |
 | `context.thresholds.wrap_up_share` | `10%` | 0% to 50% | The same, as a share of the window |
-| `five_hour.pace.red_margin` | `5` | 0 to 50 points | Red sooner or later on the five-hour window |
+| `five_hour.pace.critical_margin` | `5` | 0 to 50 points | `critical` sooner or later on the five-hour window |
 | `layout.separator.default` | `\|` | Any text, at most 3 columns | Taste: `│`, `·`, ` ` |
 | `branch.cap` | `50` | 8 or more | Long branch names wanted whole, or kept short |
 | `style.reach` | `value` | `value`, `segment` | Color the whole segment, not only its value |
@@ -295,7 +295,7 @@ slim.default                           slim.minimal  config.toml
 context.thresholds.warn_tokens         128000        default
 context.thresholds.wrap_up_tokens      40000         default
 context.thresholds.wrap_up_share       10%           default
-five_hour.pace.red_margin              5             default
+five_hour.pace.critical_margin         5             default
 layout.separator.default               │             config.toml
 branch.cap                             50            default
 style.reach                            value         default

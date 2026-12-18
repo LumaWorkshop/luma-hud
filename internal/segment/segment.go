@@ -58,11 +58,13 @@ type Part struct {
 	Optional bool
 }
 
-// The style classes v0.1 uses. The set is open; a class the color scheme
-// does not define renders plain.
+// The style classes. The set is open; a class the color scheme does not
+// define renders plain. Critical is a threshold that says act now, though
+// nothing is wrong; Error is something that went wrong.
 const (
-	ClassWarn  = "warn"
-	ClassError = "error"
+	ClassWarn     = "warn"
+	ClassCritical = "critical"
+	ClassError    = "error"
 )
 
 // Emphasis is how loud a segment or segment part is.
@@ -109,8 +111,8 @@ func ClassFor(l collect.Level) string {
 	switch l {
 	case collect.Warn:
 		return ClassWarn
-	case collect.Error:
-		return ClassError
+	case collect.Critical:
+		return ClassCritical
 	default:
 		return ""
 	}

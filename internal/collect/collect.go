@@ -25,7 +25,7 @@ type Level int
 const (
 	Plain Level = iota
 	Warn
-	Error
+	Critical
 )
 
 // Values is what the renderer collected and derived for one render. Segments
@@ -98,7 +98,7 @@ func (t ContextThresholds) warnAt(family string) int {
 }
 
 // ContextLevel says whether the session has started to degrade (Warn) or is
-// close enough to compaction to wrap up (Error), for a model of family. The
+// close enough to compaction to wrap up (Critical), for a model of family. The
 // auto-compact window is worked out from tokens used and the harness's
 // percentage of it.
 func ContextLevel(c snapshot.Context, family string, t ContextThresholds) Level {
@@ -109,7 +109,7 @@ func ContextLevel(c snapshot.Context, family string, t ContextThresholds) Level 
 	window := tokens / (c.UsedPercent / 100)
 	compactAt := window - float64(t.CompactBuffer)
 	if compactAt-tokens < max(float64(t.WrapUpTokens), t.WrapUpShare*window) {
-		return Error
+		return Critical
 	}
 	if tokens >= float64(t.warnAt(family)) {
 		return Warn
@@ -124,9 +124,9 @@ type Pace struct {
 	// Start at the beginning, falling to Floor at FloorFrom percent elapsed,
 	// Floor until FloorUntil, rising to End at the reset.
 	Start, Floor, FloorFrom, FloorUntil, End float64
-	// Red is over pace by more than the tolerance, capped at RedCap, plus
-	// RedMargin: the red line does not loosen near the end.
-	RedCap, RedMargin float64
+	// Critical is over pace by more than the tolerance, capped at
+	// CriticalCap, plus CriticalMargin: the line does not loosen near the end.
+	CriticalCap, CriticalMargin float64
 }
 
 // fiveHourWindow is the length of the five-hour window.
@@ -152,7 +152,7 @@ func FiveHourLevel(w *snapshot.Window, now time.Time, p Pace) Level {
 		return Plain
 	}
 	if w.UsedPercent >= 100 {
-		return Error
+		return Critical
 	}
 	if w.ResetsAt.IsZero() {
 		return Plain
@@ -163,8 +163,8 @@ func FiveHourLevel(w *snapshot.Window, now time.Time, p Pace) Level {
 	elapsed := min(max(100*float64(gone)/float64(fiveHourWindow), 0), 100)
 	gap := w.UsedPercent - elapsed
 	tol := p.Tolerance(elapsed)
-	if gap > min(tol, p.RedCap)+p.RedMargin {
-		return Error
+	if gap > min(tol, p.CriticalCap)+p.CriticalMargin {
+		return Critical
 	}
 	if gap > tol {
 		return Warn

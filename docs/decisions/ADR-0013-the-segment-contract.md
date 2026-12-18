@@ -57,7 +57,7 @@ Each segment part has:
 |---|---|
 | Name | Its name within the segment, such as `effort`. With the segment's name it forms the part path, `model.effort`, which is also the settings key for it. |
 | Text | What it shows, with its own decoration: the parentheses of `(high)` belong to `effort` and vanish with it. Plain text: never escape codes. |
-| Style class | At most one, or none. Named for an outcome, never an element: `warn`, `error`. Never combined. |
+| Style class | At most one, or none. Named for an outcome, never an element: `warn`, `critical`, `error`. `critical` is a threshold that says act now; `error` is something gone wrong (amended 2026-12-18). Never combined. |
 | Emphasis | Dim, normal or strong; normal when not given. |
 | Kind | Text, the default; or a gauge, which the renderer draws from props: `Percent`, required, and `Cells`, optional. |
 | Value | Marks the part that is the segment's value, such as its percent. How far a segment's style class reaches, the value alone or every part, is the renderer's, from a setting. |
@@ -115,7 +115,7 @@ A sketch, not code to copy:
 
 - How the whole line shortens when it does not fit; open in
   research-segment.md.
-- Which style classes exist beyond `warn` and `error`, and the vocabulary
+- Which style classes exist beyond `warn`, `critical` and `error`, and the vocabulary
   a color scheme uses to describe their look.
 - Whether every segment uses the same few setting keys.
 - Code shape: a struct or an interface, left to the implementer.

@@ -23,7 +23,7 @@ func timeline(rate func(minute int) int) string {
 	tenths := 0
 	prev := collect.Plain
 	var events []string
-	names := map[collect.Level]string{collect.Plain: "plain", collect.Warn: "yellow", collect.Error: "red"}
+	names := map[collect.Level]string{collect.Plain: "plain", collect.Warn: "yellow", collect.Critical: "red"}
 	for m := range 300 {
 		tenths += rate(m)
 		used := float64(tenths) / 30 // tenths of pace-minutes, as percent of 300 minutes
@@ -84,13 +84,13 @@ func TestContextLevelByWindow(t *testing.T) {
 		{"opus 400K, typical start", "opus", 400_000, 20_000, collect.Plain},
 		{"opus 400K, just under yellow", "opus", 400_000, 127_999, collect.Plain},
 		{"opus 400K, yellow", "opus", 400_000, 128_000, collect.Warn},
-		{"opus 400K, red", "opus", 400_000, 330_000, collect.Error},
+		{"opus 400K, red", "opus", 400_000, 330_000, collect.Critical},
 		{"opus 1M, yellow at 13%", "opus", 1_000_000, 128_000, collect.Warn},
-		{"opus 1M, red", "opus", 1_000_000, 870_000, collect.Error},
-		{"opus 200K, red comes before yellow", "opus", 200_000, 127_500, collect.Error},
+		{"opus 1M, red", "opus", 1_000_000, 870_000, collect.Critical},
+		{"opus 200K, red comes before yellow", "opus", 200_000, 127_500, collect.Critical},
 		{"sonnet 400K, just under yellow", "sonnet", 400_000, 31_999, collect.Plain},
 		{"sonnet 400K, yellow", "sonnet", 400_000, 32_000, collect.Warn},
-		{"sonnet 400K, red", "sonnet", 400_000, 330_000, collect.Error},
+		{"sonnet 400K, red", "sonnet", 400_000, 330_000, collect.Critical},
 		{"haiku takes opus's", "haiku", 400_000, 127_999, collect.Plain},
 		{"fable takes opus's", "fable", 400_000, 128_000, collect.Warn},
 		{"no family takes opus's", "", 400_000, 128_000, collect.Warn},
