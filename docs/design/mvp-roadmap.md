@@ -131,9 +131,11 @@ segment contract (ADR-0013), views and view layouts (ADR-0014), collection
 3. **v0.2: branch** in `slim.core`, mocked up first as `slim.core` v4:
    Git under a deadline and a cache, the middle cut, the `*` mark.
 
-**Alongside, when there is room:** the phase 0 gaps (fixtures captured from
-real sessions and scrubbed, the output-patterns message shape check), and
-the housekeeping below.
+**Alongside, when there is room:** `hud debug on`, `off` and `status`,
+agreed 2026-12-17 ([research-cli.md](research-cli.md), *Debugging*),
+which needs a record for its state first; the phase 0 gaps (fixtures
+captured from real sessions and scrubbed, the output-patterns message
+shape check); and the housekeeping below.
 
 **The maintainer's, on their own timing:** reviewing ADR-0013 to ADR-0016,
 still drafts. Do not prompt for it.
@@ -152,6 +154,7 @@ where the research lives.
 | A Homebrew tap per organization, over one shared tap for the Luma family | When tools move between organizations, or people ask for every Luma tool in one place | [release-plan.md](release-plan.md), *How people install Luma HUD* |
 | The installer served from GitHub, attached to each release, with no address of our own | When a short address is wanted, such as for a website; it can point at the per-release script, as uv's does | [research-installer.md](research-installer.md) |
 | The installer checks checksums only: no careful path, no attestation check | When Luma HUD has real users, or a release is ever tampered with | [research-installer.md](research-installer.md), *Checking what it downloads* |
+| Debug mode's numbers: an hour by default, files rotating at 10 MB, the `log/` folder kept under 100 MB | After the first real use measures a debug line's size and the update rate | [research-cli.md](research-cli.md), *Debugging* |
 | The five-hour label, `5h 37%` | When someone new reads the line (R3's two-second test) | The same, *How the five-hour window is labelled* |
 | The branch cap, 30 columns, now 29 fits with eight cells | When branch ships, in v0.2 | The same, *Truncating long branch names* |
 | The middle cut when a branch has no key | With real branch names from active repositories | The same |

@@ -5,6 +5,16 @@ Dates are when the version was written; a status change gets its own line.
 
 ## v3, 2026-12-17, released in v0.1.2
 
+- Known issue, 2026-12-17: cost still shows for a subscriber at times,
+  even mid-session with context known, so Claude Code sent neither usage
+  window in that update. The cause is not confirmed: an update drawn while
+  a background agent runs, a five-hour reset with no seven-day window
+  sent, or something else. Every rule without memory leaves a hole, so the
+  fix is the per-session memory planned for v0.5: once a session has shown
+  a usage window, it is a subscription, and cost never shows for it again.
+  Kept for v0.5 by the maintainer, rather than fixed out of order. The
+  same memory closes the resumed-session gap noted under v2, and the
+  moments after `/clear` or `/compact`.
 - Accepted by the maintainer, to ship as v0.1.2.
 - Corrected on acceptance: the *Before the first response* variant showed
   `| 5h 37%`, but Claude Code sends no usage windows before the first

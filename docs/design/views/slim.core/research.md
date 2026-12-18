@@ -427,7 +427,95 @@ context used matters:
 - **The baseline may deserve its own signal**: context used at the first
   update of a session, shown or remembered.
 
-**Evidence**, gathered 2026-12-17 from published evaluations and vendor
+**Evidence for the Claude 5 generation**, gathered 2026-12-17, later the
+same day, because the Claude 4.6-era evidence below says little about Opus
+5.5. It supersedes that evidence where it reaches; where it does not, the
+older evidence is kept, marked, as a dead end on purpose.
+
+**What exists.** Anthropic publishes no score at different context lengths
+for Opus 5.5, Sonnet 5.5, Haiku 5.5 or Fable 5.1. The only measurements by
+length for the generation:
+
+*Context Arena, MRCR v2 with 8 needles* (retrieval and telling similar
+items apart; not reasoning or coding). Opus 5 and Sonnet 5, the 5.0 models
+before 5.5, so stand-ins. Reasoning at max. Bins in tokens, to 512K;
+tokenizer and exact run date not stated (a mirror samples them in late
+August 2026). From the site's data endpoint,
+`contextarena.ai/api/leaderboard?needles=8`.
+
+| Tokens | Opus 5 | Sonnet 5 | n |
+|---|---|---|---|
+| 4K–8K | 98.74 | 96.42 | 80 |
+| 8K–16K | 99.93 | 94.91 | 80 |
+| 16K–32K | 99.26 | 87.89 | 136 |
+| 32K–64K | 99.95 | 68.04 | 85 |
+| 64K–128K | 91.31 | 52.91 | 103 |
+| 128K–256K | 65.64 | 52.22 | 141 |
+| 256K–512K | 42.53 | 32.01 | 236 |
+
+*OpenRouter's context-rot test* (December 2026): synthetic coding-agent
+sessions with four planted facts to recall; Haiku 5.5, low effort, three
+seeds per size, so 12 answers each. 27K: 12 of 12; 105K: 11; 405K: 9;
+806K: 10. Too small to rely on, and not monotonic.
+
+*Anthropic's system cards* report one long-context coding score each,
+ProgramBench over episodes "up to the full 1M token window", with no
+breakdown by length: Opus 5.5 91.2%, Fable 5.1 87.6%, Haiku 5.5 82.0%,
+Sonnet 5.5 79.7%.
+
+**Where each first drops below its short-context score**, the first bin
+as the baseline:
+
+| Benchmark, model | 5% lower | 10% lower | 20% lower |
+|---|---|---|---|
+| MRCR, Opus 5 | 64K–128K (91.31, −7.5%) | 128K–256K (65.64, −33.5%) | 128K–256K |
+| MRCR, Sonnet 5 | 16K–32K (87.89, −8.8%) | 32K–64K (68.04, −29.4%) | 32K–64K |
+| Agent recall, Haiku 5.5 | about 105K | about 405K | about 405K |
+
+**What it says.** For an Opus-class Claude 5 model, hard retrieval holds
+near its best to 64K and falls clearly somewhere from 64K to 256K; Sonnet
+5 falls far sooner, from 16K to 64K. Retrieval likely overstates the drop
+for coding: the ProgramBench scores, over sessions up to 1M, stay at 80%
+to 91%. **No published data supports one token count for Opus 5.5**, or
+any 5.5 model. Any number chosen from this is a lean, to retest when
+Context Arena adds the 5.5 models.
+
+**Claude Code, current docs.** On Opus 5.5 and other 1M models the
+default auto-compact window, `auto`, is 400K, and compaction runs near
+367K. It runs later when set with `/autocompact`,
+`CLAUDE_CODE_AUTO_COMPACT_WINDOW` or `autoCompactWindow` (with 1M, near
+967K), in a session whose system prompt and tools pass about 180K, when
+resuming a conversation already past 400K, and in Claude Code before
+v2.1.334. `used_percentage` is `total_input_tokens` as a share of the
+auto-compact window. So the same token count reads very differently: 128K
+is 32% of a 400K window and 13% of a 1M one.
+
+**Anthropic's guidance** still gives no token count: "As token count
+grows, accuracy and recall degrade, a phenomenon known as context rot";
+"`/clear` between tasks is still worth doing, because a focused context
+gets you better answers and costs less"; context is "a performance
+gradient rather than a hard cliff".
+
+**Dead ends:** Fiction.LiveBench is on hiatus, newest Claude Opus 4.6.
+LongBench v2, NoLiMa, RULER, HELMET, LongCodeBench and third-party
+GraphWalks have no Claude 5 results. Chroma's report is still July 2025.
+Single-score evaluations, such as Artificial Analysis's MLCR and AA-LCR,
+give no breakdown by length.
+
+Sources: [Context Arena](https://contextarena.ai/),
+[OpenRouter context rot](https://openrouter.ai/blog/tutorials/context-rot/),
+[Opus 5.5 announcement and system card](https://www.anthropic.com/news/claude-opus-5-5),
+[Sonnet 5.5 system card](https://www.anthropic.com/claude-sonnet-5-5-system-card),
+[Haiku 5.5 system card](https://www.anthropic.com/claude-haiku-5-5-system-card),
+[Fable 5.1 system card](https://www.anthropic.com/claude-fable-5-1-mythos-5-1-system-card),
+[Model configuration](https://code.claude.com/docs/en/model-config.md),
+[Status line](https://code.claude.com/docs/en/statusline.md),
+[Best practices](https://code.claude.com/docs/en/best-practices.md),
+[Context windows](https://platform.claude.com/docs/en/build-with-claude/context-windows),
+[Effective context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents).
+
+**Superseded where the above reaches: the Claude 4.6-era evidence**,
+gathered 2026-12-17 from published evaluations and vendor
 documentation. [M] measured; [G] guidance.
 
 - **Quality falls as context grows, with no cliff at a fixed share of the
@@ -492,7 +580,8 @@ for real Claude Code sessions; uncertainty is high.
 > auto-compact work. Whoever reviews it updates *Last reviewed*, and
 > challenges the numbers below against what is then known.
 >
-> **Last reviewed:** 2026-12-17.
+> **Last reviewed:** 2026-12-17, for the Claude 5 generation: thin for
+> the 5.5 models; retest when Context Arena adds them.
 
 ### The goal for context used's colors
 

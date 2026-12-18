@@ -31,6 +31,9 @@ a person types it and `luma-hud` where a machine runs it.
 | | `hud slim [name \| next \| prev]` | Back to a slim view | v0.4 |
 | | `hud views` | Lists every view, its kind, and which are defaults | v0.4 |
 | | `hud print [view]` | Prints a view here, once; the one now showing by default | v0.4 |
+| Debugging | `hud debug on [--for <duration> \| --until-off]` | Logs every update Claude Code sends, for an hour unless told otherwise | Side work; order open |
+| | `hud debug off` | Turns it off, keeping what was logged | Side work |
+| | `hud debug status` | Whether it is on, until when, where the log is, and the last few updates | Side work |
 
 v0.1 is deliberately small: render, install, uninstall, doctor and help.
 
@@ -138,6 +141,156 @@ update.
   guide's "refuse rather than warn".
 - `hud install` never creates `.luma/` in a project (ADR-0008).
 
+## Debugging: `hud debug`
+
+**Agreed with the maintainer on 2026-12-17**, each part named in turn.
+Built so a bug that comes and goes, such as cost showing for a subscriber
+for one update, can be seen in what Claude Code actually sent.
+
+### The commands
+
+| Command | Does |
+|---|---|
+| `hud debug on` | Turns debug mode on for an hour |
+| `hud debug on --for 3h` | For a length of its own: `30m`, `3h`, `2d` |
+| `hud debug on --until-off` | With no expiry; `status` says so plainly |
+| `hud debug off` | Turns it off, keeping what was logged |
+| `hud debug status` | Whether it is on, until when, where the log is, and the last few updates |
+
+```
+$ hud debug on
+Debugging is on, until 18:31
+  logging to ~/.local/state/luma/luma-hud/log/
+
+$ hud debug status
+Debugging is on, until 18:31
+  logging to ~/.local/state/luma/luma-hud/log/
+
+  17:34:02  Opus 5.5 (medium) ▓▓░░░░░░ 25% | $11.65
+            usage windows: none, context: known, cost: 11.65
+  17:34:01  Opus 5.5 (medium) ▓▓░░░░░░ 25% | 5h 41%
+            usage windows: 5h, 7d, context: known, cost: 11.65
+
+$ hud debug status
+Debugging is off, since 18:31
+
+Turn it on with:
+  hud debug on
+```
+
+A second `hud debug on` replaces the expiry. Once settings files arrive
+(v0.3), a setting such as `debug.for = "4h"` can change the default.
+
+### State only
+
+**No flag on `render`, and no environment variable.** Nobody types
+`render`: Claude Code runs it. Either switch would live in Claude Code's
+settings entry, a persistent switch hidden in another tool's file, which
+[configuration-precedence](../policy/configuration-precedence.md) warns
+against ("state nobody remembers setting"). One way to do one thing.
+`--for` and `--until-off` are flags on the command that *writes* the
+state, so they persist nothing by themselves.
+
+### It expires
+
+`hud debug on` writes the moment it stops, `until`, in UTC. Nothing runs
+in the background, so `render` checks the clock on each update and stops
+logging at debug level once `until` has passed. An hour by default: long
+enough to reproduce a bug in normal use, short enough that forgetting to
+turn it off costs little. Unusual for a debug switch, and kept on
+purpose: the log holds paths and project names, and a forgotten switch
+would log them for weeks while the status line looks normal.
+
+| Stored | Each update | Why not |
+|---|---|---|
+| **`until`** (agreed) | `now < until` | |
+| `since` and a duration | `now < since + duration` | One more step, two fields that can disagree |
+| The file's modified time | `now < modified + 1h` | Breaks when the file is copied, restored or touched |
+| `on: true` | While present | Never stops by itself |
+
+### Where it is kept
+
+ADR-0008 keeps one state file per concern, because `render` writes from
+every session at once. **Agreed: state that only hand-run commands write
+shares one file, `state.json`; what `render` writes stays separate.** A
+person runs one command at a time, so those writes never race; `render`'s
+would, and would rewrite everything on every update.
+
+```
+~/.local/state/luma/luma-hud/
+  state.json               written by commands: debug's until, install's replaced status lines
+  last-failure             written by render (exists)
+  sessions/<id>.json       written by render and the view commands (v0.4)
+  log/                     written by render, at most 100 MB in all
+    <session-id>.jsonl     a session's log
+    <session-id>.1.jsonl   its earlier part, rotated at 10 MB
+```
+
+- **`state.json`, not `store.json`:** it lives in the XDG *state*
+  directory and holds what ADR-0008 calls state, decisions that deleting
+  would lose. `install.json` moves into it; `install` reads an old
+  `install.json` once and folds it in. Written whole to a temporary file,
+  then renamed, so a crash never leaves it half-written.
+- **One log per session, with levels.** Each line has a `level` from the
+  start. Debug mode turns on the `debug` level: one line per update.
+  `info` and `warning` lines come when something writes them, probably
+  Git missing its deadline in v0.2. So "debug" means one thing, the mode
+  that turns on the debug level, and the log needs no redesign later.
+  Whether `last-failure` joins the log is decided then.
+- **A debug line** uses the glossary's words: the `composite` exactly as
+  printed, color codes included, the `harness_snapshot`, and why each of
+  the `segments` showed or hid.
+
+```
+{"time":"…","level":"debug","msg":"update","composite":"Opus 5.5 (medium) ▓▓░░░░░░ 25% | $11.65","harness_snapshot":{…},"segments":{"cost":"shown: no usage windows"}}
+```
+
+- **The whole `log/` folder is kept under 100 MB.** Each session writes
+  its own file, so sessions never share one and need no lock. A file
+  rotates at 10 MB, so none grows huge. Whenever a new file appears, from
+  a new session or a rotation, `render` adds up the folder's sizes and
+  removes the oldest files until it is under 100 MB. No age rule: the cap
+  is the only removal, and it is a hard bound however many sessions run.
+  The cost: an ordinary update only appends a line and asks the open file
+  its size, which the system already knows; pruning lists tens of files,
+  well under a millisecond, and runs only when a file appears; about 40
+  lines of Go, no locks, no background process. If two sessions prune at
+  once, one extra old file may go, which is harmless.
+
+  | Session | Updates in an hour | Data in an hour |
+  |---|---|---|
+  | Quiet | about 1,000 | about 3 MB |
+  | Busy | about 3,600 | about 15 MB |
+  | Worst case | about 11,000 | about 50 MB |
+
+  So 100 MB holds about two worst-case hours of debugging, or thousands
+  of small warning logs once they exist. **The total size is the only
+  limit that matters**; the number of files is no concern. 100 MB is the
+  default now, held in one named constant, and becomes a setting with the
+  others in v0.3, such as `hud set log.max_size 500MB` (agreed
+  2026-12-17). The 10 MB per file is internal, not a setting; the lean for
+  v0.3 is a tenth of the cap, so it scales with it. Estimates: the line size, 2 to 5
+  KB, and the update rate are unmeasured, and the first real use of debug
+  mode measures both. On the roadmap's *To revisit*.
+- **Privacy.** The log holds paths, session ids and project names, so it
+  stays on the machine. Turning a line into a test fixture means scrubbing
+  it first (CLAUDE.md, *Privacy*); a later `hud debug fixture <time>`
+  could do that, closing a phase 0 gap.
+
+### `status`, not `show`
+
+`status` carries the promise of "the current state, briefly", as in `git
+status`, and pairs with on and off; `show` means one thing in depth in the
+style guide. The top-level `hud status` stays dropped (*Dead ends*); this
+is the distinct meaning it was waiting for, under its own noun.
+
+### Precedence, for later
+
+With debug as state only, nothing competes with it. The lean, for when the
+full view's state first meets config: flag, then environment, then
+state, then config, then defaults. The latest deliberate act beats a
+standing preference, and a per-run override beats both.
+
 ## Help in v0.1
 
 ```
@@ -224,4 +377,12 @@ Weighed and dropped on 2026-12-17.
 | `hud full` always opening the default | | Re-navigating every time; resuming the last view in the session is what people want |
 | `hud slim views`, `hud full views` | A list per kind | `views` would become a reserved name; five views fit one list |
 | `--force` for replacing a status line | `hud install --force` | Says nothing about what is forced, tends to grow into "skip every check", and promises danger where the act is safe: the old entry is kept and `uninstall` restores it |
+| `luma-hud render --debug`, `LUMA_HUD_DEBUG` | Debugging switched on in Claude Code's settings entry | A switch that persists inside another tool's file, and a second way to do what `hud debug on` does; dropped for state only on 2026-12-17 |
+| `hud debug show` | The log, in depth | `status` says whether it is on and shows the latest; `show` means one thing in depth |
+| `debug/` and `debug.json` | A folder of debug records, and a switch file of its own | "Debug" would mean both a folder and, once logs have levels, a level; the switch joins `state.json`, the records the leveled log |
+| One state file for everything | `state.json` holding the log and per-session state too | `render` writes from every session at once: it would need locking, rewrite megabytes per update, and a bad write would lose everything (ADR-0008) |
+| Rotating at 200 lines, keeping one | | Lines vary from 100 bytes to 5 KB, and a busy hour would rotate past the bug |
+| Ten files kept per session, removed after 30 days | Each session's log capped on its own, old sessions removed by age | Agreed, then replaced the same day: the cap was per session, so the total had no bound but age, and an age rule is one more thing to explain |
+| One shared log for every session | `log/luma-hud.jsonl` and ten rotated files | Many sessions write at once, so rotation would need a lock; per-session files need none |
+| Ten log files in all | Per-session files, the oldest removed past ten files | The maintainer's idea, and nearly the agreed one; but ten tiny warning logs would fill every slot, so the cap went by size instead |
 | `switch` | `hud switch` to flip, `hud switch full git` to jump | One more word on the most-typed commands; a bare `switch` reads as "switch to what?", and in `git switch` it is an error; verb then noun then verb breaks the noun-then-verb shape |
