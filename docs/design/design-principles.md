@@ -28,7 +28,7 @@ Claude Code is the beginning, not the boundary. The same insight should be avail
 | **Consistent** | Use predictable placement, terminology, symbols, and colors. |
 | **Responsive** | Present current information without introducing noticeable delays. |
 | **Trustworthy** | Represent agent state accurately and distinguish facts from estimates. |
-| **Adaptable** | Accommodate different workflows, preferences, screen sizes, and experience levels. |
+| **Adaptable** | Adapt to what matters to each person, the room they will give it, and how much they want to be interrupted, with only a few small appearance preferences. |
 | **Educational** | Help users develop a better understanding of agent behavior, limitations, and resource consumption. |
 
 ## Guiding Principles
@@ -71,6 +71,10 @@ The system may collect hundreds of data points while displaying only a handful. 
 
 A gauge reports state. This tool should also coach and help users become more efficient. Prefer signals that change the next decision and teach the pattern behind it: when a task should belong to an agent, when a context becomes too polluted to be as effective, when lower effort or a cheaper model would do, how to use less tokens or time to get the same (or a better) result, what are the next best things to work on, where are we right now in the development process.  Over time a user should grow because of the HUD: they should spend fewer tokens, delegate better, waste less of their own time, and should be able to see that trend. The HUD succeeds when the person using it can get better results in less time for less money.
 
+### 10. Control over what matters, not over how it looks
+
+A person decides what matters to them, how much room they will give it, and how much it may distract them. Luma HUD decides how it is displayed: the layout, the order, the glyphs, the colors. A few small appearance preferences may be offered where they matter to usability or adoption, such as the separator or the number of cells in the gauge; never just to allow changes. Each has a best-practice default, and nobody needs to touch one. Luma HUD just works for most people, most of the time; control is there for when it matters.
+
 ## Information Value Test
 
 Before adding anything to the default display, ask whether it:
@@ -97,3 +101,4 @@ Even when information provides value, consider whether that value justifies the 
 - Duplicating information already clearly visible elsewhere.
 - Requiring users to constantly monitor their agents.
 - Gamifying metrics that do not correlate with meaningful outcomes.
+- Offering display preferences for their own sake.
