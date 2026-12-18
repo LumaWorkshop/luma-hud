@@ -51,6 +51,11 @@ We still might keep things configurable just so maintainers can figure out what
 best practices work and which ones don't; for example we may allow configuration
 of the separator but we won't expect most people to use it.
 
+**Never argue with the person, agreed with the maintainer on
+2026-12-18:** show what the person asked for. If it does not fit, help them
+make it fit, or ask whether a bigger limit is all right. The limit tells
+the agent what the person is aiming for; it is not enforced on them.
+
 ## How it would feel
 
 1. **It opens with a default that suits most people.** Nothing to set up.
@@ -178,10 +183,17 @@ item:
 The defaults carry what used to be called importance: an item that only
 teaches might default to never; one that helps most decisions to always.
 
-### Room
+### Preferred line max
 
-How many lines the status line may take, at most: one by default. When more
-qualifies than fits, the priority order decides what stays.
+How many lines a person would like the composite to take, at most: one by
+default. **A preference, not a limit, agreed with the maintainer on
+2026-12-18:** it tells the agent what the person is aiming for. `render`
+never enforces it: the composite shows what was asked for, and grows to do
+so. Only going over matters; nobody minds a composite smaller than their
+preference.
+
+Named *preferred line max*, agreed with the maintainer on 2026-12-18:
+"max" says only going over matters (P31).
 
 ### Groups and lines
 
@@ -189,21 +201,17 @@ qualifies than fits, the priority order decides what stays.
 
 1. **Items are placed in groups, and a group is never split.** Nothing
    wraps onto the next line part way through.
-2. **A group that does not fit moves down whole** to the next line, when
-   the room allows one.
-3. **Growing the room is asked, never assumed.** When a change a person
-   asks for would need more lines than the room allows, the agent asks
-   first: allow another line, remove something else to make space, or
-   cancel the request.
+2. **A group that does not fit moves down whole** to the next line.
+3. **Passing the preferred line max is asked, never assumed.** When a
+   change a person asks for would need more lines than they prefer, the
+   agent helps: it asks whether more lines are all right, or suggests
+   what could go to make space, or cancels. It never refuses.
 
 What follows from those, and what is still open:
 
-- **Whether `render` enforces the room is open (P24).** A change a
-  person asks for can grow the room only after the agent asks. Items that
-  turn relevant on their own, mid-session, either hide the lowest-priority
-  groups to keep the room, or are allowed to grow the composite past it.
-  Whatever is hidden for lack of room, the composite always shows that
-  something is hidden (agreed 2026-12-18).
+- **`render` never hides what was asked for to keep to the preferred line
+  max** (P24). The composite grows instead; the agent, which made the
+  change, has already asked.
 - **Only the agent can ask.** The status line takes no input, and `render`
   runs on every update, so the question belongs in the conversation.
 - **Fitting depends on the terminal's width,** which differs between
@@ -213,13 +221,95 @@ What follows from those, and what is still open:
   branch is cut in the middle to fit (R2); some such cut stays the last
   resort.
 
+**Backfill, to test.** Agreed with the maintainer on 2026-12-18, to be
+proven in use: when a group does not fit and moves down, later groups
+fill the gap it left. Model, context, Git and cost at 80 columns, with Git
+grown long:
 
-### Views, as snapshots of settings
+```
+Strict order: groups keep their order, cost follows Git down
+Opus 4.5 (high) | ▓▓▓░░░░░ 42%
+feature/LUMA-1234-gauge-width* +2331 -1231 3 worktrees | $1.84
 
-A view becomes a saved set of the settings above: which facets are off,
-each item's choice and conditions, and how much room. Luma HUD ships a
-default, and perhaps a few for common situations; a person can save their
-own. Switching views changes the settings, not the code that draws them.
+Backfill: cost fills the gap Git left
+Opus 4.5 (high) | ▓▓▓░░░░░ 42% | $1.84
+feature/LUMA-1234-gauge-width* +2331 -1231 3 worktrees
+```
+
+No rule satisfies every goal; each gives one up:
+
+| Goal | Strict order | Backfill |
+|---|---|---|
+| Keep the order: groups always in priority order | Keeps it | Gives it up across lines; each line keeps it |
+| Use each line: fewest lines for what is shown | Gives it up: gaps, and more lines | Keeps it |
+| Stay still: nothing moves when something else grows | Partly: everything after the big group moves | Gives it up: groups move between lines |
+
+Backfill was chosen because lines are the scarcest thing, and one line the
+preferred default. The test: does a group moving between lines distract more than a
+gap would? If so, strict order instead.
+
+**When a group does not fit** on the line it would go on, it moves down
+whole to the next line, and later groups backfill. Only a group wider than
+the whole terminal cannot move down to fit; it is cut, as the branch is
+today, or shrunk to a smaller form (P29).
+
+
+### Views, as saved settings
+
+A view is a saved set of the settings above: which facets are off, each
+item's choice and conditions, and the preferred line max. Luma HUD ships a
+default,
+and perhaps a few for common situations; a person can save their own,
+and make any view the default.
+
+**How views work, agreed with the maintainer on 2026-12-18:**
+
+1. **Saving a view keeps it.** What is saved stays exactly as it was.
+2. **Changes never alter a saved view.** After loading one, changes apply
+   to the settings in use, not to the saved view.
+3. **Loading a view goes back to its saved version,** whatever was changed
+   since.
+4. **To change a view:** load it, make changes, then ask the agent to save.
+   **Saving is always asked for, never automatic** (agreed 2026-12-18): a
+   view is a known setup to return to, so it changes only when saved.
+5. **When saving, the agent shows every view** and names the one in use,
+   then asks: save under a new name, or over the current view?
+6. **Before unsaved changes would be lost,** such as on loading another
+   view, the agent asks: save them, discard them, or cancel. Kept for the
+   MVP only because it is very easy, agreed with the maintainer on
+   2026-12-18: knowing there are unsaved changes is needed anyway for the
+   list, and the load command can refuse without a `--discard`, as
+   `install` refuses without `--replace`. If building it proves otherwise,
+   the MVP simply loses the changes.
+
+Like a document: open it, edit freely, and only "save" changes the saved
+copy. Switching views changes the settings, not the code that draws them.
+
+**Listing views.** Asked "list my views", the agent shows this, agreed
+with the maintainer on 2026-12-18:
+
+```
+Your views:
+-> review (modified, unsaved)
+   minimal
+   git analysis
+   core (default)
+```
+
+The arrow marks the view in use, so the word "current" is not needed.
+"Modified, unsaved" shows when its settings have drifted from what was
+saved, so it is clear that changes are kept only by asking to save. The
+default is marked. A command lists the
+same, so the agent shows what Luma HUD reports rather than recalling it.
+
+**The default is a choice, agreed with the maintainer on 2026-12-18:** any
+view can be made the default, the view a new session starts with. Luma
+HUD's own view is only the default until a person chooses another.
+
+**An idea, not yet designed:** the composite itself could show which view
+is loaded, and whether it has unsaved changes, as an optional item in its
+own facet, off by default, such as `review*`. Useful while trying views
+out; most people would leave it off.
 
 ### Who changes things
 
@@ -244,7 +334,7 @@ rather than follow one fixed rule. **Agreed with the maintainer on
 | G1 | Asks for a change, saying nothing about how long | Changes every session and keeps it, writing `config.toml`, and says so |
 | G2 | Says "for now", "while I…", "just this session", or that it is temporary | Changes this session only, and says so |
 | G3 | Makes the same temporary change again and again | Offers to keep it; never does it unasked |
-| G4 | Asks for something that needs more lines than the room allows | Asks: allow another line, remove something else, or cancel |
+| G4 | Asks for something that would need more lines than they prefer | Helps: asks whether more lines are all right, or suggests what could go, or cancels. Never refuses |
 | G5 | Asks in their own words, "show me more Git" | Translates it to the few items and conditions that serve it, and names what it changed |
 | G6 | Is unclear, about what they want or how long | Asks |
 | G7 | Says "back to normal" or "undo that" | Reverses its own changes, the latest first |
@@ -256,15 +346,15 @@ or every session.
 
 | # | Status | Question | Lean, or what is known |
 |---|---|---|---|
-| P1 | Open | Is "view" the right name for a snapshot of settings, or another word: snapshot, situation, mode? | "View" may keep its name with the new meaning |
-| P2 | Open | Does changing the HUD replace what was there, or start a new snapshot? | Snapshots to switch between, rather than rebuilding |
+| P1 | Settled | Is "view" the right name for a saved set of settings? | **Agreed with the maintainer on 2026-12-18: view.** Kept as alternatives to come back to if "view" does not work out: *snapshot*, accurate though it suggests something frozen; *mode*, which matches a situation but collides with Claude Code's own modes; *preset*, though it already names "as little as possible" and the like; *profile*, which suggests an identity |
+| P2 | Settled | What happens to saved views when the HUD is changed? | **Agreed with the maintainer on 2026-12-18:** a saved view never changes until it is saved again. See *Views, as saved settings* |
 | P3 | Settled | Does a change apply to every session, or to this one? | **Agreed with the maintainer on 2026-12-18:** every session, and kept, by default, writing `config.toml`; this session only when the person says the change is temporary or for this session; and when it is unclear, the agent asks. The skill's guidelines say how to tell (*The skill's guidelines*). A temporary change needs per-session state, planned since ADR-0008, and P12. First agreed the other way round the same day, this session by default, then changed: most changes are meant to last. Weighed: always every session, which cannot say "just for now"; always this session, which makes everything you like need setting again |
-| P4 | Open | When a view and a person's own settings disagree, which wins? | A view is a starting point; explicit choices stay the person's |
+| P4 | Settled | When a view and a person's own settings disagree, which wins? | **Agreed with the maintainer on 2026-12-18, for the MVP:** the last thing done wins. Loading a view gives exactly the view; a change gives the view plus the change, "modified, unsaved". There is no layer of settings above every view. Maybe later: settings that apply to every view, such as "never show cost", or the agent offering to apply a change to every saved view |
 | P5 | Settled | Which items are essential, always shown? | **Agreed with the maintainer on 2026-12-18:** for now, the model only. Context's gauge is in the default, not pinned: it can be turned off. Weighed: the model and context used together, which is `slim.minimal`'s line and R3's two-second test; nothing pinned, which R9 forbids |
 | P6 | Settled | Does a third importance level earn its place? | No longer needed: importance became each item's default, so an item that teaches defaults to never |
 | P7 | Open | Warn or attention, for the condition tag and the style class? | Either; the style class follows the tag's name, as `critical` did |
-| P8 | Open | Which facets, and which items in each, does the MVP ship? | Candidates: context, usage, Git, cost, project and task, approvals, cache |
-| P9 | Settled | Does the height stay fixed at the room, or grow up to it? | **Agreed with the maintainer on 2026-12-18:** it grows to meet what needs showing, up to the room the settings allow. A change the person asks for that would need more asks first: allow more, remove something, or cancel (G4). Weighed: always the full room, which pays for an empty row all session. To revisit if the growing and shrinking proves distracting |
+| P8 | Settled | Which facets does the MVP ship? | **Agreed with the maintainer on 2026-12-18: six:** model, with `model_effort`; context; usage; Git; cost; project. Five exist today as segments; project is the one new facet. Later: cache, if Claude Code's prompt cache fields show when it resets; task, which needs the backlog tool; approvals and agents, whose data is unknown; the loaded view (P28) |
+| P9 | Settled | Does the height stay fixed, or grow? | **Agreed with the maintainer on 2026-12-18:** it grows to show what was asked for. The preferred line max guides the agent, which asks before passing it (G4); `render` never enforces it (P24). Weighed: always a fixed height, which pays for an empty row all session. To revisit if the growing and shrinking proves distracting |
 | P10 | Open | Which display choices are meaningful enough to offer? | Candidates: no color; the gauge's cells. Questioned: the separator, `style.reach`, `branch.cap` |
 | P11 | Open | Can a person order things a little? | Not in the MVP |
 | P12 | Open | Does a skill drive `luma-hud set` reliably, and does Claude Code tell a command its session? | To check |
@@ -273,14 +363,21 @@ or every session.
 | P15 | Open | Which conditions does each item offer, and which are ticked by default? | Designed per item, in its mockup |
 | P16 | Open | What does "when errors are detected" mean for the branch? | Merge conflicts, a failed Git read, or something else; to define |
 | P17 | Open | Can usage's "bursting" and "off track, hard to recover" be told today? | Not well: they need pace with memory, planned for v0.5; stateless pace can say only over or under |
-| P18 | Open | Should cost show always for a subscriber, such as a daily figure? | Doubtful: for a subscriber cost is not their bill, which is why `slim.core` never shows it (R14) |
+| P18 | Settled | Should cost ever show for a subscriber? | **Agreed with the maintainer on 2026-12-18, for the MVP: never.** Cost is an API-key facet; for a subscriber it is not their bill (R14), and usage answers what they ask. To revisit if people want the API-price figure as a learning aid: off by default, clearly labelled as not their bill |
 | P19 | Open | Which forms does context offer: the gauge with its percent, the percent alone, a text form? | Later; the gauge is optional either way |
 | P20 | Settled | Is effort part of the essential model, or an item of its own that can be set to never? | **Agreed with the maintainer on 2026-12-18:** its own item, named `model_effort` so it is never confused with any other effort, defaulting to always, so the floor stays the model alone. A later *relevant* condition, such as "when max", is a good candidate. Weighed: effort as part of the essential model, which grows the floor |
 | P21 | Open | What is a group? | Not decided. One group per facet is the simplest rule, but the maintainer notes some facets may be big enough to need two groups. Decided when each facet is mocked up: a facet whose items fit one line stays one group; one that does not is split into groups its mockup names |
 | P22 | Open | In what order do groups and lines fill? | By priority order, decided by Luma HUD; whether a person may order groups a little is P11 |
 | P23 | Open | How does the agent know whether a change fits? | A command that reports how many lines a change would need, at the width the session's status line last had, which `render` could record per session |
-| P24 | Open | When something turns relevant on its own and the room is full, what happens? `render` cannot ask | Not decided whether `render` hides or allows. **Agreed with the maintainer on 2026-12-18: whenever something is hidden for lack of room, the composite always shows that something is hidden**, so nothing goes quietly. The maintainer's ideas for the rest: a setting for what `render` does over the limit, hide or allow; or `render` does not enforce the room at all, and the room guides only the agent. Allowing means an urgent item is never hidden, at the cost of the composite growing unasked; hiding keeps the room, at the cost of something quietly going. Also weighed: nothing new showing until there is room, which would hide warnings |
-| P25 | Open | What does the hidden mark look like, and where does it go? | Luma HUD's to design, by principle 10: small, at the end of the last line, such as `+1`; it takes room itself, so fitting counts it |
+| P24 | Settled | When the composite needs more lines than preferred, does `render` hide things to keep to it? | **Agreed with the maintainer on 2026-12-18: no.** `render` shows what was asked for and grows; the preferred line max guides only the agent, which helps and asks (G4). Weighed: hiding the lowest-priority groups, which argues with the person; a setting for hide or allow, not needed once the max is a preference |
+| P25 | Open | What does the hidden mark look like, and where does it go? | Now needed only when something cannot be shown at all, such as a group wider than the terminal. Luma HUD's to design, by principle 10: small, such as `+1`; fitting counts it |
+| P26 | Settled | How does a person see that the settings have drifted from the view they loaded? | **Agreed with the maintainer on 2026-12-18:** where views are listed, as in *Listing views*: an arrow marks the view in use, and "modified, unsaved" shows when it has drifted. Showing it in the composite too is an idea for an optional item, off by default (P28) |
+| P27 | Open | What happens on saving over a view Luma HUD ships? | It saves the person's own copy under a new name, so the shipped view, and "back to the default", always stay |
+| P28 | Open | Should the composite show the loaded view and its unsaved state, as an optional item off by default? | An idea from the maintainer, 2026-12-18; its facet, look and conditions to design |
+| P29 | Open | A group wider than the whole terminal: cut it, or shrink it to a smaller form? | Rare now that groups move down rather than hide; its mockup decides |
+| P30 | Agreed, to test | When a group moves down, do later groups fill the gap, or keep strict order? | **Agreed with the maintainer on 2026-12-18: backfill, to test in use;** strict order if groups moving between lines proves distracting. See *Groups and lines* |
+| P31 | Settled | *Preferred line max* or *preferred line limit*? | **Agreed with the maintainer on 2026-12-18: preferred line max.** "Max" says only going over matters; "limit" leans towards enforcement |
+| P32 | Open | Does `render` know the preferred line max at all, or is it entirely the agent's? | The maintainer leans towards a dumb `render` that knows nothing of it, with the agent alone helping keep to it; not yet sure. Knowing it could let `render` mark a composite over the max; not knowing keeps `render` simple |
 
 ## The data each facet needs
 
@@ -325,19 +422,19 @@ the maintainer states them.
 
 | Requirement | Change | Why |
 |---|---|---|
-| R1, one line | **Changed**: the composite takes at most the room a person sets, one by default | Room becomes a person's choice |
+| R1, one line | **Changed**: the composite shows what was asked for; the agent keeps it within the person's preferred line max, one by default, asking before passing it | The max becomes a person's preference |
 | R18, `slim.core` works unconfigured | **Changed**: the default works unconfigured, and is right for most people | No `slim.core` as such |
-| R19, the kinds of setting | **Rewritten**: a setting is a facet off, an item's never, always or relevant and its conditions, a preset, the room, or a display choice that changes usability | The principle above |
+| R19, the kinds of setting | **Rewritten**: a setting is a facet off, an item's never, always or relevant and its conditions, a preset, the preferred line max, or a display choice that changes usability | The principle above |
 | R22, expand and collapse | **Removed**: replaced by items shown when relevant, presets, or the view | No full views |
 | R23, expand from inside the harness | **Changed**: change the HUD from inside the harness, by asking the agent through a skill | The skill is the main control |
 | R24, occasional detail in the full view | **Changed**: occasional detail shows when relevant, by each item's conditions | No full views |
-| R34, tab between full views | **Removed**: replaced by switching views, as snapshots | |
+| R34, tab between full views | **Removed**: replaced by loading saved views | |
 | R35, the full view closes on its own | **Removed** | Nothing is summoned to close |
 | R25, R26 | Kept; conditions are where a hint at a threshold lives | |
 | New | A person controls what matters and the room it takes; how it is displayed is Luma HUD's | The principle |
 | New | Every item shows never, always, or when relevant by its own curated conditions; essentials always | The model |
 | New | A preset sets many items at once by their conditions' tags | Presets |
-| New | The composite never takes more than the room set | Room |
+| New | The agent never passes the preferred line max without asking; `render` never hides what was asked for | Never argue |
 | New | A person can change the HUD by asking the agent; every change is shown and reversible | The skill |
 | New | A person can save the settings as a view and switch between views | Snapshots |
 | Open questions | "What summons the full view?" and "Should the full view close on its own?" removed | |
@@ -352,11 +449,11 @@ Each change needs the maintainer's approval, naming the term.
 | **Slim view**, **Full view**, **Default view** | Removed, or replaced by the default view under the new meaning |
 | **View layout**, **Segment group** | Kept for Luma HUD's own composition, no longer tied to views a person chooses |
 | **Separator** | Kept; whether it stays a setting is open (P10) |
-| **Priority order** | Kept, and central: it decides what fits the room |
+| **Priority order** | Kept, and central: it decides the order groups fill lines |
 | **Threshold table** | Likely replaced by conditions |
 | **Style class** | `warn` may become `attention` (P7) |
 | **Formative signal** | Kept |
-| **Facet**, **Item**, **Relevant**, **Condition**, **Preset**, **Essential**, **Room** | New. *Facet* agreed with the maintainer on 2026-12-18 |
+| **Facet**, **Item**, **Relevant**, **Condition**, **Preset**, **Essential**, **Preferred line max** | New. *Facet* agreed with the maintainer on 2026-12-18 |
 
 ### Decision records
 
@@ -365,7 +462,7 @@ Each change needs the maintainer's approval, naming the term.
 | ADR-0003, one line by default, full views on request | Superseded |
 | ADR-0011, mock up every view | Changed: mock up each facet's default and its checkboxes, and the default composite |
 | ADR-0013, the segment contract | Extended: a segment, or its parts, belongs to a facet and offers its conditions, each with a tag |
-| ADR-0014, views and view layouts | Reworked: views become snapshots of settings; layouts stay Luma HUD's |
+| ADR-0014, views and view layouts | Reworked: views become saved settings, changed only by saving; layouts stay Luma HUD's |
 | ADR-0016, the command line | Changed: `hud full`, `slim` and `toggle` replaced by commands to save and switch views, and the skill |
 | ADR-0008, where configuration lives | Holds; saved views are configuration, since deleting one loses a decision |
 | ADR-0002, ADR-0004, ADR-0015 | Hold |
@@ -377,6 +474,7 @@ Each change needs the maintainer's approval, naming the term.
 | [release-plan.md](release-plan.md) | v0.4's full views replaced; releases from v0.4 replanned |
 | [mvp-roadmap.md](mvp-roadmap.md) | Phases 5 and 8 replaced; phase 7, formative signals, works through conditions |
 | [research-lines.md](research-lines.md), [research-cli.md](research-cli.md) | Views and switching sections superseded; research keeps its dead ends |
+| [research-cli.md](research-cli.md) | Gains the views list from *Listing views*, as command output, beside `doctor` and `debug status` |
 | [views/](views/README.md) | `slim.core` and `slim.minimal` become the default and one shipped view under the new meaning; mockups per facet |
 | [research-settings.md](research-settings.md) | Display settings questioned (P10); `slim.default` replaced by choosing a view |
 
@@ -384,9 +482,9 @@ Each change needs the maintainer's approval, naming the term.
 
 | Where | Change |
 |---|---|
-| `internal/render` | Shows each item whose choice or conditions say so, fitted to the room by priority; a view becomes settings, not a layout |
+| `internal/render` | Shows each item whose choice or conditions say so, placed on lines by priority, with backfill; a view becomes settings, not a layout |
 | `internal/segment` | Segments belong to a facet and report which of their conditions are true |
-| `internal/config` | The settings table gains facets off, each item's choice and conditions, presets and room; saved views |
+| `internal/config` | The settings table gains facets off, each item's choice and conditions, presets and the preferred line max; saved views |
 | `cmd/luma-hud` | Commands to save and switch views; the skill |
 
 ### What stays
@@ -438,6 +536,7 @@ Weighed on 2026-12-18 while reaching this proposal.
 | *Dial* | Good in conversation, but extra items do not fit a dial |
 | Importance and urgency as two axes, filtered by a global "how early" | Replaced on 2026-12-18 by each item's never, always or relevant: importance became the default, urgency became conditions, and "how early" became presets |
 | A scale per item: never, when critical, when warn, when relevant, always | Not every item has warn and critical; the branch never becomes critical. Replaced by *relevant* with each item's own conditions |
+| Changes to a view saving themselves | A view is a known setup to return to; saving every change would make it whatever was last tried, and loading it would mean nothing |
 | A facet on or off, with checkboxes to add or remove items | Replaced on 2026-12-18 by each item's own choice and conditions |
 | Steps or depths: a facet's few curated levels, one at a time, plus add-ons | Replaced on 2026-12-18 by on or off, a curated default, and checkboxes: more direct, and one shape instead of a mix of single choices and add-ons |
 | *Aspect*, *subject*, *area*, *slice*, *lens*, *domain* | Each plainer, vaguer or colliding with something; *facet* is the most precise |
