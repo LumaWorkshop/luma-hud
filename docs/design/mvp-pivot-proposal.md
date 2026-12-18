@@ -214,7 +214,8 @@ Named *preferred line max*, agreed with the maintainer on 2026-12-18:
 **Stated by the maintainer on 2026-12-18:**
 
 1. **Items are placed in groups, and a group is never split.** Nothing
-   wraps onto the next line part way through.
+   wraps onto the next line part way through. A group is a set of segments
+   that cannot be reordered or put on separate lines (P21).
 2. **A group that does not fit moves down whole** to the next line.
 3. **Passing the preferred line max is asked, never assumed.** When a
    change a person asks for would need more lines than they prefer, the
@@ -264,8 +265,8 @@ gap would? If so, strict order instead.
 
 **When a group does not fit** on the line it would go on, it moves down
 whole to the next line, and later groups backfill. Only a group wider than
-the whole terminal cannot move down to fit; it is cut, as the branch is
-today, or shrunk to a smaller form (P29).
+the whole terminal cannot move down to fit; it shrinks itself, as its
+mockup designs, so that what matters survives (P29).
 
 
 ### Views, as saved settings
@@ -380,15 +381,15 @@ or every session.
 | P18 | Settled | Should cost ever show for a subscriber? | **Agreed with the maintainer on 2026-12-18, for the MVP: never.** Cost is an API-key facet; for a subscriber it is not their bill (R14), and usage answers what they ask. To revisit if people want the API-price figure as a learning aid: off by default, clearly labelled as not their bill |
 | P19 | Settled | Which forms does context offer? | **Agreed with the maintainer on 2026-12-18, though maybe not final:** three items, each optional. The gauge, `▓▓▓░░░░░`, on by default, with 5 to 10 cells; the percent, `42%`, on by default; tokens, the text form, off by default, written `168K` or `168K/400K` as a person chooses. While context is shown, at least one of the three is on. Every combination comes from the item model, with no forms to design |
 | P20 | Settled | Is effort part of the required model, or an item of its own that can be set to never? | **Agreed with the maintainer on 2026-12-18:** its own item, named `model_effort` so it is never confused with any other effort, defaulting to always, so the floor stays the model alone. A later *relevant* condition, such as "when max", is a good candidate. Weighed: effort as part of the essential model, which grows the floor |
-| P21 | Open | What is a group? | Not decided. One group per facet is the simplest rule, but the maintainer notes some facets may be big enough to need two groups. Decided when each facet is mocked up: a facet whose items fit one line stays one group; one that does not is split into groups its mockup names |
+| P21 | Settled, in part | What is a group? | **Defined by the maintainer on 2026-12-18: a set of segments that cannot be reordered or put on separate lines.** Backfill moves whole groups, never what is inside one. This adds "never reordered" to the glossary's *Segment group*. Still decided per facet, in its mockup: which segments form each group; one group per facet is the simplest start, though some facets may need two |
 | P22 | Settled, for the MVP | In what order do groups fill lines? | **Agreed with the maintainer on 2026-12-18, for the MVP, though not sure:** priority order, set by Luma HUD: model, context, usage or cost, Git, project; confirmed in the mockups. An idea to test with backfill: urgent first, an item shown by a critical condition moving ahead so it lands on the first line. Weighed: the person's own order, a display preference (P11); a fixed order per facet, which could leave an urgent item on a second line |
 | P23 | Settled, revised by P36 | How does the agent know whether a change fits? | **Agreed with the maintainer on 2026-12-18:** two parts. `render` notes for its session, on each update, the lines it drew and the width it had, so the agent can see when a change took too many. And `luma-hud preview` is `render` with settings passed in: it takes a whole list of changes, the same keys `set` takes, replays the session's last update, and prints the composite that would result, with its lines and width, so the agent can show a change before making it (G4). For this `render` keeps the session's last update, which holds paths and project names like debug mode's log: local, one small file per session, removed when stale (R12), and measured against R7. The agent cannot run `render` itself, which needs the update Claude Code pipes in. Weighed: a check that reports only the lines needed; no check in the MVP |
 | P24 | Settled | When the composite needs more lines than preferred, does `render` hide things to keep to it? | **Agreed with the maintainer on 2026-12-18: no.** `render` shows what was asked for and grows; the preferred line max guides only the agent, which helps and asks (G4). Weighed: hiding the lowest-priority groups, which argues with the person; a setting for hide or allow, not needed once the max is a preference |
-| P25 | Open | What does the hidden mark look like, and where does it go? | Now needed only when something cannot be shown at all, such as a group wider than the terminal. Luma HUD's to design, by principle 10: small, such as `+1`; fitting counts it |
+| P25 | Open, rarely needed | What does the hidden mark look like, and where does it go? | Needed only if a group still does not fit once shrunk as its design allows, which a good design should prevent. If it is ever needed: small, such as `+1` at the end of the last line, needing no special font (R4) |
 | P26 | Settled | How does a person see that the settings have drifted from the view they loaded? | **Agreed with the maintainer on 2026-12-18:** where views are listed, as in *Listing views*: an arrow marks the view in use, and "modified, unsaved" shows when it has drifted. Showing it in the composite too is an idea for an optional item, off by default (P28) |
 | P27 | Open | Does Luma HUD ship views at all, and if it does, can a person overwrite them? | Too soon to say (maintainer, 2026-12-18). Allowing overwrites: why should a person have to keep what Luma HUD gives them. Against: upgrades get messy. One option: Luma HUD ships only presets, and every view is the person's own; then overwriting is always allowed, upgrades never touch a view, and "back to the default" applies the balanced preset. Its cost: an upgrade can change what a preset shows, so release notes must say so |
 | P28 | Settled | Should the composite show the loaded view and its unsaved state? | **Agreed with the maintainer on 2026-12-18:** yes, in a new facet about Luma HUD itself, whose item *view* shows the view in use and `*` when it has unsaved changes, such as `review*`, off by default. Other items that could live there later: debug mode on, so it is not forgotten; a mistake in `config.toml`, pointing to `doctor`. Named *meta* (P37), and in the MVP, agreed the same day: most useful while trying views out, and cheap, using only Luma HUD's own data |
-| P29 | Open | A group wider than the whole terminal: cut it, or shrink it to a smaller form? | Rare now that groups move down rather than hide; its mockup decides |
+| P29 | Settled | A group wider than the whole terminal: what happens? | **Agreed with the maintainer on 2026-12-18: a group that can grow too long designs its own way of shrinking,** in its mockup, so that what matters survives: the branch's middle cut, keeping its ticket key, its suffix and its `*`, is one such design. How a group shrinks is display, so Luma HUD's (principle 10). Weighed: leaving it, which lets Claude Code cut the end blindly, losing a branch's suffix and `*`; wrapping between segments, which breaks the rule that a group is never split; dropping or hiding parts, which loses what was asked for |
 | P30 | Agreed, to test | When a group moves down, do later groups fill the gap, or keep strict order? | **Agreed with the maintainer on 2026-12-18: backfill, to test in use;** strict order if groups moving between lines proves distracting. See *Groups and lines* |
 | P31 | Settled | *Preferred line max* or *preferred line limit*? | **Agreed with the maintainer on 2026-12-18: preferred line max.** "Max" says only going over matters; "limit" leans towards enforcement |
 | P32 | Settled, for the MVP | Does `render` know the preferred line max at all, or is it entirely the agent's? | **Agreed with the maintainer on 2026-12-18, for the MVP: `render` does not know it.** It draws what was asked for, as many lines as that takes; the max is the agent's, to help the person keep to it. To revisit if going over unnoticed matters in use, when something turns relevant mid-session: `render` could then note it in per-session state for the agent, adding nothing to the composite. Weighed: a mark on the composite when over |
@@ -466,7 +467,7 @@ Each change needs the maintainer's approval, naming the term.
 |---|---|
 | **View** | Redefined: a saved set of settings, not a set of segments in a layout |
 | **Slim view**, **Full view**, **Default view** | Removed, or replaced by the default view under the new meaning |
-| **View layout**, **Segment group** | Kept for Luma HUD's own composition, no longer tied to views a person chooses |
+| **View layout**, **Segment group** | Kept for Luma HUD's own composition, no longer tied to views a person chooses. *Segment group* adds: never reordered, never split across lines (P21) |
 | **Separator** | Kept; whether it stays a setting is open (P10) |
 | **Priority order** | Kept, and central: it decides the order groups fill lines |
 | **Threshold table** | Likely replaced by conditions |
