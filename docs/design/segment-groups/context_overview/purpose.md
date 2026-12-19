@@ -8,7 +8,7 @@ works is in [design.md](design.md).
 
 ## Requirements
 
-Stated by the maintainer on 2026-12-18.
+Stated by the maintainer on 2026-12-18. Each default here can change in the settings.
 
 | Id | Requirement | Test |
 |---|---|---|
@@ -17,6 +17,7 @@ Stated by the maintainer on 2026-12-18.
 | SGR3 | The gauge is never colored unless the person asks for it. A colored gauge is distracting; few may want that. | By default, the gauge has no style class at any context used. |
 | SGR4 | A person can choose, for each segment, when it is colored: a list of `unknown`, `warn` and `critical`, where `warn` brings `critical` with it; an empty list never colors it. | Each of the three choices, on each segment, renders as the design shows. |
 | SGR7 | When the percent is shown, it carries context's color; tokens are colored only when the percent is not shown. The percent is shorter, so less of the line is colored. | At 93% with the percent and tokens shown, only the percent is `critical`; with the percent set to never, tokens are. |
+| SGR8 | When tokens are colored, only the tokens used take the color, never the auto-compact window after them. | With the percent set to never, at 93%, `372K` is `critical` and `/400K` is plain. |
 
 ## Problems it solves
 

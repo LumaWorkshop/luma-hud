@@ -92,8 +92,8 @@ true and the percent is `critical`: time to wrap up. `critical` wins over
 ▓▓▓░░░░░ 42%
 ```
 
-`context.tokens.with_window` set to false, then `context.tokens` set to
-never: the window, then the tokens, leave the line.
+`context.window` set to never, then `context.tokens` too: the window,
+then the tokens, leave the line.
 
 **Tokens alone**
 
@@ -103,10 +103,11 @@ never: the window, then the tokens, leave the line.
 ```
 
 Compaction close, with the percent set to never, then the gauge too.
-Tokens are `critical`, so the warning is never lost. While the percent is
-shown, tokens stay plain: `context.tokens.color_unless_shown` is
-`[context.percent]` by default, so two numbers never both shout. Set to
-`[]`, both are red.
+Tokens are `critical`, so the warning is never lost; only the tokens used,
+`372K`, take the color, never the window, which does not move. While the
+percent is shown, tokens stay plain: `context.tokens.color_unless_shown`
+is `[context.percent]` by default, so two numbers never both shout. Each
+of these can change in the settings.
 
 **Gauge alone**
 
@@ -191,13 +192,15 @@ Ten cells, a full 1M window: 25 columns. `critical`.
   now. Past its best is left plain by default, so color stays rare and
   means something; it can be asked for. It also shows how much is gone
   before the first task, a sign of a bloated setup.
-- **`context.tokens`** says the same in tokens, with the auto-compact
-  window after it, on by default: a percent means different things in
-  different windows, and the window is where compaction happens, which a
-  1M model makes easy to misjudge (research, *Two windows*).
+- **`context.tokens`** says the same in tokens: a percent means different
+  things in different windows.
+- **`context.window`**, the auto-compact window after the tokens, on by
+  default: it is where compaction happens, which a 1M model makes easy to
+  misjudge (research, *Two windows*). Its own segment, so it can be hidden,
+  and so color can reach the tokens used without it.
 
-They share a segment group because they are three forms of one value, and
-read wrongly apart. The colors are about the decision to reset, which
+They share a segment group because they are forms of one value, and read
+wrongly apart. The colors are about the decision to reset, which
 comes well before compaction; compaction is the late, costly fallback.
 See [research.md](research.md).
 
@@ -209,18 +212,20 @@ See [research.md](research.md).
 |---|---|---|---|---|---|
 | `context.gauge` | Context | A gauge, `Percent = context.used`, `Cells = context.gauge.cells` | Always | Never | Shows an empty gauge, dim: the line does not jump when the value arrives |
 | `context.percent` | Context | "42%", a whole number | Always | Never | Shows "--%", dim, the width of a two-digit percent |
-| `context.tokens` | Context | "168K/400K": tokens used, in thousands, rounded down, and the auto-compact window, as below; "168K" with `context.tokens.with_window` false | Always | Never | Hides, with the window: a placeholder for both says nothing |
+| `context.tokens` | Context | "168K": tokens used, as below | Always | Never | Hides: `--K` says nothing |
+| `context.window` | Context | "400K": the auto-compact window, as below | Always | While `context.tokens` is not shown: a window alone reads as tokens | Hides: it is derived from tokens and percent |
 
 Each number is in thousands below a million, `168K`, and in millions with
 one decimal from a million, `1.0M`, both rounded down. So a 1M window
 reads `168K/1.0M` for most of a session and `1.0M/1.0M` at its end.
 
-While the context facet is on, at least one of the three is not set to
-never; setting the last one to never is turning context off (P19).
+While the context facet is on, at least one of the gauge, the percent and
+tokens is not set to never; setting the last one to never is turning
+context off (P19).
 
 **Conditions**
 
-The same two for each of the three segments:
+The same two for each of its segments:
 
 | Condition | Tag | Ticked by default | True when |
 |---|---|---|---|
@@ -231,10 +236,10 @@ The same two for each of the three segments:
 
 | Segment | Class | Emphasis | When |
 |---|---|---|---|
-| `context.gauge`, `context.percent`, `context.tokens` | | dim | `context.used is unknown` |
-| Each of `context.gauge`, `context.percent`, `context.tokens` whose `color_when` lists `unknown` | `unknown` | | `context.used is unknown` |
-| Each of `context.gauge`, `context.percent`, `context.tokens` whose `color_when` lists `warn` | `warn` | | Past its best |
-| Each of `context.gauge`, `context.percent`, `context.tokens` whose `color_when` lists `warn` or `critical` | `critical` | | Compaction close |
+| `context.gauge`, `context.percent`, `context.tokens`, `context.window` | | dim | `context.used is unknown` |
+| Each of `context.gauge`, `context.percent`, `context.tokens`, `context.window` whose `color_when` lists `unknown` | `unknown` | | `context.used is unknown` |
+| Each of `context.gauge`, `context.percent`, `context.tokens`, `context.window` whose `color_when` lists `warn` | `warn` | | Past its best |
+| Each of `context.gauge`, `context.percent`, `context.tokens`, `context.window` whose `color_when` lists `warn` or `critical` | `critical` | | Compaction close |
 
 A segment whose `color_unless_shown` lists a segment that is shown takes
 no style class, whatever its `color_when`. Each segment's `color_when` is
@@ -249,7 +254,8 @@ through `color_unless_shown`.
 
 | Between | Joined by | When |
 |---|---|---|
-| Any two of its segments | A space | When both show |
+| `context.tokens`, `context.window` | `/`, no spaces: `168K/400K` | When both show |
+| Any other two of its segments | A space | When both show |
 
 **Placement**
 
@@ -271,13 +277,14 @@ Does not shrink: 25 columns at most.
 | `context.thresholds.wrap_up_tokens` | 40,000 |
 | `context.thresholds.wrap_up_share` | 10% of the auto-compact window |
 | `context.gauge.cells` | 8, from 5 to 10 (P10) |
-| `context.tokens.with_window` | true: "168K/400K"; false: "168K" |
 | `context.gauge.color_when` | `[]`; any of `unknown`, `warn`, `critical` |
 | `context.percent.color_when` | `["critical"]` |
 | `context.tokens.color_when` | `["critical"]` |
 | `context.gauge.color_unless_shown` | `[]` |
 | `context.percent.color_unless_shown` | `[]` |
 | `context.tokens.color_unless_shown` | `[context.percent]`: plain while the percent is shown |
+| `context.window.color_when` | `[]`: the window does not move, so it is never colored by default |
+| `context.window.color_unless_shown` | `[]` |
 
 The keys are v0.3's where they exist; how they translate to the new model
 is phase 5's (v0.4).
