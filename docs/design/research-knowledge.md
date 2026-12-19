@@ -23,7 +23,7 @@ win the other two.
 |---|---|---|---|---|
 | A. Knowledge written into the skill | Hand-written files, each segment group and setting | No: copies of the design | Yes | Yes |
 | B. The agent reads the settled designs | `design.md` of `provisional` and `stable` designs, never research | Yes | No: designs carry open questions and a designer's words; the line between fact and maybe is thin | Mixed |
-| C. The program answers; the skill holds only behavior | `luma-hud` describing itself, from the code: `settings --help`, a list of segments with what each shows, `print --why` | Codified: the code is a copy too, but checked, held to the designs by tests | Yes: the agent never reads the design space | Yes: live, exact answers about the person's own session |
+| C. The program answers; the skill holds only behavior | `luma-hud` describing itself, from the code: `settings --help`, a list of segments with what each shows, `hud explain` | Codified: the code is a copy too, but checked, held to the designs by tests | Yes: the agent never reads the design space | Yes: live, exact answers about the person's own session |
 
 ## Agreed
 

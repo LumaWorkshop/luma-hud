@@ -2,7 +2,7 @@
 type: design
 design: agent
 version: 1
-status: draft
+status: provisional
 implemented: no
 date: 2026-12-19
 ---
@@ -11,8 +11,10 @@ date: 2026-12-19
 
 Why it exists, and what it must do, is in [purpose.md](purpose.md).
 
-**First draft, 2026-12-19 (step 3b), for review area by area.** Every open
-choice is marked *Open*, with a lean, and listed again at the end.
+**Provisional, 2026-12-19,** marked by the maintainer after a light skim,
+not a full review; the skill is built from it, and trying the skill is the
+review. Every open choice is marked *Open*, with a lean, and listed again
+at the end.
 
 **Designed for the next few releases, not only this one** (maintainer,
 2026-12-19): views, presets, `print`, one-session changes and the rest are
@@ -339,7 +341,7 @@ Your status line is set to use one line. You can:
 
 The person says: "why is 168K amber?" · "what does the yellow mean?".
 
-The agent runs `luma-hud print --why`, which gives this session's values
+The agent runs `luma-hud explain`, which gives this session's values
 and why each piece looks as it does, and says:
 
 ```
@@ -460,5 +462,5 @@ each as it would look; it loads the one picked.
 | 10 | Where the skill lives at the repository's root (AR30) | `skills/hud/`, with `SKILL.md` and its supporting files, such as the style guide and how to use the commands; Claude Code's plugin wraps it from `.claude-plugin/` |
 | 11 | The templates, one per kind: line options of a few lines, of many lines, color options, menus, demonstrations (AR28) | To draw and try out: an arrow for what was asked for; the recommendation in text |
 | 12 | Where a demonstration's data comes from (AR32) | Agreed: `print --given name=value`, the person's own line with values replaced |
-| 8 | Where explanations come from (C3) | Agreed: the program, each segment's plain-words description in the code and `print --why` (research-knowledge.md, way C) |
+| 8 | Where explanations come from (C3) | Agreed: the program, each segment's plain-words description in the code and `hud explain` (research-knowledge.md, way C) |
 | 9 | How often the agent may suggest, unasked (AR26) | After the MVP. Then: once a session per goal; never again for something declined |

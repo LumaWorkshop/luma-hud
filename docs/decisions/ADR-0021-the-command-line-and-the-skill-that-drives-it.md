@@ -22,6 +22,9 @@ Supersedes ADR-0016, whose later commands served slim and full views. What
 ADR-0016 decided about Cobra, `install`, the fallback, exit codes and
 messages carries over unchanged. Agreed with the maintainer on 2026-12-18,
 through [mvp-pivot-proposal.md](../design/mvp-pivot-proposal.md).
+Amended 2026-12-19 with the agent interface's plan
+([plan.md](../design/agent-interface/plan.md)): how one-session changes
+are kept, `explain`, `segments`, and more of `print`.
 
 ## Problem
 
@@ -54,6 +57,17 @@ agent to run them.
   `config.toml`: every session.
 - **`--session <id>` makes a change for one session only.** Without it, a
   change applies everywhere and is kept (proposal, P3).
+- **A one-session change is kept in a file of its own,** named by the
+  session's id, in the state folder: `sessions/claude-code/<id>.toml`, in
+  `config.toml`'s own keys, with the project inside.
+- **The newer of `config.toml` and a session's file wins, whole.** A
+  session with its own changes uses them until something is changed
+  everywhere, then goes back to everywhere; a session change made after
+  that starts its file fresh.
+- **A session's files are removed once its harness's transcript is
+  gone,** since it can never be resumed, or after `session.keep_for`, 30
+  days, where the harness gives no transcript. Commands a person runs
+  remove them, never `render`.
 
 **Seeing without changing: `print`**
 
@@ -66,6 +80,29 @@ agent to run them.
 - It names the session it drew, and gives its line count.
 - `render` keeps each session's last update and its width, which `print`
   replays.
+- `render` keeps each session's last update in the cache folder, with
+  what it looked up, such as Git. `print` uses the harness's part of it,
+  and looks up Git and the rest again, so the line is current.
+- `--frozen` draws exactly what `render` drew, looking nothing up;
+  `--from <file>` draws from a saved last update, for tests, the release
+  check and bug reports.
+- `--given <segment>=<value>` replaces one value of the session's data,
+  to show a situation the person is not in: "print *with* this setting,
+  *given* this data".
+- `--labels` draws the anatomy: each piece marked under the line and
+  named.
+- `--columns <n>` draws at a given width.
+
+**Explaining and listing**
+
+- **`explain`** says why the line looks as it does right now, in
+  sentences grouped by segment group: what each notable piece is and
+  means, why it is colored, what is hidden and when it will show, and what
+  will change next. `explain <segment>` narrows to one piece; `--all`
+  explains every piece. It takes `print`'s session flags.
+- **`segments`** lists every segment by facet: whether it is on, how it
+  looks, and what it shows. `--filter facet=git,usage` narrows it.
+- **`settings --filter facet=`** narrows the settings the same way.
 
 **Views and presets**
 
