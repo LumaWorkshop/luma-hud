@@ -1,6 +1,6 @@
 package render
 
-import "github.com/lumaworkshop/luma-hud/internal/segment"
+import "github.com/lumaworkshop/luma-hud/internal/legacy/segment"
 
 // View is a view's definition: data, never code (ADR-0014).
 type View struct {

@@ -116,7 +116,7 @@ release plan wins.
 |---|---|
 | `luma-hud render`: the slim view `slim.default` names, from the harness snapshot, Git and `config.toml`, a few milliseconds a render | `internal/`, `cmd/luma-hud/render.go` |
 | Git read under a 40 ms deadline, no cache, never the network or the index lock | `internal/collect/git.go`, ADR-0015 |
-| A part fitted to the room the terminal leaves, from `COLUMNS` (R2) | `internal/render/render.go`, ADR-0013 |
+| A part fitted to the room the terminal leaves, from `COLUMNS` (R2) | `internal/legacy/render/render.go`, ADR-0013 |
 | The accepted mockups: `slim.core` v5, color on the value in amber, an eight-cell gauge, context colors by model, stateless five-hour pace, branch; `slim.minimal` v1, the five-hour window only when warn or critical | [views/slim.core](views/slim.core/mockup.md), [views/slim.minimal](views/slim.minimal/mockup.md) |
 | `install`, `uninstall`: a `$HOME`-relative command with a not-installed fallback; `--replace`, `--project`, `--local`; `state.json` to restore | `cmd/luma-hud/setup.go`, `state.go` |
 | `doctor`, in the Luma family's shape | `cmd/luma-hud/doctor.go` |
@@ -293,6 +293,33 @@ presets, replacing `slim.core` and `slim.minimal` as views.
 **Proof:** every segment group and preset variant renders as its mockup, as
 a test; nothing asked for is lost at 60, 80 or 120 columns; R1, R2, R37 to R41 pass their
 checks.
+
+**Build order,** agreed with the maintainer on 2026-12-18. The settings'
+shape is in [research-settings.md](research-settings.md), *Decided
+since*. v0.3's `segment` and `render` move to `internal/legacy/`, which
+`render` keeps using until the switch, so the live line does not change
+before it; the new code takes the names that stay. `collect`, `config`,
+`snapshot` and `harness/claudecode` grow in place, with v0.3's functions
+kept beside the new until the switch. Each step is one commit, with
+`scripts/check` passing.
+
+| Step | Status | What |
+|---|---|---|
+| 1 | Done 2026-12-18 | The settings' shape: `show`, `show_when`, condition names, `<facet>.disabled`, `layout.preferred_line_max`, showing apart from color, no translation |
+| 2 | Done 2026-12-18 | v0.3's `segment` and `render` moved to `internal/legacy/`; no change in behavior |
+| 3 | Next | The segment contract: text or a gauge, a level, a class, true conditions, a shrink; each segment's facet, conditions, default and *shows with*. The renderer's showing (required, facet off, never, always, auto) and color (`color_when`, `color_unless_shown`), the same for every segment (R48) |
+| 4 | | Segment groups as data, and one line: joins, `no_separator_after`, the six style classes, dim, blank space, stripping, a crashing segment hidden |
+| 5 | | The new settings rows, each with a check and a description |
+| 6 | | Collection: where compaction runs and its margins; the seven-day window, pace over any window with a nudge at 0, minutes to and since a reset; Git by `git status --porcelain=v2 --branch`, for behind and ahead |
+| 7 | | `group.model` and `group.context_overview`, every variant a test |
+| 8 | | `group.usage_overview` and `group.cost_overview`, every variant a test |
+| 9 | | `group.git_overview`, every variant but shrinking a test |
+| 10 | | Fitting (5c): lines in priority order, falling, backfill, shrinking at the preferred line max; Git's shrinking variants; 60, 80 and 120 columns |
+| 11 | | The switch: `render`, `debug` and `doctor` on the new code; `internal/legacy/`, views, `style.reach` and `disabled` on segments removed. The live line changes here: ask the maintainer first |
+| 12 | | `README.md`, `setup.md`, each design's `implemented:`, this roadmap (5g) |
+
+Left for after these: presets and the starting point (5d), the project
+facet (5e), meta (phase 7), the color schemes (P34), `model.window`.
 
 ### Phase 6 — Talking to the agent
 

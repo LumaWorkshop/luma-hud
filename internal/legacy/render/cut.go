@@ -3,7 +3,7 @@ package render
 import (
 	"regexp"
 
-	"github.com/lumaworkshop/luma-hud/internal/segment"
+	"github.com/lumaworkshop/luma-hud/internal/legacy/segment"
 )
 
 // jiraKey finds a Jira-style key, in any case, followed by a separator or

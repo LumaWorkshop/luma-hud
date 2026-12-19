@@ -3,7 +3,7 @@ package render
 import (
 	"testing"
 
-	"github.com/lumaworkshop/luma-hud/internal/segment"
+	"github.com/lumaworkshop/luma-hud/internal/legacy/segment"
 )
 
 // TestCutKeepingKey checks the branch cut against the examples in

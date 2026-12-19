@@ -17,7 +17,7 @@ import (
 	"github.com/lumaworkshop/luma-hud/internal/collect"
 	"github.com/lumaworkshop/luma-hud/internal/config"
 	"github.com/lumaworkshop/luma-hud/internal/harness/claudecode"
-	"github.com/lumaworkshop/luma-hud/internal/render"
+	"github.com/lumaworkshop/luma-hud/internal/legacy/render"
 	"github.com/lumaworkshop/luma-hud/internal/snapshot"
 )
 
