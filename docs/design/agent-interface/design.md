@@ -454,9 +454,9 @@ each as it would look; it loads the one picked.
 | # | Question | Lean |
 |---|---|---|
 | 3 | Who labels the line (D1) | Luma HUD, `print --labels` |
-| 4 | What the drawing is called (D5) | *Anatomy*, pending the glossary |
+| 4 | What the drawing is called (D5) | Agreed: *anatomy*, in the glossary |
 | 5 | How the agent learns what can be added (D4), for every area and for one | A command that lists every segment, from the segment groups' designs |
-| 13 | What the agent calls the composite, in `vocabulary.md` (AR35) | *Your status line*, Claude Code's own word |
+| 13 | What the agent calls the composite (AR35) | Agreed: *your status line* |
 | 10 | Where the skill lives at the repository's root (AR30) | `skills/hud/`, with `SKILL.md` and its supporting files, such as the style guide and how to use the commands; Claude Code's plugin wraps it from `.claude-plugin/` |
 | 11 | The templates, one per kind: line options of a few lines, of many lines, color options, menus, demonstrations (AR28) | To draw and try out: an arrow for what was asked for; the recommendation in text |
 | 12 | Where a demonstration's data comes from (AR32) | Agreed: `print --given name=value`, the person's own line with values replaced |

@@ -11,8 +11,8 @@ answers, are in [research.md](research.md).
 | 2 | Done 2026-12-19 | **Give the agent a design home,** as a segment group has: purpose, design, changelog and research, with requirements tracked | A2 |
 | 3 | Done 2026-12-19, the brain dump open for more | **Write down everything the agent should be able to do,** as requirements | A3, B1 to B11 |
 | 4 | Done 2026-12-19, for the MVP: one skill, `hud` | **One skill, or several** | A4 |
-| 5 | Next | **Design the skill,** with many questions to the maintainer | A5 |
-| 6 | | **Make a plan,** then review and iterate on it several times | A6 |
+| 5 | Done 2026-12-19 | **Design the skill,** with many questions to the maintainer | A5 |
+| 6 | Next | **Make a plan,** then review and iterate on it several times | A6 |
 | 7 | | **The pipeline from design to program,** designed and documented: the check that warns when a design is ahead of its code, and the recipe agents follow (research-knowledge.md). The agent is its first user: each segment's plain-words description and `print --why` | |
 | 8 | | **Build it,** to the plan: `--session` on `set` and `unset`; `render` keeping each session's last update; `print`; the skill (roadmap, phase 6, 6a to 6d) | |
 
@@ -23,35 +23,15 @@ skill's design, question by question; answers go in research.md,
 *Agreed*, and the requirements and scenarios in purpose.md and design.md.
 
 **Done in step 5:** 1, when the skill joins in (B1); 2, its files; 3, the
-commands it needs; 4, this session (B4, B11).
+commands it needs; 4, this session (B4, B11); 5, installing it (B9); 6,
+what it may run; 7, Claude Code's own commands (B10).
 
-**On the table, question 5, installing the skill** (B9), leans not yet
-answered by the maintainer:
-
-| # | Question | Lean |
-|---|---|---|
-| a | Does `hud install` add the skill? | Yes, by default, to `~/.claude/skills/hud/`; the one-line installer runs it; `--no-skill` to opt out. The one real choice |
-| b | Where its files come from | Built into the program, written out by `hud install`, so the skill matches the version; built from the repository's `skills/hud/` |
-| c | Upgrading | The installer rewrites the skill; `hud doctor` warns on a version mismatch |
-| d | The marketplace plugin, `luma-hud@lumaworkshop` | A second way: the skill only, saying how to install the program if `luma-hud` is missing; `hud install` skips its own copy when the plugin is there |
-| e | `--project` and `--local` | The skill follows the same scope, in the project's `.claude/skills/` |
-| f | `hud uninstall` | Removes the skill it installed, leaves alone one it did not |
-
-**Still to ask in step 5:** 6, what the skill may run without asking
-(`allowed-tools`); 7, Claude Code's own commands, such as `/context`: run
-or suggest (B10); 8, views and presets, stubbed until v0.6: their
-commands' names.
+**Step 5 is done.** 8, views' and presets' command names, waits for v0.6,
+stubbed in the skill until then. **Next: step 6, the plan,** reviewed and
+iterated several times before anything is built.
 
 **Loose ends, waiting on the maintainer:**
 
-- *Anatomy* in the glossary (D5): the wording shown, not yet approved by
-  name.
-- What the agent calls the composite in `vocabulary.md`: "your status
-  line" (lean).
-- The name of the setting for how long one-session changes are kept:
-  `session.keep_for`, default `30d` (lean).
-- How `vocabulary.md` is made (d of the skill's files): code generates,
-  an agent assembles, a person reviews (lean, the maintainer's idea).
 - The glossary *Segment* wording and the catalog's *Detached HEAD*, from
   the roadmap.
 
