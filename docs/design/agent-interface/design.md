@@ -262,44 +262,76 @@ for later*).
 
 ### Fitting
 
-**A change that needs another line** (AR16) — shows and asks
+**A change that needs another line** (AR16) — tries it here, then asks
 
 The person says: "show me everything about Git" (turning on the label,
 and the counts colored), which no longer fits one line at 80 columns.
 
-The agent runs `print --with …` and says:
+The agent applies it in this session, so the person sees it in their
+own status line, and says:
 
 ```
-That would put Git on a second line:
+I've applied it in this session. It now takes two lines:
 
 Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37%
 luma-hud git:main* ⇣1⇡2
 
-You've said you prefer one line. That's only how I know when to ask; nothing
-stops it going to two. Would you like to:
-1. Allow two lines from now on
-2. Keep one line as your preference, and let this be the exception
-3. Not make this change
+Your status line is set to use one line. You can:
+  1  keep it, and make two lines the setting
+  2  keep it just here, as an exception
+  3  put it back
 ```
 
-*Open:* this way, asking before, against the others raised: make the
-change then ask; show then ask (B7).
+The preferred line max is the agent's cue to check in: within it, a
+change is just made; past it, the agent names the setting plainly, since
+many people will not know it exists.
+
+With views, keeping it as the usual asks: for this view, or everywhere.
 
 **Help me get back to one line** (AR17) — shows and asks
 
 The person says: "the HUD takes up two lines, help me figure out what to
 remove".
 
-The agent shows the labeled line, suggests the pieces that cost the most
-columns for the least use, and draws the line without them, before
-changing anything.
+First, a few ways to fit, each drawn as the whole line, with what it
+drops, and the agent's recommendation in text:
 
-**Git on the second line** (AR18) — just does it
+```
+A few ways to fit it on one line:
+
+  1  Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | main* ⇣1⇡2
+     without the project folder
+  2  Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | luma-hud main* ⇣1⇡2
+     the percent instead of the tokens
+  3  Opus 4.5 (high) 168K/400K | 5h 37% | luma-hud main* ⇣1⇡2
+     without the gauge
+
+I'd go with 1: the folder tells sessions apart, but your branch already
+does. Any of these good?
+```
+
+If none is, the anatomy, with each piece's width, so the person can
+choose piece by piece.
+
+**Git on the second line** (AR16, AR18) — tries it here, then asks
 
 The person says: "put the Git stuff on its own line".
 
-The agent runs `luma-hud set group.git_overview.starts_from_line 2` and
-says what changed, with the new two lines.
+The agent runs `luma-hud set --session <this session>
+group.git_overview.starts_from_line 2`, and, since that passes the
+preferred line max, checks in as in *A change that needs another line*:
+
+```
+I've applied it in this session. Git now has its own line:
+
+Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37%
+luma-hud main* ⇣1⇡2
+
+Your status line is set to use one line. You can:
+  1  keep it, and make two lines the setting
+  2  keep it just here, as an exception
+  3  put it back
+```
 
 ### Explaining
 
@@ -382,7 +414,7 @@ each as it would look; it loads the one picked.
 | 3 | Who labels the line (D1) | Luma HUD, `print --labels` |
 | 4 | What the drawing is called (D5) | *Anatomy*, pending the glossary |
 | 5 | How the agent learns what can be added (D4), for every area and for one | A command that lists every segment, from the segment groups' designs |
-| 6 | Asking before passing the line max, or after (B7) | Before, as in *A change that needs another line* |
+| 13 | What the agent calls the composite, in `vocabulary.md` (AR35) | *Your status line*, Claude Code's own word |
 | 10 | Where the skill lives at the repository's root (AR30) | `skills/hud/`, with `SKILL.md` and its supporting files, such as the style guide and how to use the commands; Claude Code's plugin wraps it from `.claude-plugin/` |
 | 11 | The templates, one per kind: line options of a few lines, of many lines, color options, menus, demonstrations (AR28) | To draw and try out: an arrow for what was asked for; the recommendation in text |
 | 12 | Where a demonstration's sample data comes from (AR32) | Each segment group's design variants, drawn by `print`; needs a way for `print` to take a variant's sample data |

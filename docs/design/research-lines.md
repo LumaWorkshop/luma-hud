@@ -87,8 +87,37 @@ person moves them around, but does not configure what is inside them
 | One number per segment group: the highest line it may use | Agreed with the maintainer on 2026-12-19 | It is placed on that line, or lower when it is full, and backfills only from that line down. A second number, how far up it may backfill, is not needed: it would only matter if it could start below where it backfills to, which never happens |
 | Its name | Agreed with the maintainer on 2026-12-19: `starts_from_line`, written `group.git_overview.starts_from_line = 2`, chosen as the most intuitive to someone new; the agent sets it when someone says "put Git on the second line" | Weighed over about forty names. Close: `highest_allowed_line`, which stays true when the segment group is pushed lower than its line, and `line_ceiling`. Others: `from_line`, correct but unclear until explained; `top_line` and `first_line`, which read as a fixed line; the padding family, such as `line_padding`, which counts the lines kept free above, so one less than every other name; `min_line` and `line_floor`, where a larger number means higher up or "floor" means the bottom |
 | When | Open, lean v0.4.2, with the project facet: the renderer honoring it, and the detailed preset setting Git and the project to line 2 | The detailed preset is applied by name only from v0.6 |
-| A line max per preset and view | Open, for v0.6 | So applying detailed brings its two lines with it. Changes ADR-0018, which keeps the preferred line max out of views; decided with views |
+| A line max per preset and view | Agreed with the maintainer on 2026-12-19, for v0.6 | Two levels: everywhere, the most a person ever wants in any view; and a view's own, which may be larger, such as a four-line detailed view beside a two-line preference everywhere. The agent's cue is the view's own when it has one, else the global one. Raising it, the agent always asks: this view only, saved into the view, or everywhere. Changes ADR-0018, which keeps the preferred line max out of views: to revise when views are built |
 | What the agent does when a preset or view passes the person's line max | Open, for v0.5 | Three ways, raised by the maintainer: make the change, then say it is past the line max and ask whether that is all right; show it first with `print`, then ask; ask before making it |
+
+## How limits work
+
+Stated by the maintainer on 2026-12-19, for every limit on lines, not
+only the agent's:
+
+**A view's line max is what the view is.** Going past it is always one of
+the choices: it means a conversation with the person about raising it,
+nothing to avoid.
+
+**The global line max is what the person usually likes.** A view may go
+past it. When a change goes over it, the agent says so and asks what they
+want to do: change their preference; make the composite smaller; or
+keep the composite, this one being a bigger one, which is fine. Keeping
+it saves the view's own max, so working in that view within it asks nothing more, and growing
+past it asks again.
+
+```
+I've applied it in this session. It now takes four lines:
+…
+That's over your preference of two lines. What would you like to do?
+  1  change my preference to four lines
+  2  make my status line smaller
+  3  keep my status line as it is: this one's an outlier, and that's fine
+```
+
+Not a block: a conversation, started because the agent knows what the
+person prefers. The agent says *status line* to the person, not
+*composite* (AR1).
 
 ## What to test
 
