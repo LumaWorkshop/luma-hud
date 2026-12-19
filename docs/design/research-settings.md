@@ -498,12 +498,13 @@ agreed with the maintainer on 2026-12-18.
   with the maintainer on 2026-12-18. TOML cannot make `context.gauge` both
   a value and the table holding `context.gauge.cells`, so the choice takes
   a key of its own: `context.gauge.show = "never" | "always" | "auto"`.
-  The ticked conditions are `context.gauge.conditions = [...]`, a list, as
-  `color_when` is. `show` reads as a sentence and pairs with `color_when`,
+  The ticked conditions are `context.gauge.show_when = [...]`, a list, as
+  `color_when` is: first named `conditions`, renamed with the maintainer
+  the same day after seeing ten settings written each way, since
+  `show_when` reads better beside `color_when`. `show` reads as a sentence and pairs with `color_when`,
   one saying whether a segment appears, the other when it is colored.
   *Auto* was first named *relevant*; renamed because it is familiar from
-  `--color=auto` and CSS, short, honest that Luma HUD decides, and frees the
-  plain key `conditions`. Its cost, weighed and accepted: it sits near
+  `--color=auto` and CSS, short, and honest that Luma HUD decides. Its cost, weighed and accepted: it sits near
   Claude Code's *auto-compact*, mostly in `context.window`.
 
   | Weighed for the key | Why not |
@@ -514,7 +515,7 @@ agreed with the maintainer on 2026-12-18.
 
   | Weighed for the value | Why not |
   |---|---|
-  | `relevant` | The close second: says what it means, but formal, and its key, `relevant_when`, reads worse than `conditions` |
+  | `relevant` | The close second: says what it means, but formal, and its key, `relevant_when`, reads worse with it |
   | `when_needed`, `as_needed` | Plain, but two words, and "needed" suggests the person asked |
   | `conditional`, `on_condition` | Exact, but reads like code |
   | `situational`, `contextual` | Taken: a condition tag, and the context facet |
@@ -526,7 +527,7 @@ agreed with the maintainer on 2026-12-18.
   |---|---|
   | `relevant_when` | Fit *relevant*; reads badly with *auto* |
   | A switch for each condition, `conditions.off_pace = false` | What is ticked spreads over several lines, some only in the defaults |
-  | `show_when` | Suggests it decides showing on its own, even with `show = "always"` |
+  | `conditions` | Chosen first. Says it takes condition names, not levels such as `warn`, but says nothing of what they are for. Accepted with `show_when`: it may read as deciding showing on its own, even with `show = "always"`, and as taking levels like `color_when`; `set` rejects a level and names the segment's conditions, and `settings` marks it ignored unless `show` is auto |
 - **Conditions have names for the file,** agreed with the maintainer on
   2026-12-18, listed in each design's *Conditions* table, column *Name*:
   lowercase with underscores, unique within a segment. Mostly the design's
@@ -536,6 +537,29 @@ agreed with the maintainer on 2026-12-18.
   `critical_over`; `over_threshold` for Git's `threshold`. Weighed: the
   design's words written out, such as `spending_far_too_much`, which read
   more like English but are longer and point at no number.
+- **A facet off is `<facet>.disabled = true`,** agreed with the maintainer
+  on 2026-12-18: `git.disabled = true`. v0.3's word for the same switch,
+  so `branch.disabled` translates straight to it, and it names the
+  exception, as S2 chose. Each segment's `show` is kept while the facet is
+  off. Weighed: `git.show = "never"`, which a facet with no always or auto
+  would only half fit, and which reads as overriding each segment's `show`;
+  `git.off = true`, which reads oddly; `facets.git = false`, apart from the
+  facet's other keys, and backwards, with `false` meaning off.
+- **The preferred line max is `layout.preferred_line_max`,** 1 by default,
+  agreed with the maintainer on 2026-12-18: the glossary's term word for
+  word, and "preferred" says it guides. Weighed: `layout.max_lines`, which
+  reads as a hard limit, the reading P31 avoided; `layout.lines`, which
+  reads as how many lines there are.
+- **Showing and color are apart,** stated by the maintainer on
+  2026-12-18: "if something shows it, show it; if something colors it,
+  color it; if it is colored and not shown, don't show it." `show` and the
+  ticked `show_when` decide whether a segment shows; `color_when` decides
+  whether a shown segment is colored, by any of its conditions whose tag it
+  lists, ticked or not. Color never makes a segment show. So a five-hour
+  window set to show only close to a reset, shown there while off pace, is
+  amber. Weighed: color only from ticked conditions, which gives two ways to
+  stop a color and calls an off-pace window fine. If a combination proves
+  confusing in use, `doctor` or `settings` can warn about it (to revisit).
 
 ## Dead ends
 
