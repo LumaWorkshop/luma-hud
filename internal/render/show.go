@@ -4,31 +4,15 @@ import (
 	"fmt"
 	"slices"
 
+	"github.com/lumaworkshop/luma-hud/internal/config"
 	"github.com/lumaworkshop/luma-hud/internal/segment"
 )
 
-// Prefs are a person's settings for one segment. A nil list, or an empty
-// Show, takes the segment's default; an empty list that is not nil is
-// itself a setting, as color_when = [].
-type Prefs struct {
-	Show             segment.Choice
-	ShowWhen         []string
-	ColorWhen        []string
-	ColorUnlessShown []string
-}
-
-// Choices are a person's settings about what shows: each segment's, by
-// name, and the facets turned off.
-type Choices struct {
-	Segments map[string]Prefs
-	// Disabled holds the facets turned off, by name, such as "git". A facet
-	// off hides its segments and leaves their own settings as they are.
-	Disabled map[string]bool
-}
-
 // prefs are a segment's settings in effect: the person's over its defaults.
-func (c Choices) prefs(s segment.Segment) Prefs {
-	p := Prefs{Show: s.Show, ColorWhen: s.ColorWhen, ColorUnlessShown: s.ColorUnlessShown}
+// A nil list, or an empty Show, takes the segment's default; an empty list
+// that is not nil is itself a setting, as color_when = [].
+func prefs(c config.Choices, s segment.Segment) config.Prefs {
+	p := config.Prefs{Show: s.Show, ColorWhen: s.ColorWhen, ColorUnlessShown: s.ColorUnlessShown}
 	if p.Show == "" {
 		p.Show = segment.Always
 	}
@@ -70,7 +54,7 @@ type Shown struct {
 // and show_when decide whether a segment shows; color_when colors a shown
 // one by any of its true conditions, ticked or not; color never makes a
 // segment show. A segment that cannot show is never called.
-func Resolve(segs []segment.Segment, c Choices, in segment.Input) ([]Shown, []error) {
+func Resolve(segs []segment.Segment, c config.Choices, in segment.Input) ([]Shown, []error) {
 	r := resolver{segs: segs, c: c, in: in, state: make([]visit, len(segs)), outs: make([]segment.Output, len(segs))}
 	for i := range segs {
 		r.show(i)
@@ -84,7 +68,7 @@ func Resolve(segs []segment.Segment, c Choices, in segment.Input) ([]Shown, []er
 	var out []Shown
 	for i, s := range segs {
 		if r.state[i] == shown {
-			out = append(out, Shown{Segment: s, Output: r.outs[i], Class: class(s, r.outs[i], c.prefs(s), names)})
+			out = append(out, Shown{Segment: s, Output: r.outs[i], Class: class(s, r.outs[i], prefs(c, s), names)})
 		}
 	}
 	return out, r.failures
@@ -102,7 +86,7 @@ const (
 
 type resolver struct {
 	segs     []segment.Segment
-	c        Choices
+	c        config.Choices
 	in       segment.Input
 	state    []visit
 	outs     []segment.Output
@@ -129,7 +113,7 @@ func (r *resolver) show(i int) bool {
 
 func (r *resolver) decide(i int) bool {
 	s := r.segs[i]
-	p := r.c.prefs(s)
+	p := prefs(r.c, s)
 	if !s.Required && (r.c.Disabled[s.Facet()] || p.Show == segment.Never) {
 		return false
 	}
@@ -158,7 +142,7 @@ func (r *resolver) decide(i int) bool {
 
 // class is the style class a shown segment takes, by its color_when and
 // color_unless_shown; empty for none.
-func class(s segment.Segment, out segment.Output, p Prefs, shownNames map[string]bool) string {
+func class(s segment.Segment, out segment.Output, p config.Prefs, shownNames map[string]bool) string {
 	for _, name := range p.ColorUnlessShown {
 		if shownNames[name] {
 			return ""

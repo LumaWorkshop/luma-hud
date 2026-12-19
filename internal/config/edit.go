@@ -103,7 +103,7 @@ func find(lines []string, key string) (int, error) {
 		v := strings.TrimSpace(value)
 		multi := strings.HasPrefix(v, `"""`) || strings.HasPrefix(v, "'''")
 		switch {
-		case full == key && (multi || strings.HasPrefix(v, "[") || strings.HasPrefix(v, "{")):
+		case full == key && (multi || (strings.HasPrefix(v, "[") && !strings.Contains(v, "]")) || strings.HasPrefix(v, "{")):
 			return -1, &EditError{Line: i + 1, Msg: "written in a form only a person can change safely"}
 		case strings.HasPrefix(key, full+".") && strings.HasPrefix(v, "{"):
 			return -1, &EditError{Line: i + 1, Msg: key + " is inside an inline table, which only a person can change safely"}
@@ -146,8 +146,8 @@ func replaceValue(line, value string) string {
 	return line[:eq+1] + rest[:lead] + value + v[end:]
 }
 
-// valueEnd is where a one-line value ends: after its closing quote, or
-// before the spaces and comment that follow a bare value.
+// valueEnd is where a one-line value ends: after its closing quote or
+// bracket, or before the spaces and comment that follow a bare value.
 func valueEnd(v string) int {
 	switch {
 	case strings.HasPrefix(v, `"`):
@@ -163,6 +163,11 @@ func valueEnd(v string) int {
 	case strings.HasPrefix(v, "'"):
 		if i := strings.Index(v[1:], "'"); i >= 0 {
 			return i + 2
+		}
+		return len(v)
+	case strings.HasPrefix(v, "["):
+		if i := strings.Index(v, "]"); i >= 0 {
+			return i + 1
 		}
 		return len(v)
 	}

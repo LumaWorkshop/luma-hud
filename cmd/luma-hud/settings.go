@@ -39,12 +39,15 @@ func newSettingsCommand(e env) *cobra.Command {
 // file (S5, S6).
 func newSetCommand(e env) *cobra.Command {
 	return &cobra.Command{
-		Use:         "set <key> <value>",
-		Short:       "Change a setting, in your config.toml",
+		Use:   "set <key> <value>...",
+		Short: "Change a setting, in your config.toml",
+		Long: "Change a setting, in your config.toml. A list takes its words apart,\n" +
+			"such as luma-hud set usage.five_hour.color_when warn critical; none for\n" +
+			"an empty list. luma-hud unset returns any setting to its default.",
 		Annotations: map[string]string{"group": groupSettings},
-		Args:        cobra.ExactArgs(2),
+		Args:        cobra.MinimumNArgs(2),
 		RunE: func(c *cobra.Command, args []string) error {
-			return setSetting(e, c.ErrOrStderr(), args[0], args[1])
+			return setSetting(e, c.ErrOrStderr(), args[0], args[1:])
 		},
 	}
 }
@@ -139,10 +142,15 @@ func columns(s string) int { return len([]rune(s)) }
 
 // setSetting checks a value and writes it into config.toml, changing only
 // that key's line.
-func setSetting(e env, w io.Writer, key, value string) error {
+func setSetting(e env, w io.Writer, key string, values []string) error {
+	value := strings.Join(values, " ")
 	s, model, err := config.Lookup(key)
 	if err != nil {
 		return refuseUnknown(w, key, "luma-hud set "+config.Nearest(key)+" "+value)
+	}
+	if len(values) > 1 && s.Kind != config.KindList {
+		_, _ = fmt.Fprintf(w, "%s takes one value\n  quote it if it has spaces: luma-hud set %s %q\n", key, key, value)
+		return exitError(exitCouldNt)
 	}
 	written, err := s.Parse(value)
 	if err != nil {

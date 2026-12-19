@@ -26,6 +26,8 @@ func TestSetAndUnset(t *testing.T) {
 			"set  branch.cap = 30\n  ~/.config/luma/luma-hud/config.toml\n  already 30\n"},
 		{[]string{"set", "log.max_size", "500mb"}, exitOK,
 			"set  log.max_size = 500MB\n  ~/.config/luma/luma-hud/config.toml\n  was 100MB, the default\n"},
+		{[]string{"set", "branch.cap", "30", "40"}, exitCouldNt,
+			"branch.cap takes one value\n  quote it if it has spaces: luma-hud set branch.cap \"30 40\"\n"},
 		{[]string{"set", "brnach.cap", "30"}, exitCouldNt,
 			"No setting is called brnach.cap\n\nDid you mean:\n  luma-hud set branch.cap 30\n\nSee every setting with:\n  luma-hud settings\n"},
 		{[]string{"set", "style.reach", "all"}, exitCouldNt,

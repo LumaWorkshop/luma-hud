@@ -15,6 +15,7 @@ import (
 	"github.com/BurntSushi/toml"
 
 	"github.com/lumaworkshop/luma-hud/internal/collect"
+	"github.com/lumaworkshop/luma-hud/internal/segment"
 )
 
 // Settings is every setting the renderer reads.
@@ -47,6 +48,12 @@ type Settings struct {
 	DebugFor time.Duration
 	// Deadline bounds all collection for one render (ADR-0015).
 	Deadline time.Duration
+	// Choices are v0.4's: what shows and what is colored.
+	Choices Choices
+	// PreferredLineMax is layout.preferred_line_max: the most lines a person
+	// would like, which decides when a segment group shrinks rather than
+	// falls (P32).
+	PreferredLineMax int
 }
 
 // Defaults are the built-in settings. Every number is a proposal to revisit
@@ -271,7 +278,9 @@ func apply(written map[string]string) (Settings, error) {
 		DebugFor:   debugFor,
 		// git status takes about 5 ms in a small repository; 40 ms leaves
 		// room under R7's 50 ms for the render itself. Measured 2026-12-17.
-		Deadline: 40 * time.Millisecond,
+		Deadline:         40 * time.Millisecond,
+		Choices:          choices(segment.Groups(), get),
+		PreferredLineMax: num("layout.preferred_line_max"),
 		Context: collect.ContextThresholds{
 			Overrides:         overrides,
 			Models:            models(),

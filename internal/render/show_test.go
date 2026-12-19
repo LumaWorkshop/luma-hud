@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/lumaworkshop/luma-hud/internal/config"
 	"github.com/lumaworkshop/luma-hud/internal/render"
 	"github.com/lumaworkshop/luma-hud/internal/segment"
 )
@@ -29,7 +30,7 @@ func toy(name, text string, isTrue ...string) segment.Segment {
 
 // drawn is what Resolve shows, as "name:class" for each shown segment, or
 // "name" when it takes no class.
-func drawn(t *testing.T, segs []segment.Segment, c render.Choices) string {
+func drawn(t *testing.T, segs []segment.Segment, c config.Choices) string {
 	t.Helper()
 	shown, failures := render.Resolve(segs, c, segment.Input{})
 	if len(failures) > 0 {
@@ -46,8 +47,8 @@ func drawn(t *testing.T, segs []segment.Segment, c render.Choices) string {
 	return strings.Join(out, " ")
 }
 
-func set(name string, p render.Prefs) render.Choices {
-	return render.Choices{Segments: map[string]render.Prefs{name: p}}
+func set(name string, p config.Prefs) config.Choices {
+	return config.Choices{Segments: map[string]config.Prefs{name: p}}
 }
 
 func TestShowing(t *testing.T) {
@@ -55,21 +56,21 @@ func TestShowing(t *testing.T) {
 	tests := []struct {
 		name string
 		seg  segment.Segment
-		c    render.Choices
+		c    config.Choices
 		want string
 	}{
-		{"always shows", toy("usage.five_hour", "37%"), render.Choices{}, "usage.five_hour"},
-		{"never hides", toy("usage.five_hour", "37%"), set("usage.five_hour", render.Prefs{Show: segment.Never}), ""},
-		{"no text hides", toy("usage.five_hour", ""), render.Choices{}, ""},
-		{"blank space shows", toy("usage.five_hour", "  "), render.Choices{}, "usage.five_hour"},
-		{"auto, calm, hides", toy("usage.five_hour", "37%"), set("usage.five_hour", render.Prefs{Show: segment.Auto}), ""},
-		{"auto, a ticked condition true, shows", toy("usage.five_hour", "52%", "off_pace"), set("usage.five_hour", render.Prefs{Show: segment.Auto}), "usage.five_hour:warn"},
-		{"auto, an unticked condition true, hides", toy("usage.five_hour", "37%", "before_reset"), set("usage.five_hour", render.Prefs{Show: segment.Auto}), ""},
-		{"auto, ticked by the person, shows", toy("usage.five_hour", "37%", "before_reset"), set("usage.five_hour", render.Prefs{Show: segment.Auto, ShowWhen: []string{"before_reset"}}), "usage.five_hour"},
-		{"auto, nothing ticked, hides", toy("usage.five_hour", "52%", "off_pace"), set("usage.five_hour", render.Prefs{Show: segment.Auto, ShowWhen: []string{}}), ""},
-		{"a condition it does not declare is ignored", toy("usage.five_hour", "37%", "made_up"), set("usage.five_hour", render.Prefs{Show: segment.Auto, ShowWhen: []string{"made_up"}}), ""},
-		{"facet off hides", toy("usage.five_hour", "37%"), render.Choices{Disabled: map[string]bool{"usage": true}}, ""},
-		{"another facet off does not", toy("usage.five_hour", "37%"), render.Choices{Disabled: map[string]bool{"git": true}}, "usage.five_hour"},
+		{"always shows", toy("usage.five_hour", "37%"), config.Choices{}, "usage.five_hour"},
+		{"never hides", toy("usage.five_hour", "37%"), set("usage.five_hour", config.Prefs{Show: segment.Never}), ""},
+		{"no text hides", toy("usage.five_hour", ""), config.Choices{}, ""},
+		{"blank space shows", toy("usage.five_hour", "  "), config.Choices{}, "usage.five_hour"},
+		{"auto, calm, hides", toy("usage.five_hour", "37%"), set("usage.five_hour", config.Prefs{Show: segment.Auto}), ""},
+		{"auto, a ticked condition true, shows", toy("usage.five_hour", "52%", "off_pace"), set("usage.five_hour", config.Prefs{Show: segment.Auto}), "usage.five_hour:warn"},
+		{"auto, an unticked condition true, hides", toy("usage.five_hour", "37%", "before_reset"), set("usage.five_hour", config.Prefs{Show: segment.Auto}), ""},
+		{"auto, ticked by the person, shows", toy("usage.five_hour", "37%", "before_reset"), set("usage.five_hour", config.Prefs{Show: segment.Auto, ShowWhen: []string{"before_reset"}}), "usage.five_hour"},
+		{"auto, nothing ticked, hides", toy("usage.five_hour", "52%", "off_pace"), set("usage.five_hour", config.Prefs{Show: segment.Auto, ShowWhen: []string{}}), ""},
+		{"a condition it does not declare is ignored", toy("usage.five_hour", "37%", "made_up"), set("usage.five_hour", config.Prefs{Show: segment.Auto, ShowWhen: []string{"made_up"}}), ""},
+		{"facet off hides", toy("usage.five_hour", "37%"), config.Choices{Disabled: map[string]bool{"usage": true}}, ""},
+		{"another facet off does not", toy("usage.five_hour", "37%"), config.Choices{Disabled: map[string]bool{"git": true}}, "usage.five_hour"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -85,8 +86,8 @@ func TestRequiredAlwaysShows(t *testing.T) {
 	t.Parallel()
 	s := toy("model.name", "Opus 4.5")
 	s.Required = true
-	c := render.Choices{
-		Segments: map[string]render.Prefs{"model.name": {Show: segment.Never}},
+	c := config.Choices{
+		Segments: map[string]config.Prefs{"model.name": {Show: segment.Never}},
 		Disabled: map[string]bool{"model": true},
 	}
 	if got := drawn(t, []segment.Segment{s}, c); got != "model.name" {
@@ -102,8 +103,8 @@ func TestNotShownIsNeverCalled(t *testing.T) {
 		calls++
 		return segment.Output{Text: "main"}
 	}
-	for _, c := range []render.Choices{
-		set("git.branch", render.Prefs{Show: segment.Never}),
+	for _, c := range []config.Choices{
+		set("git.branch", config.Prefs{Show: segment.Never}),
 		{Disabled: map[string]bool{"git": true}},
 	} {
 		drawn(t, []segment.Segment{s}, c)
@@ -136,7 +137,7 @@ func TestShowsWith(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			if got := drawn(t, tt.segs, render.Choices{}); got != tt.want {
+			if got := drawn(t, tt.segs, config.Choices{}); got != tt.want {
 				t.Errorf("got %q, want %q", got, tt.want)
 			}
 		})
@@ -164,7 +165,7 @@ func TestColor(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			c := set("usage.five_hour", render.Prefs{ColorWhen: tt.colorWhen})
+			c := set("usage.five_hour", config.Prefs{ColorWhen: tt.colorWhen})
 			if got := drawn(t, []segment.Segment{toy("usage.five_hour", "37%", tt.isTrue...)}, c); got != tt.want {
 				t.Errorf("got %q, want %q", got, tt.want)
 			}
@@ -177,7 +178,7 @@ func TestColor(t *testing.T) {
 func TestColorIgnoresTicking(t *testing.T) {
 	t.Parallel()
 	s := toy("usage.five_hour", "52%", "before_reset", "off_pace")
-	c := set("usage.five_hour", render.Prefs{Show: segment.Auto, ShowWhen: []string{"before_reset"}})
+	c := set("usage.five_hour", config.Prefs{Show: segment.Auto, ShowWhen: []string{"before_reset"}})
 	if got := drawn(t, []segment.Segment{s}, c); got != "usage.five_hour:warn" {
 		t.Errorf("got %q", got)
 	}
@@ -196,7 +197,7 @@ func TestColorUnknown(t *testing.T) {
 		{[]string{"unknown"}, "model.name:unknown"},
 	}
 	for _, tt := range tests {
-		if got := drawn(t, []segment.Segment{s}, set("model.name", render.Prefs{ColorWhen: tt.colorWhen})); got != tt.want {
+		if got := drawn(t, []segment.Segment{s}, set("model.name", config.Prefs{ColorWhen: tt.colorWhen})); got != tt.want {
 			t.Errorf("color_when %v: got %q, want %q", tt.colorWhen, got, tt.want)
 		}
 	}
@@ -208,7 +209,7 @@ func TestClassAs(t *testing.T) {
 	s.Render = func(segment.Input) segment.Output {
 		return segment.Output{Text: "6", True: []string{"off_pace"}, ClassAs: segment.ClassAdded}
 	}
-	if got := drawn(t, []segment.Segment{s}, render.Choices{}); got != "git.commits_ahead:added" {
+	if got := drawn(t, []segment.Segment{s}, config.Choices{}); got != "git.commits_ahead:added" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -221,10 +222,10 @@ func TestColorUnlessShown(t *testing.T) {
 	tokens := toy("context.tokens", "340K", "wont_make_it")
 	tokens.ColorUnlessShown = []string{"context.percent"}
 	segs := []segment.Segment{percent, tokens}
-	if got := drawn(t, segs, render.Choices{}); got != "context.percent:critical context.tokens" {
+	if got := drawn(t, segs, config.Choices{}); got != "context.percent:critical context.tokens" {
 		t.Errorf("percent shown: got %q", got)
 	}
-	if got := drawn(t, segs, set("context.percent", render.Prefs{Show: segment.Never})); got != "context.tokens:critical" {
+	if got := drawn(t, segs, set("context.percent", config.Prefs{Show: segment.Never})); got != "context.tokens:critical" {
 		t.Errorf("percent never: got %q", got)
 	}
 }
@@ -233,7 +234,7 @@ func TestCrashHidesOnlyItself(t *testing.T) {
 	t.Parallel()
 	bad := toy("cost.session", "")
 	bad.Render = func(segment.Input) segment.Output { panic("boom") }
-	shown, failures := render.Resolve([]segment.Segment{bad, toy("git.branch", "main")}, render.Choices{}, segment.Input{})
+	shown, failures := render.Resolve([]segment.Segment{bad, toy("git.branch", "main")}, config.Choices{}, segment.Input{})
 	if len(failures) != 1 || !strings.Contains(failures[0].Error(), "cost.session") {
 		t.Errorf("failures: %v", failures)
 	}

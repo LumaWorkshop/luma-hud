@@ -5,10 +5,13 @@ import (
 	"fmt"
 	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/lumaworkshop/luma-hud/internal/segment"
 )
 
 // Kind is what sort of value a setting holds, and so how it is written:
@@ -25,6 +28,7 @@ const (
 	KindSize                     // a size, such as 100MB
 	KindDuration                 // a length of time, such as 1h
 	KindSwitch                   // true or false
+	KindList                     // words from a few, such as [warn, critical]
 )
 
 // Setting is one row of the settings table: a key, its default, the check
@@ -34,7 +38,7 @@ type Setting struct {
 	Kind        Kind
 	Default     string
 	Description string
-	// Choices are the words a KindChoice setting allows.
+	// Choices are the words a KindChoice or KindList setting allows.
 	Choices []string
 	// Min and Max bound a number, share, size or duration, in its base unit:
 	// tokens, points, percent, bytes or seconds. Max zero means no bound.
@@ -47,6 +51,12 @@ type Setting struct {
 // Table is every setting Luma HUD reads, in the order luma-hud settings
 // lists them (S1). A test fails if any lacks a description.
 func Table() []Setting {
+	return append(v03Table(), segmentTable(segment.Groups())...)
+}
+
+// v03Table is the settings v0.3's render reads, until v0.4's switch
+// (docs/design/mvp-roadmap.md, phase 5).
+func v03Table() []Setting {
 	return []Setting{
 		{Key: "slim.default", Kind: KindChoice, Default: "slim.core", Choices: []string{"slim.core", "slim.minimal"},
 			Description: "The slim view shown by default"},
@@ -196,6 +206,8 @@ func (s Setting) Parse(text string) (string, error) {
 			return t, nil
 		}
 		return "", errors.New("allowed: true, false")
+	case KindList:
+		return s.parseList(t)
 	}
 	return "", errors.New("unknown kind of setting")
 }
@@ -226,10 +238,26 @@ func (s Setting) FromFile(v any) (string, error) {
 		}
 		return strconv.FormatBool(x), nil
 	case string:
-		if s.Kind == KindNumber || s.Kind == KindSwitch {
+		if s.Kind == KindNumber || s.Kind == KindSwitch || s.Kind == KindList {
 			return "", s.wrongType()
 		}
 		return s.Parse(x)
+	case []any:
+		if s.Kind != KindList {
+			return "", s.wrongType()
+		}
+		words := make([]string, 0, len(x))
+		for _, item := range x {
+			w, ok := item.(string)
+			if !ok {
+				return "", s.wrongType()
+			}
+			words = append(words, w)
+		}
+		if len(words) == 0 {
+			return "[]", nil
+		}
+		return s.parseList(strings.Join(words, " "))
 	}
 	return "", s.wrongType()
 }
@@ -239,6 +267,8 @@ func (s Setting) wrongType() error {
 	switch s.Kind {
 	case KindNumber, KindSwitch:
 		return fmt.Errorf("write it without quotes, such as %s", s.Default)
+	case KindList:
+		return fmt.Errorf("write it as a list, such as %s", s.TOML(s.Default))
 	default:
 		return fmt.Errorf("write it in quotes, such as %q", s.Default)
 	}
@@ -249,6 +279,14 @@ func (s Setting) wrongType() error {
 func (s Setting) TOML(written string) string {
 	if s.Kind == KindNumber || s.Kind == KindSwitch {
 		return written
+	}
+	if s.Kind == KindList {
+		words := Words(written)
+		quoted := make([]string, len(words))
+		for i, w := range words {
+			quoted[i] = strconv.Quote(w)
+		}
+		return "[" + strings.Join(quoted, ", ") + "]"
 	}
 	return strconv.Quote(written)
 }
@@ -324,4 +362,37 @@ func formatSeconds(n int64) string {
 		return strconv.FormatInt(n/60, 10) + "m"
 	}
 	return strconv.FormatInt(n, 10) + "s"
+}
+
+// emptyList are the words that mean an empty list, as luma-hud set takes
+// them: written [] in the file.
+func emptyList(t string) bool { return t == "none" || t == "null" || t == "[]" || t == "" }
+
+// parseList checks a list's words, written apart by spaces or commas, each
+// one of its choices, and returns its one written form: [warn, critical], or
+// [] for none.
+func (s Setting) parseList(t string) (string, error) {
+	if emptyList(t) {
+		return "[]", nil
+	}
+	words := Words(t)
+	for _, w := range words {
+		if !slices.Contains(s.Choices, w) {
+			if len(s.Choices) == 0 {
+				return "", errors.New("allowed: none")
+			}
+			return "", fmt.Errorf("allowed: %s, or none", strings.Join(s.Choices, ", "))
+		}
+	}
+	return "[" + strings.Join(words, ", ") + "]", nil
+}
+
+// Words are a list's words, as written in any of its forms: [a, b], a b,
+// or a,b; none for an empty list.
+func Words(written string) []string {
+	t := strings.TrimSpace(written)
+	if emptyList(t) {
+		return nil
+	}
+	return strings.FieldsFunc(t, func(r rune) bool { return r == ' ' || r == ',' || r == '[' || r == ']' })
 }

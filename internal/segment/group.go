@@ -1,0 +1,43 @@
+package segment
+
+// Group is a segment group's design: data, never a person's settings
+// (ADR-0018, P41). Its segments are never reordered or put on separate
+// lines.
+type Group struct {
+	// Name is group.group_name, such as "group.model".
+	Name string
+	// Segments are its segments, in order.
+	Segments []Segment
+	// Joins say what goes between two of its segments shown side by side;
+	// a space when none says.
+	Joins []Join
+	// NoSeparatorAfter names the segment groups it follows with a space,
+	// not the separator, when one of them is shown just before it (P40).
+	NoSeparatorAfter []string
+	// Backfill lets it move up to a gap on an earlier line (P30).
+	Backfill bool
+}
+
+// Join is what goes between two segments of a segment group, After then
+// Before, when both are shown side by side.
+type Join struct {
+	After, Before string
+	Text          string
+}
+
+// JoinOf is the text between two shown segments of g.
+func (g Group) JoinOf(after, before string) string {
+	for _, j := range g.Joins {
+		if j.After == after && j.Before == before {
+			return j.Text
+		}
+	}
+	return " "
+}
+
+// Groups are the segment groups, in priority order: the composite's
+// design. Each joins as its design is built (docs/design/mvp-roadmap.md,
+// phase 5, steps 7 to 9).
+func Groups() []Group {
+	return nil
+}

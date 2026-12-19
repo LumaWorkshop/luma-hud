@@ -1,0 +1,153 @@
+package config
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/lumaworkshop/luma-hud/internal/segment"
+)
+
+// Prefs are a person's settings for one segment, with their defaults filled
+// in from its design.
+type Prefs struct {
+	Show             segment.Choice
+	ShowWhen         []string
+	ColorWhen        []string
+	ColorUnlessShown []string
+}
+
+// Choices are a person's settings about what shows and what is colored:
+// each segment's, by name, and the facets turned off.
+type Choices struct {
+	Segments map[string]Prefs
+	// Disabled holds the facets turned off, by name, such as "git". A facet
+	// off hides its segments and leaves their own settings as they are.
+	Disabled map[string]bool
+}
+
+// segmentTable is the settings v0.4's segments read: the preferred line
+// max, each facet off, and each segment's choice and color, made from its
+// design so each default lives in one place
+// (docs/design/research-settings.md, Decided since). A segment has a key
+// only where its design reads one.
+func segmentTable(groups []segment.Group) []Setting {
+	rows := []Setting{
+		{Key: "layout.preferred_line_max", Kind: KindNumber, Default: "1", Min: 1, Max: 10,
+			Description: "The most lines you would like the composite to take; it guides and never hides anything"},
+	}
+	var facets []string
+	for _, g := range groups {
+		for _, s := range g.Segments {
+			if f := s.Facet(); !slices.Contains(facets, f) {
+				facets = append(facets, f)
+			}
+		}
+	}
+	for _, f := range facets {
+		if !hasRequired(groups, f) {
+			rows = append(rows, Setting{Key: f + ".disabled", Kind: KindSwitch, Default: "false",
+				Description: "Hide every " + f + " segment, keeping each one's own settings"})
+		}
+	}
+	for _, g := range groups {
+		for _, s := range g.Segments {
+			rows = append(rows, rowsFor(g, s)...)
+		}
+	}
+	return rows
+}
+
+// rowsFor are one segment's choice and color settings.
+func rowsFor(g segment.Group, s segment.Segment) []Setting {
+	var rows []Setting
+	if !s.Required {
+		show := s.Show
+		if show == "" {
+			show = segment.Always
+		}
+		rows = append(rows, Setting{Key: s.Name + ".show", Kind: KindChoice, Default: string(show),
+			Choices:     []string{string(segment.Never), string(segment.Always), string(segment.Auto)},
+			Description: "When " + s.Name + " shows: never, always, or auto, while relevant"})
+	}
+	if len(s.Conditions) > 0 {
+		var names, ticked []string
+		for _, c := range s.Conditions {
+			names = append(names, c.Name)
+			if c.Ticked {
+				ticked = append(ticked, c.Name)
+			}
+		}
+		rows = append(rows, Setting{Key: s.Name + ".show_when", Kind: KindList, Default: list(ticked), Choices: names,
+			Description: "The conditions that show " + s.Name + " when it is set to auto"})
+	}
+	if s.ColorWhen != nil {
+		rows = append(rows, Setting{Key: s.Name + ".color_when", Kind: KindList, Default: list(s.ColorWhen),
+			Choices:     []string{segment.ColorUnknown, segment.ColorWarn, segment.ColorCritical},
+			Description: "When " + s.Name + " is colored: unknown; warn, which brings critical; or critical"})
+	}
+	if s.ColorUnlessShown != nil {
+		var others []string
+		for _, o := range g.Segments {
+			if o.Name != s.Name {
+				others = append(others, o.Name)
+			}
+		}
+		rows = append(rows, Setting{Key: s.Name + ".color_unless_shown", Kind: KindList, Default: list(s.ColorUnlessShown), Choices: others,
+			Description: "Segments that, while shown, keep " + s.Name + " plain"})
+	}
+	return rows
+}
+
+func hasRequired(groups []segment.Group, facet string) bool {
+	for _, g := range groups {
+		for _, s := range g.Segments {
+			if s.Required && s.Facet() == facet {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// list is words in a list's written form.
+func list(words []string) string {
+	return "[" + strings.Join(words, ", ") + "]"
+}
+
+// choices are the settings about what shows and what is colored, from
+// written values.
+func choices(groups []segment.Group, get func(string) string) Choices {
+	c := Choices{Segments: map[string]Prefs{}, Disabled: map[string]bool{}}
+	for _, row := range segmentTable(groups) {
+		if f, ok := strings.CutSuffix(row.Key, ".disabled"); ok && get(row.Key) == "true" {
+			c.Disabled[f] = true
+		}
+	}
+	for _, g := range groups {
+		for _, s := range g.Segments {
+			p := Prefs{Show: segment.Always}
+			if !s.Required {
+				p.Show = segment.Choice(get(s.Name + ".show"))
+			}
+			if len(s.Conditions) > 0 {
+				p.ShowWhen = nonNil(Words(get(s.Name + ".show_when")))
+			}
+			if s.ColorWhen != nil {
+				p.ColorWhen = nonNil(Words(get(s.Name + ".color_when")))
+			}
+			if s.ColorUnlessShown != nil {
+				p.ColorUnlessShown = nonNil(Words(get(s.Name + ".color_unless_shown")))
+			}
+			c.Segments[s.Name] = p
+		}
+	}
+	return c
+}
+
+// nonNil keeps an empty list a setting of its own, not the default.
+func nonNil(words []string) []string {
+	if words == nil {
+		return []string{}
+	}
+	return words
+}

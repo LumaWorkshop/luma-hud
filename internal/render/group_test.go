@@ -4,12 +4,13 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/lumaworkshop/luma-hud/internal/config"
 	"github.com/lumaworkshop/luma-hud/internal/render"
 	"github.com/lumaworkshop/luma-hud/internal/segment"
 )
 
 // plainLine draws groups with no color and the separator |.
-func plainLine(t *testing.T, groups []render.Group, c render.Choices) string {
+func plainLine(t *testing.T, groups []segment.Group, c config.Choices) string {
 	t.Helper()
 	got, failures := render.Line(groups, c, segment.Input{}, render.Options{Separator: "|"})
 	if len(failures) > 0 {
@@ -20,8 +21,8 @@ func plainLine(t *testing.T, groups []render.Group, c render.Choices) string {
 
 // gitLike is a segment group joined as group.git_overview's: the mark
 // attached, a space before the first count, nothing within the counts.
-func gitLike(dirty, behind, ahead string) render.Group {
-	return render.Group{
+func gitLike(dirty, behind, ahead string) segment.Group {
+	return segment.Group{
 		Name: "group.git_overview",
 		Segments: []segment.Segment{
 			toy("git.branch", "main"),
@@ -31,7 +32,7 @@ func gitLike(dirty, behind, ahead string) render.Group {
 			toy("git.commits_ahead_indicator", ifSet(ahead, "⇡")),
 			toy("git.commits_ahead", ahead),
 		},
-		Joins: []render.Join{
+		Joins: []segment.Join{
 			{After: "git.branch", Before: "git.dirty", Text: ""},
 			{After: "git.commits_behind_indicator", Before: "git.commits_behind", Text: ""},
 			{After: "git.commits_behind", Before: "git.commits_ahead_indicator", Text: ""},
@@ -60,7 +61,7 @@ func TestJoins(t *testing.T) {
 		{"", "1", "", "main ⇣1"},
 	}
 	for _, tt := range tests {
-		if got := plainLine(t, []render.Group{gitLike(tt.dirty, tt.behind, tt.ahead)}, render.Choices{}); got != tt.want {
+		if got := plainLine(t, []segment.Group{gitLike(tt.dirty, tt.behind, tt.ahead)}, config.Choices{}); got != tt.want {
 			t.Errorf("got %q, want %q", got, tt.want)
 		}
 	}
@@ -68,19 +69,19 @@ func TestJoins(t *testing.T) {
 
 func TestSeparators(t *testing.T) {
 	t.Parallel()
-	model := render.Group{Name: "group.model", Segments: []segment.Segment{toy("model.name", "Opus 4.5")}}
-	context := render.Group{Name: "group.context_overview", Segments: []segment.Segment{toy("context.percent", "42%")}, NoSeparatorAfter: []string{"group.model"}}
-	usage := render.Group{Name: "group.usage_overview", Segments: []segment.Segment{toy("usage.five_hour", "37%")}}
-	groups := []render.Group{model, context, usage}
+	model := segment.Group{Name: "group.model", Segments: []segment.Segment{toy("model.name", "Opus 4.5")}}
+	context := segment.Group{Name: "group.context_overview", Segments: []segment.Segment{toy("context.percent", "42%")}, NoSeparatorAfter: []string{"group.model"}}
+	usage := segment.Group{Name: "group.usage_overview", Segments: []segment.Segment{toy("usage.five_hour", "37%")}}
+	groups := []segment.Group{model, context, usage}
 	tests := []struct {
 		name string
-		c    render.Choices
+		c    config.Choices
 		want string
 	}{
-		{"all shown", render.Choices{}, "Opus 4.5 42% | 37%"},
-		{"context hidden: usage takes the separator", set("context.percent", render.Prefs{Show: segment.Never}), "Opus 4.5 | 37%"},
-		{"model hidden: nothing before context", render.Choices{Disabled: map[string]bool{"model": true}}, "42% | 37%"},
-		{"the last hidden", set("usage.five_hour", render.Prefs{Show: segment.Never}), "Opus 4.5 42%"},
+		{"all shown", config.Choices{}, "Opus 4.5 42% | 37%"},
+		{"context hidden: usage takes the separator", set("context.percent", config.Prefs{Show: segment.Never}), "Opus 4.5 | 37%"},
+		{"model hidden: nothing before context", config.Choices{Disabled: map[string]bool{"model": true}}, "42% | 37%"},
+		{"the last hidden", set("usage.five_hour", config.Prefs{Show: segment.Never}), "Opus 4.5 42%"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -96,19 +97,19 @@ func TestSeparators(t *testing.T) {
 // blank space, joins included, as wide as the first values that come.
 func TestBlankSpaceHoldsItsPlace(t *testing.T) {
 	t.Parallel()
-	group := func(percent, tokens, window string) render.Group {
+	group := func(percent, tokens, window string) segment.Group {
 		g := toy("context.gauge", "")
 		g.Render = func(segment.Input) segment.Output {
 			return segment.Output{Gauge: &segment.Gauge{Percent: 5, Cells: 8}}
 		}
-		return render.Group{
+		return segment.Group{
 			Name:     "group.context_overview",
 			Segments: []segment.Segment{g, toy("context.percent", percent), toy("context.tokens", tokens), toy("context.window", window)},
-			Joins:    []render.Join{{After: "context.tokens", Before: "context.window", Text: "/"}},
+			Joins:    []segment.Join{{After: "context.tokens", Before: "context.window", Text: "/"}},
 		}
 	}
-	before := plainLine(t, []render.Group{group("  ", "   ", "    ")}, render.Choices{})
-	after := plainLine(t, []render.Group{group("5%", "20K", "400K")}, render.Choices{})
+	before := plainLine(t, []segment.Group{group("  ", "   ", "    ")}, config.Choices{})
+	after := plainLine(t, []segment.Group{group("5%", "20K", "400K")}, config.Choices{})
 	if after != "░░░░░░░░ 5% 20K/400K" {
 		t.Errorf("after: got %q", after)
 	}
@@ -150,12 +151,12 @@ func TestStyle(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			t.Parallel()
-			g := render.Group{Name: "group.test", Segments: []segment.Segment{tt.seg}}
-			got, _ := render.Line([]render.Group{g}, render.Choices{}, segment.Input{}, render.Options{Separator: "|", Color: true})
+			g := segment.Group{Name: "group.test", Segments: []segment.Segment{tt.seg}}
+			got, _ := render.Line([]segment.Group{g}, config.Choices{}, segment.Input{}, render.Options{Separator: "|", Color: true})
 			if got != tt.want {
 				t.Errorf("got %q, want %q", got, tt.want)
 			}
-			plain, _ := render.Line([]render.Group{g}, render.Choices{}, segment.Input{}, render.Options{Separator: "|"})
+			plain, _ := render.Line([]segment.Group{g}, config.Choices{}, segment.Input{}, render.Options{Separator: "|"})
 			if strings.Contains(plain, "\x1b") {
 				t.Errorf("no color, still styled: %q", plain)
 			}
@@ -165,8 +166,8 @@ func TestStyle(t *testing.T) {
 
 func TestStripsControlCharacters(t *testing.T) {
 	t.Parallel()
-	g := render.Group{Name: "group.git_overview", Segments: []segment.Segment{toy("git.branch", "ma\x1b[31min\x07")}}
-	if got := plainLine(t, []render.Group{g}, render.Choices{}); got != "ma[31min" {
+	g := segment.Group{Name: "group.git_overview", Segments: []segment.Segment{toy("git.branch", "ma\x1b[31min\x07")}}
+	if got := plainLine(t, []segment.Group{g}, config.Choices{}); got != "ma[31min" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -188,8 +189,8 @@ func TestGaugeRoundsDown(t *testing.T) {
 		s.Render = func(segment.Input) segment.Output {
 			return segment.Output{Gauge: &segment.Gauge{Percent: tt.percent, Cells: tt.cells}}
 		}
-		g := render.Group{Name: "group.context_overview", Segments: []segment.Segment{s}}
-		if got := plainLine(t, []render.Group{g}, render.Choices{}); got != tt.want {
+		g := segment.Group{Name: "group.context_overview", Segments: []segment.Segment{s}}
+		if got := plainLine(t, []segment.Group{g}, config.Choices{}); got != tt.want {
 			t.Errorf("%v%% of %d: got %q, want %q", tt.percent, tt.cells, got, tt.want)
 		}
 	}
