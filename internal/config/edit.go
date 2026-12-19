@@ -52,7 +52,7 @@ func Unset(text, key string) (string, bool, error) {
 
 // dropEmptyTable removes the header above line at when its table is left
 // with no lines, and the blank line before it, so unset leaves no empty
-// [branch] behind.
+// [git.branch] behind.
 func dropEmptyTable(lines []string, at int) []string {
 	h := at - 1
 	for h >= 0 && strings.TrimSpace(lines[h]) == "" {
@@ -116,7 +116,8 @@ func find(lines []string, key string) (int, error) {
 	return -1, nil
 }
 
-// header is a table's name from its header line: [branch] is "branch".
+// header is a table's name from its header line: [git.branch] is
+// "git.branch".
 // An array of tables, or a quoted name, can never hold a setting's key.
 func header(t string) string {
 	if strings.HasPrefix(t, "[[") || strings.ContainsAny(t, `"'`) {
@@ -179,8 +180,9 @@ func valueEnd(v string) int {
 }
 
 // tableOf splits a key into the table it goes under and its name there:
-// branch.cap is [branch] cap, and models.claude-sonnet.context.thresholds.
-// warn_tokens is [models.claude-sonnet] context.thresholds.warn_tokens.
+// git.branch.max_length is [git.branch] max_length, and
+// models.claude-sonnet.effort_expensive_from is [models.claude-sonnet]
+// effort_expensive_from.
 func tableOf(key string) (string, string) {
 	if rest, ok := strings.CutPrefix(key, "models."); ok {
 		name, sub, _ := strings.Cut(rest, ".")

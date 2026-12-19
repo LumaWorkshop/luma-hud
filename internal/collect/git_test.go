@@ -158,7 +158,7 @@ func TestGitTooSlow(t *testing.T) {
 	}
 	t.Setenv("PATH", fake)
 	start := time.Now()
-	v := collect.Gather([]collect.Kind{collect.GitRepo}, collect.Sources{Git: collect.ReadGit, Deadline: 40 * time.Millisecond}, snapshotIn(dir), collect.ContextThresholds{}, collect.Pace{})
+	v := collect.Gather([]collect.Kind{collect.GitRepo}, collect.Sources{Git: collect.ReadGit, Deadline: 40 * time.Millisecond}, snapshotIn(dir))
 	if took := time.Since(start); took < 35*time.Millisecond || took > 200*time.Millisecond {
 		t.Errorf("took %v, want about the 40 ms deadline", took)
 	}

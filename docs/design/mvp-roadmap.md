@@ -316,8 +316,8 @@ kept beside the new until the switch. Each step is one commit, with
 | 8 | Done 2026-12-18 | `group.usage_overview` and `group.cost_overview`, every variant a test |
 | 9 | Done 2026-12-18 | `group.git_overview`, every variant but shrinking a test |
 | 10 | Done 2026-12-18 | Fitting (5c): lines in priority order, falling, backfill, shrinking at the preferred line max; Git's shrinking variants; 60, 80 and 120 columns |
-| 11 | Next | The switch: `render`, `debug` and `doctor` on the new code; `internal/legacy/`, views, `style.reach` and `disabled` on segments removed. The live line changes here: ask the maintainer first |
-| 12 | | `README.md`, `setup.md`, each design's `implemented:`, this roadmap (5g) |
+| 11 | Done 2026-12-18 | The switch: `render`, `debug` and `doctor` on the new code; `internal/legacy/`, views, `style.reach` and `disabled` on segments removed. The live line changes here: ask the maintainer first |
+| 12 | Next | `README.md`, `setup.md`, each design's `implemented:`, this roadmap (5g) |
 
 Left for after these: presets and the starting point (5d), the project
 facet (5e), meta (phase 7), the color schemes (P34), `model.window`.

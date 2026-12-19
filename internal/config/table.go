@@ -24,7 +24,6 @@ const (
 	KindChoice   Kind = iota + 1 // one word of a few, such as value or segment
 	KindText                     // short text, such as the separator
 	KindNumber                   // a whole number, such as tokens
-	KindShare                    // a percentage, such as 10%
 	KindSize                     // a size, such as 100MB
 	KindDuration                 // a length of time, such as 1h
 	KindSwitch                   // true or false
@@ -41,7 +40,7 @@ type Setting struct {
 	// Choices are the words a KindChoice or KindList setting allows.
 	Choices []string
 	// Min and Max bound a number, share, size or duration, in its base unit:
-	// tokens, points, percent, bytes or seconds. Max zero means no bound.
+	// tokens, points, bytes or seconds. Max zero means no bound.
 	Min, Max int64
 	// PerModel settings may also be set for one model, under
 	// models.<name> (S11).
@@ -51,43 +50,20 @@ type Setting struct {
 // Table is every setting Luma HUD reads, in the order luma-hud settings
 // lists them (S1). A test fails if any lacks a description.
 func Table() []Setting {
-	return append(v03Table(), segmentTable(segment.Groups(segment.Settings{}))...)
+	return append(generalTable(), segmentTable(segment.Groups(segment.Settings{}))...)
 }
 
-// v03Table is the settings v0.3's render reads, until v0.4's switch
-// (docs/design/mvp-roadmap.md, phase 5).
-func v03Table() []Setting {
+// generalTable is the settings about Luma HUD itself, not one segment.
+func generalTable() []Setting {
 	return []Setting{
-		{Key: "slim.default", Kind: KindChoice, Default: "slim.core", Choices: []string{"slim.core", "slim.minimal"},
-			Description: "The slim view shown by default"},
-		{Key: "context.thresholds.warn_tokens", Kind: KindNumber, Default: "128000", Min: 1000, PerModel: true,
-			Description: "Context turns warn at this many tokens, for a model the model table does not know"},
-		{Key: "context.thresholds.wrap_up_tokens", Kind: KindNumber, Default: "40000", Min: 0,
-			Description: "Context turns critical when fewer tokens than this remain before compaction"},
-		{Key: "context.thresholds.wrap_up_share", Kind: KindShare, Default: "10%", Min: 0, Max: 50,
-			Description: "The same, as a share of the auto-compact window; the larger of the two applies"},
-		{Key: "five_hour.pace.critical_margin", Kind: KindNumber, Default: "5", Min: 0, Max: 50,
-			Description: "Points over pace, past the warn tolerance, where the five-hour window turns critical"},
 		{Key: "layout.separator.default", Kind: KindText, Default: "|", Max: 3,
 			Description: "The separator between segment groups, at most 3 columns"},
-		{Key: "branch.cap", Kind: KindNumber, Default: "50", Min: 8,
-			Description: "The most columns the branch takes, however wide the terminal"},
-		{Key: "style.reach", Kind: KindChoice, Default: "value", Choices: []string{"value", "segment"},
-			Description: "How far color reaches: the value alone, or the whole segment"},
 		{Key: "style.scheme", Kind: KindChoice, Default: "default", Choices: []string{"default", "none"},
 			Description: "The color scheme; none for no color"},
 		{Key: "log.max_size", Kind: KindSize, Default: "100MB", Min: 10 << 20,
 			Description: "The most the log folder holds; the oldest files go first"},
 		{Key: "debug.for", Kind: KindDuration, Default: "1h", Min: 60,
 			Description: "How long luma-hud debug on lasts unless told otherwise"},
-		{Key: "model.effort.disabled", Kind: KindSwitch, Default: "false",
-			Description: "Hide effort, such as (high), after the model"},
-		{Key: "context.gauge.disabled", Kind: KindSwitch, Default: "false",
-			Description: "Hide the context gauge, keeping its percent"},
-		{Key: "five_hour.disabled", Kind: KindSwitch, Default: "false",
-			Description: "Hide the five-hour window"},
-		{Key: "branch.disabled", Kind: KindSwitch, Default: "false",
-			Description: "Hide the branch, and never run Git"},
 	}
 }
 
@@ -180,12 +156,6 @@ func (s Setting) Parse(text string) (string, error) {
 			return "", errors.New("give a whole number, such as " + s.Default)
 		}
 		return strconv.FormatInt(n, 10), s.bound(n, strconv.FormatInt)
-	case KindShare:
-		n, err := strconv.ParseInt(strings.TrimSuffix(t, "%"), 10, 64)
-		if err != nil || !strings.HasSuffix(t, "%") {
-			return "", errors.New("give a percentage, such as " + s.Default)
-		}
-		return strconv.FormatInt(n, 10) + "%", s.bound(n, func(v int64, _ int) string { return strconv.FormatInt(v, 10) + "%" })
 	case KindSize:
 		n, written, err := parseSize(t)
 		if err != nil {

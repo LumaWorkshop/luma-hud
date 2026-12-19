@@ -8,6 +8,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -17,7 +18,8 @@ import (
 	"github.com/lumaworkshop/luma-hud/internal/collect"
 	"github.com/lumaworkshop/luma-hud/internal/config"
 	"github.com/lumaworkshop/luma-hud/internal/harness/claudecode"
-	"github.com/lumaworkshop/luma-hud/internal/legacy/render"
+	"github.com/lumaworkshop/luma-hud/internal/render"
+	"github.com/lumaworkshop/luma-hud/internal/segment"
 	"github.com/lumaworkshop/luma-hud/internal/snapshot"
 )
 
@@ -36,8 +38,8 @@ func newRenderCommand(e env) *cobra.Command {
 	}
 }
 
-// renderLine reads the harness snapshot and draws the slim view slim.default
-// names. It never fails:
+// renderLine reads the harness snapshot and draws the composite. It never
+// fails:
 // when nothing can be shown it returns the fallback line, and the reason is
 // written for luma-hud doctor (R9).
 func renderLine(e env) string {
@@ -64,47 +66,78 @@ func renderLine(e env) string {
 		return line
 	}
 
-	segs := render.Segments(settings.GaugeCells, settings.BranchCap)
-	view := render.ViewNamed(settings.View)
-	var needs []collect.Kind
-	for _, group := range view.Groups {
-		for _, name := range group {
-			if !settings.Disabled[name] {
-				needs = append(needs, segs[name].Needs...)
-			}
-		}
-	}
-	values := collect.Gather(needs, collect.Sources{
-		Clock:    e.now,
-		Git:      collect.ReadGit,
-		Deadline: settings.Deadline,
-	}, snap, settings.Context, settings.Pace)
+	groups := segment.Groups(settings.Segments)
+	values := collect.Gather(needs(groups, settings.Choices), collect.Sources{
+		Clock:             e.now,
+		Git:               collect.ReadGit,
+		Deadline:          settings.Deadline,
+		AutoCompactWindow: autoCompactWindow(e.getenv),
+	}, snap)
 
-	in := render.Inputs(snap, values)
-	opt := render.Options{
-		Separator:  settings.Separator,
-		Color:      color,
-		GaugeCells: settings.GaugeCells,
-		Reach:      settings.StyleReach,
-		Disabled:   settings.Disabled,
-		Columns:    columnsFrom(e.getenv),
-	}
-	line, failures, err := render.Draw(view, segs, in, opt)
+	in := segment.Input{Snapshot: snap, Values: values}
+	lines, failures := render.Compose(groups, settings.Choices, in, render.Options{
+		Separator:        settings.Separator,
+		Color:            color,
+		Columns:          columnsFrom(e.getenv),
+		PreferredLineMax: settings.PreferredLineMax,
+	})
 	if len(failures) > 0 {
 		recordFailure(e, errors.Join(failures...))
 	}
-	if err != nil {
-		recordFailure(e, err)
+	line := strings.Join(lines, "\n")
+	if line == "" {
+		recordFailure(e, errNothingShown)
 		line = render.Fallback(color)
 	}
 	if debugOn {
-		logUpdate(e, raw, snap, line, render.Explain(view, segs, in, opt), settings.LogMaxSize)
+		logUpdate(e, raw, snap, line, render.Explain(groups, settings.Choices, in), settings.LogMaxSize)
 	}
 	return line
 }
 
+// errNothingShown means every segment hid or failed.
+var errNothingShown = errors.New("no segment had anything to show")
+
+// needs are the collected values the segments that can show read: none for
+// a segment set to never or whose facet is off, so Git off runs no Git.
+func needs(groups []segment.Group, c config.Choices) []collect.Kind {
+	var kinds []collect.Kind
+	for _, g := range groups {
+		for _, s := range g.Segments {
+			if !s.Required && (c.Disabled[s.Facet()] || c.Segments[s.Name].Show == segment.Never) {
+				continue
+			}
+			for _, k := range s.Needs {
+				if !slices.Contains(kinds, k) {
+					kinds = append(kinds, k)
+				}
+			}
+		}
+	}
+	return kinds
+}
+
+// autoCompactWindow is CLAUDE_CODE_AUTO_COMPACT_WINDOW, in tokens, written
+// as a count with an optional k or m, such as 400k; zero when unset or less
+// than 100K, which Claude Code would not take.
+func autoCompactWindow(getenv func(string) string) int {
+	v := strings.ToLower(strings.TrimSpace(getenv("CLAUDE_CODE_AUTO_COMPACT_WINDOW")))
+	scale := 1
+	switch {
+	case strings.HasSuffix(v, "k"):
+		scale, v = 1_000, strings.TrimSuffix(v, "k")
+	case strings.HasSuffix(v, "m"):
+		scale, v = 1_000_000, strings.TrimSuffix(v, "m")
+	}
+	n, err := strconv.Atoi(v)
+	if err != nil || n*scale < 100_000 {
+		return 0
+	}
+	return n * scale
+}
+
 // columnsFrom is the terminal's width, which Claude Code gives in COLUMNS on
-// every update; 80 when it is missing (slim.core v5).
+// every update; 80 when it is missing.
 func columnsFrom(getenv func(string) string) int {
 	if n, err := strconv.Atoi(getenv("COLUMNS")); err == nil && n > 0 {
 		return n

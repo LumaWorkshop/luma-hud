@@ -9,48 +9,29 @@ import (
 	"path/filepath"
 	"sort"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/BurntSushi/toml"
 
-	"github.com/lumaworkshop/luma-hud/internal/collect"
 	"github.com/lumaworkshop/luma-hud/internal/segment"
 )
 
 // Settings is every setting the renderer reads.
 type Settings struct {
-	// View is slim.default: the slim view shown.
-	View string
 	// Separator is layout.separator.default: the glyph between segment
 	// groups on one line.
 	Separator string
-	// GaugeCells is how many cells the context gauge has.
-	GaugeCells int
-	// Context is when context used turns warn and critical.
-	Context collect.ContextThresholds
-	// Pace is when the five-hour window turns warn and critical.
-	Pace collect.Pace
-	// StyleReach is style.reach: "value" colors only a segment's value, such
-	// as its percent; "segment" colors the whole segment.
-	StyleReach string
 	// Scheme is style.scheme: "default", or "none" for no color.
 	Scheme string
-	// BranchCap is branch.cap: the most columns the branch takes, however
-	// wide the terminal.
-	BranchCap int
-	// Disabled holds the segments and segment parts turned off, by name or
-	// part path, such as "branch" or "model.effort" (S2).
-	Disabled map[string]bool
 	// LogMaxSize is log.max_size, in bytes.
 	LogMaxSize int64
 	// DebugFor is debug.for: how long debug mode lasts by default.
 	DebugFor time.Duration
 	// Deadline bounds all collection for one render (ADR-0015).
 	Deadline time.Duration
-	// Choices are v0.4's: what shows and what is colored.
+	// Choices are what shows and what is colored.
 	Choices Choices
-	// Segments are v0.4's settings about the segments' values.
+	// Segments are the settings about the segments' values.
 	Segments segment.Settings
 	// PreferredLineMax is layout.preferred_line_max: the most lines a person
 	// would like, which decides when a segment group shrinks rather than
@@ -199,8 +180,8 @@ func Parse(text string) (map[string]string, []Problem) {
 	return written, problems
 }
 
-// flatten turns nested tables into dotted keys: [branch] cap = 30 becomes
-// branch.cap.
+// flatten turns nested tables into dotted keys: [git.branch] max_length = 30
+// becomes git.branch.max_length.
 func flatten(prefix string, m map[string]any) map[string]any {
 	out := map[string]any{}
 	for k, v := range m {
@@ -228,8 +209,8 @@ func defaultValues() map[string]string {
 }
 
 // apply turns written values into Settings. Values not given take their
-// defaults; per-model overrides, models.<name>.<setting>, become the context
-// thresholds' Overrides.
+// defaults; per-model overrides, models.<name>.<setting>, are read with
+// the segments' settings.
 func apply(written map[string]string) (Settings, error) {
 	get := func(key string) string {
 		if w, ok := written[key]; ok {
@@ -246,36 +227,14 @@ func apply(written map[string]string) (Settings, error) {
 		}
 		return n
 	}
-	share, err := strconv.Atoi(strings.TrimSuffix(get("context.thresholds.wrap_up_share"), "%"))
-	errs = append(errs, err)
 	size, _, err := parseSize(get("log.max_size"))
 	errs = append(errs, err)
 	debugFor, err := ParseDuration(get("debug.for"))
 	errs = append(errs, err)
 
-	overrides := map[string]int{}
-	for key, w := range written {
-		if s, name, err := Lookup(key); err == nil && name != "" && s.Key == "context.thresholds.warn_tokens" {
-			n, err := strconv.Atoi(w)
-			errs = append(errs, err)
-			overrides[name] = n
-		}
-	}
-	disabled := map[string]bool{}
-	for _, s := range Table() {
-		if part, ok := strings.CutSuffix(s.Key, ".disabled"); ok && get(s.Key) == "true" {
-			disabled[part] = true
-		}
-	}
-
 	s := Settings{
-		View:       get("slim.default"),
 		Separator:  get("layout.separator.default"),
-		GaugeCells: 8,
-		StyleReach: get("style.reach"),
 		Scheme:     get("style.scheme"),
-		BranchCap:  num("branch.cap"),
-		Disabled:   disabled,
 		LogMaxSize: size,
 		DebugFor:   debugFor,
 		// git status takes about 5 ms in a small repository; 40 ms leaves
@@ -284,18 +243,6 @@ func apply(written map[string]string) (Settings, error) {
 		Choices:          choices(segment.Groups(segment.Settings{}), get),
 		Segments:         segmentSettings(written, get, num),
 		PreferredLineMax: num("layout.preferred_line_max"),
-		Context: collect.ContextThresholds{
-			Overrides:         overrides,
-			Models:            models(),
-			WarnTokensDefault: num("context.thresholds.warn_tokens"),
-			WrapUpTokens:      num("context.thresholds.wrap_up_tokens"),
-			WrapUpShare:       float64(share) / 100,
-			CompactBuffer:     33_000,
-		},
-		Pace: collect.Pace{
-			Start: 15, Floor: 3, FloorFrom: 20, FloorUntil: 50, End: 10,
-			CriticalCap: 5, CriticalMargin: float64(num("five_hour.pace.critical_margin")),
-		},
 	}
 	return s, errors.Join(errs...)
 }

@@ -14,25 +14,25 @@ func TestSetChangesOnlyItsLine(t *testing.T) {
 	tests := []struct {
 		name, text, key, value, want string
 	}{
-		{"a new file", "", "branch.cap", "30", "[branch]\ncap = 30\n"},
+		{"a new file", "", "git.branch.max_length", "30", "[git.branch]\nmax_length = 30\n"},
 		{"replaces in place, keeping the comment",
-			"# mine\n[branch]\ncap = 50  # wide\ndisabled = false\n", "branch.cap", "30",
-			"# mine\n[branch]\ncap = 30  # wide\ndisabled = false\n"},
+			"# mine\n[git.branch]\nmax_length = 50  # wide\nshow = \"always\"\n", "git.branch.max_length", "30",
+			"# mine\n[git.branch]\nmax_length = 30  # wide\nshow = \"always\"\n"},
 		{"replaces a quoted value",
 			"[log]\nmax_size = \"100MB\" # big\n", "log.max_size", `"500MB"`,
 			"[log]\nmax_size = \"500MB\" # big\n"},
-		{"a dotted key at the top",
-			"slim.default = \"slim.core\"\n", "slim.default", `"slim.minimal"`,
-			"slim.default = \"slim.minimal\"\n"},
+		{"a key at the top",
+			"effort_expensive_from = \"xhigh\"\n", "effort_expensive_from", `"max"`,
+			"effort_expensive_from = \"max\"\n"},
 		{"adds under its table",
-			"[branch]\ncap = 30\n\n[style]\nreach = \"value\"\n", "branch.disabled", "true",
-			"[branch]\ncap = 30\ndisabled = true\n\n[style]\nreach = \"value\"\n"},
+			"[git.branch]\nmax_length = 30\n\n[style]\nscheme = \"default\"\n", "git.branch.show", `"never"`,
+			"[git.branch]\nmax_length = 30\nshow = \"never\"\n\n[style]\nscheme = \"default\"\n"},
 		{"adds a table at the end",
-			"[branch]\ncap = 30\n", "style.reach", `"segment"`,
-			"[branch]\ncap = 30\n\n[style]\nreach = \"segment\"\n"},
+			"[git.branch]\nmax_length = 30\n", "style.scheme", `"none"`,
+			"[git.branch]\nmax_length = 30\n\n[style]\nscheme = \"none\"\n"},
 		{"a per-model override",
-			"", "models.claude-sonnet.context.thresholds.warn_tokens", "40000",
-			"[models.claude-sonnet]\ncontext.thresholds.warn_tokens = 40000\n"},
+			"", "models.claude-sonnet.effort_expensive_from", `"max"`,
+			"[models.claude-sonnet]\neffort_expensive_from = \"max\"\n"},
 		{"a value with # inside quotes",
 			"[layout.separator]\ndefault = \"#\"  # hash\n", "layout.separator.default", `"│"`,
 			"[layout.separator]\ndefault = \"│\"  # hash\n"},
@@ -50,10 +50,10 @@ func TestSetChangesOnlyItsLine(t *testing.T) {
 func TestSetRefusesWhatOnlyAPersonCanChange(t *testing.T) {
 	t.Parallel()
 	for _, text := range []string{
-		"branch = { cap = 30 }\n",
-		"[branch]\nnote = \"\"\"\ncap = 1\n\"\"\"\ncap = 30\n",
+		"git.branch = { max_length = 30 }\n",
+		"[git.branch]\nnote = \"\"\"\nmax_length = 1\n\"\"\"\nmax_length = 30\n",
 	} {
-		_, err := config.Set(text, "branch.cap", "40")
+		_, err := config.Set(text, "git.branch.max_length", "40")
 		var edit *config.EditError
 		if !errors.As(err, &edit) || edit.Line == 0 {
 			t.Errorf("%q: got %v", text, err)
@@ -63,30 +63,30 @@ func TestSetRefusesWhatOnlyAPersonCanChange(t *testing.T) {
 
 func TestUnset(t *testing.T) {
 	t.Parallel()
-	got, was, err := config.Unset("# mine\n[branch]\ncap = 30\ndisabled = true\n", "branch.cap")
-	if err != nil || !was || got != "# mine\n[branch]\ndisabled = true\n" {
+	got, was, err := config.Unset("# mine\n[git.branch]\nmax_length = 30\nshow = \"never\"\n", "git.branch.max_length")
+	if err != nil || !was || got != "# mine\n[git.branch]\nshow = \"never\"\n" {
 		t.Errorf("got %q, %v, %v", got, was, err)
 	}
-	got, was, err = config.Unset("[branch]\ncap = 30\n\n[style]\nreach = \"segment\"\n", "branch.cap")
-	if err != nil || !was || got != "[style]\nreach = \"segment\"\n" {
+	got, was, err = config.Unset("[git.branch]\nmax_length = 30\n\n[style]\nscheme = \"none\"\n", "git.branch.max_length")
+	if err != nil || !was || got != "[style]\nscheme = \"none\"\n" {
 		t.Errorf("a table left empty should go: got %q, %v, %v", got, was, err)
 	}
-	got, was, err = config.Unset("[branch]\ncap = 30\n\n[style]\nreach = \"segment\"\n", "style.reach")
-	if err != nil || !was || got != "[branch]\ncap = 30\n" {
+	got, was, err = config.Unset("[git.branch]\nmax_length = 30\n\n[style]\nscheme = \"none\"\n", "style.scheme")
+	if err != nil || !was || got != "[git.branch]\nmax_length = 30\n" {
 		t.Errorf("the last table left empty should go: got %q, %v, %v", got, was, err)
 	}
-	got, was, err = config.Unset("[branch]\ncap = 30\n", "style.reach")
-	if err != nil || was || got != "[branch]\ncap = 30\n" {
+	got, was, err = config.Unset("[git.branch]\nmax_length = 30\n", "style.scheme")
+	if err != nil || was || got != "[git.branch]\nmax_length = 30\n" {
 		t.Errorf("a key not set: got %q, %v, %v", got, was, err)
 	}
 }
 
 func TestVerify(t *testing.T) {
 	t.Parallel()
-	if err := config.Verify("", "[branch]\ncap = 30\n", "branch.cap", "30"); err != nil {
+	if err := config.Verify("", "[git.branch]\nmax_length = 30\n", "git.branch.max_length", "30"); err != nil {
 		t.Error(err)
 	}
-	if err := config.Verify("", "[branch]\ncap = 3\n", "branch.cap", "3"); err == nil {
+	if err := config.Verify("", "[git.branch]\nmax_length = 3\n", "git.branch.max_length", "3"); err == nil {
 		t.Error("a value that fails its check should not verify")
 	}
 }

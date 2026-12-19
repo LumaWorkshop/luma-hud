@@ -13,7 +13,6 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/lumaworkshop/luma-hud/internal/collect"
 	"github.com/lumaworkshop/luma-hud/internal/config"
 )
 
@@ -78,7 +77,7 @@ func settingsReference() string {
 		fmt.Fprintf(&b, "  %-*s  %s\n", width, s.Key, s.Description)
 	}
 	b.WriteString("\nFor one model, put models.<name>. in front of " +
-		"context.thresholds.warn_tokens,\nsuch as models.claude-sonnet.context.thresholds.warn_tokens.\n")
+		"effort_expensive_from,\nsuch as models.claude-sonnet.effort_expensive_from.\n")
 	return b.String()
 }
 
@@ -228,11 +227,11 @@ func describe(r config.Resolved, key, model string) string {
 		if v, ok := r.Values[key]; ok {
 			return v.Written
 		}
-		n, from := r.Settings.Context.WarnFrom(model)
-		if from == collect.FromTable {
-			return strconv.Itoa(n) + ", from the model table"
+		s, _, _ := config.Lookup(key)
+		if v, ok := config.FromTable(s.Key, model); ok {
+			return v + ", from the model table"
 		}
-		return strconv.Itoa(n) + ", the default"
+		return r.Values[s.Key].Written + ", the default"
 	}
 	v := r.Values[key]
 	if v.From == config.FromDefault {

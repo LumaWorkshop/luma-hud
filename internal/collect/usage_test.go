@@ -11,8 +11,10 @@ import (
 )
 
 // windowTimeline runs a window of any length in 300 steps, with a burn rate
-// per step in tenths of pace, and returns each change of level, step by
-// step, as timeline does for the five-hour window.
+// per step in tenths of pace, and returns each change of level, as in
+// docs/design/segment-groups/usage_overview/research.md, v0.1: stateless
+// pace. Usage is worked out from a whole-number sum, so it is exact where a
+// line falls exactly on a step.
 func windowTimeline(length time.Duration, n collect.Nudge, rate func(step int) int) string {
 	reset := time.Date(2026, 1, 8, 17, 0, 0, 0, time.UTC)
 	start := reset.Add(-length)
@@ -37,8 +39,8 @@ func windowTimeline(length time.Duration, n collect.Nudge, rate func(step int) i
 	return strings.Join(events, ", ")
 }
 
-// TestWindowPace checks the pace curve over the five-hour window, as
-// v0.3's, and over the seven-day window, the same curve scaled to the week.
+// TestWindowPace checks the pace curve over the five-hour window, the same
+// as v0.3's, and over the seven-day window, scaled to the week.
 func TestWindowPace(t *testing.T) {
 	t.Parallel()
 	steady := func(tenths int) func(int) int { return func(int) int { return tenths } }
@@ -64,9 +66,6 @@ func TestWindowPace(t *testing.T) {
 				t.Parallel()
 				if got := windowTimeline(length, collect.Nudge{}, tt.rate); got != tt.want {
 					t.Errorf("got  %s\nwant %s", got, tt.want)
-				}
-				if got, legacy := windowTimeline(length, collect.Nudge{}, tt.rate), timeline(tt.rate); length == collect.FiveHourLength && got != legacy {
-					t.Errorf("differs from v0.3: %s, v0.3 %s", got, legacy)
 				}
 			})
 		}

@@ -52,30 +52,32 @@ func renderFixtureWith(t *testing.T, name string, noColor bool, vars map[string]
 	return strings.TrimSuffix(out.String(), "\n")
 }
 
-// TestSlimCoreVariants checks each variant of the accepted slim.core mockup
-// (docs/design/views/slim.core/mockup.md), as ADR-0011 asks.
-func TestSlimCoreVariants(t *testing.T) {
+// TestVariants checks the composite from each fixture, end to end: the
+// segment groups' designs (docs/design/segment-groups/), with the default
+// settings, at 80 columns.
+func TestVariants(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		fixture string
 		want    string
 	}{
-		{"standard", "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%"},
-		{"past-best-over-pace", "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 61%"},
-		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93% | 5h 52%"},
-		{"api-key", "Opus 4.5 (high) ▓▓▓░░░░░ 42% | $1.84"},
-		{"api-key-cost-unknown", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
-		{"effort-unknown", "Opus 4.5 ▓▓▓░░░░░ 42% | 5h 37%"},
-		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% | 5h 100%"},
+		{"standard", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K | 5h 37%"},
+		{"past-best-over-pace", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 61%"},
+		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93% 372K/400K | 5h 52%"},
+		{"api-key", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K | $1.84"},
+		{"api-key-cost-unknown", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K"},
+		{"effort-unknown", "Opus 4.5 ▓▓▓░░░░░ 42% 84K/200K | 5h 37%"},
+		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% 200K/200K | 5h 100%"},
 		{"nothing-readable", "[Error] run: luma-hud doctor"},
 		// A subscriber's five-hour window vanishes for a moment at its reset:
-		// the seven-day window still marks a subscription, so no cost.
-		{"five-hour-just-reset", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
-		// Before the first response context used is unknown and there are no
-		// usage windows yet; $0.00 shows nothing.
-		{"session-start", "Opus 4.5 (high) ░░░░░░░░ --%"},
-		{"sonnet-past-best-sooner", "Sonnet 5.5 (high) ░░░░░░░░ 12% | 5h 37%"},
-		{"one-million-window", "Opus 5.5 (high) ▓░░░░░░░ 15% | 5h 37%"},
+		// the seven-day window still marks a subscription, so no cost, and,
+		// calm, it hides.
+		{"five-hour-just-reset", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K"},
+		// Before the first response context used is unknown: an empty gauge
+		// and blank space where the numbers come; $0.00 shows nothing.
+		{"session-start", "Opus 4.5 (high) ░░░░░░░░            "},
+		{"sonnet-past-best-sooner", "Sonnet 5.5 (high) ░░░░░░░░ 12% 48K/400K | 5h 37%"},
+		{"one-million-window", "Opus 5.5 (high) ▓░░░░░░░ 15% 150K/1.0M | 5h 37%"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.fixture, func(t *testing.T) {
@@ -87,49 +89,24 @@ func TestSlimCoreVariants(t *testing.T) {
 	}
 }
 
-// TestSlimMinimalVariants checks each variant of the accepted slim.minimal
-// mockup (docs/design/views/slim.minimal/mockup.md), chosen with
-// slim.default: the five-hour window joins only when warn or critical.
-func TestSlimMinimalVariants(t *testing.T) {
-	t.Parallel()
-	minimal := `slim.default = "slim.minimal"` + "\n"
-	tests := []struct {
-		fixture string
-		want    string
-	}{
-		{"standard", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
-		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93% | 5h 52%"},
-		{"past-best-over-pace", "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 61%"},
-		{"effort-unknown", "Opus 4.5 ▓▓▓░░░░░ 42%"},
-		{"session-start", "Opus 4.5 (high) ░░░░░░░░ --%"},
-		{"nothing-readable", "[Error] run: luma-hud doctor"},
-		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% | 5h 100%"},
-		{"api-key", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
-	}
-	for _, tt := range tests {
-		t.Run(tt.fixture, func(t *testing.T) {
-			t.Parallel()
-			if got := renderFixtureWith(t, tt.fixture, true, withSettings(t, minimal)); got != tt.want {
-				t.Errorf("got  %q\nwant %q", got, tt.want)
-			}
-		})
-	}
-}
-
-// TestDisabled checks a segment or segment part turned off with
-// disabled = true never shows (S2).
-func TestDisabled(t *testing.T) {
+// TestSettingsReachTheLine checks a segment's settings in config.toml
+// change the line: never, auto, color_when, and a facet off.
+func TestSettingsReachTheLine(t *testing.T) {
 	t.Parallel()
 	tests := []struct {
 		settings string
 		want     string
 	}{
-		{"[model.effort]\ndisabled = true\n", "Opus 4.5 ▓▓▓░░░░░ 42% | 5h 37%"},
-		{"[context.gauge]\ndisabled = true\n", "Opus 4.5 (high) 42% | 5h 37%"},
-		{"[five_hour]\ndisabled = true\n", "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
+		{"[model.effort]\nshow = \"never\"\n", "Opus 4.5 ▓▓▓░░░░░ 42% 168K/400K | 5h 61%"},
+		{"[context.gauge]\nshow = \"never\"\n", "Opus 4.5 (high) 42% 168K/400K | 5h 61%"},
+		{"[context.window]\nshow = \"never\"\n", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K | 5h 61%"},
+		{"[usage]\ndisabled = true\n", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K"},
+		{"[usage.five_hour]\nshow = \"auto\"\nshow_when = [\"before_reset\"]\n", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K"},
+		{"[context]\ndisabled = true\n", "Opus 4.5 (high) | 5h 61%"},
+		{"[layout.separator]\ndefault = \"│\"\n", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K │ 5h 61%"},
 	}
 	for _, tt := range tests {
-		if got := renderFixtureWith(t, "standard", true, withSettings(t, tt.settings)); got != tt.want {
+		if got := renderFixtureWith(t, "past-best-over-pace", true, withSettings(t, tt.settings)); got != tt.want {
 			t.Errorf("%q: got %q, want %q", tt.settings, got, tt.want)
 		}
 	}
@@ -139,7 +116,7 @@ func TestDisabled(t *testing.T) {
 func TestSchemeNone(t *testing.T) {
 	t.Parallel()
 	got := renderFixtureWith(t, "past-best-over-pace", false, withSettings(t, "[style]\nscheme = \"none\"\n"))
-	if want := "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 61%"; got != want {
+	if want := "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 61%"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -148,15 +125,15 @@ func TestSchemeNone(t *testing.T) {
 // line: the defaults draw it (S7).
 func TestBadSettingsKeepTheLine(t *testing.T) {
 	t.Parallel()
-	got := renderFixtureWith(t, "standard", true, withSettings(t, "[branch\ncap = 3\n"))
-	if want := "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%"; got != want {
+	got := renderFixtureWith(t, "past-best-over-pace", true, withSettings(t, "[git\nmax_length = 3\n"))
+	if want := "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 61%"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
 
-// TestSlimCoreStyles checks the style rules: which segment parts take which
-// style class in each variant.
-func TestSlimCoreStyles(t *testing.T) {
+// TestStyles checks which segments take which style class from each
+// fixture, end to end.
+func TestStyles(t *testing.T) {
 	t.Parallel()
 	const (
 		amber = "\x1b[38;2;245;195;68m"
@@ -168,14 +145,13 @@ func TestSlimCoreStyles(t *testing.T) {
 		fixture string
 		want    string
 	}{
-		{"standard", "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%"},
-		{"past-best-over-pace", "Opus 4.5 (high) ▓▓▓░░░░░ " + amber + "42%" + reset + " | 5h " + red + "61%" + reset},
-		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) ▓▓▓▓▓▓▓░ " + red + "93%" + reset + " | 5h " + amber + "52%" + reset},
-		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ " + red + "100%" + reset + " | 5h " + red + "100%" + reset},
+		{"standard", "Opus 4.5 (high) ▓▓▓░░░░░ " + amber + "42%" + reset + " 84K/200K | 5h 37%"},
+		{"past-best-over-pace", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h " + red + "61%" + reset},
+		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) ▓▓▓▓▓▓▓░ " + red + "93%" + reset + " 372K/400K | 5h " + amber + "52%" + reset},
+		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ " + red + "100%" + reset + " 200K/200K | 5h " + red + "100%" + reset},
 		{"nothing-readable", red + "[Error]" + reset + " run: luma-hud doctor"},
-		{"session-start", "Opus 4.5 (high) " + dim + "░░░░░░░░" + reset + " " + dim + "--%" + reset},
-		{"sonnet-past-best-sooner", "Sonnet 5.5 (high) ░░░░░░░░ " + amber + "12%" + reset + " | 5h 37%"},
-		{"one-million-window", "Opus 5.5 (high) ▓░░░░░░░ " + amber + "15%" + reset + " | 5h 37%"},
+		{"session-start", "Opus 4.5 (high) " + dim + "░░░░░░░░" + reset + "            "},
+		{"one-million-window", "Opus 5.5 (high) ▓░░░░░░░ 15% 150K/1.0M | 5h 37%"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.fixture, func(t *testing.T) {
@@ -184,6 +160,16 @@ func TestSlimCoreStyles(t *testing.T) {
 				t.Errorf("got  %q\nwant %q", got, tt.want)
 			}
 		})
+	}
+}
+
+// TestFitsTheTerminal checks render fits the line to COLUMNS, and to two
+// lines when the preferred line max allows.
+func TestFitsTheTerminal(t *testing.T) {
+	t.Parallel()
+	got := renderFixtureWith(t, "past-best-over-pace", true, map[string]string{"COLUMNS": "40"})
+	if want := "Opus 4.5 (high) | 5h 61%\n▓▓▓░░░░░ 42% 168K/400K"; got != want {
+		t.Errorf("40 columns: got %q, want %q", got, want)
 	}
 }
 
@@ -200,23 +186,6 @@ func withSettings(t *testing.T, toml string) map[string]string {
 		t.Fatal(err)
 	}
 	return map[string]string{"XDG_CONFIG_HOME": dir}
-}
-
-// TestStyleReachSegment checks style.reach = "segment" colors the whole
-// segment: the gauge with its percent, the label with its percent.
-func TestStyleReachSegment(t *testing.T) {
-	t.Parallel()
-	const (
-		amber = "\x1b[38;2;245;195;68m"
-		red   = "\x1b[31m"
-		reset = "\x1b[0m"
-	)
-	want := "Opus 4.5 (high) " + amber + "▓▓▓░░░░░" + reset + " " + amber + "42%" + reset +
-		" | " + red + "5h" + reset + " " + red + "61%" + reset
-	got := renderFixtureWith(t, "past-best-over-pace", false, withSettings(t, "[style]\nreach = \"segment\"\n"))
-	if got != want {
-		t.Errorf("got  %q\nwant %q", got, want)
-	}
 }
 
 // TestRenderReadsTheSessionsRepository runs render as Claude Code would, with
@@ -238,12 +207,12 @@ func TestRenderReadsTheSessionsRepository(t *testing.T) {
 	}
 	snap := strings.Replace(fixture(t, "standard"), `"session_id": "fixture",`, `"session_id": "fixture", "workspace": {"current_dir": "`+dir+`"},`, 1)
 	s := newSandbox(t, true)
-	if out, _ := s.runAt(fixedNow(), snap, "render"); out != "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37% | feature/LUMA-42-branch*\n" {
+	if out, _ := s.runAt(fixedNow(), snap, "render"); out != "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K | 5h 37% | feature/LUMA-42-branch*\n" {
 		t.Errorf("got %q", out)
 	}
-	// Turned off, branch never shows, and Git is never run.
-	s.write(filepath.Join(s.home, ".config", "luma", "luma-hud", "config.toml"), "[branch]\ndisabled = true\n")
-	if out, _ := s.runAt(fixedNow(), snap, "render"); out != "Opus 4.5 (high) ▓▓▓░░░░░ 42% | 5h 37%\n" {
-		t.Errorf("with branch.disabled, got %q", out)
+	// Turned off, Git never shows, and is never run.
+	s.write(filepath.Join(s.home, ".config", "luma", "luma-hud", "config.toml"), "[git]\ndisabled = true\n")
+	if out, _ := s.runAt(fixedNow(), snap, "render"); out != "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K | 5h 37%\n" {
+		t.Errorf("with git.disabled, got %q", out)
 	}
 }

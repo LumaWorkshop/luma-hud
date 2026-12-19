@@ -60,3 +60,9 @@ func strip(s string) string {
 // one column wide; text from outside, such as a branch name, could hold wide
 // characters, which are counted as one for now.
 func columns(text string) int { return utf8.RuneCountInString(text) }
+
+// Fallback is the line printed when nothing else can be: it names the
+// command that explains what went wrong (R9).
+func Fallback(color bool) string {
+	return style("[Error]", segment.ClassError, segment.Normal, color) + " run: luma-hud doctor"
+}
