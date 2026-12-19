@@ -4,12 +4,22 @@ Each version of the segment group's design, newest first: what changed and
 why, and the commit holding the version before. Dates are when the version
 was written; a status change gets its own line.
 
+## Provisional, 2026-12-19
+
+- Moved to `provisional` by the maintainer.
+
+## v4, 2026-12-19
+
+- Follows the project's segment group with a space, `luma-hud main*`,
+  not the separator: `no_separator_after` lists `group.project_overview`
+  (project design). No other change. The version before is in this
+  file's history at v3.
+
 ## v3, 2026-12-18
 
 - The branch is cut keeping the key, then the end, then the start; with no
-  key, the end. Chosen by the maintainer: "the key is most important ...
-  end is better than start because feature/ doesn't tell me much about
-  which is which." v0.3's middle cut kept the start, and at some widths
+  key, the end. Chosen by the maintainer: the key matters most, and the
+  end tells branches apart better than a start such as `feature/`. v0.3's middle cut kept the start, and at some widths
   kept less of the end with more room: `…LUMA-1234…rminals*` in 19
   columns, `feature/LUMA-1234…s*` in 20. Four variants change: *A long
   branch, shrunk*, *with a ticket key*, *Falling to the next line* and
@@ -18,8 +28,8 @@ was written; a status change gets its own line.
 ## v2, 2026-12-18
 
 - Below 8 columns for the name, the segment group is printed whole for the
-  terminal to deal with, instead of hiding. Stated by the maintainer:
-  "don't hide stuff because it doesn't fit." The same holds for every
+  terminal to deal with, instead of hiding: the maintainer's rule that
+  nothing is hidden because it does not fit. The same holds for every
   segment group that fits nowhere, even shrunk. The version before is in
   `d1d151c`.
 

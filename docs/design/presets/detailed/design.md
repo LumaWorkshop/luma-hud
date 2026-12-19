@@ -1,7 +1,7 @@
 ---
 type: design
 preset: detailed
-version: 1
+version: 2
 status: provisional
 implemented: no
 date: 2026-12-19
@@ -14,23 +14,37 @@ Why it exists, and what it must do, is in [purpose.md](purpose.md).
 ## At rest
 
 ```
-Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% 7d 20% | main
+Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% 7d 20%
+luma-hud/ main
 ```
 
-`balanced`'s session, with the week calm at 20% used. 57 columns.
+`balanced`'s session, with the week calm at 20% used, in a folder called
+`luma-hud`. The project and Git start from line 2, however wide the
+terminal: two lines, 50 and 14 columns.
 
 ## Definition
 
-`balanced`, with the seven-day window always. As segments that are useful
-but not needed by most are designed, such as the project facet, each
-joins here.
+`balanced`, with the seven-day window and the project always, and the
+project and Git on line 2 or lower. As segments that are useful but not
+needed by most are designed, each joins here.
 
 **Facets off:** none.
 
 | Segment | Show | Conditions ticked | Color when | Segment group |
 |---|---|---|---|---|
 | `usage.seven_day` | Always | `off_pace`, `wont_make_it` | `["warn"]` | [group.usage_overview](../../segment-groups/usage_overview/design.md) |
+| `project.folder_name` | Always, with `trailing_slash = true`: `luma-hud/` | | Never colored | [group.project_overview](../../segment-groups/project_overview/design.md) |
 | Every other segment | As in [balanced](../balanced/design.md) | | | |
+
+**Layout:** `group.project_overview` and `group.git_overview` each
+`starts_from_line = 2` (research-lines.md, *Segment groups placed
+lower*). With a preferred line max of 1, this preset passes it; what the
+agent says then is for v0.5.
+
+**Also sets** `project.folder_name.trailing_slash = true`, so the project
+reads as a folder, `luma-hud/ main`. The maintainer's choice on
+2026-12-19: on in detailed, off in balanced, where the project does not
+show.
 
 **Left as they are:** every other setting, such as the thresholds, the
 separator and the preferred line max.

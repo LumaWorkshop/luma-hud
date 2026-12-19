@@ -1,7 +1,7 @@
 ---
 type: design
 preset: balanced
-version: 1
+version: 2
 status: provisional
 implemented: v0.4.1, as the defaults; applied by name in v0.6
 date: 2026-12-18
@@ -14,13 +14,13 @@ Why it exists, and what it must do, is in [purpose.md](purpose.md).
 ## At rest
 
 ```
-Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | main
+Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | luma-hud main
 ```
 
 A session on Opus 4.5 at high effort, 168K of a 400K auto-compact window,
 a subscription on pace with the week calm, on `main` with a clean tree,
-even with upstream. 50 columns. With changes, one commit behind and two
-ahead, Git reads `main* ⇣1⇡2`.
+even with upstream, in a folder called `luma-hud`. 59 columns. With
+changes, one commit behind and two ahead, it ends `luma-hud main* ⇣1⇡2`.
 
 ## Definition
 
@@ -43,6 +43,7 @@ to one is made in its segment group's design (maintainer, 2026-12-19).
 | `usage.seven_day_label` | Always, with its percent | `off_pace`, `wont_make_it` | `[]` | |
 | `usage.seven_day` | Auto | `off_pace`, `wont_make_it` | `["warn"]` | |
 | `cost.session` | Always | `over_warn`, `over_critical` | `["warn"]` | [group.cost_overview](../../segment-groups/cost_overview/design.md) |
+| `project.folder_name` | Always, no slash | | Never colored | [group.project_overview](../../segment-groups/project_overview/design.md) |
 | `git.label` | Never | | `[]` | [group.git_overview](../../segment-groups/git_overview/design.md) |
 | `git.branch` | Always | | `[]` | |
 | `git.dirty` | Always, with the branch | | `[]` | |

@@ -1,7 +1,7 @@
 ---
 type: design
 preset: minimal
-version: 1
+version: 2
 status: provisional
 implemented: no
 date: 2026-12-18
@@ -49,6 +49,7 @@ Git's behind and ahead never show.
 | `usage.seven_day_label` | Always, with its percent | `off_pace`, `wont_make_it` | `[]` | |
 | `usage.seven_day` | Auto | `off_pace`, `wont_make_it` | `["warn"]` | |
 | `cost.session` | Auto | `over_warn`, `over_critical`: from $3 | `["warn"]` | [group.cost_overview](../../segment-groups/cost_overview/design.md) |
+| `project.folder_name` | Never | | Never colored | [group.project_overview](../../segment-groups/project_overview/design.md) |
 | `git.label` | Never | | `[]` | [group.git_overview](../../segment-groups/git_overview/design.md) |
 | `git.branch` | Always | | `[]` | |
 | `git.dirty` | Always, with the branch | | `[]` | |

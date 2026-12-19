@@ -67,6 +67,29 @@ Answered by the pivot, 2026-12-18:
   forms: the HUD shows what is relevant, and `print` shows the composite, or
   a change, once (ADR-0021).
 
+## Segment groups placed lower
+
+Raised by the maintainer on 2026-12-19, for the detailed preset: Git and
+the project on line 2, never line 1, however wide the terminal.
+
+```
+Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% 7d 20%
+luma-hud main* ⇣1⇡2
+```
+
+Today nothing ever falls to line 2 when everything fits on line 1, so it
+must be said outright. Segment groups are like widgets on a dashboard: a
+person moves them around, but does not configure what is inside them
+(P41 and principle 10, revised the same day).
+
+| What | Status | Notes |
+|---|---|---|
+| One number per segment group: the highest line it may use | Agreed with the maintainer on 2026-12-19 | It is placed on that line, or lower when it is full, and backfills only from that line down. A second number, how far up it may backfill, is not needed: it would only matter if it could start below where it backfills to, which never happens |
+| Its name | Agreed with the maintainer on 2026-12-19: `starts_from_line`, written `group.git_overview.starts_from_line = 2`, chosen as the most intuitive to someone new; the agent sets it when someone says "put Git on the second line" | Weighed over about forty names. Close: `highest_allowed_line`, which stays true when the segment group is pushed lower than its line, and `line_ceiling`. Others: `from_line`, correct but unclear until explained; `top_line` and `first_line`, which read as a fixed line; the padding family, such as `line_padding`, which counts the lines kept free above, so one less than every other name; `min_line` and `line_floor`, where a larger number means higher up or "floor" means the bottom |
+| When | Open, lean v0.4.2, with the project facet: the renderer honoring it, and the detailed preset setting Git and the project to line 2 | The detailed preset is applied by name only from v0.6 |
+| A line max per preset and view | Open, for v0.6 | So applying detailed brings its two lines with it. Changes ADR-0018, which keeps the preferred line max out of views; decided with views |
+| What the agent does when a preset or view passes the person's line max | Open, for v0.5 | Three ways, raised by the maintainer: make the change, then say it is past the line max and ask whether that is all right; show it first with `print`, then ask; ask before making it |
+
 ## What to test
 
 Printing composites of one line and several into Claude Code in real

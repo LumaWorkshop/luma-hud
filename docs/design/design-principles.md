@@ -73,7 +73,7 @@ A gauge reports state. This tool should also coach and help users become more ef
 
 ### 10. Control over what matters, not over how it looks
 
-A person decides what matters to them, how much room they will give it, and how much it may distract them. Luma HUD decides how it is displayed: the layout, the order, the glyphs, the colors. A few small appearance preferences may be offered where they matter to usability or adoption, such as the separator or the number of cells in the gauge; never just to allow changes. Each has a best-practice default, and nobody needs to touch one. Luma HUD just works for most people, most of the time; control is there for when it matters.
+A person decides what matters to them, how much room they will give it, and how much it may distract them, and where the pieces go: like widgets on a dashboard, the segment groups can be moved around, within the lines the person allows. Luma HUD decides how each piece is drawn: the glyphs, the colors, how it shrinks. A few small appearance preferences may be offered where they matter to usability or adoption, such as the separator or the number of cells in the gauge; never just to allow changes. Each has a best-practice default, and nobody needs to touch one. Luma HUD just works for most people, most of the time; control is there for when it matters.
 
 ### 11. Help the person get what they asked for
 

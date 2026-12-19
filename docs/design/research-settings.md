@@ -552,8 +552,8 @@ agreed with the maintainer on 2026-12-18.
   reads as a hard limit, the reading P31 avoided; `layout.lines`, which
   reads as how many lines there are.
 - **Showing and color are apart,** stated by the maintainer on
-  2026-12-18: "if something shows it, show it; if something colors it,
-  color it; if it is colored and not shown, don't show it." `show` and the
+  2026-12-18: what shows a segment shows it, what colors it colors it, and
+  a segment colored but not shown stays hidden. `show` and the
   ticked `show_when` decide whether a segment shows; `color_when` decides
   whether a shown segment is colored, by any of its conditions whose tag it
   lists, ticked or not. Color never makes a segment show. So a five-hour

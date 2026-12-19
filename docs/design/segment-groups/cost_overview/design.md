@@ -121,8 +121,9 @@ None: one segment.
 | `no_separator_after` | `[]`: the separator before it |
 | Backfill | Enabled: it reads alone, so moving up loses nothing |
 
-A segment group takes no settings; a person controls what shows through
-its segments.
+A segment group takes no settings about what shows or how it looks; a
+person controls those through its segments. Where it sits on the lines is
+layout, which can be moved (P41).
 
 **Shrinking**
 
