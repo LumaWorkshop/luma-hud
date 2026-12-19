@@ -63,6 +63,13 @@ to every session unless `--session <id>` names one; the skill passes the
 session's id, and a command typed by hand changes every session
 (proposal, P3 and P12).
 
+**Agreed with the maintainer, 2026-12-18:** a setting is saved into a
+named view with `--view`, as `luma-hud set --view focus
+context.percent.color_when warn`. The agent runs it once per view when a
+person asks for a change in several (proposal, G11). How a list value such
+as `["unknown", "critical"]` is typed, and whether `unset` takes `--view`
+too, are designed with views (roadmap, phase 7).
+
 ## Settings: `set`, `unset`, `settings`
 
 ```

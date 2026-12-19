@@ -36,9 +36,13 @@ layout a view used to carry still has to live somewhere.
 **A view**
 
 - **Is a saved set of settings:** which facets are off, and each segment's
-  choice, never, always or relevant, and its ticked conditions. The
-  preferred line max is not part of a view: it is one setting for
-  everywhere.
+  choice, never, always or relevant, its ticked conditions, and its other
+  settings, such as when it is colored (`color_when`, `color_unless_shown`),
+  so views can color differently. The preferred line max is not part of a
+  view: it is one setting for everywhere. Nor are display choices for the
+  whole composite, the color scheme, the separator and the gauge's cells,
+  which are about a person's terminal and eyes, not the task; agreed with
+  the maintainer on 2026-12-18.
 - **Is named and saved by a person, and changes only when saved.** After
   loading a view, changes apply to the settings in use, not to the view;
   loading it again gives exactly what was saved. Saving is always asked for,

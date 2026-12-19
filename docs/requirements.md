@@ -24,6 +24,7 @@ review. Numbers in checks marked *(proposed threshold)* are starting points.
 | R4 | No special font and no emoji are needed. *(proposed)* | Must | The line renders correctly in Terminal.app with a stock monospace font. |
 | R5 | Color is sparing and optional. *(proposed)* | Must | Color appears only where a condition's tag says so; `NO_COLOR` set gives the same information with no escape codes. |
 | R6 | A segment whose value doesn't apply leaves no placeholder. A segment whose value is unknown is hidden or shown as unknown, decided per segment in its mockup: hidden when nothing is lost, shown when hiding would hide a problem or make the composite blink or jump. | Should | An API-key session shows no usage-window segment and no gap where it would be. Each segment group mockup says, for every segment, what happens when its value is unknown, and why. |
+| R46 | Blank space holds a segment's place only when its value is coming soon and is almost always shown, so the line does not jump when it arrives. A value that may never come leaves no blank space, unless agreed case by case; the lean is none. A value missing only through a rare data problem does not count as one that may not come. | Should | Before the first response, context holds its numbers' places as blank space; on an API-key account, which never has usage windows, no space is held for them. |
 
 ## Fast and reliable
 

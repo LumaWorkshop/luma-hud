@@ -12,12 +12,14 @@ Stated by the maintainer on 2026-12-18. Each default here can change in the sett
 
 | Id | Requirement | Test |
 |---|---|---|
+| SGR9 | Context can show when the model degrades: when the session has grown past where the model works well. A segment of its own, after the MVP. | Once designed, the segment shows at the model's threshold. |
+| SGR10 | Context shows when compaction is coming, early enough not to be caught off guard: time to wrap up before what is worth keeping is compacted away. The estimate takes into account whatever makes it most accurate: the model, the window, the rate tokens are being used, caching. | By default, the percent is `warn` with room left to finish the task at hand, and `critical` with room left to save the context to disk. |
 | SGR1 | Each segment's color is a choice of its own. Changing one, or setting a segment to never, changes nothing for the others. | With the percent set to never, the gauge's color is unchanged. |
-| SGR2 | By default, only the percent and tokens are colored, and only when compaction is close. Past its best is plain. | At 168K of 400K on Opus, the default composite has no color; at 93%, the percent is `critical`. |
+| SGR2 | By default, only the percent and tokens are colored, and only as compaction approaches: amber when it is coming, red when it is close. | At 168K of 400K, the default composite has no color; at 290K the percent is `warn`; at 340K, `critical`. |
 | SGR3 | The gauge is never colored unless the person asks for it. A colored gauge is distracting; few may want that. | By default, the gauge has no style class at any context used. |
 | SGR4 | A person can choose, for each segment, when it is colored: a list of `unknown`, `warn` and `critical`, where `warn` brings `critical` with it; an empty list never colors it. | Each of the three choices, on each segment, renders as the design shows. |
-| SGR7 | When the percent is shown, it carries context's color; tokens are colored only when the percent is not shown. The percent is shorter, so less of the line is colored. | At 93% with the percent and tokens shown, only the percent is `critical`; with the percent set to never, tokens are. |
-| SGR8 | When tokens are colored, only the tokens used take the color, never the auto-compact window after them. | With the percent set to never, at 93%, `372K` is `critical` and `/400K` is plain. |
+| SGR7 | When the percent is shown, it carries context's color; tokens are colored only when the percent is not shown. The percent is shorter, so less of the line is colored. | At 340K of 400K with the percent and tokens shown, only the percent is `critical`; with the percent set to never, tokens are. |
+| SGR8 | When tokens are colored, only the tokens used take the color, never the auto-compact window after them. | With the percent set to never, at 340K of 400K, `340K` is `critical` and `/400K` is plain. |
 
 ## Problems it solves
 

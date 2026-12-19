@@ -428,13 +428,141 @@ With the maintainer, on 2026-12-18.
 | What | Agreed | Weighed |
 |---|---|---|
 | Where warn and critical show | Each segment's color is a choice of its own: the percent colored by default, the gauge not. Turning the percent off leaves the gauge plain unless the person asks for color on it, which most find distracting and some may want | The gauge always colored; the gauge colored only when shown alone, which a segment cannot know (ADR-0019); `style.reach`, one setting for value or segment |
-| Which level is colored by default | Critical only, compaction close; past its best is not colored unless asked for | Warn and critical both, as v0.2 to v0.3 shipped |
+| Which level is colored by default | Warn and critical, both about compaction: amber with room to finish the task at hand, red with room to save the context to disk. First agreed as critical only the same day, while warn meant past its best | Critical only; warn as past its best, as v0.2 to v0.3 shipped |
 | Two numbers both red | `<segment>.color_unless_shown`, a list of segments: while one of them is shown, this segment takes no color. Tokens default to `[context.percent]`. Named by the maintainer. The percent carries the color whenever it is shown, whichever is the default: it is shorter than tokens, so less of the line is colored | The agent setting tokens' color when the percent goes; a rule hidden in the design; a count of how many segments are colored, which hides which; `color_unless_present`, since "present" could read as the value existing |
-| Tokens before the first response | Hidden, with the window, until they arrive; certain. The gauge and `--%` stay, less certain. With tokens shown alone, context shows nothing until then: the person chose the numbers, and there are none yet | `--K`, and `--K/--K`, which look ridiculous; finding the window another way |
+| Past its best | Off the ladder: a segment of its own, after the MVP (SGR9). True early in most sessions, so it gives little to act on as a color; kept for someone new, for whom it teaches how context degrades | Ticked by default; an unticked option on context's segments; removed |
+| Compaction coming and close | The ladder: warn at 100K left, critical at 40K, as `context.thresholds.warn_margin` and `critical_margin`, chosen by the maintainer: the plain word for room kept back from a limit, as in a safety margin. v0.3's `wrap_up_tokens` becomes `critical_margin`; `wrap_up_share` goes. `five_hour.pace.critical_margin` is to be renamed with usage's design, so the word means one thing. Names weighed: `runway`, chosen first the same day, better to talk with than to configure; `left`, which may read as left and right; `remaining`, against the glossary's used, never remaining; `before`, which reads as the first 100K; `within`, unclear; `countdown`, `clearance`, `notice`, `lead_time` and others. The margins: fixed, the same on every model and window. Agreed with the maintainer on 2026-12-18 as good enough for the MVP, on the research in *Compaction close: tokens or a share* and *Late in a session*: about twice what finishing a task and saving context are estimated to need. Measured from Luma HUD's logs after the MVP | A share of the window, which fails on large windows; a table per model |
+| Compaction close | Ticked by default, and very useful. Red should come early enough to leave turns to wrap up, so nothing worth saving is compacted away | |
+| Before the first response | The empty gauge shows; the percent, tokens and window hold their places as blank space, chosen by the maintainer: no placeholder to read, and no jump when the numbers arrive. First agreed with tokens and window hidden, the same day. With tokens shown alone, context is blank space until then | `--K`, and `--K/--K`, which look ridiculous; `--%`, shipped in v0.2 and v0.3, standard but disliked; `…`, which also marks a cut; `...`; the empty gauge alone, or nothing, which make the line jump; finding the window another way |
 | Tokens and the window | Two segments, `context.tokens` and `context.window`, joined by `/`, so color can reach the tokens used alone. Defaults, each a setting: the percent carries the color when shown; tokens, when colored, color only the number used; both color only when critical | One segment, `168K/400K`, all one color; `context.tokens.with_window`, which the split replaces |
 | How large numbers are written | Each number in thousands below a million and in millions from one: `168K/1.0M` for most of a session on a 1M window, `1.0M/1.0M` at its end. The best practice; the top number moves and is read, the bottom one does not. First agreed with tokens always in thousands, `1000K/1.0M`, changed the same day. No setting | Always thousands, `1000K/1000K`; switching both to millions, `1.0M/1.0M`; a setting, `context.tokens.millions`, `never` or `auto` |
 | Tokens' window | The auto-compact window, as the percent: `168K/400K`, on by default | The model's window, `168K/1000K`, a number compaction never reaches by default |
 | The setting | `<segment>.color_when`, a list: `critical`; `warn`, which brings `critical` with it, as a log level does; and `unknown`, apart from that ladder. `[]` never colors. Defaults: the percent and tokens `["critical"]`, the gauge `[]`. First agreed as one level, `never`, `critical` or `warn`; made a list the same day, once unknown proved a state of its own, not a severity. Later, not in the MVP: `normal`, perhaps blue, below `warn`, to color a segment all the time, and `success`, perhaps green | `color`, on or off, then `off`, `critical`, `warn`, which did not say whether `critical` meant always or only then; `color_from`, matching `effort_expensive_from`; `color_level`, `color_min_level`, `color_when_at_least`; values spelled out, `critical-only` and `warning-and-critical`, or `warn-or-critical`; two switches, `color_critical` and `color_warning`, which allow warn without critical; `late` and `early` |
+
+## Compaction close: tokens or a share
+
+Researched on 2026-12-18, fresh from the web, at the maintainer's request:
+whether *compaction close* should trigger at a fixed number of tokens
+left, or a share of the window; whether per model; and whether caching
+matters.
+
+**What it says:**
+
+- **A turn's size is set by what it reads and writes,** not by the window
+  or how full it is. Nothing found ties growth per turn to window size.
+  (Inference, from the evidence below.)
+- **Claude Code's own buffer is fixed:** compaction runs at about 367K on
+  the 400K `auto` window and about 967K at `/autocompact 1M`, the same 33K
+  gap. [Docs] A third-party reading of the source splits it into a 13K
+  buffer and a 20K reserve for the summary. [Unofficial]
+- **What fills a turn:** file reads, tool output, replies. The docs'
+  sample steps: a file read 2.4K, a search 600, test output 1.2K, an
+  analysis 800. [Docs] Tool output is about 84% of an average SWE-agent
+  turn. [Measured]
+- **The tail is set by per-call caps:** Bash output to about 30,000
+  characters, roughly 7.5K to 10K tokens; an MCP result over 25K tokens
+  goes to a file; a Read is capped at 25K tokens [Unofficial]. One turn
+  can make several calls.
+- **One measurement:** across about 665K steps, a step that grew context
+  added 1,856 tokens on average on Claude. No median or tail. [Measured,
+  unreviewed]
+- **A wrap-up is small:** the docs' sample, `git status`, a commit and a
+  summary, takes about 1.2K, plus any notes written. [Docs]
+- **Per model:** only the compaction point differs by model, and the
+  percent already reads it. Newer models keep earlier thinking in context
+  (Opus 4.5 and later, Sonnet 4.6 and later, Haiku 5.5, Fable), so heavy
+  turns can be larger; higher effort spends more tokens. [Docs] That
+  argues for a slightly larger fixed margin, not a table per model.
+  (Inference)
+- **Caching** changes cost and speed, not what counts toward context or
+  the compaction point. A cold cache, after a break longer than its
+  lifetime, makes the summary request cost the most: 1 hour for a
+  subscription's main conversation, 5 minutes with an API key. [Docs] It
+  argues for warning early enough to wrap up and compact on purpose, not
+  for a different threshold.
+- **A share fails across windows:** 10% is 40K on a 400K window and 97K on
+  a 1M one, for the same last turn.
+
+**Unknown:** a published median or tail for tokens per turn; whether
+growth per turn changes as context fills; how cached tokens weigh against
+subscription limits.
+
+Sources: [Model configuration](https://code.claude.com/docs/en/model-config),
+[Context window](https://code.claude.com/docs/en/context-window),
+[Tools reference](https://code.claude.com/docs/en/tools-reference),
+[MCP](https://code.claude.com/docs/en/mcp),
+[Prompt caching](https://code.claude.com/docs/en/prompt-caching),
+[Extended thinking](https://platform.claude.com/docs/en/build-with-claude/thinking),
+[Claude Code autocompact, a third-party reading](https://manavgup.github.io/shipai/deep-dives/claude-code/06-context-autocompact.html),
+[Token limits, third-party](https://www.morphllm.com/claude-code-token-limit),
+[Total input growth, TraceLab](https://tracelab.cs.washington.edu/exp/session/total_input_growth),
+[SWE-agent turn composition](https://arxiv.org/html/2508.21433v3).
+
+## Late in a session
+
+Researched on 2026-12-18, fresh from the web, at the maintainer's request:
+how much a step adds near the end of a session, not on average.
+
+**What it says:** late steps add no more than average, slightly less, with
+a thinner tail. A *step* is one model call, such as a tool call and its
+result; a person's turn is often many steps.
+
+| Context already used | Mean per step | p50 | p90 | p99 |
+|---|---|---|---|---|
+| 32K to 64K | 2.8K | 951 | 5.3K | 27.3K |
+| 64K to 128K | 1.6K | 793 | 3.7K | 12.8K |
+| 128K to 256K | 1.4K | 710 | 3.2K | 10.1K |
+| Over 256K | 1.4K | 762 | 3.1K | 8.8K |
+
+[Measured] TraceLab, Claude, tokens appended per step by prefix; it
+counts cache misses too, so it slightly overstates growth.
+
+- [Measured] Over all steps, over 90% append under 1K, but more than 70%
+  of all appended tokens come from steps of 10K or more. Output per step:
+  p50 252, p99 6.6K.
+- [Measured] 4.4% of Claude sessions compact at least once; 67% of
+  compactions are started by the tool, not the person.
+- [Measured] SWE-agent and OpenHands: tool results per turn p50 118 to 286,
+  p99 4.3K to 6.2K; longer runs have smaller results, not larger.
+- [Unofficial] Claude Code reserves 20K for the compaction summary, whose
+  p99.99 is about 17K, and keeps a 13K buffer for the current turn.
+- (Inference) Finishing a task, 10 to 20 steps at about 1.4K plus one 10K
+  spike, takes about 25K to 40K. A handover note, status and commit, a few
+  steps plus up to about 6.5K of output, about 10K to 20K.
+
+**Unknown:** growth in the last steps before compaction itself; whether
+sessions that compact grow faster; a measured size for finishing a task or
+writing a handover. TraceLab's data could answer the first.
+
+Sources: [TraceLab paper](https://tracelab.cs.washington.edu/paper.pdf),
+[TraceLab growth](https://tracelab.cs.washington.edu/exp/session/total_input_growth),
+[TraceLab compaction](https://tracelab.cs.washington.edu/exp/session/session_compaction_counts/),
+[TraceLab data](https://github.com/uw-syfi/TraceLab),
+[TurnCost](https://arxiv.org/html/2610.15093),
+[Test-driven repair trajectories](https://arxiv.org/pdf/2506.18824),
+[The 13K buffer, an issue](https://claudeissues.com/issue/12004-bug-why-is-the-13k-buffer-nx1-13000-needed-in-the-autocompact-threshold-calculat),
+[Claude Code autocompact, a third-party reading](https://manavgup.github.io/shipai/deep-dives/claude-code/06-context-autocompact.html).
+
+## Ideas for later
+
+- **A degradation segment** (SGR9), raised by the maintainer on
+  2026-12-18, in one of two forms: *is the model degraded*, yes or no, as
+  one mark; or *how degraded*, as a percent, a score out of ten, or
+  percentage points below the model's best, such as `-1` or `-10`. Not yet
+  designed; the measured quality drops by model, in *Agreed numbers*, are
+  where its scale would come from.
+- **A one-character mark for past its best,** in place of color, raised by
+  the maintainer on 2026-12-18: a signal that takes one column and adds no
+  color. Needs a form that works without a special font (R4). Not yet
+  designed.
+- **A zoned gauge,** raised by the maintainer on 2026-12-18: each cell has a
+  fixed color by its position, green, then green-yellow, then yellow, then
+  red, mapped from the model's thresholds in tokens; filling reveals the
+  colors, empty cells very muted, filled ones less so. Needs per-cell color
+  in the renderer, a "slightly degraded" threshold, and the plain gauge
+  under no color. Opt-in and after the MVP, given R5 and SGR3. On a 1M
+  window most cells fall in the yellow and red zones, which is accurate
+  but may alarm.
 
 ## Conditions weighed
 
