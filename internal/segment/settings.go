@@ -22,4 +22,13 @@ type Settings struct {
 	// CostWarnOver and CostCriticalOver are cost.session.warn_over and
 	// critical_over, in dollars.
 	CostWarnOver, CostCriticalOver float64
+	// GitLabelStyle is git.label.style: nerd, symbol or text.
+	GitLabelStyle string
+	// GitBranchMaxLength is git.branch.max_length, in columns.
+	GitBranchMaxLength int
+	// GitBehindThreshold and GitAheadThreshold are git.commits_behind's and
+	// git.commits_ahead's threshold; GitBehindColorAs and GitAheadColorAs,
+	// their color_as: warn, or removed and added.
+	GitBehindThreshold, GitAheadThreshold int
+	GitBehindColorAs, GitAheadColorAs     string
 }

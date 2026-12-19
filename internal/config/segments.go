@@ -84,6 +84,18 @@ func valueRows() []Setting {
 			Description: "The session's cost is warn over this many dollars"},
 		{Key: "cost.session.critical_over", Kind: KindNumber, Default: "8", Min: 0,
 			Description: "The session's cost is critical over this many dollars"},
+		{Key: "git.label.style", Kind: KindChoice, Default: segment.LabelNerd, Choices: []string{segment.LabelNerd, segment.LabelSymbol, segment.LabelText},
+			Description: "The label before the branch: the Nerd Font branch glyph, the symbol ⎇, or git:"},
+		{Key: "git.branch.max_length", Kind: KindNumber, Default: "50", Min: 8,
+			Description: "The most columns the branch takes, however wide the terminal"},
+		{Key: "git.commits_behind.threshold", Kind: KindNumber, Default: "0", Min: 0,
+			Description: "Commits behind upstream colored when more than this many"},
+		{Key: "git.commits_behind.color_as", Kind: KindChoice, Default: segment.ClassWarn, Choices: []string{segment.ClassWarn, segment.ClassRemoved},
+			Description: "Commits behind colored as warn, by urgency, or removed, like a diff"},
+		{Key: "git.commits_ahead.threshold", Kind: KindNumber, Default: "5", Min: 0,
+			Description: "Commits ahead of upstream colored when more than this many"},
+		{Key: "git.commits_ahead.color_as", Kind: KindChoice, Default: segment.ClassWarn, Choices: []string{segment.ClassWarn, segment.ClassAdded},
+			Description: "Commits ahead colored as warn, by urgency, or added, like a diff"},
 	}
 }
 
@@ -106,15 +118,21 @@ func segmentSettings(written map[string]string, get func(string) string, num fun
 			}
 			return unknown
 		},
-		WarnMargin:       num("context.thresholds.warn_margin"),
-		CriticalMargin:   num("context.thresholds.critical_margin"),
-		GaugeCells:       num("context.gauge.cells"),
-		ShownBeforeReset: minutes(num("usage.five_hour.shown_before_reset")),
-		ShownAfterReset:  minutes(num("usage.five_hour.shown_after_reset")),
-		WarnBeforeReset:  minutes(num("usage.five_hour.warn_before_reset")),
-		WarnAfterReset:   minutes(num("usage.five_hour.warn_after_reset")),
-		CostWarnOver:     float64(num("cost.session.warn_over")),
-		CostCriticalOver: float64(num("cost.session.critical_over")),
+		WarnMargin:         num("context.thresholds.warn_margin"),
+		CriticalMargin:     num("context.thresholds.critical_margin"),
+		GaugeCells:         num("context.gauge.cells"),
+		ShownBeforeReset:   minutes(num("usage.five_hour.shown_before_reset")),
+		ShownAfterReset:    minutes(num("usage.five_hour.shown_after_reset")),
+		WarnBeforeReset:    minutes(num("usage.five_hour.warn_before_reset")),
+		WarnAfterReset:     minutes(num("usage.five_hour.warn_after_reset")),
+		CostWarnOver:       float64(num("cost.session.warn_over")),
+		CostCriticalOver:   float64(num("cost.session.critical_over")),
+		GitLabelStyle:      get("git.label.style"),
+		GitBranchMaxLength: num("git.branch.max_length"),
+		GitBehindThreshold: num("git.commits_behind.threshold"),
+		GitBehindColorAs:   get("git.commits_behind.color_as"),
+		GitAheadThreshold:  num("git.commits_ahead.threshold"),
+		GitAheadColorAs:    get("git.commits_ahead.color_as"),
 	}
 }
 

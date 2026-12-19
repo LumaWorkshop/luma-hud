@@ -21,6 +21,8 @@ type variant struct {
 	snap    snapshot.Snapshot
 	choices map[string]config.Prefs
 	values  func(*segment.Settings)
+	git     collect.Git
+	off     []string // facets turned off
 	want    string
 	classes string // "segment:class ...", the colored ones only
 }
@@ -52,7 +54,10 @@ func draw(t *testing.T, v variant) (string, string) {
 	if v.values != nil {
 		v.values(&set)
 	}
-	c := config.Choices{Segments: map[string]config.Prefs{}, Disabled: d.Choices.Disabled}
+	c := config.Choices{Segments: map[string]config.Prefs{}, Disabled: map[string]bool{}}
+	for _, f := range v.off {
+		c.Disabled[f] = true
+	}
 	for name, p := range d.Choices.Segments {
 		c.Segments[name] = p
 	}
@@ -72,6 +77,7 @@ func draw(t *testing.T, v variant) (string, string) {
 	groups := segment.Groups(set)
 	in := segment.Input{Snapshot: v.snap, Values: collect.Values{
 		Now:            now,
+		Git:            v.git,
 		Compaction:     collect.CompactionOf(v.snap.Context, 0),
 		FiveHourWindow: collect.WindowPace(v.snap.FiveHour, collect.FiveHourLength, now, collect.PaceCurve(), collect.Nudge{}),
 		SevenDayWindow: collect.WindowPace(v.snap.SevenDay, collect.SevenDayLength, now, collect.PaceCurve(), collect.Nudge{}),
@@ -326,4 +332,52 @@ func TestDollars(t *testing.T) {
 			t.Errorf("%d: got %s, want %s", cents, got, want)
 		}
 	}
+}
+
+// TestGitVariants is every variant of group.git_overview's design but
+// shrinking, which fitting does.
+func TestGitVariants(t *testing.T) {
+	t.Parallel()
+	repo := func(dirty collect.Dirtiness, behind, ahead int) collect.Git {
+		return collect.Git{Known: true, Branch: "main", Dirty: dirty, Upstream: true, Behind: behind, Ahead: ahead}
+	}
+	gitOnly := func(extra map[string]config.Prefs) map[string]config.Prefs { return usageOnly(extra) }
+	label := gitOnly(map[string]config.Prefs{"git.label": {Show: segment.Always}})
+	style := func(s string) func(*segment.Settings) { return func(set *segment.Settings) { set.GitLabelStyle = s } }
+	m := snapshot.Snapshot{Model: "Opus 4.5"}
+	checkVariants(t, []variant{
+		{name: "standard look", snap: m, git: repo(collect.Clean, 0, 0), choices: gitOnly(nil), want: "Opus 4.5 | main"},
+		{name: "with the label, nerd", snap: m, git: repo(collect.Dirty, 1, 2), choices: label,
+			want: "Opus 4.5 | \ue725 main* ⇣1⇡2", classes: "git.commits_behind_indicator:warn"},
+		{name: "with the label, symbol", snap: m, git: repo(collect.Dirty, 1, 2), choices: label, values: style("symbol"),
+			want: "Opus 4.5 | ⎇ main* ⇣1⇡2", classes: "git.commits_behind_indicator:warn"},
+		{name: "with the label, text", snap: m, git: repo(collect.Dirty, 1, 2), choices: label, values: style("text"),
+			want: "Opus 4.5 | git:main* ⇣1⇡2", classes: "git.commits_behind_indicator:warn"},
+		{name: "uncommitted changes", snap: m, git: repo(collect.Dirty, 0, 0), choices: gitOnly(nil), want: "Opus 4.5 | main*"},
+		{name: "behind and ahead", snap: m, git: repo(collect.Dirty, 1, 2), choices: gitOnly(nil),
+			want: "Opus 4.5 | main* ⇣1⇡2", classes: "git.commits_behind_indicator:warn"},
+		{name: "ahead, not yet pushed", snap: m, git: repo(collect.Dirty, 0, 2), choices: gitOnly(nil), want: "Opus 4.5 | main* ⇡2"},
+		{name: "behind, after a fetch", snap: m, git: repo(collect.Clean, 1, 0), choices: gitOnly(nil),
+			want: "Opus 4.5 | main ⇣1", classes: "git.commits_behind_indicator:warn"},
+		{name: "ahead past the threshold", snap: m, git: repo(collect.Clean, 0, 6), choices: gitOnly(nil),
+			want: "Opus 4.5 | main ⇡6", classes: "git.commits_ahead_indicator:warn"},
+		{name: "even with upstream", snap: m, git: repo(collect.Clean, 0, 0), choices: gitOnly(nil), want: "Opus 4.5 | main"},
+		{name: "no upstream", snap: m, git: collect.Git{Known: true, Branch: "main", Dirty: collect.Clean}, choices: gitOnly(nil), want: "Opus 4.5 | main"},
+		{name: "colored like a diff", snap: m, git: repo(collect.Clean, 2, 6), choices: gitOnly(nil),
+			values: func(s *segment.Settings) { s.GitBehindColorAs, s.GitAheadColorAs = "removed", "added" },
+			want:   "Opus 4.5 | main ⇣2⇡6", classes: "git.commits_behind_indicator:removed git.commits_ahead_indicator:added"},
+		{name: "the count colored too", snap: m, git: repo(collect.Clean, 2, 0),
+			choices: gitOnly(map[string]config.Prefs{"git.commits_behind": {ColorWhen: []string{"warn"}}}),
+			want:    "Opus 4.5 | main ⇣2", classes: "git.commits_behind_indicator:warn git.commits_behind:warn"},
+		{name: "git too slow for the mark", snap: m, git: collect.Git{Known: true, Branch: "main", Dirty: collect.DirtyUnknown}, choices: gitOnly(nil),
+			want: "Opus 4.5 | main?"},
+		{name: "detached at a tag", snap: m, git: collect.Git{Known: true, Detached: true, Tag: "v0.1.5", Commit: "a1b2c3d", Dirty: collect.Clean},
+			choices: gitOnly(nil), want: "Opus 4.5 | v0.1.5 (detached)"},
+		{name: "detached, no tag", snap: m, git: collect.Git{Known: true, Detached: true, Commit: "a1b2c3d", Dirty: collect.Clean},
+			choices: gitOnly(nil), want: "Opus 4.5 | a1b2c3d (detached)"},
+		{name: "detached, with changes", snap: m, git: collect.Git{Known: true, Detached: true, Commit: "a1b2c3d", Dirty: collect.Dirty},
+			choices: gitOnly(nil), want: "Opus 4.5 | a1b2c3d* (detached)"},
+		{name: "outside a repository", snap: m, choices: gitOnly(nil), want: "Opus 4.5"},
+		{name: "git off", snap: m, git: repo(collect.Dirty, 1, 2), choices: gitOnly(nil), off: []string{"git"}, want: "Opus 4.5"},
+	})
 }
