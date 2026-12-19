@@ -47,9 +47,10 @@ the MVP (SGR9).
 ▓▓▓▓▓░░░ 65% 1.3M/2.0M
 ```
 
-A 2M window, which no Claude model has yet but one will. Each number is
-in thousands below a million and in millions from one, so tokens change
-unit at a million: `999K`, then `1.0M` on the next update.
+A 2M window, as an example: no Claude model has one yet, but windows grow
+over time. Each number is in thousands below a million and in millions
+from one, so tokens change unit at a million: `999K`, then `1.0M` on the
+next update.
 
 **Compaction coming**
 
