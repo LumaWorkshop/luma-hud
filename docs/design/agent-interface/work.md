@@ -12,7 +12,7 @@ answers, are in [research.md](research.md).
 | 3 | Done 2026-12-19, the brain dump open for more | **Write down everything the agent should be able to do,** as requirements | A3, B1 to B11 |
 | 4 | Done 2026-12-19, for the MVP: one skill, `hud` | **One skill, or several** | A4 |
 | 5 | Done 2026-12-19 | **Design the skill,** with many questions to the maintainer | A5 |
-| 6 | Next | **Make a plan,** then review and iterate on it several times | A6 |
+| 6 | In progress: a first draft, [plan.md](plan.md) | **Make a plan,** then review and iterate on it several times | A6 |
 | 7 | | **The pipeline from design to program,** designed and documented: the check that warns when a design is ahead of its code, and the recipe agents follow (research-knowledge.md). The agent is its first user: each segment's plain-words description and `print --why` | |
 | 8 | | **Build it,** to the plan: `--session` on `set` and `unset`; `render` keeping each session's last update; `print`; the skill (roadmap, phase 6, 6a to 6d) | |
 
@@ -27,8 +27,11 @@ commands it needs; 4, this session (B4, B11); 5, installing it (B9); 6,
 what it may run; 7, Claude Code's own commands (B10).
 
 **Step 5 is done.** 8, views' and presets' command names, waits for v0.6,
-stubbed in the skill until then. **Next: step 6, the plan,** reviewed and
-iterated several times before anything is built.
+stubbed in the skill until then.
+
+**Step 6, the plan:** a first draft in [plan.md](plan.md), 2026-12-19:
+the build order, the spikes, and 13 choices with leans, for review and
+several rounds before anything is built.
 
 **Loose ends, waiting on the maintainer:**
 
