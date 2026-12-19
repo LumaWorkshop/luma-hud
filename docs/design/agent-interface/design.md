@@ -46,7 +46,7 @@ them asks for.
 |---|---|---|
 | **Just does it** | Every dimension settled: clear, small, undoable, fits, hides no live warning | Makes the change, then says what it did |
 | **Shows it and asks** | Many settings, unclear, or past the line max | Draws the result with `print --with`, changing nothing, and asks |
-| **Pushes back** | It works against what the person said they want, or hides a live warning | Says why, once; if they still want it, does it. Never refuses (G4) |
+| **Pushes back** | It works against what the person said they want, or hides a live warning | Says why the piece or its color is there, shows the line without it (or, for a color, offers to try it in this session), and asks whether they are sure; then does what they say. Never refuses (G4) |
 
 ## How a reply looks
 
@@ -343,8 +343,8 @@ The agent runs `luma-hud print --why`, which gives this session's values
 and why each piece looks as it does, and says:
 
 ```
-That's the context you've used, and it's showing your warning color, amber
-here, because compaction is getting close. The idea is to give you a heads-up while there's still room to finish
+That's the context you've used, and it's warning (amber) because compaction
+is getting close. The idea is to give you a heads-up while there's still room to finish
 what you're doing; red comes later, when it's time to wrap up and save notes
 before Claude Code compacts. Until then it stays plain, so it only catches
 your eye when it matters.
@@ -409,9 +409,22 @@ goal, and never again for something declined (lean).
 The person says: "hide the context stuff" while compaction is close.
 
 ```
-Right now context is red: Claude Code will compact this session in about 27K
-tokens. Hiding it means you won't see that coming. Still hide it?
+Right now context is critical (red): Claude Code will compact this session
+in about 27K tokens. That's the color that gives you time to wrap up and
+save notes before it compacts. Hiding it means you won't see that coming.
+
+Without it, your status line would be:
+
+Opus 4.5 (high) | 5h 37% | luma-hud main
+
+Are you sure you want to hide it?
 ```
+
+Pushing back says why the color is used, asks whether they are sure, and
+shows the line without the thing, drawn by `print`; for a change of
+color, which the chat cannot show, it offers to try it in the status
+line, in this session, noting it can be undone, so it is safe to try. Direct and short, the color written as meaning
+(color). From the maintainer's wording, 2026-12-19.
 
 If they say yes, it hides it, and says how to bring it back.
 
@@ -421,8 +434,10 @@ If they say yes, it hides it, and says how to bring it back.
 
 The person says: "the status line is broken" · "it flickered".
 
-The agent runs `luma-hud doctor`, explains what it found in plain words,
-and offers `luma-hud debug on` to catch what it cannot see.
+The agent runs `luma-hud doctor` and explains what it found in plain
+words. To catch what it cannot see, it asks before `luma-hud debug on`,
+saying it logs every update, folder paths and project names included, for
+an hour; once agreed, it reads the log (AR23).
 
 ### Views and presets (v0.6)
 
