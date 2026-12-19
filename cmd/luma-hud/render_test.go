@@ -6,6 +6,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 	"time"
@@ -237,6 +238,43 @@ func TestTooNarrowKeepsEverything(t *testing.T) {
 			if !strings.Contains(got, part) {
 				t.Errorf("COLUMNS=%s: %q lost from %q", columns, part, got)
 			}
+		}
+	}
+}
+
+// TestReleaseCheckLine checks the line the release check expects, in
+// .github/workflows/release-check.yml, is the one render draws, so a
+// change to the default line fails here and not after a release.
+func TestReleaseCheckLine(t *testing.T) {
+	t.Parallel()
+	data, err := os.ReadFile(filepath.Join("..", "..", ".github", "workflows", "release-check.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	input := regexp.MustCompile(`echo '([^']+)' \| NO_COLOR=1 luma-hud render`).FindAllStringSubmatch(string(data), -1)
+	want := regexp.MustCompile(`test "\$line" = "([^"]*)"`).FindAllStringSubmatch(string(data), -1)
+	if len(input) == 0 || len(input) != len(want) {
+		t.Fatalf("found %d inputs and %d expected lines", len(input), len(want))
+	}
+	for i := range input {
+		var out bytes.Buffer
+		code := run([]string{"render"}, env{
+			stdin:  strings.NewReader(input[i][1]),
+			stdout: &out,
+			stderr: &bytes.Buffer{},
+			getenv: func(k string) string {
+				switch k {
+				case "NO_COLOR":
+					return "1"
+				case "XDG_STATE_HOME", "XDG_CONFIG_HOME":
+					return t.TempDir()
+				}
+				return ""
+			},
+			now: fixedNow,
+		})
+		if got := strings.TrimSuffix(out.String(), "\n"); code != exitOK || got != want[i][1] {
+			t.Errorf("release-check.yml expects %q; render draws %q", want[i][1], got)
 		}
 	}
 }
