@@ -321,8 +321,9 @@ if its segments support it, so that what matters survives (P29).
 ### Views, as saved settings
 
 A view is a saved set of the settings above: which facets are off, and each
-segment's choice, conditions and other settings, its color ones included,
-so views can color differently. The preferred line max is not part of a
+segment's choice, conditions and other settings, including when it takes a
+color, so views can differ in what is colored and when. Which colors are
+used is the color scheme's, set rarely, and never in a view. The preferred line max is not part of a
 view: it is one setting for everywhere, agreed with the maintainer on
 2026-12-18. Nor are display choices for the whole composite, the color
 scheme, the separator and the gauge's cells, agreed the same day. Luma HUD ships a default,

@@ -37,8 +37,10 @@ layout a view used to carry still has to live somewhere.
 
 - **Is a saved set of settings:** which facets are off, and each segment's
   choice, never, always or relevant, its ticked conditions, and its other
-  settings, such as when it is colored (`color_when`, `color_unless_shown`),
-  so views can color differently. The preferred line max is not part of a
+  settings, such as when it takes a color (`color_when`,
+  `color_unless_shown`), so views can differ in what is colored and when.
+  Which colors are used is the color scheme's, set rarely, and never in a
+  view. The preferred line max is not part of a
   view: it is one setting for everywhere. Nor are display choices for the
   whole composite, the color scheme, the separator and the gauge's cells,
   which are about a person's terminal and eyes, not the task; agreed with
