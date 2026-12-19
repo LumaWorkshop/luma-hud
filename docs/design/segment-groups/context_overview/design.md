@@ -310,8 +310,4 @@ is phase 5's (v0.4).
 
 ## Open questions
 
-1. **`color_unless_shown`'s scope, and the contract.** The name is agreed.
-   Lean: it may list only segments of the same segment group; Luma HUD
-   sets each default in this design, empty except tokens'; and ADR-0019
-   is amended so the renderer tells a segment which segments of its
-   segment group are shown, never their values.
+None.

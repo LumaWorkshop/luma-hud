@@ -74,14 +74,19 @@ first, that belongs with the segment groups that now own layout (ADR-0018).
 - **Decorates, never fetches.** It reads no files, runs no commands and checks
   no clock. Given the same inputs it returns the same output, so a saved
   harness snapshot and a fixed time are all a test needs.
-- **Knows nothing of other segments,** nor of the line's width.
+- **Is given, never looks:** among its inputs, the renderer passes which
+  segments of its own segment group are shown, as a component is handed
+  state rather than reading its siblings. A segment never inspects another
+  segment, never sees another's value, and knows nothing of the line's
+  width. Needed by `color_unless_shown` and by `context.window` hiding
+  with tokens; amended with the maintainer on 2026-12-18.
 
 **What a segment returns**
 
 | Field | Meaning |
 |---|---|
 | Text | What it shows, with its own decoration: the parentheses of `(high)` belong to `model.effort` and vanish with it. Plain text, never escape codes. Empty hides the segment. |
-| Style class | At most one, or none: `warn`, `critical`, `error`. Never combined. |
+| Style class | At most one, or none: `warn`, `critical`, `error`, `unknown`, `added`, `removed` (glossary). Never combined. |
 | Emphasis | Dim, normal or strong; normal when not given. |
 | Kind | Text, the default; or a gauge, which the renderer draws from props: `Percent`, required, and `Cells`, optional. |
 | Conditions | Which of its curated conditions are true now, by name. The renderer combines them with the person's ticked conditions, joined by *or*. |
@@ -115,7 +120,7 @@ first, that belongs with the segment groups that now own layout (ADR-0018).
 
 **Not decided here**
 
-- Which style classes exist beyond `warn`, `critical` and `error`.
+- Which style classes exist beyond those six.
 - Whether color reaching the whole segment group, not only one segment,
   remains a choice (proposal, P10).
 - Each segment's conditions and shrinking, decided in its mockup.

@@ -45,7 +45,7 @@ Measure success by improved user effectiveness, not the number of supported metr
 
 ### 3. Awareness without distraction
 
-Keep users informed without demanding their attention unnecessarily. Use color sparringly (or none at all) and only for maximizing signal and value.
+Keep users informed without demanding their attention unnecessarily. Use color sparingly (or none at all) and only for maximizing signal and value. As a rule of thumb, not a rule: color the smallest thing that says it. When coloring a small piece tells the same as coloring a larger one, all else equal, color the small one, such as the percent rather than the tokens, or the tokens used rather than the window.
 
 ### 4. Progressive disclosure
 
