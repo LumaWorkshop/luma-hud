@@ -14,22 +14,22 @@ reopen_trigger: A segment needs to fetch for itself, to know its neighbors or th
 A segment is like a React component, highly simplified, and now without
 parts. It is handed the normalized snapshot, the collected values it needs
 and the settings about its value. It returns styled text: one string to
-draw, or a gauge the renderer draws, with at most one style class and an
-emphasis; which of its conditions are true now; and, if it supports
-shrinking, how. Returning no text hides it. It returns no layout: where it
+draw, or a gauge the renderer draws, with an emphasis; which of its
+conditions are true now, from which the renderer picks at most one style
+class; and, if it supports shrinking, how. Returning no text hides it. It returns no layout: where it
 goes, what sits beside it and which line it lands on are its segment
 group's and the renderer's. It belongs to one facet, is named
 `facet.segment_name`, and never fetches anything.
 
-A sketch of what `model.effort` returns, not code to copy:
+A sketch of what `git.commits_ahead` returns, not code to copy:
 
 ```go
 {
-    Text:       "(max)",      // or a gauge: Gauge{Percent: 42, Cells: 8}
-    Class:      "warn",       // at most one style class
-    Emphasis:   Normal,
-    Conditions: []string{"max"},  // which of its conditions are true now
-    Shrink:     nil,          // or how it may shrink, if it supports it
+    Text:     "6",                        // or a gauge: Gauge{Percent: 42, Cells: 8}
+    True:     []string{"over_threshold"}, // which of its conditions are true now
+    ClassAs:  "added",                    // the class it takes when colored; empty for its level's own
+    Emphasis: Normal,
+    Shrink:   nil,                        // or how it may shrink, if it supports it
 }
 ```
 
@@ -74,27 +74,35 @@ first, that belongs with the segment groups that now own layout (ADR-0018).
 - **Decorates, never fetches.** It reads no files, runs no commands and checks
   no clock. Given the same inputs it returns the same output, so a saved
   harness snapshot and a fixed time are all a test needs.
-- **Is given, never looks:** among its inputs, the renderer passes which
-  segments of its own segment group are shown, as a component is handed
-  state rather than reading its siblings. A segment never inspects another
-  segment, never sees another's value, and knows nothing of the line's
-  width. Needed by `color_unless_shown` and by `context.window` hiding
-  with tokens; amended with the maintainer on 2026-12-18.
+- **Knows nothing of its neighbors:** a segment never inspects another
+  segment, never sees another's value, never learns which are shown, and
+  knows nothing of the line's width. What depends on its neighbors is
+  declared in its design and done by the renderer: *shows with*, as
+  `context.window` only while `context.tokens` shows, or a label with its
+  value; and `color_unless_shown`. First written as the renderer passing
+  each segment which segments of its segment group are shown, amended
+  with the maintainer on 2026-12-18; changed the same day, once built,
+  since declaring it keeps every segment simpler and gives the same
+  result.
 
 **What a segment returns**
 
 | Field | Meaning |
 |---|---|
 | Text | What it shows, with its own decoration: the parentheses of `(high)` belong to `model.effort` and vanish with it. Plain text, never escape codes. Empty hides the segment. |
-| Style class | At most one, or none: `warn`, `critical`, `error`, `unknown`, `added`, `removed` (glossary). Never combined. |
+| Class as | Optional: the style class it takes when colored for a warn or critical condition, such as `removed` or `added` by Git's `color_as`; otherwise the level's own, `warn` or `critical`. The renderer decides whether it is colored. |
+| Unknown | Whether its value is unknown, which colors it `unknown` only when its `color_when` lists `unknown`. |
 | Emphasis | Dim, normal or strong; normal when not given. |
 | Kind | Text, the default; or a gauge, which the renderer draws from props: `Percent`, required, and `Cells`, optional. |
 | Conditions | Which of its curated conditions are true now, by name. The renderer combines them with the person's ticked conditions, joined by *or*. |
 | Shrink | Optional, for a segment that supports shrinking: its smallest width, and how it shrinks, such as the branch's middle cut keeping a Jira-style key. The renderer does the shrinking, and only once falling to the next line would pass the preferred line max (ADR-0017). |
 
-- **Each segment declares its conditions:** a name, a description, a tag,
-  warn, critical or situational, and any number it takes, with a default.
-  Curated by Luma HUD; a person ticks them, never writes them.
+- **Each segment declares its design:** whether it is required; its
+  default choice; its conditions, each a name, a description, a tag, warn,
+  critical or situational, ticked or not by default, and any number it
+  takes; its default `color_when` and `color_unless_shown`; and the segment
+  it shows with, if any. Curated by Luma HUD; a person ticks conditions,
+  never writes them.
 - **An unknown value hides the segment,** or shows it as unknown, rather than
   being guessed: decided per segment, in its mockup (R6).
 
@@ -107,8 +115,13 @@ first, that belongs with the segment groups that now own layout (ADR-0018).
 
 - **Decides which segments show:** required ones always; otherwise by the
   person's choice, never, always or auto, and for auto, by the
-  segment's true conditions against the ticked ones. A segment not shown is
-  never called, so a turned-off Git segment runs no Git.
+  segment's true conditions against the ticked ones; a segment that shows
+  with another, only while that one shows. A segment not shown is never
+  called, so a turned-off Git segment runs no Git.
+- **Decides which style class a shown segment takes,** at most one, never
+  combined: `warn`, `critical`, `error`, `unknown`, `added` or `removed`
+  (glossary). By its `color_when` against its true conditions' tags, ticked
+  or not, and its `color_unless_shown`; color never makes a segment show.
 - **Maps style classes and emphasis to the color scheme,** or to nothing under
   no-color or `NO_COLOR`.
 - **Strips control characters from every segment's text,** so text from
