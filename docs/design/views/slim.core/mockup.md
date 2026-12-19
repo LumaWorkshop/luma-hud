@@ -303,7 +303,7 @@ which is kept for something gone wrong, such as `[Error]`.
 Yellow for context means measured quality has fallen by a tenth for this
 model family, in absolute tokens;
 red means compaction is close. Five-hour colors are about pace, not level.
-All numbers are proposals from [research.md](research.md) and [context's research](../../segment-groups/context_overview/research.md), to tune with
+All numbers are proposals from [usage's research](../../segment-groups/usage_overview/research.md) and [context's research](../../segment-groups/context_overview/research.md), to tune with
 phase 2's logs.
 
 **Other rules**
@@ -323,7 +323,7 @@ phase 2's logs.
   recent samples, so yellow comes before red on a steady climb, a fast burn
   gives time to act, and a slow overrun turns red before it runs out. It
   needs a record on the new state (R12, ADR-0002) and a new version of this
-  mockup. See [research.md](research.md), *v0.1: stateless pace*.
+  mockup. See [usage's research](../../segment-groups/usage_overview/research.md), *v0.1: stateless pace*.
 
 **Width**
 
@@ -357,7 +357,7 @@ phase 2's logs.
 4. How the line shortens in a narrow terminal; open in
    [research-segment.md](../../research-segment.md).
 5. How the five-hour window is labelled. Leaning `5h 37%`, a best guess;
-   `5h: 37%` and `5h (37%)` remain. Weighed in [research.md](research.md).
+   `5h: 37%` and `5h (37%)` remain. Weighed in [usage's research](../../segment-groups/usage_overview/research.md).
 6. Context thresholds: yellow where a model family's measured quality
    has fallen by a tenth, 128K tokens for Opus and 32K for Sonnet, from
    the only per-length data for the Claude 5 generation (Opus 5 and
@@ -366,7 +366,7 @@ phase 2's logs.
    and take the Opus number. Retest when Context Arena adds the 5.5
    models; see [context's research](../../segment-groups/context_overview/research.md), *What context used is for*.
 7. The five-hour pace formula: average pace, or position and direction
-   with a small shared cache. See [research.md](research.md), *The
+   with a small shared cache. See [usage's research](../../segment-groups/usage_overview/research.md), *The
    five-hour window: pace*.
 8. The five-hour window still jumps into place on the first response,
    since Claude Code sends no usage windows before it. Holding its place

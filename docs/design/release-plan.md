@@ -55,7 +55,7 @@ changes or adds is mocked up and accepted before code (ADR-0020).
 | 3 | Decided 2026-12-17, to revisit | The gauge | `▓` on `░`, eight cells |
 | 4 | Decided 2026-12-17 | The separator | `\|` by default, set by `layout.separator.default` |
 | 5 | Decided 2026-12-17, to revisit | Context colors | Yellow at 120K tokens or half the auto-compact window; red when compaction is within 40K tokens or 10% of it |
-| 6 | Decided 2026-12-17 | Five-hour colors | Stateless pace for v0.1, the rule in views/slim.core/research.md; memory in v0.5 |
+| 6 | Decided 2026-12-17 | Five-hour colors | Stateless pace for v0.1, the rule in segment-groups/usage_overview/research.md; memory in v0.5 |
 
 ## How people install Luma HUD
 

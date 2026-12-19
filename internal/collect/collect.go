@@ -159,7 +159,8 @@ func ContextLevel(c snapshot.Context, model string, t ContextThresholds) Level {
 }
 
 // Pace says how far ahead of time elapsed the five-hour window's use may run.
-// See docs/design/views/slim.core/research.md, v0.1: stateless pace.
+// See docs/design/segment-groups/usage_overview/research.md, v0.1:
+// stateless pace.
 type Pace struct {
 	// The tolerance, in points over pace, is U-shaped across the window:
 	// Start at the beginning, falling to Floor at FloorFrom percent elapsed,

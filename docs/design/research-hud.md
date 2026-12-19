@@ -134,8 +134,8 @@ loses the cell count. Both failures are recorded in the gauge research.
 
 Context used and the five-hour window turn warn and critical by their
 conditions: context in tokens by model, the five-hour window by pace
-([context's research](segment-groups/context_overview/research.md); usage's is still in
-[views/slim.core/research.md](views/slim.core/research.md)). Below warn a
+([context's research](segment-groups/context_overview/research.md); usage's in
+[usage's research](segment-groups/usage_overview/research.md)). Below warn a
 segment is uncolored. The field's defaults cluster at 70 and 85 percent for
 context and 75 and 90 for usage windows. Color is redundant with the number,
 so the composite is correct under `NO_COLOR` and in a pipe.

@@ -13,9 +13,9 @@ import (
 
 // timeline runs a five-hour window minute by minute, with a burn rate per
 // minute in tenths of pace, and returns each change of level, as in
-// docs/design/views/slim.core/research.md, v0.1: stateless pace. Usage is
-// worked out from a whole-number sum, so it is exact where a line falls
-// exactly on a minute.
+// docs/design/segment-groups/usage_overview/research.md, v0.1: stateless
+// pace. Usage is worked out from a whole-number sum, so it is exact where a
+// line falls exactly on a minute.
 func timeline(rate func(minute int) int) string {
 	p := config.Defaults().Pace
 	reset := time.Date(2026, 1, 1, 17, 0, 0, 0, time.UTC)
