@@ -1,0 +1,216 @@
+# The agent interface: research
+
+What was asked, weighed and found for how a person changes Luma HUD by
+talking to their agent, through a skill (v0.5, phase 6). Evidence and
+options, not the design. Its folder's name was question A2.
+
+**Draft, started 2026-12-19.** It designs the `hud` skill, and what the
+agent does when following it, not a Claude Code subagent.
+
+## How this phase is run
+
+In steps, each with its status, in [work.md](work.md).
+
+## Open questions
+
+Each is taken one at a time, and gets its answer, and what was weighed,
+here when settled.
+
+| # | Status | Question | Notes |
+|---|---|---|---|
+| A1 | Agreed 2026-12-19 | **What is the command called?** | The skill is named `hud`, typed `/hud`. From a marketplace it ships in a plugin named `luma-hud`, listed as `/luma-hud:hud`, and `/hud` runs it too unless another command has that name. It can also be installed without a marketplace, as a personal skill, plain `/hud`. See *Agreed* |
+| A1a | Agreed 2026-12-19 | **Does every Luma product's command start with `luma`?** | No: a skill is named for what it does, and the brand comes from its plugin, one per product, named for the product, so each installs alone: `luma-hud`'s skill `hud`, and a later `luma-vox`'s skill `vox`. See *Agreed* |
+| A2 | Agreed 2026-12-19 | **Where the agent's design lives** | `docs/design/agent-interface/`, with `purpose.md`, `design.md`, `CHANGELOG.md`, `research.md` and `work.md`. See *Agreed* |
+| A3 | Open | **What should the agent be able to do?** Written as requirements | The pivot's guidelines G1 to G12 are a start (mvp-pivot-proposal.md, *The skill's guidelines*) |
+| A4 | Open | **One skill, or several?** | |
+| A5 | Open | **How the skill is designed** | Many questions to come, one at a time |
+| A6 | Open | **The plan,** reviewed and iterated several times before anything is built | |
+
+Raised earlier, on 2026-12-19, as topics where the maintainer wants input;
+each folds into A3 or A5:
+
+| # | Status | Question | Notes |
+|---|---|---|---|
+| B1 | Open | **How a person starts:** by name, `/hud …`, or just talking, and how eagerly the skill joins in on its own | Claude Code skills can be used by name or picked up by their description |
+| B2 | Open | **What the agent says back** after a change | One line; the new status line shown; before and after |
+| B3 | Open | **The guidelines G1 to G12:** keep, tweak, add, drop | Agreed on 2026-12-18 "as a list to tune with use" |
+| B4 | Open | **"Just this session":** how long it lasts, and what happens when the session ends | R12 |
+| B5 | Open | **Previewing a change:** when the agent shows the line first with `print`, and when it just makes the change | |
+| B6 | Open | **Undo:** how far back, and whether it covers changes made by hand | G7 |
+| B7 | Open | **Passing the preferred line max:** make the change, then say so and ask; show it first with `print`, then ask; or ask first | Raised by the maintainer on 2026-12-19 (research-lines.md, *Segment groups placed lower*) |
+| B8 | Open | **Teaching:** explaining what is on the line, such as why `168K` is amber | Principle 9 |
+| B9 | Open | **Installing the skill:** whether `hud install` adds it, or a separate step | |
+| B10 | Open | **Whether the agent can run Claude Code's own commands,** such as `/context`, or only suggest them | G9; phase 6, *Agree first* |
+| B11 | Open | **Per-session state:** what it holds, and when it is removed | R12; phase 6, *Agree first* |
+
+How the requirements are written, raised by the maintainer on 2026-12-19
+in step 3: a table of "the agent can" and an example is not enough; say
+what the agent shows; more examples, and how each works; when the agent
+just does it, shows and asks, or pushes back; and how it is all tested.
+
+| # | Status | Question | Lean |
+|---|---|---|---|
+| C1 | Open, lean | **The shape:** two layers | Short numbered requirements, AR1 and on, in `purpose.md`; and scenarios in `design.md`, one block each, like a segment group's variants: what a person says, in several phrasings; what the agent runs; exactly what it prints; its mode; how it is tested; and the requirements it meets |
+| C2 | Open, lean | **What the agent shows** | Written out in full in each scenario, as a mock transcript |
+| C3 | Open, lean | **Each segment group's words** | A section in each segment group's design, *In conversation*: the words people use for it, what its settings mean in plain words, and how the agent explains its colors. The skill learns each segment group from there |
+| C4 | Open, lean | **Three modes** | *Just does it*: clear, small and undoable. *Shows it and asks*: unclear, big, such as a preset, or past the line max. *Pushes back*: works against what the person said they want, or hides a live warning; says so once, then does it if they still want it, never refusing (G4) |
+| C5 | Open, lean | **Testing** | Three layers: the commands, by Go tests; the skill, each scenario a scripted conversation run against Claude Code with the skill installed in a throwaway home folder, checking `config.toml` and the transcript, perhaps with `claude plugin eval`, to look into; and the maintainer, reading transcripts and using it |
+| C6 | Open | **Does every reply show the new line,** or only when asked? | |
+| C7 | Open, lean | **The requirements' prefix** | AR, agent requirements |
+
+## The maintainer's brain dump
+
+Step 3a, from 2026-12-19, kept in the maintainer's own order, in plain
+words. Each idea becomes requirements and scenarios in step 3b.
+
+**What a person says on an ordinary day:**
+
+- They want to change the line but do not know how: they ask what is
+  possible.
+- They want the five-hour window hidden.
+- They ask whether the branch can be colored.
+- They ask what they could add.
+- The line takes two lines and they want help deciding what to remove,
+  shown before anything changes.
+- They ask to change the tokens to a percent.
+
+**People rarely use Luma HUD's words,** so the agent always shows what it
+means. Three kinds of person: power users who know the words exactly, few
+of them; and most, who do not know what a model, an effort, a gauge or a
+project folder is, and fumble towards what they want.
+
+**So the agent usually starts by showing the line, with each piece named
+underneath,** then asks whether they want to add, change or remove
+something, and lists what each area offers, such as for Git: the label,
+worktrees, each shown as it would look; and every segment that could be
+added.
+
+**When asked for a change, the agent offers the ways it could be done,
+then recommends one,** leaning to the least distracting: such as the ways
+the model could be colored, then which it would pick and why (principle
+3).
+
+**Once the agent understands what the person wants, it draws several
+possibilities,** such as five whole composites, numbered, so the person
+picks one by its number.
+
+**Then it offers to save the result as a view,** so they can come back to
+it, explaining what a view is: most people will not know views exist.
+Views come in v0.6, so before then the offer waits.
+
+**When a view is already loaded, it asks whether to save as a new view or
+overwrite the one in use,** showing the view that would be overwritten,
+so the person sees what they would lose.
+
+**It lists the person's views and the presets together,** and asks which
+to load (v0.6; ADR-0018 puts presets beside views). Asked to see them, it
+prints each one as it would look, without loading any.
+
+**It can list every segment a person can choose from,** each with what it
+shows.
+
+**When a change would drop to a new line, it says so and asks:** is that
+all right; should it raise the preferred line max for everywhere, or
+leave the max as it is and let this be an exception. It explains that the
+max is only how it knows when to ask, never enforced (B7; P24). With views, it also
+asks whether to raise the max for this view only, or across the whole HUD
+(a line max per view: research-lines.md, for v0.6).
+
+**It recommends settings in the person's terms,** and says why: such as
+the seven-day window shown only when it is a problem, which is `auto`, so
+it recommends `auto`.
+
+**Questions it raised:**
+
+| # | Status | Question | Lean |
+|---|---|---|---|
+| D1 | Open, lean | **Who labels the line:** the agent, guessing columns, or Luma HUD, which knows where each segment starts and ends | Luma HUD, as an option on `print`, so the labels are always right |
+| D2 | Open | **How the labels are laid out:** staggered, one per row, each pointing up; or numbers under each piece, with a key below | Both drawn 2026-12-19. Staggered reads at a glance but is tall; numbered is short |
+| D3 | Open | **Is the model's version its own piece?** Today `Opus 5.5` is one segment, `model.name`; the maintainer's sketch labelled the version apart | A change to the model's design if so: then the version could be hidden or colored on its own |
+
+## Agreed
+
+| What | Agreed | Weighed |
+|---|---|---|
+| The command's name | The skill is `hud`, typed `/hud`. From a marketplace, in a plugin named `luma-hud`, listed as `/luma-hud:hud`; `/hud` runs it too while nothing else claims it. Also installable without a marketplace, as a personal skill, plain `/hud`, the maintainer's own way. Agreed with the maintainer on 2026-12-19, on the survey in *What suites do*: Anthropic names its skills by job and lets the plugin carry the prefix, and a plugin's skill answers to its bare name | `/luma-hud`, the brand in every name; `/luma.hud`, a dot no doc allows; a plugin named `luma`, `/luma:hud`, agreed first the same day, then dropped: a plugin installs whole, so every Luma product's skill would come together; a plugin named `hud`, `/hud:hud`, which loses the brand in a listing |
+| The design's home | `docs/design/agent-interface/`: Luma HUD's interface through the person's own agent. Agreed with the maintainer on 2026-12-19, first as `agent/`, then renamed the same day: Claude Code's own *agents*, subagents in `.claude/agents/`, are a different thing, which `agent-interface` cannot be mistaken for | `agent/`, mistakable for a subagent; `skill/`, the artifact itself; `skills/`, which would presume one skill or several; `conversation/`; `talking-to-the-agent/` |
+| A plugin per product | Each Luma product its own plugin, named for the product, so each installs alone. Agreed with the maintainer on 2026-12-19 | One plugin, `luma`, for the suite: a plugin installs whole, and no one can switch off one of its skills (Claude Code issues #98220, #88302, #89724); a bundle plugin beside them, which would install the skills twice |
+| Letting people choose the command's name | One canonical name, the one the docs, help and the agent use. Agreed with the maintainer on 2026-12-19 | People picking the name at install, `--skill-name hud`, so docs and the agent could never say which name to type; a setting that renames the skill's folder, fragile; two skills that both answer on their own, which would compete for what a person says |
+
+## The command's name: the argument
+
+Argued on 2026-12-19, at the maintainer's request, for both sides.
+
+| Round | For `/hud`, no prefix | For `/luma:hud`, the suite's plugin |
+|---|---|---|
+| Opening | Light, as a status line is; the same word as the shell command, `hud set`; the brand belongs on the box, not on every keystroke | A suite is discovered and trusted as a whole: `/luma:` lists every Luma tool. A plugin is Claude Code's namespace for a maker; fighting it to save five characters is a bad trade |
+| Rebuttal | Mostly not typed: the skill is picked up from what a person says, so the prefix's benefit is small too. And `/luma:` lists the suite only if the suite ships as one plugin | If rarely typed, five characters cost nothing, and the name's other jobs win. `hud` is generic: a teammate's own `/hud` would shadow or be shadowed. `/luma:hud` cannot collide |
+| Collision | Small risk: no built-in uses it, and a personal skill wins over a project's | "Yours wins" means a teammate's silently loses: a support problem once a team adopts Luma |
+| Installing | `hud install` writes a personal skill, which can be `/hud` with no plugin | A marketplace install forces the plugin's prefix anyway, so pick the name that is the same however it is installed |
+| The shell | One word everywhere, `hud set` and `/hud` | The shell command was shortened because `luma-hud` is long at a prompt; a slash command has autocomplete, so the reason does not carry over |
+| Closing | Light, matching the shell, nearly never typed: do not make every user pay for a suite they may never install | Built the platform's way, cannot collide, groups the suite, and the same however installed |
+
+**Where it landed, for the maintainer to decide:** installation settles
+most of it. If Luma tools ship through a marketplace, the prefix comes
+anyway, so the choice is between its forms: one plugin for the suite,
+`/luma:hud` (lean); a plugin per product, `/luma-hud:hud`; or no plugin,
+`/hud`. Open on three questions: whether Luma tools ship through a
+marketplace; one install for the suite, or one per product; and whether
+Luma is a brand people see and type.
+
+## Ideas for later
+
+- **A `/hud` shortcut,** off by default: a tiny second skill, typed only
+  (`disable-model-invocation: true`), that hands off to the canonical one,
+  turned on by `hud install --shortcut` or a setting. Agreed with the
+  maintainer on 2026-12-19 as something to add later, if wanted.
+
+## Findings
+
+### How Claude Code names skills and plugins
+
+Read on 2026-12-19 from Claude Code's documentation: skills, plugins,
+the plugin manifest and marketplace references, and the built-in commands
+(code.claude.com/docs/en/).
+
+| What | What the docs say |
+|---|---|
+| A skill's command | "The directory name, or the frontmatter `name` when you set one, becomes the command you type." A personal skill in `~/.claude/skills/<name>/` is `/<name>`, unprefixed |
+| A plugin's skills | Namespaced: "Plugin skills are namespaced as `/plugin-name:skill-name`." The plugin's name is the prefix; a skill's `name` sets only the part after the colon |
+| Allowed characters | Plugin names: kebab-case recommended; no spaces, `@`, `:` or path separators. Skill names: no charset given; a dot is not addressed, a colon is the namespace separator |
+| Collisions | A plugin skill and a personal skill of the same name both load, since the plugin's is prefixed. Personal wins over project. A skill can replace a built-in command, but not its aliases |
+| Built-ins near the name | No built-in `/hud`. Close: `/statusline`, which sets up Claude Code's own status line; `/status`, `/stats` |
+| Reserved | Names starting `claude-`, `anthropic-`, `anthropics-`, `cc-plugin-`; the plugin names `claude`, `anthropic`, `claude-code` |
+| Used by name, or picked up | `description` tells the model when to use a skill. `disable-model-invocation: true` makes it typed only; `user-invocable: false` makes it the model's only. By default, both |
+| A suite | One marketplace lists many plugins; a plugin is installed as `<plugin>@<marketplace>`. Only the marketplace name must be unique: "that other authors are unlikely to pick". The docs prescribe no brand prefix; the official plugins are named by job, such as `commit-commands` and `code-review`, and a plugin's name is its namespace, as `ralph-loop`'s commands start `/ralph-loop:` |
+
+Not confirmed by the docs, to test when building: whether a dot works in
+a skill's name; how two plugins with one skill name resolve. Whether a
+plugin's skill answers to its bare name was confirmed by the survey below:
+it does, when nothing else claims the name.
+
+### What suites do
+
+Surveyed on 2026-12-19, from public READMEs, marketplace files and
+release notes, and Claude Code's issues.
+
+| Suite | Installed | What people type or see | Prefixed |
+|---|---|---|---|
+| Anthropic's official marketplace, over 300 plugins | `/plugin install <name>@claude-plugins-official` | Its own plugins' READMEs show bare names: `/commit`, `/code-review`, `/feature-dev`. The `/` menu shows `plugin:skill` | Shown bare; listed prefixed |
+| Anthropic's skills (`anthropics/skills`) | A marketplace plugin | Not typed: "you can use the skill by just mentioning it" | Picked up from conversation |
+| Superpowers | The official marketplace, or its own | Picked up on its own: "because the skills trigger automatically, you don't need to do anything special"; its typed commands were removed. Named as `superpowers:brainstorming` | Yes, rarely typed |
+| wshobson's agents, many small plugins | Its own marketplace | `/python-development:python-scaffold` | Yes |
+| Vercel | The official marketplace | `/vercel-plugin:deploy`, and elsewhere `/vercel:deploy`; mostly picked up or on demand | Yes |
+| Sentry, Notion, PostHog | The official marketplace | Mostly through MCP or plain words; no typed commands featured | Not typed |
+| GSD | An installer script that copies files in, not a plugin | `/gsd-new-project`, `/gsd-onboard` | The brand inside the bare name, by a hyphen |
+
+**The bare name works for a plugin's skill.** The docs: "`my-plugin/skills/review/SKILL.md` with `name: fancy` becomes `/my-plugin:fancy`. The bare `/fancy` also invokes the skill unless another command already uses that name." The menu still lists it prefixed.
+
+**From Claude Code's issues:** a request that a plugin's "primary" skill get the bare name in the menu, since `plugin:skill` "feel[s] cluttered in the picker" (#86254, closed unresolved, which also notes the bare name "does appear to resolve fine when there's no collision"); typing a plugin's name in the `/` menu does not reliably list its skills (#65956); no way to turn off or hide one skill of a plugin, only the whole plugin (#98220, open; #88302, #89724); skills sometimes listed twice, bare and prefixed (#100175, #91053).
+
+**What it shows:** a plugin always lists its skills prefixed, and nobody can opt out; the bare name runs it too when nothing else claims it; the biggest suites are mostly picked up from conversation, so the prefix is rarely typed; suites installed by copying files in carry the brand inside the name instead, as `gsd-`.
+
+
+## Dead ends
+
+None yet.
