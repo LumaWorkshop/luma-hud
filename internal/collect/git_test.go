@@ -109,6 +109,33 @@ func TestReadGit(t *testing.T) {
 		}
 	})
 
+	t.Run("no upstream", func(t *testing.T) {
+		t.Parallel()
+		if g := read(repo(t)); g.Upstream || g.Ahead != 0 || g.Behind != 0 {
+			t.Errorf("%+v", g)
+		}
+	})
+
+	t.Run("behind and ahead of upstream", func(t *testing.T) {
+		t.Parallel()
+		origin := repo(t)
+		clone := filepath.Join(t.TempDir(), "clone")
+		gitIn(t, origin, "clone", "-q", origin, clone)
+		if g := read(clone); !g.Upstream || g.Ahead != 0 || g.Behind != 0 {
+			t.Errorf("even: %+v", g)
+		}
+		gitIn(t, clone, "commit", "-q", "--allow-empty", "-m", "mine")
+		gitIn(t, clone, "commit", "-q", "--allow-empty", "-m", "mine too")
+		gitIn(t, origin, "commit", "-q", "--allow-empty", "-m", "theirs")
+		if g := read(clone); g.Ahead != 2 || g.Behind != 0 {
+			t.Errorf("before a fetch: %+v", g)
+		}
+		gitIn(t, clone, "fetch", "-q")
+		if g := read(clone); !g.Upstream || g.Ahead != 2 || g.Behind != 1 || g.Dirty != collect.Clean {
+			t.Errorf("after a fetch: %+v", g)
+		}
+	})
+
 	t.Run("not a repository", func(t *testing.T) {
 		t.Parallel()
 		if g := read(t.TempDir()); g.Known {

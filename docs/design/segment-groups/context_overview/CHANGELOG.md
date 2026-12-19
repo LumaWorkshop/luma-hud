@@ -4,6 +4,12 @@ Each version of the segment group's design, newest first: what changed and
 why, and the commit holding the version before. Dates are when the version
 was written; a status change gets its own line.
 
+## v1, clarified, 2026-12-18
+
+- How the auto-compact window is known, since Claude Code does not send it
+  and rounds its share: taken as a likely size when the rounding allows, so
+  `21K/420K` never shows for a 400K window. No change to the look.
+
 ## Provisional, 2026-12-18
 
 - Moved to `provisional` by the maintainer: agreed enough to build and

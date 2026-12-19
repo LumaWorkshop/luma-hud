@@ -33,7 +33,10 @@ type raw struct {
 			UsedPercentage float64 `json:"used_percentage"`
 			ResetsAt       int64   `json:"resets_at"`
 		} `json:"five_hour"`
-		SevenDay *struct{} `json:"seven_day"`
+		SevenDay *struct {
+			UsedPercentage float64 `json:"used_percentage"`
+			ResetsAt       int64   `json:"resets_at"`
+		} `json:"seven_day"`
 	} `json:"rate_limits"`
 	Cost *struct {
 		TotalCostUSD *float64 `json:"total_cost_usd"`
@@ -82,11 +85,10 @@ func Parse(r io.Reader) (snapshot.Snapshot, error) {
 		out.UsageWindows = true
 	}
 	if rl := in.RateLimits; rl != nil && rl.FiveHour != nil {
-		w := &snapshot.Window{UsedPercent: rl.FiveHour.UsedPercentage}
-		if rl.FiveHour.ResetsAt > 0 {
-			w.ResetsAt = time.Unix(rl.FiveHour.ResetsAt, 0)
-		}
-		out.FiveHour = w
+		out.FiveHour = window(rl.FiveHour.UsedPercentage, rl.FiveHour.ResetsAt)
+	}
+	if rl := in.RateLimits; rl != nil && rl.SevenDay != nil {
+		out.SevenDay = window(rl.SevenDay.UsedPercentage, rl.SevenDay.ResetsAt)
 	}
 	out.Dir = in.Cwd
 	if in.Workspace != nil && in.Workspace.CurrentDir != "" {
@@ -96,6 +98,15 @@ func Parse(r io.Reader) (snapshot.Snapshot, error) {
 		out.Cost = &snapshot.Cost{USD: *in.Cost.TotalCostUSD}
 	}
 	return out, nil
+}
+
+// window is a usage window; a reset time of zero is unknown.
+func window(used float64, resetsAt int64) *snapshot.Window {
+	w := &snapshot.Window{UsedPercent: used}
+	if resetsAt > 0 {
+		w.ResetsAt = time.Unix(resetsAt, 0)
+	}
+	return w
 }
 
 // modelVersion finds the version in a model id such as "claude-opus-5-5" or

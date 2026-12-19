@@ -1,12 +1,12 @@
 package collect
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 )
@@ -26,6 +26,11 @@ type Git struct {
 	Tag string
 	// Dirty says whether the working tree has uncommitted changes.
 	Dirty Dirtiness
+	// Upstream is true when the branch tracks one, and git status answered
+	// in time; Ahead and Behind are then its commits not on upstream, and
+	// upstream's not in it, as of the last fetch.
+	Upstream      bool
+	Ahead, Behind int
 }
 
 // Dirtiness is whether the working tree has uncommitted changes.
@@ -65,7 +70,7 @@ func ReadGit(ctx context.Context, dir string) Git {
 	}
 
 	var wg sync.WaitGroup
-	wg.Go(func() { g.Dirty = dirtiness(ctx, dir) })
+	wg.Go(func() { g.Dirty, g.Upstream, g.Ahead, g.Behind = status(ctx, dir) })
 	if g.Detached {
 		wg.Go(func() { g.Tag = tagAt(ctx, dir) })
 	}
@@ -102,18 +107,33 @@ func findGitDir(dir string) (string, bool) {
 	}
 }
 
-// dirtiness runs git status. --no-optional-locks keeps it from taking the
-// index lock, so it never gets in the way of the session's own git.
-func dirtiness(ctx context.Context, dir string) Dirtiness {
-	out, err := git(ctx, dir, "--no-optional-locks", "status", "--porcelain")
-	switch {
-	case err != nil:
-		return DirtyUnknown
-	case len(bytes.TrimSpace(out)) > 0:
-		return Dirty
-	default:
-		return Clean
+// status runs git status once, for whether the tree is dirty and how far
+// the branch is from its upstream: --branch adds "# branch.ab +2 -1" when
+// it has one. --no-optional-locks keeps it from taking the index lock, so it
+// never gets in the way of the session's own git. No network: the counts
+// are as of the last fetch.
+func status(ctx context.Context, dir string) (d Dirtiness, upstream bool, ahead, behind int) {
+	out, err := git(ctx, dir, "--no-optional-locks", "status", "--porcelain=v2", "--branch")
+	if err != nil {
+		return DirtyUnknown, false, 0, 0
 	}
+	d = Clean
+	for line := range strings.Lines(string(out)) {
+		line = strings.TrimRight(line, "\n")
+		if ab, ok := strings.CutPrefix(line, "# branch.ab "); ok {
+			a, b, found := strings.Cut(ab, " ")
+			na, errA := strconv.Atoi(strings.TrimPrefix(a, "+"))
+			nb, errB := strconv.Atoi(strings.TrimPrefix(b, "-"))
+			if found && errA == nil && errB == nil {
+				upstream, ahead, behind = true, na, nb
+			}
+			continue
+		}
+		if line != "" && !strings.HasPrefix(line, "#") {
+			d = Dirty
+		}
+	}
+	return d, upstream, ahead, behind
 }
 
 // tagAt is the newest tag pointing at HEAD, or empty.

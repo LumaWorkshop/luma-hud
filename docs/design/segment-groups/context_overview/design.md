@@ -216,6 +216,11 @@ Each number is in thousands below a million, `168K`, and in millions with
 one decimal from a million, `1.0M`, both rounded down. So a 1M window
 reads `168K/1.0M` for most of a session and `1.0M/1.0M` at its end.
 
+The auto-compact window is not sent: it is worked out from tokens and
+their share of it, and since the share comes as a whole number, taken as a
+likely size, such as 400K, when the rounding allows (research, *Agreed*).
+So the window does not wobble as tokens grow.
+
 While the context facet is on, at least one of the gauge, the percent and
 tokens is not set to never; setting the last one to never is turning
 context off (P19).

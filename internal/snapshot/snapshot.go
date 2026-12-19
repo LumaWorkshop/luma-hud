@@ -20,6 +20,8 @@ type Snapshot struct {
 	// That happens for a moment when the window resets, not only on accounts
 	// without usage windows.
 	FiveHour *Window
+	// SevenDay is the seven-day usage window, nil when the harness sent none.
+	SevenDay *Window
 	// UsageWindows is true when the harness reported any usage window, five-
 	// hour or seven-day: a subscription account, for which session cost is
 	// not the bill.

@@ -41,6 +41,11 @@ type Values struct {
 	// Git is the repository, or zero when it was not needed, there is none,
 	// or it missed the deadline.
 	Git Git
+	// Compaction is where compaction stands.
+	Compaction Compaction
+	// FiveHourWindow and SevenDayWindow are where the usage windows stand,
+	// zero when the clock was not needed.
+	FiveHourWindow, SevenDayWindow WindowState
 }
 
 // Sources are where collected values come from, so tests can replace them.
@@ -49,6 +54,9 @@ type Sources struct {
 	Git   func(ctx context.Context, dir string) Git
 	// Deadline bounds all collection for one render (ADR-0015).
 	Deadline time.Duration
+	// AutoCompactWindow is CLAUDE_CODE_AUTO_COMPACT_WINDOW, in tokens; zero
+	// when unset.
+	AutoCompactWindow int
 }
 
 // Gather collects the values the segments that are on need, under one
@@ -67,8 +75,11 @@ func Gather(needs []Kind, src Sources, s snapshot.Snapshot, ct ContextThresholds
 		}
 	}
 	v.Context = ContextLevel(s.Context, s.ModelKey, ct)
+	v.Compaction = CompactionOf(s.Context, src.AutoCompactWindow)
 	if !v.Now.IsZero() {
 		v.FiveHour = FiveHourLevel(s.FiveHour, v.Now, p)
+		v.FiveHourWindow = WindowPace(s.FiveHour, FiveHourLength, v.Now, PaceCurve(), Nudge{})
+		v.SevenDayWindow = WindowPace(s.SevenDay, SevenDayLength, v.Now, PaceCurve(), Nudge{})
 	}
 	return v
 }

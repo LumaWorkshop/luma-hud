@@ -13,7 +13,7 @@ func TestParseFull(t *testing.T) {
 		"model": {"id": "claude-opus-5-5", "display_name": "Opus"},
 		"effort": {"level": "high"},
 		"context_window": {"used_percentage": 42, "total_input_tokens": 84000, "context_window_size": 200000},
-		"rate_limits": {"five_hour": {"used_percentage": 23.5, "resets_at": 1738425600}},
+		"rate_limits": {"five_hour": {"used_percentage": 23.5, "resets_at": 1738425600}, "seven_day": {"used_percentage": 64, "resets_at": 1738900000}},
 		"cost": {"total_cost_usd": 0.01234}
 	}`))
 	if err != nil {
@@ -28,6 +28,9 @@ func TestParseFull(t *testing.T) {
 	if s.FiveHour == nil || s.FiveHour.UsedPercent != 23.5 || !s.FiveHour.ResetsAt.Equal(time.Unix(1738425600, 0)) {
 		t.Errorf("five-hour: %+v", s.FiveHour)
 	}
+	if s.SevenDay == nil || s.SevenDay.UsedPercent != 64 || !s.SevenDay.ResetsAt.Equal(time.Unix(1738900000, 0)) {
+		t.Errorf("seven-day: %+v", s.SevenDay)
+	}
 	if s.Cost == nil || s.Cost.USD != 0.01234 {
 		t.Errorf("cost: %+v", s.Cost)
 	}
@@ -39,7 +42,7 @@ func TestParseAbsentAndNull(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.Effort != "" || s.Context.Known || s.FiveHour != nil || s.Cost != nil {
+	if s.Effort != "" || s.Context.Known || s.FiveHour != nil || s.SevenDay != nil || s.Cost != nil {
 		t.Errorf("absent fields should stay unknown: %+v", s)
 	}
 }
