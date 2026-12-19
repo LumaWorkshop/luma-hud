@@ -17,11 +17,11 @@ Luma HUD is a status line for Claude Code: a small, fast program the harness
 runs on every update.
 
 ```
-Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37% | main* ⇣1⇡2
+Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | main* ⇣1⇡2
 ```
 
-One line shows the model and its effort; context used, as a gauge, a
-percent and tokens of the window where Claude Code compacts; your five-hour
+One line shows the model and its effort; context used, as a gauge and
+tokens of the window where Claude Code compacts; your five-hour
 usage window, or the session's cost on an API-key account; and the branch,
 with its changes and how far it is from upstream. Each piece shows always,
 never, or only while it matters, and color comes only when something needs

@@ -61,23 +61,23 @@ func TestVariants(t *testing.T) {
 		fixture string
 		want    string
 	}{
-		{"standard", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K | 5h 37%"},
-		{"past-best-over-pace", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 61%"},
-		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) ▓▓▓▓▓▓▓░ 93% 372K/400K | 5h 52%"},
-		{"api-key", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K | $1.84"},
-		{"api-key-cost-unknown", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K"},
-		{"effort-unknown", "Opus 4.5 ▓▓▓░░░░░ 42% 84K/200K | 5h 37%"},
-		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 100% 200K/200K | 5h 100%"},
+		{"standard", "Opus 4.5 (high) ▓▓▓░░░░░ 84K/200K | 5h 37%"},
+		{"past-best-over-pace", "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 61%"},
+		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) ▓▓▓▓▓▓▓░ 372K/400K | 5h 52%"},
+		{"api-key", "Opus 4.5 (high) ▓▓▓░░░░░ 84K/200K | $1.84"},
+		{"api-key-cost-unknown", "Opus 4.5 (high) ▓▓▓░░░░░ 84K/200K"},
+		{"effort-unknown", "Opus 4.5 ▓▓▓░░░░░ 84K/200K | 5h 37%"},
+		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ 200K/200K | 5h 100%"},
 		{"nothing-readable", "[Error] run: luma-hud doctor"},
 		// A subscriber's five-hour window vanishes for a moment at its reset:
 		// the seven-day window still marks a subscription, so no cost, and,
 		// calm, it hides.
-		{"five-hour-just-reset", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K"},
+		{"five-hour-just-reset", "Opus 4.5 (high) ▓▓▓░░░░░ 84K/200K"},
 		// Before the first response context used is unknown: an empty gauge
 		// and blank space where the numbers come; $0.00 shows nothing.
-		{"session-start", "Opus 4.5 (high) ░░░░░░░░            "},
-		{"sonnet-past-best-sooner", "Sonnet 5.5 (high) ░░░░░░░░ 12% 48K/400K | 5h 37%"},
-		{"one-million-window", "Opus 5.5 (high) ▓░░░░░░░ 15% 150K/1.0M | 5h 37%"},
+		{"session-start", "Opus 4.5 (high) ░░░░░░░░         "},
+		{"sonnet-past-best-sooner", "Sonnet 5.5 (high) ░░░░░░░░ 48K/400K | 5h 37%"},
+		{"one-million-window", "Opus 5.5 (high) ▓░░░░░░░ 150K/1.0M | 5h 37%"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.fixture, func(t *testing.T) {
@@ -97,13 +97,14 @@ func TestSettingsReachTheLine(t *testing.T) {
 		settings string
 		want     string
 	}{
-		{"[model.effort]\nshow = \"never\"\n", "Opus 4.5 ▓▓▓░░░░░ 42% 168K/400K | 5h 61%"},
-		{"[context.gauge]\nshow = \"never\"\n", "Opus 4.5 (high) 42% 168K/400K | 5h 61%"},
-		{"[context.window]\nshow = \"never\"\n", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K | 5h 61%"},
-		{"[usage]\ndisabled = true\n", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K"},
-		{"[usage.five_hour]\nshow = \"auto\"\nshow_when = [\"before_reset\"]\n", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K"},
+		{"[model.effort]\nshow = \"never\"\n", "Opus 4.5 ▓▓▓░░░░░ 168K/400K | 5h 61%"},
+		{"[context.gauge]\nshow = \"never\"\n", "Opus 4.5 (high) 168K/400K | 5h 61%"},
+		{"[context.percent]\nshow = \"always\"\n", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 61%"},
+		{"[context.window]\nshow = \"never\"\n", "Opus 4.5 (high) ▓▓▓░░░░░ 168K | 5h 61%"},
+		{"[usage]\ndisabled = true\n", "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K"},
+		{"[usage.five_hour]\nshow = \"auto\"\nshow_when = [\"before_reset\"]\n", "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K"},
 		{"[context]\ndisabled = true\n", "Opus 4.5 (high) | 5h 61%"},
-		{"[layout.separator]\ndefault = \"│\"\n", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K │ 5h 61%"},
+		{"[layout.separator]\ndefault = \"│\"\n", "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K │ 5h 61%"},
 	}
 	for _, tt := range tests {
 		if got := renderFixtureWith(t, "past-best-over-pace", true, withSettings(t, tt.settings)); got != tt.want {
@@ -116,7 +117,7 @@ func TestSettingsReachTheLine(t *testing.T) {
 func TestSchemeNone(t *testing.T) {
 	t.Parallel()
 	got := renderFixtureWith(t, "past-best-over-pace", false, withSettings(t, "[style]\nscheme = \"none\"\n"))
-	if want := "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 61%"; got != want {
+	if want := "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 61%"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -126,7 +127,7 @@ func TestSchemeNone(t *testing.T) {
 func TestBadSettingsKeepTheLine(t *testing.T) {
 	t.Parallel()
 	got := renderFixtureWith(t, "past-best-over-pace", true, withSettings(t, "[git\nmax_length = 3\n"))
-	if want := "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 61%"; got != want {
+	if want := "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 61%"; got != want {
 		t.Errorf("got %q, want %q", got, want)
 	}
 }
@@ -145,13 +146,13 @@ func TestStyles(t *testing.T) {
 		fixture string
 		want    string
 	}{
-		{"standard", "Opus 4.5 (high) ▓▓▓░░░░░ " + amber + "42%" + reset + " 84K/200K | 5h 37%"},
-		{"past-best-over-pace", "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h " + red + "61%" + reset},
-		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) ▓▓▓▓▓▓▓░ " + red + "93%" + reset + " 372K/400K | 5h " + amber + "52%" + reset},
-		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ " + red + "100%" + reset + " 200K/200K | 5h " + red + "100%" + reset},
+		{"standard", "Opus 4.5 (high) ▓▓▓░░░░░ " + amber + "84K" + reset + "/200K | 5h 37%"},
+		{"past-best-over-pace", "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h " + red + "61%" + reset},
+		{"compaction-close-a-little-over-pace", "Opus 4.5 (high) ▓▓▓▓▓▓▓░ " + red + "372K" + reset + "/400K | 5h " + amber + "52%" + reset},
+		{"longest", "Sonnet 4.5 (medium) ▓▓▓▓▓▓▓▓ " + red + "200K" + reset + "/200K | 5h " + red + "100%" + reset},
 		{"nothing-readable", red + "[Error]" + reset + " run: luma-hud doctor"},
-		{"session-start", "Opus 4.5 (high) " + dim + "░░░░░░░░" + reset + "            "},
-		{"one-million-window", "Opus 5.5 (high) ▓░░░░░░░ 15% 150K/1.0M | 5h 37%"},
+		{"session-start", "Opus 4.5 (high) " + dim + "░░░░░░░░" + reset + "         "},
+		{"one-million-window", "Opus 5.5 (high) ▓░░░░░░░ 150K/1.0M | 5h 37%"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.fixture, func(t *testing.T) {
@@ -168,7 +169,7 @@ func TestStyles(t *testing.T) {
 func TestFitsTheTerminal(t *testing.T) {
 	t.Parallel()
 	got := renderFixtureWith(t, "past-best-over-pace", true, map[string]string{"COLUMNS": "40"})
-	if want := "Opus 4.5 (high) | 5h 61%\n▓▓▓░░░░░ 42% 168K/400K"; got != want {
+	if want := "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K\n5h 61%"; got != want {
 		t.Errorf("40 columns: got %q, want %q", got, want)
 	}
 }
@@ -207,12 +208,12 @@ func TestRenderReadsTheSessionsRepository(t *testing.T) {
 	}
 	snap := strings.Replace(fixture(t, "standard"), `"session_id": "fixture",`, `"session_id": "fixture", "workspace": {"current_dir": "`+dir+`"},`, 1)
 	s := newSandbox(t, true)
-	if out, _ := s.runAt(fixedNow(), snap, "render"); out != "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K | 5h 37% | feature/LUMA-42-branch*\n" {
+	if out, _ := s.runAt(fixedNow(), snap, "render"); out != "Opus 4.5 (high) ▓▓▓░░░░░ 84K/200K | 5h 37% | feature/LUMA-42-branch*\n" {
 		t.Errorf("got %q", out)
 	}
 	// Turned off, Git never shows, and is never run.
 	s.write(filepath.Join(s.home, ".config", "luma", "luma-hud", "config.toml"), "[git]\ndisabled = true\n")
-	if out, _ := s.runAt(fixedNow(), snap, "render"); out != "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K | 5h 37%\n" {
+	if out, _ := s.runAt(fixedNow(), snap, "render"); out != "Opus 4.5 (high) ▓▓▓░░░░░ 84K/200K | 5h 37%\n" {
 		t.Errorf("with git.disabled, got %q", out)
 	}
 }
@@ -232,7 +233,7 @@ func TestTooNarrowKeepsEverything(t *testing.T) {
 	t.Parallel()
 	for _, columns := range []string{"6", "12", "20"} {
 		got := renderFixtureWith(t, "past-best-over-pace", true, map[string]string{"COLUMNS": columns})
-		for _, part := range []string{"Opus 4.5 (high)", "42% 168K/400K", "5h 61%"} {
+		for _, part := range []string{"Opus 4.5 (high)", "168K/400K", "5h 61%"} {
 			if !strings.Contains(got, part) {
 				t.Errorf("COLUMNS=%s: %q lost from %q", columns, part, got)
 			}

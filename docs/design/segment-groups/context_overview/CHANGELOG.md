@@ -4,6 +4,18 @@ Each version of the segment group's design, newest first: what changed and
 why, and the commit holding the version before. Dates are when the version
 was written; a status change gets its own line.
 
+## v2, 2026-12-19
+
+- `context.percent` off by default: the gauge, then the tokens used and
+  the auto-compact window, `▓▓▓░░░░░ 168K/400K`. The maintainer's look for
+  the balanced preset, the starting point, whose choices are the
+  defaults (2026-12-19). The tokens used carry the color; shown, the
+  percent takes it from them. Answers the roadmap's *To revisit* on
+  tokens or the percent by default. Variants: *With the percent* and *The
+  percent alone* new; *Tokens alone* gone, now the standard look; *The
+  minimal preset* gone, since whole composites are the presets'. The
+  version before is in `97ac5c0`.
+
 ## v1, clarified, 2026-12-18
 
 - How the auto-compact window is known, since Claude Code does not send it

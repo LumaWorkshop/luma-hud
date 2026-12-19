@@ -32,6 +32,7 @@ func TestCutKeepsKeyThenEndThenStart(t *testing.T) {
 		width int
 		want  string
 	}{
+		{"feature/LUMA-1234-make-the-gauge-adapt-to-narrow-terminals", 9, "LUMA-1234"},
 		{"feature/LUMA-1234-make-the-gauge-adapt-to-narrow-terminals", 10, "…LUMA-1234"},
 		{"feature/LUMA-1234-make-the-gauge-adapt-to-narrow-terminals", 11, "…LUMA-1234…"},
 		{"feature/LUMA-1234-make-the-gauge-adapt-to-narrow-terminals", 16, "…LUMA-1234…inals"},

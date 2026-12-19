@@ -3,8 +3,8 @@
 A heads-up display for your AI agent: a status line for Claude Code and,
 later, other agent harnesses. Written in Go. v0.4 is released: the new
 model of facets and segment groups (`docs/design/mvp-pivot-proposal.md`,
-ADR-0017 to ADR-0021); presets, the project facet and talking to the agent
-come next. The design is in `docs/`.
+ADR-0017 to ADR-0021); the balanced look by default, the project facet and
+talking to the agent come next. The design is in `docs/`.
 
 ## Read first
 

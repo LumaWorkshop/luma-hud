@@ -176,45 +176,51 @@ func TestContextVariants(t *testing.T) {
 		return s
 	}
 	gaugeColor := map[string]config.Prefs{"context.gauge": {ColorWhen: []string{"critical"}}}
+	withPercent := map[string]config.Prefs{"context.percent": {Show: segment.Always}}
+	percentAlone := never("context.gauge", "context.tokens")
+	percentAlone["context.percent"] = config.Prefs{Show: segment.Always}
 	gaugeAlone := never("context.percent", "context.tokens")
 	gaugeAloneColored := never("context.percent", "context.tokens")
 	gaugeAloneColored["context.gauge"] = config.Prefs{ColorWhen: []string{"critical"}}
 	cells := func(n int) func(*segment.Settings) { return func(s *segment.Settings) { s.GaugeCells = n } }
 	checkVariants(t, []variant{
-		{name: "standard look", snap: session(168_000, 42), want: "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K"},
-		{name: "calm, on a 1M auto-compact window", snap: session(150_000, 15), want: "Opus 4.5 (high) ▓░░░░░░░ 15% 150K/1.0M"},
-		{name: "past a million, just under", snap: twoMillion(999_000, 49), want: "Opus 4.5 (high) ▓▓▓░░░░░ 49% 999K/2.0M"},
-		{name: "past a million", snap: twoMillion(1_300_000, 65), want: "Opus 4.5 (high) ▓▓▓▓▓░░░ 65% 1.3M/2.0M"},
-		{name: "compaction coming", snap: session(290_000, 72), want: "Opus 4.5 (high) ▓▓▓▓▓░░░ 72% 290K/400K",
-			classes: "context.percent:warn"},
-		{name: "compaction close", snap: session(340_000, 85), want: "Opus 4.5 (high) ▓▓▓▓▓▓░░ 85% 340K/400K",
-			classes: "context.percent:critical"},
+		{name: "standard look", snap: session(168_000, 42), want: "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K"},
+		{name: "calm, on a 1M auto-compact window", snap: session(150_000, 15), want: "Opus 4.5 (high) ▓░░░░░░░ 150K/1.0M"},
+		{name: "past a million, just under", snap: twoMillion(999_000, 49), want: "Opus 4.5 (high) ▓▓▓░░░░░ 999K/2.0M"},
+		{name: "past a million", snap: twoMillion(1_300_000, 65), want: "Opus 4.5 (high) ▓▓▓▓▓░░░ 1.3M/2.0M"},
+		{name: "compaction coming", snap: session(290_000, 72), want: "Opus 4.5 (high) ▓▓▓▓▓░░░ 290K/400K",
+			classes: "context.tokens:warn"},
+		{name: "compaction close", snap: session(340_000, 85), want: "Opus 4.5 (high) ▓▓▓▓▓▓░░ 340K/400K",
+			classes: "context.tokens:critical"},
 		{name: "fewer numbers, no window", snap: session(168_000, 42), choices: never("context.window"),
-			want: "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K"},
+			want: "Opus 4.5 (high) ▓▓▓░░░░░ 168K"},
 		{name: "fewer numbers, no tokens", snap: session(168_000, 42), choices: never("context.window", "context.tokens"),
-			want: "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
+			want: "Opus 4.5 (high) ▓▓▓░░░░░"},
 		{name: "tokens alone, with the gauge", snap: session(340_000, 85), choices: never("context.percent"),
 			want: "Opus 4.5 (high) ▓▓▓▓▓▓░░ 340K/400K", classes: "context.tokens:critical"},
 		{name: "tokens alone", snap: session(340_000, 85), choices: never("context.percent", "context.gauge"),
 			want: "Opus 4.5 (high) 340K/400K", classes: "context.tokens:critical"},
 		{name: "gauge alone", snap: session(340_000, 85), choices: gaugeAlone, want: "Opus 4.5 (high) ▓▓▓▓▓▓░░"},
 		{name: "color on the gauge", snap: session(340_000, 85), choices: gaugeColor,
-			want: "Opus 4.5 (high) ▓▓▓▓▓▓░░ 85% 340K/400K", classes: "context.gauge:critical context.percent:critical"},
+			want: "Opus 4.5 (high) ▓▓▓▓▓▓░░ 340K/400K", classes: "context.gauge:critical context.tokens:critical"},
 		{name: "color on the gauge, alone", snap: session(340_000, 85), choices: gaugeAloneColored,
 			want: "Opus 4.5 (high) ▓▓▓▓▓▓░░", classes: "context.gauge:critical"},
 		{name: "before the first response", snap: snapshot.Snapshot{Model: "Opus 4.5", ModelKey: "claude-opus-4-5", Effort: "high"},
-			want: "Opus 4.5 (high) ░░░░░░░░            "},
-		{name: "the first response", snap: session(20_000, 5), want: "Opus 4.5 (high) ░░░░░░░░ 5% 20K/400K"},
+			want: "Opus 4.5 (high) ░░░░░░░░         "},
+		{name: "the first response", snap: session(20_000, 5), want: "Opus 4.5 (high) ░░░░░░░░ 20K/400K"},
 		{name: "set to auto, calm", snap: session(168_000, 42), choices: allAuto, want: "Opus 4.5 (high)"},
 		{name: "set to auto, compaction coming", snap: session(290_000, 72), choices: allAuto,
 			want: "Opus 4.5 (high) ▓▓▓▓▓░░░ 72% 290K/400K", classes: "context.percent:warn"},
-		{name: "the minimal preset, compaction coming", snap: session(290_000, 72), choices: minimal, want: "Opus 4.5"},
-		{name: "the minimal preset, compaction close", snap: session(340_000, 85), choices: minimal,
-			want: "Opus 4.5 ▓▓▓▓▓▓░░ 85% 340K/400K", classes: "context.percent:critical"},
-		{name: "five cells", snap: session(168_000, 42), values: cells(5), want: "Opus 4.5 (high) ▓▓░░░ 42% 168K/400K"},
-		{name: "ten cells", snap: session(168_000, 42), values: cells(10), want: "Opus 4.5 (high) ▓▓▓▓░░░░░░ 42% 168K/400K"},
+		{name: "with the percent", snap: session(168_000, 42), choices: withPercent, want: "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K"},
+		{name: "with the percent, compaction close", snap: session(340_000, 85), choices: withPercent,
+			want: "Opus 4.5 (high) ▓▓▓▓▓▓░░ 85% 340K/400K", classes: "context.percent:critical"},
+		{name: "the percent alone", snap: session(290_000, 72), choices: percentAlone,
+			want: "Opus 4.5 (high) 72%", classes: "context.percent:warn"},
+		{name: "set to auto, calm, only compaction close ticked", snap: session(290_000, 72), choices: minimal, want: "Opus 4.5"},
+		{name: "five cells", snap: session(168_000, 42), values: cells(5), want: "Opus 4.5 (high) ▓▓░░░ 168K/400K"},
+		{name: "ten cells", snap: session(168_000, 42), values: cells(10), want: "Opus 4.5 (high) ▓▓▓▓░░░░░░ 168K/400K"},
 		{name: "longest likely", snap: session(1_000_000, 100), values: cells(10),
-			want: "Opus 4.5 (high) ▓▓▓▓▓▓▓▓▓▓ 100% 1.0M/1.0M", classes: "context.percent:critical"},
+			want: "Opus 4.5 (high) ▓▓▓▓▓▓▓▓▓▓ 1.0M/1.0M", classes: "context.tokens:critical"},
 	})
 }
 
@@ -226,10 +232,10 @@ func TestContextWidths(t *testing.T) {
 		snap  snapshot.Snapshot
 		width int
 	}{
-		{session(168_000, 42), 22},
-		{session(150_000, 15), 22},
-		{snapshot.Snapshot{Model: "Opus 4.5"}, 20},
-		{session(20_000, 5), 20},
+		{session(168_000, 42), 18},
+		{session(150_000, 15), 18},
+		{snapshot.Snapshot{Model: "Opus 4.5"}, 17},
+		{session(20_000, 5), 17},
 	} {
 		line, _ := draw(t, variant{snap: tt.snap})
 		group := strings.TrimPrefix(strings.TrimPrefix(line, "Opus 4.5 (high) "), "Opus 4.5 ")
@@ -462,14 +468,14 @@ func full() variant {
 // within the preferred line max, and shrinks only at it (R38, R39).
 func TestFalling(t *testing.T) {
 	t.Parallel()
-	first := "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37%"
+	first := "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37%"
 	tests := []struct {
 		name          string
 		columns, most int
 		want          []string
 	}{
 		{"two lines allowed: it falls whole, at its cap", 80, 2, []string{first, "…LUMA-1234…ake-the-gauge-adapt-to-narrow-terminals*"}},
-		{"one line: it shrinks to the room left", 80, 1, []string{first + " | …LUMA-1234…rrow-terminals*"}},
+		{"one line: it shrinks to the room left", 80, 1, []string{first + " | …LUMA-1234…o-narrow-terminals*"}},
 		{"wide enough: one line", 160, 1, []string{first + " | …LUMA-1234…ake-the-gauge-adapt-to-narrow-terminals*"}},
 	}
 	for _, tt := range tests {
@@ -490,7 +496,7 @@ func TestTooNarrowForTheMax(t *testing.T) {
 	got := composed(t, full(), 30, 1)
 	// Context cannot fit beside the model, so it goes past the max; usage
 	// backfills the gap it left.
-	want := []string{"Opus 4.5 (high) | 5h 37%", "▓▓▓░░░░░ 42% 168K/400K", "…LUMA-1234…rrow-terminals*"}
+	want := []string{"Opus 4.5 (high) | 5h 37%", "▓▓▓░░░░░ 168K/400K", "…LUMA-1234…rrow-terminals*"}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
@@ -516,7 +522,7 @@ func TestFitsEveryWidth(t *testing.T) {
 				}
 			}
 			all := strings.Join(lines, " | ")
-			for _, part := range []string{"Opus 4.5 (high)", "42% 168K/400K", "5h 37%", "LUMA-1234"} {
+			for _, part := range []string{"Opus 4.5 (high)", "168K/400K", "5h 37%", "LUMA-1234"} {
 				if !strings.Contains(strings.Join(wide, " | "), part) || !strings.Contains(all, part) {
 					t.Errorf("%d columns, max %d: %q lost from %q", columns, most, part, lines)
 				}

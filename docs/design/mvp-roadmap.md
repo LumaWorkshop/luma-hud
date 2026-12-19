@@ -137,10 +137,10 @@ collection (ADR-0015), the command line on Cobra (ADR-0016).
 
 **Next, in order:**
 
-1. **v0.4.1: presets,** minimal, balanced and detailed, and the starting
-   point, each designed and mocked up first (ADR-0020); then **v0.4.2: the
-   project facet** (phase 5, 5d and 5e). v0.4.0 shipped the rest of phase 5
-   on 2026-12-18.
+1. **v0.4.1: the balanced look by default,** the percent off, with the
+   three presets designed (`docs/design/presets/`); then **v0.4.2: the
+   project facet** (phase 5, 5e). Applying a preset moved to v0.6, with
+   views (2026-12-19). v0.4.0 shipped the rest of phase 5 on 2026-12-18.
 
 Then v0.5 to v0.8, phases 6 to 9, in [release-plan.md](release-plan.md).
 The audit for old terms and concepts is done in the documents, 2026-12-18;
@@ -196,7 +196,6 @@ where the research lives.
 | The five-hour window hidden for the moment it resets | After the MVP, with memory between updates: hold its place on a subscription, which can then be told from an API-key account | [segment-groups/usage_overview/research.md](segment-groups/usage_overview/research.md), *Agreed* |
 | Compaction's margins: how much room amber and red leave before compaction, fixed numbers of tokens, the same on every model and window, for the MVP (SGR14) | After the MVP: measured from Luma HUD's own logs, growth per update in the last stretch before compaction, in sessions that reached it; only the figures go in the research, never the sessions. Then estimated from the rate of use, with memory between updates (SGR10) | [segment-groups/context_overview/research.md](segment-groups/context_overview/research.md), *Compaction close: tokens or a share* |
 | The auto-compact window taken as a likely size (200K, 400K, 1M, the model's window or `CLAUDE_CODE_AUTO_COMPACT_WINDOW`) when tokens over Claude Code's rounded share allow it, so it does not wobble | After the MVP, for a more elegant way that needs no guess: Claude Code sending the window, its share with decimals, or the window read once and kept | [segment-groups/context_overview/research.md](segment-groups/context_overview/research.md), *Agreed* |
-| The percent and tokens both shown by default, `42% 168K/400K` | In use: whether tokens alone read better than the percent as the default, `▓▓▓░░░░░ 168K/400K`. Either way, the percent carries the color whenever it is shown | [segment-groups/context_overview/research.md](segment-groups/context_overview/research.md), *Agreed* |
 | The auto-compact window shown as tokens with the window, `42% 168K/400K`, on by default | If a window of its own reads better, such as `42% of 400K` | [segment-groups/context_overview/research.md](segment-groups/context_overview/research.md), *Two windows* |
 | No segment groups inside segment groups in the MVP; a join rule instead (P39, P40) | Two segment groups must never be apart, yet cannot be one segment group | [mvp-pivot-proposal.md](mvp-pivot-proposal.md), P39 |
 | Context colors: yellow where the model family's measured quality falls by a tenth, Opus 128K and Sonnet 32K (v4); red within 40K tokens or 10% of compaction | Context Arena or another source publishes per-length results for the 5.5 models; a new model generation ships; Claude Code changes `used_percentage` or auto-compact; or yellow still feels wrong in use. Being tried for a few days from 2026-12-17: does yellow prompt a reset? The maintainer expects to revisit how yellow and red work; models nobody knows, model names and one normalizer for every harness are gathered for then. | [segment-groups/context_overview/research.md](segment-groups/context_overview/research.md), *What context used is for* and *For the revisit: models, names and the unknown* |
@@ -286,7 +285,8 @@ presets, replacing `slim.core` and `slim.minimal` as views.
   required model (ADR-0017).
 - 5c. Fitting: the preferred line max, falling, backfill and shrinking by a
   segment's design (R2, R37 to R40).
-- 5d. Presets and the starting point.
+- 5d. Presets and the starting point. Designed and `provisional` on
+  2026-12-19 (`docs/design/presets/`); applying one moved to v0.6, with views.
 - 5e. The project facet, new.
 - 5f. Dropped: v0.3's keys are not translated (research-settings.md,
   *Decided since*).

@@ -56,6 +56,8 @@ func cutKeepingKey(r []rune, width int) string {
 		return ellipsis + string(r[start:end]) + ellipsis
 	case end-start+1 <= width:
 		return ellipsis + string(r[start:end])
+	case end-start == width:
+		return string(r[start:end])
 	}
 	return tail(r, width)
 }

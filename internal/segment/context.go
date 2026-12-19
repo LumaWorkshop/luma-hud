@@ -77,7 +77,7 @@ func contextGauge(set Settings) Segment {
 func contextPercent(set Settings) Segment {
 	return Segment{
 		Name:             "context.percent",
-		Show:             Always,
+		Show:             Never,
 		Conditions:       compactionConditions(),
 		ColorWhen:        []string{ColorWarn},
 		ColorUnlessShown: []string{},

@@ -129,7 +129,7 @@ func TestSetReachesTheLine(t *testing.T) {
 	if out, code := s.run("set", "model.effort.show", "never"); code != exitOK {
 		t.Fatalf("exit %d: %s", code, out)
 	}
-	if out, _ := s.runAt(fixedNow(), fixture(t, "past-best-over-pace"), "render"); out != "Opus 4.5 ▓▓▓░░░░░ 42% 168K/400K | 5h 61%\n" {
+	if out, _ := s.runAt(fixedNow(), fixture(t, "past-best-over-pace"), "render"); out != "Opus 4.5 ▓▓▓░░░░░ 168K/400K | 5h 61%\n" {
 		t.Errorf("got %q", out)
 	}
 }

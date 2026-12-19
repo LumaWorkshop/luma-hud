@@ -131,7 +131,7 @@ func TestRenderLogsOnlyWhileDebugIsOn(t *testing.T) {
 
 	s.runAt(now, "", "debug", "on")
 	out, _ := s.runAt(now.Add(time.Second), snap, "render")
-	if out != "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K | 5h 37%\n" {
+	if out != "Opus 4.5 (high) ▓▓▓░░░░░ 84K/200K | 5h 37%\n" {
 		t.Errorf("debug mode changed the line: %q", out)
 	}
 	data, err := os.ReadFile(filepath.Join(s.logDir(), "fixture.jsonl"))
@@ -143,15 +143,15 @@ func TestRenderLogsOnlyWhileDebugIsOn(t *testing.T) {
 		t.Fatal(err)
 	}
 	if l.Level != "debug" || l.Msg != "update" || l.SessionID != "fixture" ||
-		l.Composite != "Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K | 5h 37%" ||
+		l.Composite != "Opus 4.5 (high) ▓▓▓░░░░░ 84K/200K | 5h 37%" ||
 		l.Segments["cost.session"] != "hidden" || l.Segments["usage.five_hour"] != "37%" ||
-		l.Segments["context.percent"] != "42% (warn)" || l.Segments["git.label"] != "hidden: set to never" ||
+		l.Segments["context.tokens"] != "84K (warn)" || l.Segments["context.percent"] != "hidden: set to never" || l.Segments["git.label"] != "hidden: set to never" ||
 		!l.Normalized.UsageWindows || !strings.Contains(string(l.HarnessSnapshot), `"session_id":"fixture"`) {
 		t.Errorf("log line: %s", data)
 	}
 
 	out, _ = s.runAt(now.Add(time.Minute), "", "debug", "status")
-	if !strings.Contains(out, "  12:00:01  Opus 4.5 (high) ▓▓▓░░░░░ 42% 84K/200K | 5h 37%\n            usage windows: yes, context: known, 84000 tokens, cost: $1.84\n") {
+	if !strings.Contains(out, "  12:00:01  Opus 4.5 (high) ▓▓▓░░░░░ 84K/200K | 5h 37%\n            usage windows: yes, context: known, 84000 tokens, cost: $1.84\n") {
 		t.Errorf("status should show the update:\n%s", out)
 	}
 
