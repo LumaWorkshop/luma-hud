@@ -17,6 +17,15 @@ the catalog's value is newer, update this table and cite the catalog.
 |---|---|---|---|
 | Model and version | Core | `model.name` | |
 
+## Ideas for later
+
+<!--
+Ideas for after the MVP, each with who raised it and when, and what it
+would need. The design points here; it never holds them.
+-->
+
+None yet.
+
 ## Agreed
 
 <!--

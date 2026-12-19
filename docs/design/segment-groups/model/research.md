@@ -32,7 +32,9 @@ With the maintainer, all on 2026-12-18.
 | The model when unknown | Shows `Unknown Model`, never blank, with a capital M, since it takes a name's place. No color by default; `model.name.color_when = ["unknown"]` colors it, with the `unknown` class | Hiding it, v0.3's behavior, which breaks the promise that the model always shows; `?` or `--`, which keep a place but say little; `Unknown model`, in sentence case; `warn` or `critical` by default |
 | Context's place | A segment group of its own, joined to this one by a space (P40) | One segment group for model and context; segment groups inside segment groups (P39) |
 
-## The model's window
+## Ideas for later
+
+### The model's window
 
 Raised by the maintainer on 2026-12-18: the model's window, such as 1M,
 as a segment of this group, `model.window`, off by default; the

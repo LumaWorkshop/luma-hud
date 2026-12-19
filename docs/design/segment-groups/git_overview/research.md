@@ -35,6 +35,127 @@ Notes from the catalog review, 2026-12-18:
   and line totals add size, which matters before a commit, a new task or a
   handover.
 
+## What popular prompts show
+
+Recalled on 2026-12-18, from memory, not checked against each tool's docs;
+the exact symbols may be slightly off.
+
+| Tool | Default look | Notes |
+|---|---|---|
+| Git's own prompt script, `git-prompt.sh` | `(main)` | Branch only; every mark off unless turned on |
+| VS Code, status bar | `main*` `↓1↑2` | `*` for any change, plus a sync count |
+| Oh My Zsh, its default theme | `git:(main) ✗` | `✗` for any change |
+| Starship | `main [!?⇡1]` | Several marks in brackets |
+| Powerlevel10k | `main ⇣1⇡2 *1 ~2 +3 !4 ?5` | Counts beside each mark |
+| posh-git | `[main ≡ +1 ~2 -0 \| ~1 !]` | Staged and unstaged counts apart |
+
+| Mark | Git's script, when on | Starship | Powerlevel10k | posh-git |
+|---|---|---|---|---|
+| Staged | `+` | `+` | `+3` | `+1 ~2 -0` before the bar |
+| Unstaged | `*` | `!` | `!4` | after the bar, then `!` |
+| Untracked | `%` | `?` | `?5` | with unstaged |
+| Stashes | `$` | `$` | `*1` | |
+| Conflicts | | `=` | `~2` | |
+| Ahead, behind | `>`, `<`, `=` when even | `⇡`, `⇣` | `⇡`, `⇣` | `↑`, `↓`, `≡` when even |
+| Lines added, removed | | `+123 -45`, off by default | | |
+
+The same symbol means different things across tools: `=` is conflicts in
+Starship and even with upstream in Git's script; `*` is unstaged in Git's
+script and stashes in Powerlevel10k; `~` is conflicts in Powerlevel10k and
+modified in posh-git. The plainest tools show one mark for any change, as
+VS Code's `*`, which v0.2 follows.
+
+## An icon, and ahead and behind
+
+Drawn on 2026-12-18 for the maintainer. `⎇` is the branch symbol in most
+fonts; a Nerd Font glyph is left out, since it needs a special font (R4).
+
+Ahead and behind with `⇣⇡`:
+
+```
+no icon             Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37% | main* ⇣1⇡2
+icon, with space    Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37% | ⎇ main* ⇣1⇡2
+icon, no space      Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37% | ⎇main* ⇣1⇡2
+text label          Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37% | git:main* ⇣1⇡2
+```
+
+The same with `↓↑`, which more fonts have:
+
+```
+no icon             Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37% | main* ↓1↑2
+icon, with space    Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37% | ⎇ main* ↓1↑2
+icon, no space      Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37% | ⎇main* ↓1↑2
+```
+
+| Piece | Risk | Notes |
+|---|---|---|
+| `↓1↑2` | Low | In almost every font |
+| `⇣1⇡2` | Medium | Missing from some fonts, which draw a box; needs a terminal check, as the gauge's glyphs had |
+| `⎇` | Medium | The same font question; some terminals draw it wider than one column, which upsets the line's width |
+| `git:` | None | Plain text; four columns more |
+
+**Coloring behind and ahead, agreed with the maintainer on 2026-12-18:**
+plain by default; a person may color each, from a threshold of commits,
+by urgency, `warn`, or by direction, `removed` for behind and `added` for
+ahead, chosen with `color_as`:
+
+```
+git.commits_behind.color_when  = []         # default: never colored
+git.commits_behind.color_as    = "warn"     # or "removed": red, like a diff
+git.commits_behind.threshold   = 1          # colored from this many commits
+
+git.commits_ahead.color_when   = []
+git.commits_ahead.color_as     = "warn"     # or "added": green
+git.commits_ahead.threshold    = 1
+```
+
+Urgency is the more useful to the maintainer, so `warn` is the default
+class. The threshold, changed the same day: colored when the count goes
+over it, not from it; defaults 0 behind, any commit, and 5 ahead, with 10
+weighed, so ordinary work stays plain. No other candidate mark joins the MVP: `+123 -234`, `+ ! ?`, `+2 ~3 -1`, `$` and `=` are options after it, off by default, agreed with the maintainer the same day. The branch is on by default, not required, so a person can turn it off; a branch shown only when relevant is for after the MVP. The icon became `git.label`, named by the maintainer: a Nerd Font glyph first, `nf-dev-git_branch`, then `⎇`, then `git:`; since Luma HUD cannot tell the font, the agent sets `git.label.style` when it turns the label on (G12). Weighed: the Nerd Font glyph by default, a box for anyone without one; `⎇` by default. The branch keeps a cap of 50 columns, configurable as `git.branch.max_length`, named by the maintainer; v0.3's `branch.cap`. Weighed: dropping it now that a long group falls to the next line; `limit`, `max_width`. Split the same day into an indicator and a count each, `git.commits_behind_indicator` and `git.commits_behind`, `git.commits_ahead_indicator` and `git.commits_ahead`, so a person chooses to color the indicator, the count or both; the indicator alone by default. Named *indicator* by the maintainer, over *arrow*, wrong if `▾▴` replace `⇣⇡`, *mark*, and *icon*, taken by `git.label`. Colored by default after all, the same day: behind and ahead take `color_when = ["warn"]`, amber past their thresholds; the rest of Git stays plain. Weighed: direction alone, red and green like a diff, which puts the
+critical color on something not urgent; a threshold only; `color_as`
+without `color_when`; the names `commits_behind_threshold`, folded under
+the segment's own name.
+
+**Agreed for the MVP, 2026-12-18:** `main* ⇣1⇡2` is the default: behind, then ahead, no space between. `git.label` is in the MVP, before the branch, off by default. Git's branch, mark and icon take no color by default; behind and ahead do, past their thresholds. `git.dirty` keeps its name, since it covers `?` too, which *uncommitted* would not.
+
+**The maintainer's view, 2026-12-18:** `main* ⇣1⇡2` looks best, and reads
+a little more easily than `main* ↓1↑2`. Without an icon, `main` alone can
+leave a person wondering what it is; but no icon by default may be better.
+Not yet settled.
+
+**Other arrows weighed, 2026-12-18:**
+
+```
+dashed arrows        main* ⇣1⇡2
+plain arrows         main* ↓1↑2
+small triangles      main* ▾1▴2
+triangles            main* ▼1▲2
+double arrows        main* ⇓1⇑2
+arrows to a bar      main* ↧1↥2
+chevrons             main* ˅1˄2
+logic signs          main* ∨1∧2
+ASCII                main* v1^2
+ASCII, Git's script  main* <1>2
+```
+
+| Option | Readability | Font risk |
+|---|---|---|
+| `⇣⇡`, dashed | Good | Medium: missing from some fonts |
+| `↓↑`, plain | Good | Low: almost every font |
+| `▾▴`, small triangles | Good: compact, beside numbers | Low: the same block of shapes as the gauge's `▓░` |
+| `▼▲`, triangles | Strong, a bit heavy | Low, though some terminals draw them wider |
+| `⇓⇑`, double | Heavy | Medium |
+| `↧↥`, to a bar | Fussy at small sizes | Medium |
+| `˅˄`, `∨∧` | Thin; read as letters | Low |
+| `v^`, `<>` | `v` reads as a letter, `<>` as less and more | None |
+
+`⬇⬆` were left out: some terminals draw them as colored emoji (R4).
+
+**The maintainer's order, 2026-12-18:** dashed arrows first, `⇣⇡`; small
+triangles second, `▾▴`. Pending a check in real terminals, as the gauge's
+glyphs had; if `⇣⇡` draws a box or the wrong width anywhere common, `▾▴`.
+
 The sections below were moved here on 2026-12-18 from the research of
 the first design, before the pivot, when the branch was one segment with
 parts.
@@ -390,7 +511,33 @@ takes from the name.
 **To decide after the MVP:** which option, which mark, and whether the
 mark is a prefix or a suffix beside `*`.
 
+## Ideas for later
+
+- **Coloring the branch,** raised by the maintainer on 2026-12-18, before
+  or after the MVP: some people will want `git.branch` colored, with its
+  own `color_when` and a condition for when. Three kinds weighed so far:
+
+  | When | Condition | Class | Notes |
+  |---|---|---|---|
+  | The tree is not clean | Uncommitted changes, or commits to push or pull | `warn` | Repeats what `*` and the indicators say, on a larger thing; principle 3 prefers the smaller |
+  | Not on the main branch | The branch is not `main`, or the repository's default | `warn`, or a class of its own | Useful where working on `main` is a mistake, or the reverse |
+  | Always | None | `normal`, perhaps blue, a class planned for after the MVP | A look many prompts have: Git always blue; a display choice, weighed against principle 10 and R5 |
+
+  Each fits `color_when` as it stands, apart from always, which needs the
+  `normal` class.
+
 ## Names weighed
+
+**Ahead and behind,** 2026-12-18: two segments, not one, since each shows
+only above zero and they mostly come apart; ahead is always fresh, behind
+only as of the last fetch; and they ask different actions, push and pull.
+Named `git.commits_behind` and `git.commits_ahead` by the maintainer,
+which keep Git's own words, "ahead of 'origin/main' by 2 commits". Also
+weighed: `git.ahead_behind`, two things in one name; `git.upstream`,
+`git.sync`, `git.divergence`, `git.unpushed` and `git.unpulled`,
+`git.to_push` and `git.to_pull`, `git.outgoing` and `git.incoming`,
+`git.ahead_of_upstream`, `git.local_commits` and `git.remote_commits`.
+
 
 Named `group.git_overview` by the maintainer on 2026-12-18: it holds more
 than the branch. First `git.branch`, before segment groups were named
