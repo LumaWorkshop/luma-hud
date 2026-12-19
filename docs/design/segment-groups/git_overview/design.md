@@ -3,7 +3,7 @@ type: design
 group: group.git_overview
 version: 4
 status: provisional
-implemented: v0.4
+implemented: v0.4.2
 date: 2026-12-19
 ---
 

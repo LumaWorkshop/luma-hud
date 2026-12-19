@@ -10,7 +10,7 @@ quiet line at the bottom of Claude Code.
 
 ## What this is
 
-> **Status: early.** v0.4.1: the new model, for Claude Code. The design is
+> **Status: early.** v0.4.2: the new model, for Claude Code. The design is
 > in [docs/](docs/README.md).
 
 Luma HUD is a status line for Claude Code: a small, fast program the harness

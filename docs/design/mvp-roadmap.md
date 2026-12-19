@@ -86,13 +86,14 @@ stage is in its own front matter, and nowhere else:
 
 ## Where we are
 
-*Updated 2026-12-19: v0.4.1 is released.* If this date is far behind the latest commit, this section
+*Updated 2026-12-19: v0.4.2 is released.* If this date is far behind the latest commit, this section
 is stale: check the release plan's *Last checked* and the commit log before
 trusting it.
 
-**v0.4.1 is released**
-([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.4.1)):
-the balanced look by default, on v0.4.0's new model, five segment groups each shown never, always or auto,
+**v0.4.2 is released**
+([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.4.2)):
+the project's folder before the branch, and segment groups that start
+from a lower line, on v0.4's new model, five segment groups each shown never, always or auto,
 fitted to the terminal and the preferred line max, installed with one line,
 no Go needed ([setup.md](../setup.md)). v0.3's views and setting keys are
 gone. Releases follow
@@ -114,6 +115,7 @@ release plan wins.
 | v0.3.0 | Settings in `config.toml`, with `set`, `unset` and `settings`; `slim.minimal`; a model table in code |
 | v0.4.0 | The new model: model, context, usage, cost and Git as segment groups; `show`, `show_when`, `color_when`; fitting to lines; Git behind and ahead; the seven-day window; context as tokens of the auto-compact window |
 | v0.4.1 | The balanced look by default: the gauge and tokens of the auto-compact window, the percent off; the presets minimal, balanced and detailed designed; a ticket key exactly as wide as its room shown whole |
+| v0.4.2 | The project facet: the folder the session started in, before the branch, `luma-hud main`; `starts_from_line`, placing a segment group on a line or lower; principle 10 and P41: segment groups move like widgets |
 
 | What v0.3 has | Where |
 |---|---|
@@ -138,9 +140,8 @@ collection (ADR-0015), the command line on Cobra (ADR-0016).
 
 **Next, in order:**
 
-1. **v0.4.2: the project facet** (phase 5, 5e), designed and mocked up
-   first. v0.4.1 shipped the balanced look by default, with the three
-   presets designed, on 2026-12-19; applying a preset moved to v0.6, with
+1. **v0.5: talking to the agent,** phase 6. Phase 5 is done: v0.4.0 to
+   v0.4.2 shipped it, but applying a preset, which moved to v0.6 with
    views.
 
 Then v0.5 to v0.8, phases 6 to 9, in [release-plan.md](release-plan.md).
@@ -288,7 +289,7 @@ presets, replacing `slim.core` and `slim.minimal` as views.
   segment's design (R2, R37 to R40).
 - 5d. Presets and the starting point. Designed and `provisional` on
   2026-12-19 (`docs/design/presets/`); applying one moved to v0.6, with views.
-- 5e. The project facet, new.
+- 5e. The project facet, new. Shipped in v0.4.2, 2026-12-19.
 - 5f. Dropped: v0.3's keys are not translated (research-settings.md,
   *Decided since*).
 - 5g. The code's old concepts removed, and `README.md` and `setup.md`

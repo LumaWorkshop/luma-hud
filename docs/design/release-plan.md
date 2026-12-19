@@ -13,7 +13,7 @@ pay for. Agreed with the maintainer on 2026-12-17. **Draft.**
 > - **The seams.** Once every seam in *Building without cutting corners*
 >   has a decision record and code, that section is history; the records
 >   bind, and this table only explains why they were written first.
-> - **Last checked:** 2026-12-19: v0.4.1 released, the balanced look by default; applying presets moved to v0.6.
+> - **Last checked:** 2026-12-19: v0.4.2 released, the project facet and `starts_from_line`; applying presets moved to v0.6.
 >
 > Whoever finds it stale updates *Last checked*, or marks the document
 > history at the top. Do not quietly follow a plan that has been overtaken.
@@ -40,7 +40,7 @@ changes or adds is mocked up and accepted before code (ADR-0020).
 | **Before v0.4** | An audit of every document and all code for the old terms and concepts: slim and full views, segment parts, part paths, threshold tables, *item*, `slim.core` as a view. Each is cleaned up or marked as history. | The pivot changed the vocabulary and the model (mvp-pivot-proposal.md); v0.4's code should start from documents that say only what is true now. Research and archived records keep their history on purpose. | None | None |
 | **v0.4**, released 2026-12-18 | **The new model:** segments without parts, segment groups, facets as tags; each segment never, always or auto, by curated conditions; the required model; the preferred line max, with falling, backfill and shrinking; the facets model, context, usage, Git and cost. **v0.3's setting keys are not carried over:** an old key is reported as unknown. | Everything after builds on it. Agreed with the maintainer on 2026-12-18, through the pivot. Presets and the project facet split off the same day, as v0.4.1 and v0.4.2, so the built model shipped first. | 5 |
 | **v0.4.1**, released 2026-12-19 | **The balanced look by default:** the gauge and tokens of the auto-compact window, `▓▓▓░░░░░ 168K/400K`, the percent off; the three presets designed, minimal, balanced and detailed, with balanced's choices as the defaults | Split from v0.4 on 2026-12-18. Applying a preset moved to v0.6 with the maintainer on 2026-12-19: applying a preset and loading a view are one act, best designed once | 5 |
-| **v0.4.2** | **The project facet**, designed and mocked up first | Split from v0.4 on 2026-12-18 | 5 |
+| **v0.4.2**, released 2026-12-19 | **The project facet**, designed and mocked up first; and `starts_from_line`, placing a segment group on a line or lower | Split from v0.4 on 2026-12-18 | 5 |
 | **v0.5** | **Talking to the agent:** the skill; `--session` for one session; `print` with `--last`, `--session`, `--with` and `--without`; `render` keeping each session's last update | The main way people change the HUD; needs v0.4's model to change | 6 | None |
 | **v0.6** | **Views and presets:** save, load and list views, and apply the presets minimal, balanced and detailed beside them; any view or preset as the starting point; the *meta* facet, showing the view in use | Needs the skill and the settings; *meta* only makes sense with views | 7 | *meta*'s segment group |
 | **v0.7** | **Display choices:** the color schemes no-color, dark, dark-dim, light and light-dim, and class colors per scheme; the gauge's cells, 5 to 10; context's tokens segment | Small and independent | 8 | Context's segment group, revised |
