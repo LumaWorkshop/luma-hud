@@ -102,7 +102,12 @@ each with one job:
 - **A group is named `group.group_name`,** such as `group.model`, and
   may hold segments of more than one facet (P38).
 - **A facet tags segments and places nothing.** Turning a facet off turns
-  off all its segments. Usually one group holds one facet's segments, but
+  off all its segments. **A facet off is a saved switch,** agreed with the
+  maintainer on 2026-12-18: it hides its segments at render time without
+  changing their choices, so turning it back on restores each one, and a
+  segment added in a later version stays hidden too. Weighed: a shortcut
+  that sets each segment to never and saves nothing about the facet, which
+  loses the choices and lets new segments through. Usually one group holds one facet's segments, but
   not necessarily: context could have two groups that are tied to each
   other nowhere.
 - **A group owns layout:** the order of its segments, whether a space, a
@@ -627,7 +632,7 @@ Weighed on 2026-12-18 while reaching this proposal.
 | One list of levels, essential to critical | Mixes importance, which is fixed, with urgency, which changes: anything can become urgent whatever its importance |
 | "Debug" for the third level | Debugging is about the tool, and `luma-hud debug` covers it |
 | *Topic* for a facet | Safe, but plain; read a little like a forum |
-| *Concern* | Invites intensity, "how concerned am I", which collides with depth and urgency; also means worry |
+| *Concern* | Invites intensity, "how concerned am I", which collides with depth and urgency; also means worry. Weighed again on 2026-12-18, once depth and urgency had gone, as plainer for users; kept *facet*, since "the context concern" would sit beside "context is a concern", the worry the color ladder exists to show, and the docs already use *concern* in its plain sense |
 | *Feature* | Collides with the product's features and with Git's feature branches |
 | *Category* | Claude Code's `/context` breaks context down "by category", which would sit inside the context facet |
 | *Scope* | Claude Code groups its settings files by scope, and Luma HUD's install has scopes |
