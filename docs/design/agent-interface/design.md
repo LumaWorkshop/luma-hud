@@ -14,6 +14,13 @@ Why it exists, and what it must do, is in [purpose.md](purpose.md).
 **First draft, 2026-12-19 (step 3b), for review area by area.** Every open
 choice is marked *Open*, with a lean, and listed again at the end.
 
+**Designed for the next few releases, not only this one** (maintainer,
+2026-12-19): views, presets, `print`, one-session changes and the rest are
+designed as if they exist, so the agent is designed once. Each scenario
+names the release whose feature it needs, such as *from v0.6*; when the
+skill is built, a scenario whose feature is not there yet stays in as a
+stub saying where it goes, switched on when the feature lands.
+
 The skill is `hud`, typed `/hud`; from a marketplace it ships in a plugin
 named `luma-hud` (research, A1). The person usually just talks, and the
 skill is picked up; `/hud` is there for anyone who wants to start it by
@@ -50,6 +57,9 @@ them asks for.
   asked (research, C6). Lean: every change shows the new line; it is the
   quickest way to see the change landed.
 - **How to undo,** in a few words.
+- **Next steps, as a rule of thumb:** two or three that fit what the
+  person seems to want, or one, "is this what you're after?", when it is
+  obvious (AR27). Less is more.
 - **Luma HUD's words only when they help:** the person's words first,
   the setting's name under it.
 
@@ -87,29 +97,49 @@ Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | luma-hud main
 └ model
 
 Would you like to add something, change how something looks, or remove
-something?
+something? Or start from a ready-made look: minimal, balanced or detailed.
 ```
 
-*Open:* the labels staggered, as here, or numbered with a key (D2).
+The next steps fit what the person seems to want (AR27): two or three,
+as here, when it is unclear; one, with "is this what you're after?",
+when it is obvious. Less is more.
+
+For one or two lines, each line is labeled under itself; for three or
+more, numbers go under every line, with one key at the end (D2).
 
 **What can I add?** (AR12, AR13) — just does it, showing only
 
+Fits what the person is after (maintainer, 2026-12-19): asked for more of
+one area, such as "more Git stuff", it shows only that area's additions
+that serve what they want; asked what all their options are, it shows
+everything, grouped by area.
+
 The person says: "show me what I can add" · "what else can it show?".
 
-The agent runs `luma-hud print --with …` for each candidate and says:
+The agent runs `luma-hud print --with …` for each candidate and says, for
+all the options, grouped:
 
 ```
-Things you could add, each as your line would look:
+Things you could add, by area, each as your line would look:
 
-1. The context percent
-   Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37% | luma-hud main
-2. The seven-day usage window, all the time (now it shows only when off pace)
-   Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% 7d 20% | luma-hud main
+Context
+1. The percent      Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37% | luma-hud main
+
+Usage
+2. The seven-day window, all the time
+                    Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% 7d 20% | luma-hud main
+
+Git
 3. A label before the branch
-   Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | luma-hud git:main
+                    … | luma-hud git:main
+4. Behind and ahead counts colored too, not only the arrows
+                    … | luma-hud main* ⇣1⇡2
 
 Say a number, or tell me what you're after.
 ```
+
+The person says: "can I see more Git stuff?". It shows only Git's
+additions, as above, numbered 1 and 2.
 
 *Open:* a command that lists every segment with what it shows, for the
 agent to read, or the skill holding the list (D4, new).
@@ -333,8 +363,8 @@ each as it would look; it loads the one picked.
 | 1 | Show the new line in every reply (C6) | Yes, for every change |
 | 2 | Where a change goes when other sessions are open | Every session, saying so, with how to make it this one only |
 | 3 | Who labels the line (D1) | Luma HUD, `print --labels` |
-| 4 | Staggered or numbered labels (D2) | Staggered under 80 columns of line; numbered when longer |
-| 5 | How the agent learns what can be added (D4) | A command that lists every segment, from the segment groups' designs |
+| 4 | What the drawing is called (D5) | *Anatomy*, pending the glossary |
+| 5 | How the agent learns what can be added (D4), for every area and for one | A command that lists every segment, from the segment groups' designs |
 | 6 | Asking before passing the line max, or after (B7) | Before, as in *A change that needs another line* |
 | 7 | Undo: how far back, and by hand (B6) | This conversation's changes, latest first; not changes made by hand |
 | 8 | Each segment group's *In conversation* section (C3) | Yes: the words people use, what its settings mean, how its colors are explained |

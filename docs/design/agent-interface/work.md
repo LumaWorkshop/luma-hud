@@ -23,5 +23,8 @@ answers, are in [research.md](research.md).
 | 3b | Done 2026-12-19: a first draft | **A full first draft,** from the brain dump: the requirements, the dimensions of a change, and a scenario for each area, every open choice marked with a lean (research, C1 to C7) |
 | 3c | Next | **Review, area by area:** changing, showing, explaining, fitting, looking after. The first few closely; once the agent has learned how the maintainer thinks about it, it drafts the rest with less input |
 
+The agent is designed for the next few releases' features, as if they
+exist, each piece marked with the release it needs (research, *Agreed*).
+
 Nothing is built before step 6 is done and the maintainer has approved
 the plan.

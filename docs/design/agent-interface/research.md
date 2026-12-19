@@ -151,7 +151,9 @@ to load (v0.6; ADR-0018 puts presets beside views). Asked to see them, it
 prints each one as it would look, without loading any.
 
 **It can list every segment a person can choose from,** each with what it
-shows.
+shows. What it lists fits what they are after: asked for more of one area,
+such as Git, only that area's additions that serve it; asked for all the
+options, everything, grouped by area.
 
 **When a change would drop to a new line, it says so and asks:** is that
 all right; should it raise the preferred line max for everywhere, or
@@ -169,15 +171,17 @@ it recommends `auto`.
 | # | Status | Question | Lean |
 |---|---|---|---|
 | D1 | Open, lean | **Who labels the line:** the agent, guessing columns, or Luma HUD, which knows where each segment starts and ends | Luma HUD, as an option on `print`, so the labels are always right |
-| D2 | Open | **How the labels are laid out:** staggered, one per row, each pointing up; or numbers under each piece, with a key below | Both drawn 2026-12-19. Staggered reads at a glance but is tall; numbered is short |
+| D2 | Agreed 2026-12-19 | **How the labels are laid out** | Carets under each piece, `^^^^`, then a line down to its label: for one or two lines, each line labeled under itself; for three or more, numbers under every line, with one key at the end. Agreed with the maintainer: the carets show how far each piece reaches, and separate the status line from the drawing. Weighed: no carets, a line starting at each piece's first letter, cleaner but unclear where a piece ends; labels above line 1 and below line 2, which does not scale past two |
 | D3 | Open | **Is the model's version its own piece?** Today `Opus 5.5` is one segment, `model.name`; the maintainer's sketch labelled the version apart | A change to the model's design if so: then the version could be hidden or colored on its own |
 | D4 | Open, lean | **How the agent learns what can be added:** a command that lists every segment with what it shows, or the skill holding the list | A command, from the segment groups' designs, so the list is never out of date. Raised in drafting, 2026-12-19 |
+| D5 | Open, lean | **What the drawing is called** | *Anatomy*, the design-system word for a drawing with each part pointed out and named: the composite's anatomy. The maintainer found it decent on 2026-12-19, beside *annotated diagram*, which says the same in plain words, for the agent to use with someone new. A glossary entry, waiting for the maintainer's approval of its wording. Weighed: callouts, which names only the labels; legend or key, only the list of meanings |
 
 ## Agreed
 
 | What | Agreed | Weighed |
 |---|---|---|
 | The command's name | The skill is `hud`, typed `/hud`. From a marketplace, in a plugin named `luma-hud`, listed as `/luma-hud:hud`; `/hud` runs it too while nothing else claims it. Also installable without a marketplace, as a personal skill, plain `/hud`, the maintainer's own way. Agreed with the maintainer on 2026-12-19, on the survey in *What suites do*: Anthropic names its skills by job and lets the plugin carry the prefix, and a plugin's skill answers to its bare name | `/luma-hud`, the brand in every name; `/luma.hud`, a dot no doc allows; a plugin named `luma`, `/luma:hud`, agreed first the same day, then dropped: a plugin installs whole, so every Luma product's skill would come together; a plugin named `hud`, `/hud:hud`, which loses the brand in a listing |
+| Designing ahead | The agent is designed for the features of the next few releases, as if they exist, each piece marked with the release it needs; a piece built before its feature stays in the skill as a stub. Stated by the maintainer on 2026-12-19, so the agent is designed once, not again each release | Designing for each release as it comes, redesigning the agent as features land |
 | The design's home | `docs/design/agent-interface/`: Luma HUD's interface through the person's own agent. Agreed with the maintainer on 2026-12-19, first as `agent/`, then renamed the same day: Claude Code's own *agents*, subagents in `.claude/agents/`, are a different thing, which `agent-interface` cannot be mistaken for | `agent/`, mistakable for a subagent; `skill/`, the artifact itself; `skills/`, which would presume one skill or several; `conversation/`; `talking-to-the-agent/` |
 | A plugin per product | Each Luma product its own plugin, named for the product, so each installs alone. Agreed with the maintainer on 2026-12-19 | One plugin, `luma`, for the suite: a plugin installs whole, and no one can switch off one of its skills (Claude Code issues #98220, #88302, #89724); a bundle plugin beside them, which would install the skills twice |
 | Letting people choose the command's name | One canonical name, the one the docs, help and the agent use. Agreed with the maintainer on 2026-12-19 | People picking the name at install, `--skill-name hud`, so docs and the agent could never say which name to type; a setting that renames the skill's folder, fragile; two skills that both answer on their own, which would compete for what a person says |

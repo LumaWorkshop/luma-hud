@@ -23,7 +23,8 @@ Numbered AR, agent requirements, never reused (research, C7).
 |---|---|---|
 | AR1 | The agent works from a person's own words: most people do not know Luma HUD's words, such as model, effort, gauge or project folder, and fumble towards what they want. | Each scenario's phrasings include ones with none of Luma HUD's words. |
 | AR2 | When a person's words fit more than one change, the agent asks, rather than guess (G6). | A scenario where the words fit two settings ends with a question, not a change. |
-| AR3 | When a person asks what is possible, the agent shows their line with each piece named under it, then asks whether they want to add, change or remove something. | The labeled line is drawn by Luma HUD, so every label sits under its piece. |
+| AR3 | When a person asks what is possible, the agent shows their line with each piece named under it, then offers next steps that fit what they seem to want. Its words for each piece are plain; when someone does not follow, they ask, and the agent fills the gap. | The labeled line is drawn by Luma HUD, so every label sits under its piece. |
+| AR27 | As a rule of thumb, not a hard rule, the agent offers two or three next steps that fit what the person seems to want: "are you trying to do this, or that?". When what they want is obvious, it proposes that one and asks whether it is right, offering more options if not. Less is more. | A scenario where the want is clear proposes one thing; an unclear one offers two or three. |
 
 **Changing**
 
