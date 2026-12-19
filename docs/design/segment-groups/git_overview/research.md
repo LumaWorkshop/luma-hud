@@ -117,6 +117,8 @@ critical color on something not urgent; a threshold only; `color_as`
 without `color_when`; the names `commits_behind_threshold`, folded under
 the segment's own name.
 
+**The order, 2026-12-18:** the counts stay after the branch, `main* ⇣1⇡2`, kept by the maintainer: it reads as the branch and then its state, as Git and most prompts read, and shrinking never cuts the counts (SGR20). Weighed: the counts first, `⇣1⇡2 main*`, which keeps them in one place however long the branch.
+
 **Agreed for the MVP, 2026-12-18:** `main* ⇣1⇡2` is the default: behind, then ahead, no space between. `git.label` is in the MVP, before the branch, off by default. Git's branch, mark and icon take no color by default; behind and ahead do, past their thresholds. `git.dirty` keeps its name, since it covers `?` too, which *uncommitted* would not.
 
 **The maintainer's view, 2026-12-18:** `main* ⇣1⇡2` looks best, and reads
@@ -513,6 +515,9 @@ mark is a prefix or a suffix beside `*`.
 
 ## Ideas for later
 
+- **Showing zero behind and ahead,** such as `main ⇣0⇡0`, as a choice: hidden
+  at zero by default, agreed with the maintainer on 2026-12-18. A setting
+  to show them is for after the MVP, if asked for.
 - **Coloring the branch,** raised by the maintainer on 2026-12-18, before
   or after the MVP: some people will want `git.branch` colored, with its
   own `color_when` and a condition for when. Three kinds weighed so far:
