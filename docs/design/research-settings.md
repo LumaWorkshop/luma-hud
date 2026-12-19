@@ -3,8 +3,8 @@
 What v0.3's settings are, how `hud set`, `unset` and `settings` behave,
 and what happens when a file is wrong. **Every question is agreed**, S1 to
 S11, with the maintainer on 2026-12-17 and 2026-12-18, and v0.3 shipped
-them. v0.4 changes several keys with the pivot, and translates v0.3's once
-([release-plan.md](release-plan.md)); where a section here is affected, it
+them. v0.4 changes several keys with the pivot, and does not carry v0.3's over
+(*Decided since*); where a section here is affected, it
 says so. *Brought up to the pivot on 2026-12-18.*
 
 Already settled elsewhere, and not reopened here:
@@ -106,7 +106,8 @@ shows is still decided elsewhere, as `slim.minimal` does with the five-hour
 window.
 
 *From v0.4, each segment shows never, always or auto (ADR-0017),
-which replaces `disabled`: `disabled = true` becomes never, translated once.
+which replaces `disabled` on segments: `show = "never"`; v0.3's keys are not
+translated.
 The reasoning above, naming the exception rather than the usual case,
 carries into never.* A
 disabled segment is never called, so disabling branch also means Git is
@@ -560,6 +561,14 @@ agreed with the maintainer on 2026-12-18.
   amber. Weighed: color only from ticked conditions, which gives two ways to
   stop a color and calls an off-pace window fine. If a combination proves
   confusing in use, `doctor` or `settings` can warn about it (to revisit).
+- **v0.3's keys are not carried over,** agreed with the maintainer on
+  2026-12-18. Luma HUD is v0.x, which promises no stable settings
+  (ADR-0012), and no one depends on v0.3's keys yet, so translating them
+  would be code kept for nobody. An old key in `config.toml` is reported
+  as unknown, as any unknown key is (S7), and costs nothing else; v0.4's
+  release notes announce it, as ADR-0012 asks of a breaking change. Weighed:
+  reading old keys as new ones, with `doctor` naming each; rewriting the
+  file once on first run; a command to rewrite it.
 
 ## Dead ends
 

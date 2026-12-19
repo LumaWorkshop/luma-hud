@@ -287,9 +287,6 @@ Does not shrink: 25 columns at most.
 | `context.window.color_when` | `[]`: the window does not move, so it is never colored by default |
 | `context.window.color_unless_shown` | `[]` |
 
-The keys are v0.3's where they exist; how they translate to the new model
-is phase 5's (v0.4).
-
 **Width**
 
 | Variant | Columns |

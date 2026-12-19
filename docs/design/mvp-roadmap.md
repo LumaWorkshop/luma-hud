@@ -137,8 +137,8 @@ collection (ADR-0015), the command line on Cobra (ADR-0016).
 
 1. **v0.4: the new model,** phase 5 below, from
    [mvp-pivot-proposal.md](mvp-pivot-proposal.md) and ADR-0017 to ADR-0021,
-   its segment groups and presets mocked up first (ADR-0020). Old setting
-   keys from v0.3 are translated once, and the code, `README.md` and
+   its segment groups and presets mocked up first (ADR-0020). v0.3's setting
+   keys are not carried over, and the code, `README.md` and
    `setup.md` drop the old concepts with it.
 
 Then v0.5 to v0.8, phases 6 to 9, in [release-plan.md](release-plan.md).
@@ -273,8 +273,6 @@ presets, replacing `slim.core` and `slim.minimal` as views.
   (proposal, P15, P21, P29). *meta* is designed here and built in phase 7.
 - The three presets, each defined, with one mockup (ADR-0020); and the
   starting point, the balanced preset out of the box.
-- How v0.3's keys translate: `disabled = true` to never, `slim.default` to
-  the starting point, and the rest.
 - The segment groups' templates, and what `views/slim.core` hands over.
 
 **Pieces:**
@@ -287,13 +285,13 @@ presets, replacing `slim.core` and `slim.minimal` as views.
   segment's design (R2, R37 to R40).
 - 5d. Presets and the starting point.
 - 5e. The project facet, new.
-- 5f. v0.3's keys translated once, saying so.
+- 5f. Dropped: v0.3's keys are not translated (research-settings.md,
+  *Decided since*).
 - 5g. The code's old concepts removed, and `README.md` and `setup.md`
   rewritten for the new model.
 
 **Proof:** every segment group and preset variant renders as its mockup, as
-a test; nothing asked for is lost at 60, 80 or 120 columns; a v0.3
-`config.toml` keeps working, translated; R1, R2, R37 to R41 pass their
+a test; nothing asked for is lost at 60, 80 or 120 columns; R1, R2, R37 to R41 pass their
 checks.
 
 ### Phase 6 — Talking to the agent
