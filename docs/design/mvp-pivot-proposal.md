@@ -414,6 +414,7 @@ rather than follow one fixed rule. **Agreed with the maintainer on
 | G7 | Says "back to normal" or "undo that" | Reverses its own changes, the latest first |
 | G8 | Asks questions a segment they have turned off would answer, such as about token use or what is filling context | Suggests showing that segment, usually for this session only, and names it; never turns it on unasked. Agreed with the maintainer on 2026-12-18 |
 | G9 | Asks about something the HUD could show | Decides first whether it is a one-time look or something to watch as they go. A one-time look is answered now, without changing the HUD: with `luma-hud print --with …`, or another command that shows it, such as asking the person to type `/context`. Something to watch is enabled in the HUD, this session or everywhere (G1, G2). When unclear, asks (G6). Agreed with the maintainer on 2026-12-18. To check: whether the agent can run Claude Code's built-in commands, such as `/context`, itself, or only suggest them |
+| G10 | Asks about context, compaction, or why a 1M model compacts early | Explains the two windows: the model's window, the most it can hold, and the auto-compact window, where Claude Code compacts and what the percent measures. Says how to change the second, with `/autocompact`, and what that costs. Raised by the maintainer on 2026-12-18 |
 
 Every change is said aloud: what changed, and whether it was this session
 or every session.

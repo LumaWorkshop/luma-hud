@@ -189,6 +189,7 @@ where the research lives.
 
 | Choice | Revisit when | Research |
 |---|---|---|
+| The auto-compact window shown as tokens with the window, `42% 168K/400K`, on by default | If a window of its own reads better, such as `42% of 400K` | [segment-groups/context_overview/research.md](segment-groups/context_overview/research.md), *Two windows* |
 | No segment groups inside segment groups in the MVP; a join rule instead (P39, P40) | Two segment groups must never be apart, yet cannot be one segment group | [mvp-pivot-proposal.md](mvp-pivot-proposal.md), P39 |
 | Context colors: yellow where the model family's measured quality falls by a tenth, Opus 128K and Sonnet 32K (v4); red within 40K tokens or 10% of compaction | Context Arena or another source publishes per-length results for the 5.5 models; a new model generation ships; Claude Code changes `used_percentage` or auto-compact; or yellow still feels wrong in use. Being tried for a few days from 2026-12-17: does yellow prompt a reset? The maintainer expects to revisit how yellow and red work; models nobody knows, model names and one normalizer for every harness are gathered for then. | [segment-groups/context_overview/research.md](segment-groups/context_overview/research.md), *What context used is for* and *For the revisit: models, names and the unknown* |
 | Color reaching the value only (`style.reach = value`), and amber for `warn` | After trying both reaches over time; on a light background | [views/slim.core](views/slim.core/mockup.md) |

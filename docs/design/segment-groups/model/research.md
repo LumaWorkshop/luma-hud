@@ -32,6 +32,22 @@ With the maintainer, all on 2026-12-18.
 | The model when unknown | Shows `Unknown Model`, never blank, with a capital M, since it takes a name's place. No color by default; `model.name.color_when = ["unknown"]` colors it, with the `unknown` class | Hiding it, v0.3's behavior, which breaks the promise that the model always shows; `?` or `--`, which keep a place but say little; `Unknown model`, in sentence case; `warn` or `critical` by default |
 | Context's place | A segment group of its own, joined to this one by a space (P40) | One segment group for model and context; segment groups inside segment groups (P39) |
 
+## The model's window
+
+Raised by the maintainer on 2026-12-18: the model's window, such as 1M,
+as a segment of this group, `model.window`, off by default; the
+auto-compact window is context's (context's research, *Two windows*).
+Not yet in the design. **A, chosen by the maintainer on 2026-12-18,**
+after seeing both in a whole composite: less confusing, since it keeps the
+two windows apart. First held even, to test; B breaks up the numbers, but
+beside context it reads as part of it:
+
+| Form | Look | Notes |
+|---|---|---|
+| A | `Opus 4.5 1M (high)` | Next to the name, like a model variant |
+| B | `Opus 4.5 (high) 1M` | After effort, beside context: breaks up the numbers, and puts the two windows side by side; `1M ▓▓▓░░░░░ 42%` may read as 42% of 1M |
+| C | `Opus 4.5 [1M] (high)` | Bracketed; a new mark |
+
 ## Names weighed
 
 Named `group.identity` by the maintainer on 2026-12-18, then `group.model`

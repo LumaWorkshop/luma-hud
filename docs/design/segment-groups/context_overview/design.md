@@ -14,22 +14,25 @@ Why it exists, and what it must do, is in [purpose.md](purpose.md).
 ## Standard look
 
 ```
-▓▓▓░░░░░ 42%
+▓▓▓░░░░░ 42% 168K/400K
 ```
 
 After `group.model`, with a space, not the separator, since it is in
 `no_separator_after` (P40):
 
 ```
-Opus 4.5 (high) ▓▓▓░░░░░ 42%
+Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K
 ```
+
+The tokens and the auto-compact window show by default, so how big the
+window is, where compaction happens, is always on the line.
 
 ## Variants
 
 **Past its best**
 
 ```
-▓▓▓░░░░░ 42%
+▓▓▓░░░░░ 42% 168K/400K
 ```
 
 168K tokens of a 400K auto-compact window, past 128K, where an Opus
@@ -42,7 +45,7 @@ relevant.
 **Sonnet, past its best sooner**
 
 ```
-░░░░░░░░ 12%
+░░░░░░░░ 12% 48K/400K
 ```
 
 48K tokens of a 400K window. A Sonnet model's quality falls by a tenth
@@ -53,56 +56,57 @@ number is per model, in the model table; the gauge is not.
 **On a 1M auto-compact window**
 
 ```
-▓░░░░░░░ 15%
+▓░░░░░░░ 15% 150K/1.0M
 ```
 
-150K tokens of a 1M window. Past 128K, so *past its best* is true, though
+150K tokens of a 1M auto-compact window, set with `/autocompact`. Past 128K, so *past its best* is true, though
 the gauge is barely filled: most of a 1M window lies past the point where
 quality holds. `warn` where warn is colored, plain by default.
+
+**Past a million**
+
+```
+▓▓▓▓░░░░ 49% 999K/2.0M
+▓▓▓▓▓░░░ 65% 1.3M/2.0M
+```
+
+A 2M window, which no Claude model has yet but one will. Each number is
+in thousands below a million and in millions from one, so tokens change
+unit at a million: `999K`, then `1.0M` on the next update.
 
 **Compaction close**
 
 ```
-▓▓▓▓▓▓▓░ 93%
+▓▓▓▓▓▓▓░ 93% 372K/400K
 ```
 
 Fewer than 40K tokens remain before compaction, so *compaction close* is
 true and the percent is `critical`: time to wrap up. `critical` wins over
-`warn`, which is also true.
+`warn`, which is also true. Tokens stay plain while the percent is shown
+(*Tokens alone*).
 
-**Tokens on**
+**Fewer numbers**
 
 ```
 ▓▓▓░░░░░ 42% 168K
-▓▓▓░░░░░ 42% 168K/400K
+▓▓▓░░░░░ 42%
 ```
 
-`context.tokens` set to always: tokens used, or tokens used of the
-auto-compact window, as the person chooses with
-`context.tokens.with_window`. Plain here, past its best by default.
-
-**Tokens near compaction**
-
-```
-▓▓▓▓▓▓▓░ 93% 372K/400K
-▓▓▓▓▓▓▓░ 372K/400K
-```
-
-Compaction close. With the percent shown, the percent is `critical` and
-tokens stay plain: `context.tokens.color_unless_shown` is
-`[context.percent]` by default, so two numbers never both shout. With the
-percent set to never, tokens are `critical`, so the warning is never
-lost. Set to `[]`, both are red.
+`context.tokens.with_window` set to false, then `context.tokens` set to
+never: the window, then the tokens, leave the line.
 
 **Tokens alone**
 
 ```
-168K/400K
+▓▓▓▓▓▓▓░ 372K/400K
+372K/400K
 ```
 
-The gauge and the percent set to never, tokens to always: the text form
-alone, for someone who reads numbers rather than bars. Plain here, past its
-best by default.
+Compaction close, with the percent set to never, then the gauge too.
+Tokens are `critical`, so the warning is never lost. While the percent is
+shown, tokens stay plain: `context.tokens.color_unless_shown` is
+`[context.percent]` by default, so two numbers never both shout. Set to
+`[]`, both are red.
 
 **Gauge alone**
 
@@ -116,7 +120,7 @@ shows, unless the person turns on color for the gauge.
 **Color on the gauge**
 
 ```
-▓▓▓▓▓▓▓░ 93%
+▓▓▓▓▓▓▓░ 93% 372K/400K
 ▓▓▓▓▓▓▓░
 ```
 
@@ -133,17 +137,18 @@ color on the line all session.
 Claude Code sends no context used until the session's first response,
 and none again after `/clear` or `/compact`. Context is not empty then,
 since the system prompt and tools already take some, so the segments show
-it is unknown, dim: an empty gauge, `--%`, and `--K` for tokens if shown.
-They keep their place, so the line does not jump when the value arrives
-(R6). No style class.
+it is unknown, dim: an empty gauge and `--%`. Tokens hide until they
+arrive, with the window, which is derived from them: `--K` and `--K/--K`
+say nothing. The line grows by ten columns at the first response. No
+style class, unless `color_when` lists `unknown`.
 
 **Set to relevant**
 
 ```
-▓▓▓░░░░░ 42%
+▓▓▓░░░░░ 42% 168K/400K
 ```
 
-The gauge and the percent set to relevant, with their default conditions
+The three segments set to relevant, with their default conditions
 ticked. Calm, the segment group hides whole, and whatever follows
 `group.model` takes the separator, by its own join rule. Past its best,
 as here, it shows. Nothing else changes.
@@ -152,7 +157,7 @@ as here, it shows. Nothing else changes.
 
 ```
 Opus 4.5
-Opus 4.5 ▓▓▓▓▓▓▓░ 93%
+Opus 4.5 ▓▓▓▓▓▓▓░ 93% 372K/400K
 ```
 
 The minimal preset ticks critical conditions only. Context shows only
@@ -161,8 +166,8 @@ when compaction is close; past its best is not enough.
 **Gauge cells**
 
 ```
-▓▓░░░ 42%
-▓▓▓▓░░░░░░ 42%
+▓▓░░░ 42% 168K/400K
+▓▓▓▓░░░░░░ 42% 168K/400K
 ```
 
 The gauge at 5 cells and at 10, the range a person may choose
@@ -172,10 +177,10 @@ The gauge at 5 cells and at 10, the range a person may choose
 **Longest likely**
 
 ```
-▓▓▓▓▓▓▓▓▓▓ 100% 1000K/1000K
+▓▓▓▓▓▓▓▓▓▓ 100% 1.0M/1.0M
 ```
 
-Ten cells, a full window, tokens with the window: 27 columns. `critical`.
+Ten cells, a full 1M window: 25 columns. `critical`.
 
 ## Explainer
 
@@ -184,11 +189,12 @@ Ten cells, a full window, tokens with the window: 27 columns. `critical`.
 - **`context.percent`** gives the exact figure, and carries the color:
   `critical` when compaction is close, the one moment that needs acting on
   now. Past its best is left plain by default, so color stays rare and
-  means something; it can be asked for. It also shows how much is gone before the first task, a sign of a
-  bloated setup.
-- **`context.tokens`**, off by default, says the same in tokens: for
-  someone who plans in tokens, or works across window sizes, where a
-  percent means different things.
+  means something; it can be asked for. It also shows how much is gone
+  before the first task, a sign of a bloated setup.
+- **`context.tokens`** says the same in tokens, with the auto-compact
+  window after it, on by default: a percent means different things in
+  different windows, and the window is where compaction happens, which a
+  1M model makes easy to misjudge (research, *Two windows*).
 
 They share a segment group because they are three forms of one value, and
 read wrongly apart. The colors are about the decision to reset, which
@@ -203,7 +209,11 @@ See [research.md](research.md).
 |---|---|---|---|---|---|
 | `context.gauge` | Context | A gauge, `Percent = context.used`, `Cells = context.gauge.cells` | Always | Never | Shows an empty gauge, dim: the line does not jump when the value arrives |
 | `context.percent` | Context | "42%", a whole number | Always | Never | Shows "--%", dim, the width of a two-digit percent |
-| `context.tokens` | Context | "168K", or "168K/400K" with `context.tokens.with_window`: tokens used, and the auto-compact window, in thousands, rounded down | Never | Never | Shows "--K", dim |
+| `context.tokens` | Context | "168K/400K": tokens used, in thousands, rounded down, and the auto-compact window, as below; "168K" with `context.tokens.with_window` false | Always | Never | Hides, with the window: a placeholder for both says nothing |
+
+Each number is in thousands below a million, `168K`, and in millions with
+one decimal from a million, `1.0M`, both rounded down. So a 1M window
+reads `168K/1.0M` for most of a session and `1.0M/1.0M` at its end.
 
 While the context facet is on, at least one of the three is not set to
 never; setting the last one to never is turning context off (P19).
@@ -251,7 +261,7 @@ through `color_unless_shown`.
 
 **Shrinking**
 
-Does not shrink: 27 columns at most.
+Does not shrink: 25 columns at most.
 
 **Settings read**
 
@@ -261,7 +271,7 @@ Does not shrink: 27 columns at most.
 | `context.thresholds.wrap_up_tokens` | 40,000 |
 | `context.thresholds.wrap_up_share` | 10% of the auto-compact window |
 | `context.gauge.cells` | 8, from 5 to 10 (P10) |
-| `context.tokens.with_window` | false: "168K"; true: "168K/400K" |
+| `context.tokens.with_window` | true: "168K/400K"; false: "168K" |
 | `context.gauge.color_when` | `[]`; any of `unknown`, `warn`, `critical` |
 | `context.percent.color_when` | `["critical"]` |
 | `context.tokens.color_when` | `["critical"]` |
@@ -276,21 +286,21 @@ is phase 5's (v0.4).
 
 | Variant | Columns |
 |---|---|
-| Standard look | 12 |
-| Past its best | 12 |
-| Sonnet, past its best sooner | 12 |
-| On a 1M auto-compact window | 12 |
-| Compaction close | 12 |
-| Tokens on | 17, 22 |
-| Tokens near compaction | 22, 18 |
-| Tokens alone | 9 |
+| Standard look | 22 |
+| Past its best | 22 |
+| Sonnet, past its best sooner | 21 |
+| On a 1M auto-compact window | 22 |
+| Past a million | 22, 22 |
+| Compaction close | 22 |
+| Fewer numbers | 17, 12 |
+| Tokens alone | 18, 9 |
 | Gauge alone | 8 |
-| Color on the gauge | 12, 8 |
+| Color on the gauge | 22, 8 |
 | Before the first response | 12 |
-| Set to relevant | 0 calm, 12 |
-| The minimal preset | 0, 12 |
-| Gauge cells | 9, 14 |
-| Longest likely | 27 |
+| Set to relevant | 0 calm, 22 |
+| The minimal preset | 0, 22 |
+| Gauge cells | 19, 24 |
+| Longest likely | 25 |
 
 ## Open questions
 
@@ -299,11 +309,11 @@ is phase 5's (v0.4).
    sets each default in this design, empty except tokens'; and ADR-0019
    is amended so the renderer tells a segment which segments of its
    segment group are shown, never their values.
-2. **Tokens' window.** The auto-compact window, 400K, which is what fills;
-   or the model's whole window, 1M, which is what the model holds. Lean:
-   the auto-compact window, as the percent is.
-3. **Tokens past 1M.** `1000K` or `1.0M`. Lean: thousands throughout,
-   so the width changes less.
-4. **Whether past its best and compaction close are the right two
+2. **Whether past its best and compaction close are the right two
    conditions.** Lean: yes; others weighed are in
    [research.md](research.md).
+3. **Whether `--%` stays before the first response.** Tokens hide then;
+   the percent shows `--%`, which the maintainer finds acceptable but is
+   not certain of. Options: keep it, as drawn; hide it too, leaving the
+   empty gauge, `░░░░░░░░`; or hide the whole segment group until the
+   first response, which moves the line most.

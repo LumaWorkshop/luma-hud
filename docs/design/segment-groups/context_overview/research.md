@@ -26,6 +26,48 @@ the catalog's value is newer, update this table and cite the catalog.
 | Context remaining percentage | Excluded | None | Context used, inverted |
 | Context composition | High | None | Takes a lot of room; a segment group of its own, if any |
 
+## Two windows
+
+Recorded on 2026-12-18, at the maintainer's request, so it is never
+confused.
+
+| Window | On a 1M model, by default | What it is |
+|---|---|---|
+| **The model's window** | 1M tokens | The most the model can hold |
+| **The auto-compact window** | 400K tokens | Where Claude Code compacts, a buffer before its end, and what `used_percentage` measures against |
+
+- **How to change the auto-compact window:** `/autocompact`, the
+  environment variable `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, or the setting
+  `autoCompactWindow`, up to the model's window. Claude Code also
+  compacts later on its own when the system prompt and tools pass about
+  180K, or when resuming a conversation already past 400K. Details and
+  sources under *Claude Code, current docs* below.
+- **Why it matters:** most of a 1M model's window lies past the point
+  where quality holds, and every turn resends the whole context, so the
+  auto-compact window is where a session really ends for most people.
+  Why Anthropic chose 400K is not recorded here; quality and cost fit
+  the evidence, but are inference.
+- **To check:** where compaction fires in the current Claude Code, against
+  a captured session. Compaction near 100% of the percent has been seen
+  in use, against the documented 92% on the 400K default; older versions
+  of Claude Code compacted later, which may explain it.
+- **Ideas raised by the maintainer, 2026-12-18:** the skill teaches the
+  two windows (proposal, G10); `group.context_overview` always shows the
+  auto-compact window's size; `group.model` may show the model's window,
+  off by default (its research, *The model's window*).
+
+**How the auto-compact window shows.** Agreed with the maintainer on
+2026-12-18, for the MVP: tokens with the window, on by default,
+`▓▓▓░░░░░ 42% 168K/400K`. Weighed, a window segment of its own after the
+percent:
+
+| Form | Look | Notes |
+|---|---|---|
+| A | `▓▓▓░░░░░ 42% of 400K` | Plain words; 7 columns more. To revisit if wanted |
+| B | `▓▓▓░░░░░ 42%/400K` | Short, but mixes a percent and a size |
+| C | `▓▓▓░░░░░ 42% (400K)` | Short; the parentheses read like effort's `(high)` |
+| D | `▓▓▓░░░░░ 42% · 400K` | Short; a new glyph |
+
 ## What context used is for
 
 Recorded 2026-12-17, from the maintainer. Compaction is a small part of why
@@ -388,6 +430,9 @@ With the maintainer, on 2026-12-18.
 | Where warn and critical show | Each segment's color is a choice of its own: the percent colored by default, the gauge not. Turning the percent off leaves the gauge plain unless the person asks for color on it, which most find distracting and some may want | The gauge always colored; the gauge colored only when shown alone, which a segment cannot know (ADR-0019); `style.reach`, one setting for value or segment |
 | Which level is colored by default | Critical only, compaction close; past its best is not colored unless asked for | Warn and critical both, as v0.2 to v0.3 shipped |
 | Two numbers both red | `<segment>.color_unless_shown`, a list of segments: while one of them is shown, this segment takes no color. Tokens default to `[context.percent]`. Named by the maintainer | The agent setting tokens' color when the percent goes; a rule hidden in the design; a count of how many segments are colored, which hides which; `color_unless_present`, since "present" could read as the value existing |
+| Tokens before the first response | Hidden, with the window, until they arrive; certain. The gauge and `--%` stay, less certain. With tokens shown alone, context shows nothing until then: the person chose the numbers, and there are none yet | `--K`, and `--K/--K`, which look ridiculous; finding the window another way |
+| How large numbers are written | Each number in thousands below a million and in millions from one: `168K/1.0M` for most of a session on a 1M window, `1.0M/1.0M` at its end. The best practice; the top number moves and is read, the bottom one does not. First agreed with tokens always in thousands, `1000K/1.0M`, changed the same day. No setting | Always thousands, `1000K/1000K`; switching both to millions, `1.0M/1.0M`; a setting, `context.tokens.millions`, `never` or `auto` |
+| Tokens' window | The auto-compact window, as the percent: `168K/400K`, on by default | The model's window, `168K/1000K`, a number compaction never reaches by default |
 | The setting | `<segment>.color_when`, a list: `critical`; `warn`, which brings `critical` with it, as a log level does; and `unknown`, apart from that ladder. `[]` never colors. Defaults: the percent and tokens `["critical"]`, the gauge `[]`. First agreed as one level, `never`, `critical` or `warn`; made a list the same day, once unknown proved a state of its own, not a severity. Later, not in the MVP: `normal`, perhaps blue, below `warn`, to color a segment all the time, and `success`, perhaps green | `color`, on or off, then `off`, `critical`, `warn`, which did not say whether `critical` meant always or only then; `color_from`, matching `effort_expensive_from`; `color_level`, `color_min_level`, `color_when_at_least`; values spelled out, `critical-only` and `warning-and-critical`, or `warn-or-critical`; two switches, `color_critical` and `color_warning`, which allow warn without critical; `late` and `early` |
 
 ## Conditions weighed
