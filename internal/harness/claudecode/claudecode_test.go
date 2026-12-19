@@ -99,3 +99,54 @@ func TestModelKey(t *testing.T) {
 		}
 	}
 }
+
+// TestParseKeepsWhatItCanRead checks a field of the wrong type drops only
+// what it feeds, so the rest still draws (R9).
+func TestParseKeepsWhatItCanRead(t *testing.T) {
+	t.Parallel()
+	s, err := Parse(strings.NewReader(`{
+		"model": {"id": "claude-opus-4-5", "display_name": "Opus"},
+		"effort": "high",
+		"context_window": {"used_percentage": "42"},
+		"rate_limits": {"five_hour": {"used_percentage": 37, "resets_at": 1738425600}, "seven_day": {"used_percentage": "41"}},
+		"cost": {"total_cost_usd": "1.84"}
+	}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Model != "Opus 4.5" || s.Effort != "" || s.Context.Known || s.Cost != nil || s.SevenDay != nil {
+		t.Errorf("each bad field should drop only itself: %+v", s)
+	}
+	if s.FiveHour == nil || s.FiveHour.UsedPercent != 37 {
+		t.Errorf("the good window should stay: %+v", s.FiveHour)
+	}
+}
+
+// TestParseUnknownIsNotZero checks null means unknown, never zero (R6).
+func TestParseUnknownIsNotZero(t *testing.T) {
+	t.Parallel()
+	s, err := Parse(strings.NewReader(`{"rate_limits": {"five_hour": {"used_percentage": null}}, "context_window": {"used_percentage": 42, "total_input_tokens": -5}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.FiveHour != nil {
+		t.Errorf("a null share should leave the window unknown: %+v", s.FiveHour)
+	}
+	if !s.UsageWindows {
+		t.Error("a reported window, even unknown, still marks a subscription")
+	}
+	if s.Context.Tokens != 0 {
+		t.Errorf("negative tokens: %d", s.Context.Tokens)
+	}
+}
+
+func TestParseOddText(t *testing.T) {
+	t.Parallel()
+	s, err := Parse(strings.NewReader("\xef\xbb\xbf" + `{"model": {"display_name": "Opus\n4.5"}}`))
+	if err != nil {
+		t.Fatalf("a byte order mark: %v", err)
+	}
+	if s.Model != "Opus 4.5" {
+		t.Errorf("a newline in the name should read as a space: %q", s.Model)
+	}
+}

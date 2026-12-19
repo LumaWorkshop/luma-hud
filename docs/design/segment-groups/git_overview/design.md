@@ -1,7 +1,7 @@
 ---
 type: design
 group: group.git_overview
-version: 1
+version: 3
 status: provisional
 implemented: v0.4, unreleased
 date: 2026-12-18
@@ -86,21 +86,23 @@ the same name.
 **A long branch, shrunk**
 
 ```
-claude/fix-render…eadline-a1b2c3d4e5*
+…aude/fix-render-deadline-a1b2c3d4e5*
 ```
 
 `claude/fix-render-deadline-a1b2c3d4e5*`, 38 columns, in 37 columns of
-room: cut by keeping the start and the end, so the suffix that tells
-parallel agents apart survives, and the `*` with it (SGR20).
+room: with no ticket key, the end is kept, so the suffix that tells
+parallel agents apart survives, and the `*` with it (SGR20); the start,
+the same on many branches, goes first.
 
 **A long branch with a ticket key, shrunk**
 
 ```
-feature/LUMA-1234…o-narrow-terminals*
+…LUMA-1234…adapt-to-narrow-terminals*
 ```
 
-`feature/LUMA-1234-make-the-gauge-adapt-to-narrow-terminals`. The middle
-cut would split `LUMA-1234`, so the cut moves to just after the key.
+`feature/LUMA-1234-make-the-gauge-adapt-to-narrow-terminals`: the key
+first, then as much of the end as fits; `feature/` only once the key and
+the whole end fit. More room only ever keeps more of the end.
 
 **Very little room**
 
@@ -108,8 +110,10 @@ cut would split `LUMA-1234`, so the cut moves to just after the key.
 …LUMA-1234…inals*
 ```
 
-17 columns of room: the key still survives, behind a leading `…`. Below
-8 columns the segment group hides rather than show a fragment.
+17 columns of room: the key still survives, behind a leading `…`. With
+fewer than 8 columns for the name, the cut stops there: the segment group
+is printed whole on a line of its own, for the terminal to deal with,
+never hidden.
 
 **Detached, little room**
 
@@ -123,7 +127,7 @@ v0.1.5
 
 ```
 Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37%
-feature/LUMA-1234-make-t…adapt-to-narrow-terminals*
+…LUMA-1234…ake-the-gauge-adapt-to-narrow-terminals*
 ```
 
 With a preferred line max of two or more, a branch too long for the first
@@ -142,11 +146,10 @@ Git does not apply, so the segment group hides, holding no space (R6).
 **Longest likely**
 
 ```
-feature/LUMA-1234-make-t…adapt-to-narrow-terminals*
+…LUMA-1234…ake-the-gauge-adapt-to-narrow-terminals*
 ```
 
-The name at the cap, 50 columns, cut by the middle, which here leaves the
-key whole, however wide the terminal, then `*`:
+The name at the cap, 50 columns, the key then the end, however wide the terminal, then `*`:
 51 in all.
 
 ## Explainer
@@ -164,9 +167,13 @@ key whole, however wide the terminal, then `*`:
   branch, never by default; R4 keeps a special glyph out of the default
   line.
 - **The mark is attached,** `main*`, so it reads as part of the name.
-- **The middle cut** keeps the start, which names the kind of branch, and
-  the end, which tells parallel agents' branches apart; never through the
-  first ticket key (research, *Truncating long branch names*).
+- **The cut keeps the key, then the end, then the start:** the first
+  ticket key whole; then the end, which tells parallel agents' branches
+  apart; the start, such as `feature/`, the same on many branches, only
+  once both fit. With no key, the end. Chosen by the maintainer on
+  2026-12-18 over v0.3's middle cut, which kept the start and could keep
+  less of the end with more room (research, *Truncating long branch
+  names*).
 - **Last in the line's order,** so a long name only ever moves itself.
 - **The branch is plain:** it is not a problem in itself. Behind and ahead
   turn amber past their thresholds: a stale base, or work piling up
@@ -240,13 +247,15 @@ Only when falling to the next line would pass the preferred line max, or
 the group is wider than the whole terminal (R38, P29):
 
 1. `git.detached` drops first, then `git.label`.
-2. `git.branch` is cut by the middle to the room left, never through the
-   first Jira-style key, keeping the start and the end. The room is
+2. `git.branch` is cut to the room left, keeping the first Jira-style key
+   whole, then the end, then the start; with no key, the end. The room is
    `COLUMNS` less the four columns Claude Code keeps, less what comes
    before on the line; never more than `git.branch.max_length`.
 3. `git.dirty`, the indicators and the counts are never
    cut.
-4. With fewer than 8 columns for the name, the segment group hides.
+4. With fewer than 8 columns for the name, it is not cut: the segment
+   group is printed whole on a line of its own, for the terminal to deal
+   with. Nothing is hidden because it does not fit (R40).
 
 Without `COLUMNS`, 80 columns are assumed.
 

@@ -1,6 +1,7 @@
 package claudecode
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -12,39 +13,38 @@ import (
 	"github.com/lumaworkshop/luma-hud/internal/snapshot"
 )
 
-// raw mirrors the fields Luma HUD reads from Claude Code's harness snapshot.
-// Pointers tell a field that is absent or null from one that is zero.
-type raw struct {
-	SessionID string `json:"session_id"`
-	Model     *struct {
+// The fields Luma HUD reads from Claude Code's harness snapshot, each read
+// on its own, so a field of the wrong type drops only what it feeds. Pointers
+// tell a field that is absent or null from one that is zero.
+type (
+	rawModel struct {
 		ID          string `json:"id"`
 		DisplayName string `json:"display_name"`
-	} `json:"model"`
-	Effort *struct {
+	}
+	rawEffort struct {
 		Level string `json:"level"`
-	} `json:"effort"`
-	ContextWindow *struct {
+	}
+	rawContext struct {
 		UsedPercentage    *float64 `json:"used_percentage"`
-		TotalInputTokens  int      `json:"total_input_tokens"`
+		TotalInputTokens  *int     `json:"total_input_tokens"`
 		ContextWindowSize int      `json:"context_window_size"`
-	} `json:"context_window"`
-	RateLimits *struct {
-		FiveHour *struct {
-			UsedPercentage float64 `json:"used_percentage"`
-			ResetsAt       int64   `json:"resets_at"`
-		} `json:"five_hour"`
-		SevenDay *struct {
-			UsedPercentage float64 `json:"used_percentage"`
-			ResetsAt       int64   `json:"resets_at"`
-		} `json:"seven_day"`
-	} `json:"rate_limits"`
-	Cost *struct {
+	}
+	rawWindow struct {
+		UsedPercentage *float64 `json:"used_percentage"`
+		ResetsAt       int64    `json:"resets_at"`
+	}
+	rawCost struct {
 		TotalCostUSD *float64 `json:"total_cost_usd"`
-	} `json:"cost"`
-	Workspace *struct {
+	}
+	rawWorkspace struct {
 		CurrentDir string `json:"current_dir"`
-	} `json:"workspace"`
-	Cwd string `json:"cwd"`
+	}
+)
+
+// readField decodes one field into v, and reports whether it was there and read.
+func readField(fields map[string]json.RawMessage, name string, v any) bool {
+	data, ok := fields[name]
+	return ok && json.Unmarshal(data, v) == nil
 }
 
 // errEmpty means the harness sent nothing.
@@ -60,58 +60,80 @@ func Parse(r io.Reader) (snapshot.Snapshot, error) {
 	if strings.TrimSpace(string(data)) == "" {
 		return snapshot.Snapshot{}, errEmpty
 	}
-	var in raw
-	if err := json.Unmarshal(data, &in); err != nil {
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(bytes.TrimPrefix(data, []byte("\xef\xbb\xbf")), &fields); err != nil {
 		return snapshot.Snapshot{}, fmt.Errorf("decoding the harness snapshot: %w", err)
 	}
 
-	out := snapshot.Snapshot{SessionID: in.SessionID}
-	if in.Model != nil {
-		out.Model = modelName(in.Model.DisplayName, in.Model.ID)
-		out.ModelKey = modelKey(in.Model.ID)
+	var out snapshot.Snapshot
+	readField(fields, "session_id", &out.SessionID)
+	var model rawModel
+	if readField(fields, "model", &model) {
+		out.Model = modelName(strip(model.DisplayName), model.ID)
+		out.ModelKey = modelKey(model.ID)
 	}
-	if in.Effort != nil {
-		out.Effort = in.Effort.Level
+	var effort rawEffort
+	if readField(fields, "effort", &effort) {
+		out.Effort = effort.Level
 	}
-	if cw := in.ContextWindow; cw != nil && cw.UsedPercentage != nil {
-		out.Context = snapshot.Context{
-			Known:       true,
-			UsedPercent: *cw.UsedPercentage,
-			Tokens:      cw.TotalInputTokens,
-			WindowSize:  cw.ContextWindowSize,
+	var cw rawContext
+	if readField(fields, "context_window", &cw) && cw.UsedPercentage != nil {
+		out.Context = snapshot.Context{Known: true, UsedPercent: *cw.UsedPercentage, WindowSize: cw.ContextWindowSize}
+		if cw.TotalInputTokens != nil {
+			out.Context.Tokens = max(*cw.TotalInputTokens, 0)
 		}
 	}
-	if rl := in.RateLimits; rl != nil && (rl.FiveHour != nil || rl.SevenDay != nil) {
-		out.UsageWindows = true
+	var limits map[string]json.RawMessage
+	if readField(fields, "rate_limits", &limits) {
+		var five, seven rawWindow
+		if readField(limits, "five_hour", &five) {
+			out.UsageWindows = true
+			out.FiveHour = window(five)
+		}
+		if readField(limits, "seven_day", &seven) {
+			out.UsageWindows = true
+			out.SevenDay = window(seven)
+		}
 	}
-	if rl := in.RateLimits; rl != nil && rl.FiveHour != nil {
-		out.FiveHour = window(rl.FiveHour.UsedPercentage, rl.FiveHour.ResetsAt)
+	readField(fields, "cwd", &out.Dir)
+	var ws rawWorkspace
+	if readField(fields, "workspace", &ws) && ws.CurrentDir != "" {
+		out.Dir = ws.CurrentDir
 	}
-	if rl := in.RateLimits; rl != nil && rl.SevenDay != nil {
-		out.SevenDay = window(rl.SevenDay.UsedPercentage, rl.SevenDay.ResetsAt)
-	}
-	out.Dir = in.Cwd
-	if in.Workspace != nil && in.Workspace.CurrentDir != "" {
-		out.Dir = in.Workspace.CurrentDir
-	}
-	if in.Cost != nil && in.Cost.TotalCostUSD != nil {
-		out.Cost = &snapshot.Cost{USD: *in.Cost.TotalCostUSD}
+	var cost rawCost
+	if readField(fields, "cost", &cost) && cost.TotalCostUSD != nil {
+		out.Cost = &snapshot.Cost{USD: *cost.TotalCostUSD}
 	}
 	return out, nil
 }
 
-// window is a usage window; a reset time of zero is unknown.
-func window(used float64, resetsAt int64) *snapshot.Window {
-	w := &snapshot.Window{UsedPercent: used}
-	if resetsAt > 0 {
-		w.ResetsAt = time.Unix(resetsAt, 0)
+// window is a usage window, nil while its share is unknown; a reset time of
+// zero is unknown.
+func window(w rawWindow) *snapshot.Window {
+	if w.UsedPercentage == nil {
+		return nil
 	}
-	return w
+	out := &snapshot.Window{UsedPercent: *w.UsedPercentage}
+	if w.ResetsAt > 0 {
+		out.ResetsAt = time.Unix(w.ResetsAt, 0)
+	}
+	return out
+}
+
+// strip turns control characters into spaces, so a display name cannot run
+// two words together; the renderer strips what is left (ADR-0019).
+func strip(s string) string {
+	return strings.Map(func(r rune) rune {
+		if r < 0x20 || r == 0x7f {
+			return ' '
+		}
+		return r
+	}, s)
 }
 
 // modelVersion finds the version in a model id such as "claude-opus-5-5" or
 // "claude-sonnet-4-5-20250929".
-var modelVersion = regexp.MustCompile(`^claude-[a-z]+-(\d+)-(\d{1,2})(?:-|$)`)
+var modelVersion = regexp.MustCompile(`^claude-[a-z]+-(\d+)(?:-(\d{1,2}))?(?:-|$)`)
 
 // modelName is the display name without a "Claude " prefix, with the version
 // from the model id added when the display name carries none.
@@ -121,6 +143,9 @@ func modelName(display, id string) string {
 		return name
 	}
 	if m := modelVersion.FindStringSubmatch(modelKey(id)); m != nil {
+		if m[2] == "" {
+			return name + " " + m[1]
+		}
 		return name + " " + m[1] + "." + m[2]
 	}
 	return name

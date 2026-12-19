@@ -62,7 +62,9 @@ func (l *line) add(g segment.Group, text string, w int, sep string) {
 // At the max, it shrinks as its design allows (R39); if even that is not
 // enough, the composite goes past the max, since nothing asked for is lost
 // to fitting (R40). A segment group wider than a whole line shrinks to it
-// wherever it is (P29).
+// wherever it is (P29), and one that fits nowhere even shrunk is printed
+// whole, for the terminal to deal with: nothing is hidden because it does
+// not fit.
 func Compose(groups []segment.Group, c config.Choices, in segment.Input, opt Options) ([]string, []error) {
 	var failures []error
 	room := opt.Columns - Margin
@@ -106,7 +108,9 @@ func Compose(groups []segment.Group, c config.Choices, in segment.Input, opt Opt
 			l.add(g, text, sw, opt.Separator)
 			continue
 		}
-		lines = lines[:len(lines)-1]
+		// It fits nowhere, even shrunk: print it whole and let the terminal
+		// deal with it. Nothing is hidden because it does not fit (R40).
+		l.add(g, full, w, opt.Separator)
 	}
 	out := make([]string, 0, len(lines))
 	for _, l := range lines {

@@ -159,9 +159,10 @@ which fits any terminal the harness draws a status line in.
 
 ## Open questions
 
-1. **Whether every model offers every effort level,** such as `xhigh` or
-   `max`. To check before the model table's `effort_expensive_from` is
-   filled.
+1. **Answered 2026-12-18: not every model offers every effort level.**
+   Opus 4.6 and Sonnet 4.6 have no `xhigh`, and older models, such as
+   Haiku 4.5, have no effort at all; the model table holds as it is
+   (research, *Effort levels by model*).
 2. **Whether a skill guideline tells the agent how to look into `Unknown
    Model`,** such as running `luma-hud doctor`, then `luma-hud debug`.
    Lean: yes.

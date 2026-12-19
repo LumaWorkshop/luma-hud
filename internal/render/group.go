@@ -16,6 +16,7 @@ const noLimit = -1
 type piece struct {
 	name     string
 	text     string
+	full     string // text before any cut, which a tighter cut starts from
 	class    string
 	emphasis segment.Emphasis
 	shrink   *segment.Shrink
@@ -32,10 +33,11 @@ func pieces(shown []Shown) []piece {
 		} else {
 			text = strip(text)
 		}
+		full := text
 		if sh := s.Output.Shrink; sh != nil && sh.Max > 0 {
 			text = cut(text, sh.Max, sh.KeepKey)
 		}
-		ps = append(ps, piece{name: s.Segment.Name, text: text, class: s.Class, emphasis: s.Output.Emphasis, shrink: s.Output.Shrink})
+		ps = append(ps, piece{name: s.Segment.Name, text: text, full: full, class: s.Class, emphasis: s.Output.Emphasis, shrink: s.Output.Shrink})
 	}
 	return ps
 }
@@ -64,7 +66,7 @@ func drawGroup(g segment.Group, shown []Shown, color bool, budget int) (string, 
 			if room < ps[i].shrink.Min {
 				return "", 0
 			}
-			ps[i].text = cut(ps[i].text, room, ps[i].shrink.KeepKey)
+			ps[i].text = cut(ps[i].full, room, ps[i].shrink.KeepKey)
 		}
 	}
 	return join(g, ps, color)

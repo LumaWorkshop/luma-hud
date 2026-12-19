@@ -11,10 +11,10 @@ var jiraKey = regexp.MustCompile(`(?i)(?:^|[^a-z0-9])([a-z][a-z0-9_]{1,9}-[0-9]{
 // ellipsis marks where text was cut.
 const ellipsis = "…"
 
-// cut shortens text to width by the middle, keeping the start and the end;
-// with keepKey, never through the first Jira-style key. See
-// docs/design/segment-groups/git_overview/research.md, Truncating long
-// branch names.
+// cut shortens text to width, keeping what tells branches apart first:
+// with keepKey, the first Jira-style key, then the end, then the start;
+// without one, the end. See docs/design/segment-groups/git_overview/
+// design.md, Shrinking. Never wider than width.
 func cut(text string, width int, keepKey bool) string {
 	r := []rune(text)
 	switch {
@@ -25,41 +25,37 @@ func cut(text string, width int, keepKey bool) string {
 	case keepKey:
 		return cutKeepingKey(r, width)
 	}
-	return middle(r, width)
+	return tail(r, width)
 }
 
-// middle keeps the start and the end, with an ellipsis between.
-func middle(r []rune, width int) string {
-	head := (width - 1) / 2
-	tail := width - 1 - head
-	return string(r[:head]) + ellipsis + string(r[len(r)-tail:])
+// tail keeps the end, after an ellipsis.
+func tail(r []rune, width int) string {
+	return ellipsis + string(r[len(r)-(width-1):])
 }
 
-// cutKeepingKey cuts the middle, but never through the first Jira-style key.
+// cutKeepingKey keeps the first Jira-style key whole, then as much of the
+// end as fits, and the start only once the key and the whole end fit. With
+// no key, or no room for it, the end alone.
 func cutKeepingKey(r []rune, width int) string {
 	m := jiraKey.FindStringSubmatchIndex(string(r))
 	if m == nil {
-		return middle(r, width)
+		return tail(r, width)
 	}
 	// Byte offsets to rune offsets.
 	start := len([]rune(string(r)[:m[2]]))
 	end := len([]rune(string(r)[:m[3]]))
-	head := (width - 1) / 2
-	tail := width - 1 - head
-	switch {
-	case end <= head || start >= len(r)-tail:
-		// The middle cut already keeps the key whole.
-		return middle(r, width)
-	case end <= width-2:
-		// Keep the start through the key, then the tail.
-		return string(r[:end]) + ellipsis + string(r[len(r)-(width-1-end):])
-	case len(r)-start <= width-1:
-		// The key sits late: drop what comes before it.
-		return ellipsis + string(r[len(r)-(width-1):])
-	default:
-		// A long name with the key in the middle: cut on both sides.
-		key := r[start:end]
-		rest := max(width-2-len(key), 0)
-		return ellipsis + string(key) + ellipsis + string(r[len(r)-rest:])
+	switch fromKey := len(r) - start; {
+	case fromKey+1 <= width:
+		// The key and the whole end fit: the start takes what is left.
+		return string(r[:width-1-fromKey]) + ellipsis + string(r[start:])
+	case end-start+3 <= width:
+		// The key, then as much of the end as fits.
+		return ellipsis + string(r[start:end]) + ellipsis + string(r[len(r)-(width-2-(end-start)):])
+	case end-start+2 <= width:
+		// The key alone, cut on both sides.
+		return ellipsis + string(r[start:end]) + ellipsis
+	case end-start+1 <= width:
+		return ellipsis + string(r[start:end])
 	}
+	return tail(r, width)
 }

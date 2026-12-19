@@ -37,7 +37,7 @@ func modelName() Segment {
 
 // keyName finds the family and version in a model's name, such as
 // "claude-opus-4-5".
-var keyName = regexp.MustCompile(`^claude-([a-z]+)-(\d+)-(\d{1,2})$`)
+var keyName = regexp.MustCompile(`^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?$`)
 
 // nameFromKey is a model's name from its id alone, as "Opus 4.5" from
 // "claude-opus-4-5"; empty when it is not a Claude model's.
@@ -46,7 +46,11 @@ func nameFromKey(key string) string {
 	if m == nil {
 		return ""
 	}
-	return strings.ToUpper(m[1][:1]) + m[1][1:] + " " + m[2] + "." + m[3]
+	name := strings.ToUpper(m[1][:1]) + m[1][1:] + " " + m[2]
+	if m[3] != "" {
+		name += "." + m[3]
+	}
+	return name
 }
 
 // Efforts are the effort levels, least first.

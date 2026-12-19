@@ -29,7 +29,9 @@ func TestCompactionWindow(t *testing.T) {
 		{"a 200K model never takes 400K", 21_000, 10, 200_000, 0, 200_000},
 		{"600K, set in the environment", 130_000, 22, 1_000_000, 600_000, 600_000},
 		{"700K, set some other way: worked out", 210_000, 30, 1_000_000, 0, 700_000},
-		{"a share with decimals is trusted closely", 21_000, 5.25, 1_000_000, 0, 400_000},
+		{"a share with decimals", 21_000, 5.25, 1_000_000, 0, 400_000},
+		{"early, 200K and 400K tie: 400K, the default", 3_000, 1, 1_000_000, 0, 400_000},
+		{"near the end of a 200K model", 199_000, 99.6, 200_000, 0, 200_000},
 	}
 	for _, tt := range tests {
 		c := snapshot.Context{Known: true, Tokens: tt.tokens, UsedPercent: tt.percent, WindowSize: tt.model}

@@ -73,12 +73,11 @@ func gitLabel(set Settings) Segment {
 	case LabelText:
 		text = "git:"
 	}
-	return gitSegment("git.label", Never, func(g collect.Git) Output {
-		if branchName(g) == "" {
-			return Output{}
-		}
+	s := gitSegment("git.label", Never, func(collect.Git) Output {
 		return Output{Text: text}
 	})
+	s.With = "git.branch"
+	return s
 }
 
 // branchName is the branch, or on a detached HEAD the tag pointing there,
@@ -105,7 +104,7 @@ func gitBranch(set Settings) Segment {
 // gitDirty is * with changes, staged, modified or untracked, and ? when git
 // status missed the deadline: nothing would claim a clean tree.
 func gitDirty() Segment {
-	return gitSegment("git.dirty", Always, func(g collect.Git) Output {
+	s := gitSegment("git.dirty", Always, func(g collect.Git) Output {
 		switch g.Dirty {
 		case collect.Dirty:
 			return Output{Text: "*"}
@@ -115,15 +114,19 @@ func gitDirty() Segment {
 		}
 		return Output{}
 	})
+	s.With = "git.branch"
+	return s
 }
 
 func gitDetached() Segment {
-	return gitSegment("git.detached", Always, func(g collect.Git) Output {
+	s := gitSegment("git.detached", Always, func(g collect.Git) Output {
 		if !g.Detached {
 			return Output{}
 		}
 		return Output{Text: "(detached)"}
 	})
+	s.With = "git.branch"
+	return s
 }
 
 func behind(g collect.Git) int { return g.Behind }

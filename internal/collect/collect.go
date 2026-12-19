@@ -119,7 +119,9 @@ func gatherGit(ctx context.Context, read func(context.Context, string) Git, dir 
 		case g := <-done:
 			return g
 		case <-time.After(gitGrace):
-			return Git{}
+			// The branch comes from a file and is never late; only
+			// whether the tree is dirty is unknown.
+			return ReadHead(dir)
 		}
 	}
 }

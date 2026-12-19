@@ -3,6 +3,7 @@ package config
 import (
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 )
 
@@ -28,6 +29,15 @@ func Set(text, key, value string) (string, error) {
 		return joinLines(lines), nil
 	}
 	table, sub := tableOf(key)
+	if table == "" {
+		// A key with no table goes before the first table, or TOML would
+		// read it as inside that table.
+		at := slices.IndexFunc(lines, func(l string) bool { return strings.HasPrefix(strings.TrimSpace(l), "[") })
+		if at < 0 {
+			return joinLines(append(lines, sub+" = "+value)), nil
+		}
+		return joinLines(slices.Insert(lines, at, sub+" = "+value, "")), nil
+	}
 	if at := lastLineOf(lines, table); at >= 0 {
 		lines = append(lines[:at+1], append([]string{sub + " = " + value}, lines[at+1:]...)...)
 		return joinLines(lines), nil
@@ -189,6 +199,9 @@ func tableOf(key string) (string, string) {
 		return "models." + name, sub
 	}
 	i := strings.LastIndex(key, ".")
+	if i < 0 {
+		return "", key
+	}
 	return key[:i], key[i+1:]
 }
 

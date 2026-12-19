@@ -168,3 +168,27 @@ func TestGitTooSlow(t *testing.T) {
 }
 
 func snapshotIn(dir string) snapshot.Snapshot { return snapshot.Snapshot{Dir: dir} }
+
+// TestGitWrapperTooSlow is TestGitTooSlow with a git that hands off to a
+// child, as a wrapper does, which keeps the output open after git is
+// stopped: the branch still shows, read from HEAD. Not parallel: it changes
+// PATH.
+func TestGitWrapperTooSlow(t *testing.T) {
+	if _, err := exec.LookPath("git"); err != nil {
+		t.Skip("git is not installed")
+	}
+	dir := repo(t)
+	fake := t.TempDir()
+	if err := os.WriteFile(filepath.Join(fake, "git"), []byte("#!/bin/sh\n/bin/sleep 5 &\nexec /bin/sleep 5\n"), 0o700); err != nil { //nolint:gosec // an executable stand-in
+		t.Fatal(err)
+	}
+	t.Setenv("PATH", fake)
+	start := time.Now()
+	v := collect.Gather([]collect.Kind{collect.GitRepo}, collect.Sources{Git: collect.ReadGit, Deadline: 40 * time.Millisecond}, snapshotIn(dir))
+	if took := time.Since(start); took > 200*time.Millisecond {
+		t.Errorf("took %v, want about the 40 ms deadline", took)
+	}
+	if !v.Git.Known || v.Git.Branch != "main" || v.Git.Dirty != collect.DirtyUnknown {
+		t.Errorf("%+v", v.Git)
+	}
+}

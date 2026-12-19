@@ -32,6 +32,40 @@ With the maintainer, all on 2026-12-18.
 | The model when unknown | Shows `Unknown Model`, never blank, with a capital M, since it takes a name's place. No color by default; `model.name.color_when = ["unknown"]` colors it, with the `unknown` class | Hiding it, v0.3's behavior, which breaks the promise that the model always shows; `?` or `--`, which keep a place but say little; `Unknown model`, in sentence case; `warn` or `critical` by default |
 | Context's place | A segment group of its own, joined to this one by a space (P40) | One segment group for model and context; segment groups inside segment groups (P39) |
 
+## Effort levels by model
+
+Checked on 2026-12-18 against Claude Code's docs, for the design's first
+open question, whether every model offers every effort level: it does
+not.
+
+| Model | Levels | Default in Claude Code |
+|---|---|---|
+| Fable 5.2, 5.1, 5 | low, medium, high, xhigh, max | Fable 5.2 `medium`; the others `high` |
+| Opus 5.5, Sonnet 5.5, Haiku 5.5 | low, medium, high, xhigh, max | `medium` |
+| Opus 5, Sonnet 5, Opus 4.8 | low, medium, high, xhigh, max | `high` |
+| Opus 4.7 | low, medium, high, xhigh, max | `xhigh` |
+| Opus 4.6, Sonnet 4.6 | low, medium, high, max: no `xhigh` | `high` |
+| Any other, such as Haiku 4.5 | None: "Models not listed here do not support effort" | |
+
+- **The order** is `low`, `medium`, `high`, `xhigh`, `max`, as the design
+  has it.
+- **In the status line's JSON,** `effort.level` holds one of the five, the
+  level the session runs at, or the level Claude Code ran instead when the
+  one set is not supported ("`xhigh` runs as `high` on Opus 4.6"). `effort`
+  is absent when the model does not support effort.
+- **What it means for the model table:** it holds. Opus and Sonnet are
+  expensive from `xhigh`, so from `max` on a model without `xhigh`; Haiku
+  from `max`. A model with no effort sends none, so `model.effort` hides,
+  as the design says. With `medium` the default on the newest models,
+  `(medium)` will be common on the line.
+- **The API's defaults differ** from Claude Code's for some models, such as
+  Sonnet 5.5, `high` on the API; Claude Code's apply, since it sets the
+  session's level.
+
+Sources: [model configuration](https://code.claude.com/docs/en/model-config),
+*Adjust effort level*; [status line](https://code.claude.com/docs/en/statusline),
+*Available data*; [effort](https://platform.claude.com/docs/en/build-with-claude/effort).
+
 ## Ideas for later
 
 ### The model's window

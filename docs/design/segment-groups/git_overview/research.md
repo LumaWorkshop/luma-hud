@@ -158,6 +158,23 @@ ASCII, Git's script  main* <1>2
 triangles second, `▾▴`. Pending a check in real terminals, as the gauge's
 glyphs had; if `⇣⇡` draws a box or the wrong width anywhere common, `▾▴`.
 
+**What the glyphs are, checked on 2026-12-18:**
+
+| Glyph | Code point | Unicode width | In monospace fonts |
+|---|---|---|---|
+| `⇣` `⇡` | U+21E3, U+21E1, dashed arrows | Narrow: one column | In Menlo, macOS's default monospace font; not in several other common monospace fonts checked |
+| `▾` `▴` | U+25BE, U+25B4, small triangles | Narrow: one column | In more monospace fonts than the arrows |
+| `⎇` | U+2387, alternative key symbol | Narrow: one column | In none of the common monospace fonts checked; a terminal draws it from a fallback font, which may set it wider |
+| `nf-dev-git_branch` | U+E725, private use | Ambiguous: one or two | Only in Nerd Fonts |
+
+So `⇣⇡` should draw at one column in most terminals, but a font without
+them draws a box or borrows a fallback; the check in real terminals
+stands before the release. `⎇` is the riskiest; it is only
+`git.label.style = "symbol"`, and the label is off by default, so it
+never reaches the default line. When the agent turns the label on without
+a Nerd Font, `text`, `git:`, is the safe choice. Unicode width from the
+Unicode Character Database's East Asian Width.
+
 The sections below were moved here on 2026-12-18 from the research of
 the first design, before the pivot, when the branch was one segment with
 parts.
@@ -203,6 +220,14 @@ last, even no cap only pushes branch itself off the edge, but a cap keeps
 the line predictable. Which part to keep is the next section.
 
 ### Truncating long branch names
+
+**Agreed with the maintainer on 2026-12-18, replacing the middle cut below:
+the key, then the end, then the start; with no key, the end.** Found in
+testing v0.4: the middle cut, keeping the start, kept less of the end with
+more room, `…LUMA-1234…rminals*` in 19 columns but `feature/LUMA-1234…s*`
+in 20, and the end is what tells parallel agents' branches apart, while a
+start such as `feature/` is the same on many. The analysis below stays as
+it was weighed.
 
 Analysed on 2026-12-17. The question: when a branch name is longer than
 its cap, which part is most useful to keep?

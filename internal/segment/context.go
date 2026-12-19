@@ -123,7 +123,7 @@ func contextWindow(set Settings) Segment {
 				return unknownContext(blankSpace(4)) // /400K, with its join
 			}
 			if !in.Values.Compaction.Known {
-				return Output{}
+				return unknownContext(blankSpace(4))
 			}
 			return Output{Text: Tokens(in.Values.Compaction.Window), True: compaction(in, set)}
 		},

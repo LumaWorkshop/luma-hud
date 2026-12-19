@@ -32,15 +32,19 @@ func costSession(set Settings) Segment {
 			if s.FiveHour != nil || s.SevenDay != nil || s.UsageWindows || s.Cost == nil {
 				return Output{}
 			}
+			if s.Cost.USD <= 0 || s.Cost.USD > 1e12 {
+				return Output{}
+			}
 			cents := int64(math.Round(s.Cost.USD * 100))
 			if cents <= 0 {
 				return Output{}
 			}
 			var isTrue []string
-			if s.Cost.USD > set.CostWarnOver {
+			shown := float64(cents) / 100
+			if shown > set.CostWarnOver {
 				isTrue = append(isTrue, "over_warn")
 			}
-			if s.Cost.USD > set.CostCriticalOver {
+			if shown > set.CostCriticalOver {
 				isTrue = append(isTrue, "over_critical")
 			}
 			return Output{Text: Dollars(cents), True: isTrue}

@@ -23,7 +23,7 @@ func UsageOverview(set Settings) Group {
 		Segments: []Segment{
 			usageLabel("usage.five_hour_label", "5h", "usage.five_hour", Always, fiveHourConditionList(), five),
 			usagePercent("usage.five_hour", Always, fiveHourConditionList(), five),
-			usageLabel("usage.seven_day_label", "7d", "usage.seven_day", Auto, paceConditionList(), seven),
+			usageLabel("usage.seven_day_label", "7d", "usage.seven_day", Always, paceConditionList(), seven),
 			usagePercent("usage.seven_day", Auto, paceConditionList(), seven),
 		},
 		Backfill: true,

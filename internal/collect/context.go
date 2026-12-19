@@ -39,18 +39,21 @@ func CompactionOf(c snapshot.Context, set int) Compaction {
 	}
 	tokens := float64(c.Tokens)
 	worked := tokens * 100 / c.UsedPercent
-	// How far the share may be from what was sent: half a point when it
-	// came as a whole number, a twentieth when it came with decimals.
-	slack := 0.05
-	if c.UsedPercent == math.Trunc(c.UsedPercent) {
-		slack = 0.5
-	}
+	// How far the share may be from the truth: half a point, as rounded to
+	// a whole number, or as near the edge with decimals.
+	const slack = 0.5
 	low := tokens * 100 / (c.UsedPercent + slack)
 	high := math.Inf(1)
 	if c.UsedPercent > slack {
 		high = tokens * 100 / (c.UsedPercent - slack)
 	}
-	candidates := []int{set, c.WindowSize}
+	// In order of likelihood, so the first wins a tie: the window set, then
+	// Claude Code's 400K default on a larger model, then the model's own.
+	candidates := []int{set}
+	if c.WindowSize >= 400_000 {
+		candidates = append(candidates, 400_000)
+	}
+	candidates = append(candidates, c.WindowSize)
 	for _, w := range likelyWindows() {
 		if c.WindowSize <= 0 || w <= c.WindowSize {
 			candidates = append(candidates, w)

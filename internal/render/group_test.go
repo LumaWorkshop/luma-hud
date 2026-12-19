@@ -167,7 +167,7 @@ func TestStyle(t *testing.T) {
 func TestStripsControlCharacters(t *testing.T) {
 	t.Parallel()
 	g := segment.Group{Name: "group.git_overview", Segments: []segment.Segment{toy("git.branch", "ma\x1b[31min\x07")}}
-	if got := plainLine(t, []segment.Group{g}, config.Choices{}); got != "ma[31min" {
+	if got := plainLine(t, []segment.Group{g}, config.Choices{}); got != "main" {
 		t.Errorf("got %q", got)
 	}
 }
@@ -192,6 +192,22 @@ func TestGaugeRoundsDown(t *testing.T) {
 		g := segment.Group{Name: "group.context_overview", Segments: []segment.Segment{s}}
 		if got := plainLine(t, []segment.Group{g}, config.Choices{}); got != tt.want {
 			t.Errorf("%v%% of %d: got %q, want %q", tt.percent, tt.cells, got, tt.want)
+		}
+	}
+}
+
+func TestStripsEscapesAndReordering(t *testing.T) {
+	t.Parallel()
+	for in, want := range map[string]string{
+		"ma\x1b[1;31min":       "main",
+		"\x1b]0;title\x07main": "main",
+		"main\u202enigami":     "mainnigami",
+		"feat/\u2066x\u2069-y": "feat/x-y",
+		"日本語-ブランチ":             "日本語-ブランチ",
+	} {
+		g := segment.Group{Name: "group.git_overview", Segments: []segment.Segment{toy("git.branch", in)}}
+		if got := plainLine(t, []segment.Group{g}, config.Choices{}); got != want {
+			t.Errorf("%q: got %q, want %q", in, got, want)
 		}
 	}
 }

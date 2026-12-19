@@ -431,12 +431,12 @@ func TestGitShrinking(t *testing.T) {
 		room int
 		want string
 	}{
-		{"a long branch, shrunk", branch("claude/fix-render-deadline-a1b2c3d4e5", false), 37, "claude/fix-render…eadline-a1b2c3d4e5*"},
-		{"a long branch with a ticket key, shrunk", branch(long, false), 37, "feature/LUMA-1234…o-narrow-terminals*"},
+		{"a long branch, shrunk", branch("claude/fix-render-deadline-a1b2c3d4e5", false), 37, "…aude/fix-render-deadline-a1b2c3d4e5*"},
+		{"a long branch with a ticket key, shrunk", branch(long, false), 37, "…LUMA-1234…adapt-to-narrow-terminals*"},
 		{"very little room", branch(long, false), 17, "…LUMA-1234…inals*"},
 		{"detached, little room", branch("v0.1.5", true), 6, "v0.1.5"},
 		{"detached, room for it", branch("v0.1.5", true), 17, "v0.1.5 (detached)"},
-		{"longest likely, at the cap however wide", branch(long, false), 200, "feature/LUMA-1234-make-t…adapt-to-narrow-terminals*"},
+		{"longest likely, at the cap however wide", branch(long, false), 200, "…LUMA-1234…ake-the-gauge-adapt-to-narrow-terminals*"},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -468,9 +468,9 @@ func TestFalling(t *testing.T) {
 		columns, most int
 		want          []string
 	}{
-		{"two lines allowed: it falls whole, at its cap", 80, 2, []string{first, "feature/LUMA-1234-make-t…adapt-to-narrow-terminals*"}},
-		{"one line: it shrinks to the room left", 80, 1, []string{first + " | feature/LUMA-1234…rminals*"}},
-		{"wide enough: one line", 160, 1, []string{first + " | feature/LUMA-1234-make-t…adapt-to-narrow-terminals*"}},
+		{"two lines allowed: it falls whole, at its cap", 80, 2, []string{first, "…LUMA-1234…ake-the-gauge-adapt-to-narrow-terminals*"}},
+		{"one line: it shrinks to the room left", 80, 1, []string{first + " | …LUMA-1234…rrow-terminals*"}},
+		{"wide enough: one line", 160, 1, []string{first + " | …LUMA-1234…ake-the-gauge-adapt-to-narrow-terminals*"}},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -490,11 +490,13 @@ func TestTooNarrowForTheMax(t *testing.T) {
 	got := composed(t, full(), 30, 1)
 	// Context cannot fit beside the model, so it goes past the max; usage
 	// backfills the gap it left.
-	want := []string{"Opus 4.5 (high) | 5h 37%", "▓▓▓░░░░░ 42% 168K/400K", "feature/LUMA-1234…rminals*"}
+	want := []string{"Opus 4.5 (high) | 5h 37%", "▓▓▓░░░░░ 42% 168K/400K", "…LUMA-1234…rrow-terminals*"}
 	if strings.Join(got, "\n") != strings.Join(want, "\n") {
 		t.Errorf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
 	}
-	if got := composed(t, variant{snap: snapshot.Snapshot{Model: "Opus 4.5"}, git: branch("feature/LUMA-1234-x-y-z", false), choices: usageOnly(nil)}, 12, 1); strings.Join(got, "\n") != "Opus 4.5" {
+	// Below its smallest width, a segment group is printed whole for the
+	// terminal to deal with, never hidden.
+	if got := composed(t, variant{snap: snapshot.Snapshot{Model: "Opus 4.5"}, git: branch("feature/LUMA-1234-x-y-z", false), choices: usageOnly(nil)}, 12, 1); strings.Join(got, "\n") != "Opus 4.5\nfeature/LUMA-1234-x-y-z*" {
 		t.Errorf("below 8 columns: got %q", got)
 	}
 }
@@ -514,7 +516,7 @@ func TestFitsEveryWidth(t *testing.T) {
 				}
 			}
 			all := strings.Join(lines, " | ")
-			for _, part := range []string{"Opus 4.5 (high)", "42% 168K/400K", "5h 37%", "feature/LUMA-1234"} {
+			for _, part := range []string{"Opus 4.5 (high)", "42% 168K/400K", "5h 37%", "LUMA-1234"} {
 				if !strings.Contains(strings.Join(wide, " | "), part) || !strings.Contains(all, part) {
 					t.Errorf("%d columns, max %d: %q lost from %q", columns, most, part, lines)
 				}

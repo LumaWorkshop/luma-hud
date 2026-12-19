@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 )
 
 // Git is what the branch segment needs from the repository the session works
@@ -49,6 +50,23 @@ const (
 // need git, and are left unknown when ctx ends first. No network: git status
 // and git tag are local.
 func ReadGit(ctx context.Context, dir string) Git {
+	g := ReadHead(dir)
+	if !g.Known {
+		return g
+	}
+	var wg sync.WaitGroup
+	wg.Go(func() { g.Dirty, g.Upstream, g.Ahead, g.Behind = status(ctx, dir) })
+	if g.Detached {
+		wg.Go(func() { g.Tag = tagAt(ctx, dir) })
+	}
+	wg.Wait()
+	return g
+}
+
+// ReadHead is what the repository at dir has checked out, read from HEAD
+// alone, a file read that is never late: whether the tree is dirty is
+// unknown. Known is false outside a repository.
+func ReadHead(dir string) Git {
 	if dir == "" {
 		return Git{}
 	}
@@ -60,7 +78,7 @@ func ReadGit(ctx context.Context, dir string) Git {
 	if err != nil {
 		return Git{}
 	}
-	g := Git{Known: true}
+	g := Git{Known: true, Dirty: DirtyUnknown}
 	ref := strings.TrimSpace(string(head))
 	if name, ok := strings.CutPrefix(ref, "ref: "); ok {
 		g.Branch = strings.TrimPrefix(name, "refs/heads/")
@@ -68,13 +86,6 @@ func ReadGit(ctx context.Context, dir string) Git {
 		g.Detached = true
 		g.Commit = ref[:min(7, len(ref))]
 	}
-
-	var wg sync.WaitGroup
-	wg.Go(func() { g.Dirty, g.Upstream, g.Ahead, g.Behind = status(ctx, dir) })
-	if g.Detached {
-		wg.Go(func() { g.Tag = tagAt(ctx, dir) })
-	}
-	wg.Wait()
 	return g
 }
 
@@ -156,5 +167,8 @@ func git(ctx context.Context, dir string, args ...string) ([]byte, error) {
 	}
 	cmd := exec.CommandContext(ctx, path, append([]string{"-C", dir}, args...)...) //nolint:gosec // git, from PATH, with fixed arguments
 	cmd.Env = append(os.Environ(), "GIT_OPTIONAL_LOCKS=0", "LC_ALL=C")
+	// Once git is stopped, stop waiting for its output too: a git that
+	// hands off to a child, as a wrapper does, can leave the output open.
+	cmd.WaitDelay = time.Millisecond
 	return cmd.Output()
 }

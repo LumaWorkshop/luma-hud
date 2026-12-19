@@ -216,3 +216,26 @@ func TestRenderReadsTheSessionsRepository(t *testing.T) {
 		t.Errorf("with git.disabled, got %q", out)
 	}
 }
+
+func TestDumbTerminalHasNoColor(t *testing.T) {
+	t.Parallel()
+	got := renderFixtureWith(t, "past-best-over-pace", false, map[string]string{"TERM": "dumb"})
+	if strings.Contains(got, "\x1b") {
+		t.Errorf("TERM=dumb drew color: %q", got)
+	}
+}
+
+// TestTooNarrowKeepsEverything checks a segment group that fits nowhere is
+// printed whole, never hidden (R40): the model is required, and shows
+// however narrow the terminal.
+func TestTooNarrowKeepsEverything(t *testing.T) {
+	t.Parallel()
+	for _, columns := range []string{"6", "12", "20"} {
+		got := renderFixtureWith(t, "past-best-over-pace", true, map[string]string{"COLUMNS": columns})
+		for _, part := range []string{"Opus 4.5 (high)", "42% 168K/400K", "5h 61%"} {
+			if !strings.Contains(got, part) {
+				t.Errorf("COLUMNS=%s: %q lost from %q", columns, part, got)
+			}
+		}
+	}
+}

@@ -6,6 +6,11 @@ was written; a status change gets its own line.
 
 ## v1, corrected, 2026-12-18
 
+- `usage.seven_day_label` shows with its percent, whatever the percent is
+  set to, as the text below the table already said; the table said auto,
+  so `usage.seven_day.show = "always"` drew `40%` with no `7d`. Found
+  by testing `setup.md`'s examples.
+
 - Two variants corrected to the design's own conditions, found when the
   variants became tests. *A burst* showed `5h 41%`, which cannot be plain
   early in a window; now `5h 12%`, 9 points over pace with 3% gone. *The

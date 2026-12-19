@@ -134,7 +134,7 @@ Both windows used up: 15 columns. Both percents `critical`.
 |---|---|---|---|---|---|
 | `usage.five_hour_label` | Usage | "5h" | Always | No five-hour window: an API-key account | Hides, with the percent |
 | `usage.five_hour` | Usage | "37%", a whole number | Always | The same | Hides: on an API-key account it never comes (R46) |
-| `usage.seven_day_label` | Usage | "7d" | Auto | No seven-day window | Hides, with the percent |
+| `usage.seven_day_label` | Usage | "7d" | Always, with its percent | No seven-day window | Hides, with the percent |
 | `usage.seven_day` | Usage | "64%" | Auto | The same | Hides |
 
 The labels show and hide with their percents.

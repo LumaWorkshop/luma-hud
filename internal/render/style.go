@@ -2,6 +2,7 @@ package render
 
 import (
 	"math"
+	"regexp"
 	"strings"
 	"unicode/utf8"
 
@@ -45,15 +46,23 @@ func gauge(percent float64, cells int) string {
 	return strings.Repeat("▓", filled) + strings.Repeat("░", cells-filled)
 }
 
-// strip removes control characters, so text from outside, such as a branch
-// name, cannot recolor or hide the line (ADR-0019).
+// escapes are terminal escape sequences whole: CSI, as ESC [ 31 m, and OSC,
+// as ESC ] ... BEL, so none is left behind as text when its ESC goes.
+var escapes = regexp.MustCompile(`\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)?|\x1b.?`)
+
+// strip removes escape sequences, control characters and the marks that
+// reorder text, so text from outside, such as a branch name, cannot
+// recolor, hide or reverse the line (ADR-0019).
 func strip(s string) string {
 	return strings.Map(func(r rune) rune {
-		if r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f) {
+		switch {
+		case r < 0x20 || r == 0x7f || (r >= 0x80 && r <= 0x9f):
+			return -1
+		case r >= 0x202a && r <= 0x202e, r >= 0x2066 && r <= 0x2069, r == 0x200e, r == 0x200f, r == 0x061c:
 			return -1
 		}
 		return r
-	}, s)
+	}, escapes.ReplaceAllString(s, ""))
 }
 
 // columns is how wide text is in the terminal. Every glyph Luma HUD draws is

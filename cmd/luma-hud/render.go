@@ -39,13 +39,23 @@ func newRenderCommand(e env) *cobra.Command {
 }
 
 // renderLine reads the harness snapshot and draws the composite. It never
-// fails:
-// when nothing can be shown it returns the fallback line, and the reason is
-// written for luma-hud doctor (R9).
-func renderLine(e env) string {
+// fails: when nothing can be shown, or anything panics, it returns the
+// fallback line, and the reason is written for luma-hud doctor (R9).
+func renderLine(e env) (line string) {
+	defer func() {
+		if r := recover(); r != nil {
+			recordFailure(e, fmt.Errorf("render failed: %v", r))
+			line = render.Fallback(e.getenv("NO_COLOR") == "")
+		}
+	}()
+	return drawLine(e)
+}
+
+// drawLine is renderLine's work, which renderLine guards.
+func drawLine(e env) string {
 	resolved := config.Resolve(e.getenv)
 	settings := resolved.Settings
-	color := e.getenv("NO_COLOR") == "" && settings.Scheme != "none"
+	color := e.getenv("NO_COLOR") == "" && e.getenv("TERM") != "dumb" && settings.Scheme != "none"
 	if err := settingsFailure(resolved); err != nil {
 		recordFailure(e, err)
 	}
