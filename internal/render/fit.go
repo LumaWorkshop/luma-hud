@@ -61,7 +61,9 @@ func (l *line) add(g segment.Group, text string, w int, sep string) {
 // line max (R38); one with backfill may fill a gap on an earlier line (P30).
 // At the max, it shrinks as its design allows (R39); if even that is not
 // enough, the composite goes past the max, since nothing asked for is lost
-// to fitting (R40). A segment group wider than a whole line shrinks to it
+// to fitting (R40). A segment group set to start from a lower line, as with
+// starts_from_line = 2, is never placed or backfilled above it. A segment
+// group wider than a whole line shrinks to it
 // wherever it is (P29), and one that fits nowhere even shrunk is printed
 // whole, for the terminal to deal with: nothing is hidden because it does
 // not fit.
@@ -84,9 +86,16 @@ func Compose(groups []segment.Group, c config.Choices, in segment.Input, opt Opt
 			lines[0].add(g, full, w, opt.Separator)
 			continue
 		}
-		candidates := lines
-		if !g.Backfill && len(lines) > 0 {
-			candidates = lines[len(lines)-1:]
+		// A segment group never sits above the line it starts from, and
+		// backfills only from there down; lines above it are made, empty, if
+		// it is the first to need them.
+		from := max(c.StartsFromLine[g.Name], 1) - 1
+		for len(lines) < from {
+			lines = append(lines, &line{})
+		}
+		candidates := lines[from:]
+		if !g.Backfill && len(candidates) > 0 {
+			candidates = candidates[len(candidates)-1:]
 		}
 		if l := firstFit(candidates, g, w, room, opt.Separator); l != nil {
 			l.add(g, full, w, opt.Separator)
@@ -114,7 +123,9 @@ func Compose(groups []segment.Group, c config.Choices, in segment.Input, opt Opt
 	}
 	out := make([]string, 0, len(lines))
 	for _, l := range lines {
-		out = append(out, l.text.String())
+		if l.last != "" {
+			out = append(out, l.text.String())
+		}
 	}
 	return out, failures
 }

@@ -33,6 +33,9 @@ type Snapshot struct {
 	// Dir is the folder the session is working in, where Git is read; empty
 	// when the harness sent none.
 	Dir string
+	// ProjectDir is the folder the session started in, the project; empty
+	// when the harness sent none.
+	ProjectDir string
 }
 
 // Context is how full the context window is.

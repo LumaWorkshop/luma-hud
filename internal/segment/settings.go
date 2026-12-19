@@ -31,4 +31,8 @@ type Settings struct {
 	// their color_as: warn, or removed and added.
 	GitBehindThreshold, GitAheadThreshold int
 	GitBehindColorAs, GitAheadColorAs     string
+	// ProjectMaxLength is project.folder_name.max_length, in columns;
+	// ProjectTrailingSlash, project.folder_name.trailing_slash.
+	ProjectMaxLength     int
+	ProjectTrailingSlash bool
 }

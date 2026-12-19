@@ -2,6 +2,7 @@ package config
 
 import (
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -24,6 +25,10 @@ type Choices struct {
 	// Disabled holds the facets turned off, by name, such as "git". A facet
 	// off hides its segments and leaves their own settings as they are.
 	Disabled map[string]bool
+	// StartsFromLine is each segment group's starts_from_line, by name, such
+	// as "group.git_overview": the highest line it may use. Layout, which
+	// can be moved, like a widget on a dashboard (P41).
+	StartsFromLine map[string]int
 }
 
 // segmentTable is the settings v0.4's segments read: the preferred line
@@ -50,6 +55,10 @@ func segmentTable(groups []segment.Group) []Setting {
 			rows = append(rows, Setting{Key: f + ".disabled", Kind: KindSwitch, Default: "false",
 				Description: "Hide every " + f + " segment, keeping each one's own settings"})
 		}
+	}
+	for _, g := range groups {
+		rows = append(rows, Setting{Key: g.Name + ".starts_from_line", Kind: KindNumber, Default: "1", Min: 1, Max: 10,
+			Description: "The highest line " + g.Name + " may use: placed on it or lower, and backfilling only from it down"})
 	}
 	for _, g := range groups {
 		for _, s := range g.Segments {
@@ -84,6 +93,10 @@ func valueRows() []Setting {
 			Description: "The session's cost is warn over this many dollars"},
 		{Key: "cost.session.critical_over", Kind: KindNumber, Default: "8", Min: 0,
 			Description: "The session's cost is critical over this many dollars"},
+		{Key: "project.folder_name.max_length", Kind: KindNumber, Default: "24", Min: 8,
+			Description: "The most columns the project's folder name takes, however wide the terminal"},
+		{Key: "project.folder_name.trailing_slash", Kind: KindSwitch, Default: "false",
+			Description: "A slash after the project's folder name, luma-hud/, so it reads as a folder"},
 		{Key: "git.label.style", Kind: KindChoice, Default: segment.LabelNerd, Choices: []string{segment.LabelNerd, segment.LabelSymbol, segment.LabelText},
 			Description: "The label before the branch: the Nerd Font branch glyph, the symbol ⎇, or git:"},
 		{Key: "git.branch.max_length", Kind: KindNumber, Default: "50", Min: 8,
@@ -118,21 +131,23 @@ func segmentSettings(written map[string]string, get func(string) string, num fun
 			}
 			return unknown
 		},
-		WarnMargin:         num("context.thresholds.warn_margin"),
-		CriticalMargin:     num("context.thresholds.critical_margin"),
-		GaugeCells:         num("context.gauge.cells"),
-		ShownBeforeReset:   minutes(num("usage.five_hour.shown_before_reset")),
-		ShownAfterReset:    minutes(num("usage.five_hour.shown_after_reset")),
-		WarnBeforeReset:    minutes(num("usage.five_hour.warn_before_reset")),
-		WarnAfterReset:     minutes(num("usage.five_hour.warn_after_reset")),
-		CostWarnOver:       float64(num("cost.session.warn_over")),
-		CostCriticalOver:   float64(num("cost.session.critical_over")),
-		GitLabelStyle:      get("git.label.style"),
-		GitBranchMaxLength: num("git.branch.max_length"),
-		GitBehindThreshold: num("git.commits_behind.threshold"),
-		GitBehindColorAs:   get("git.commits_behind.color_as"),
-		GitAheadThreshold:  num("git.commits_ahead.threshold"),
-		GitAheadColorAs:    get("git.commits_ahead.color_as"),
+		WarnMargin:           num("context.thresholds.warn_margin"),
+		CriticalMargin:       num("context.thresholds.critical_margin"),
+		GaugeCells:           num("context.gauge.cells"),
+		ShownBeforeReset:     minutes(num("usage.five_hour.shown_before_reset")),
+		ShownAfterReset:      minutes(num("usage.five_hour.shown_after_reset")),
+		WarnBeforeReset:      minutes(num("usage.five_hour.warn_before_reset")),
+		WarnAfterReset:       minutes(num("usage.five_hour.warn_after_reset")),
+		CostWarnOver:         float64(num("cost.session.warn_over")),
+		CostCriticalOver:     float64(num("cost.session.critical_over")),
+		GitLabelStyle:        get("git.label.style"),
+		GitBranchMaxLength:   num("git.branch.max_length"),
+		GitBehindThreshold:   num("git.commits_behind.threshold"),
+		GitBehindColorAs:     get("git.commits_behind.color_as"),
+		GitAheadThreshold:    num("git.commits_ahead.threshold"),
+		GitAheadColorAs:      get("git.commits_ahead.color_as"),
+		ProjectMaxLength:     num("project.folder_name.max_length"),
+		ProjectTrailingSlash: get("project.folder_name.trailing_slash") == "true",
 	}
 }
 
@@ -217,7 +232,12 @@ func list(words []string) string {
 // choices are the settings about what shows and what is colored, from
 // written values.
 func choices(groups []segment.Group, get func(string) string) Choices {
-	c := Choices{Segments: map[string]Prefs{}, Disabled: map[string]bool{}}
+	c := Choices{Segments: map[string]Prefs{}, Disabled: map[string]bool{}, StartsFromLine: map[string]int{}}
+	for _, g := range groups {
+		if n, err := strconv.Atoi(get(g.Name + ".starts_from_line")); err == nil && n > 1 {
+			c.StartsFromLine[g.Name] = n
+		}
+	}
 	for _, row := range segmentTable(groups) {
 		if f, ok := strings.CutSuffix(row.Key, ".disabled"); ok && get(row.Key) == "true" {
 			c.Disabled[f] = true

@@ -22,7 +22,8 @@ type variant struct {
 	choices map[string]config.Prefs
 	values  func(*segment.Settings)
 	git     collect.Git
-	off     []string // facets turned off
+	off     []string       // facets turned off
+	from    map[string]int // starts_from_line, by segment group
 	want    string
 	classes string // "segment:class ...", the colored ones only
 }
@@ -393,14 +394,27 @@ func TestGitVariants(t *testing.T) {
 func composed(t *testing.T, v variant, columns, most int) []string {
 	t.Helper()
 	d := config.Defaults()
-	c := config.Choices{Segments: map[string]config.Prefs{}, Disabled: map[string]bool{}}
+	set := d.Segments
+	if v.values != nil {
+		v.values(&set)
+	}
+	c := config.Choices{Segments: map[string]config.Prefs{}, Disabled: map[string]bool{}, StartsFromLine: v.from}
 	for name, p := range d.Choices.Segments {
 		c.Segments[name] = p
+	}
+	for _, f := range v.off {
+		c.Disabled[f] = true
 	}
 	for name, p := range v.choices {
 		merged := c.Segments[name]
 		if p.Show != "" {
 			merged.Show = p.Show
+		}
+		if p.ShowWhen != nil {
+			merged.ShowWhen = p.ShowWhen
+		}
+		if p.ColorWhen != nil {
+			merged.ColorWhen = p.ColorWhen
 		}
 		c.Segments[name] = merged
 	}
@@ -409,8 +423,9 @@ func composed(t *testing.T, v variant, columns, most int) []string {
 		Git:            v.git,
 		Compaction:     collect.CompactionOf(v.snap.Context, 0),
 		FiveHourWindow: collect.WindowPace(v.snap.FiveHour, collect.FiveHourLength, now, collect.PaceCurve(), collect.Nudge{}),
+		SevenDayWindow: collect.WindowPace(v.snap.SevenDay, collect.SevenDayLength, now, collect.PaceCurve(), collect.Nudge{}),
 	}}
-	lines, failures := render.Compose(segment.Groups(d.Segments), c, in, render.Options{Separator: "|", Columns: columns, PreferredLineMax: most})
+	lines, failures := render.Compose(segment.Groups(set), c, in, render.Options{Separator: "|", Columns: columns, PreferredLineMax: most})
 	if len(failures) > 0 {
 		t.Fatalf("failures: %v", failures)
 	}
@@ -528,5 +543,157 @@ func TestFitsEveryWidth(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// inProject is a snapshot of a session started in dir, with no other
+// segment group shown but the required model.
+func inProject(dir string) snapshot.Snapshot {
+	return snapshot.Snapshot{Model: "Opus 4.5", ProjectDir: dir}
+}
+
+// TestProjectVariants is every variant of group.project_overview's design.
+func TestProjectVariants(t *testing.T) {
+	t.Parallel()
+	slash := func(s *segment.Settings) { s.ProjectTrailingSlash = true }
+	long := "/work/luma-hud-worktree-refactor-the-renderer-a1b2c3"
+	tests := []struct {
+		name    string
+		v       variant
+		columns int
+		want    string
+	}{
+		{"standard look", variant{snap: inProject("/work/luma-hud"), choices: usageOnly(nil)}, 120, "Opus 4.5 | luma-hud"},
+		{"with Git, joined by a space", variant{snap: inProject("/work/luma-hud"), git: repo(collect.Dirty, 1, 2), choices: usageOnly(nil)}, 120,
+			"Opus 4.5 | luma-hud main* ⇣1⇡2"},
+		{"with a slash", variant{snap: inProject("/work/luma-hud"), git: repo(collect.Dirty, 1, 2), choices: usageOnly(nil), values: slash}, 120,
+			"Opus 4.5 | luma-hud/ main* ⇣1⇡2"},
+		{"a path written with a slash at its end", variant{snap: inProject("/work/luma-hud/"), choices: usageOnly(nil)}, 120, "Opus 4.5 | luma-hud"},
+		{"in a worktree", variant{snap: inProject("/work/luma-hud-agent-a"), git: collect.Git{Known: true, Branch: "agent-a", Dirty: collect.Dirty}, choices: usageOnly(nil)}, 120,
+			"Opus 4.5 | luma-hud-agent-a agent-a*"},
+		{"a long folder name, at its cap", variant{snap: inProject(long), choices: usageOnly(nil)}, 120, "Opus 4.5 | …tor-the-renderer-a1b2c3"},
+		{"no project folder", variant{snap: inProject(""), choices: usageOnly(nil)}, 120, "Opus 4.5"},
+		{"Git alone, after anything else, takes the separator", variant{snap: inProject(""), git: repo(collect.Clean, 0, 0), choices: usageOnly(nil)}, 120,
+			"Opus 4.5 | main"},
+		{"off with its facet", variant{snap: inProject("/work/luma-hud"), git: repo(collect.Clean, 0, 0), choices: usageOnly(nil), off: []string{"project"}}, 120,
+			"Opus 4.5 | main"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := strings.Join(composed(t, tt.v, tt.columns, 1), "\n"); got != tt.want {
+				t.Errorf("got  %q\nwant %q", got, tt.want)
+			}
+		})
+	}
+}
+
+func repo(dirty collect.Dirtiness, behind, ahead int) collect.Git {
+	return collect.Git{Known: true, Branch: "main", Dirty: dirty, Upstream: true, Behind: behind, Ahead: ahead}
+}
+
+// TestStartsFromLine checks a segment group is never placed or backfilled
+// above the line it starts from, and that no empty line is printed.
+func TestStartsFromLine(t *testing.T) {
+	t.Parallel()
+	s := session(168_000, 42)
+	s.ProjectDir = "/work/luma-hud"
+	two := map[string]int{"group.project_overview": 2, "group.git_overview": 2}
+	tests := []struct {
+		name    string
+		from    map[string]int
+		columns int
+		most    int
+		want    string
+	}{
+		{"by default, all on line 1", nil, 120, 1, "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | luma-hud main"},
+		{"project and Git from line 2, however wide", two, 200, 1, "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K\nluma-hud main"},
+		{"Git alone from line 3: no empty line 2", map[string]int{"group.git_overview": 3}, 200, 1, "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | luma-hud\nmain"},
+		// Context does not backfill, so it follows the model down; the
+		// project and Git backfill line 1.
+		{"the model can be sent down too", map[string]int{"group.model": 2}, 200, 1, "luma-hud main\nOpus 4.5 (high) ▓▓▓░░░░░ 168K/400K"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			v := variant{snap: s, git: repo(collect.Clean, 0, 0), from: tt.from}
+			if got := strings.Join(composed(t, v, tt.columns, tt.most), "\n"); got != tt.want {
+				t.Errorf("got\n%s\nwant\n%s", got, tt.want)
+			}
+		})
+	}
+}
+
+// presetSession is the presets' mockups' session: Opus 4.5 at high effort,
+// a subscription on pace with the week calm, in a folder called luma-hud.
+func presetSession(tokens int, percent, fiveHour, fiveElapsed float64) snapshot.Snapshot {
+	s := session(tokens, percent)
+	s.ProjectDir = "/work/luma-hud"
+	s.FiveHour = window(fiveHour, fiveElapsed, collect.FiveHourLength)
+	s.SevenDay = window(20, 50, collect.SevenDayLength)
+	s.UsageWindows = true
+	return s
+}
+
+// minimalPreset is docs/design/presets/minimal/design.md's definition.
+func minimalPreset() variant {
+	return variant{
+		choices: map[string]config.Prefs{
+			"context.gauge":                {Show: segment.Never},
+			"context.percent":              {Show: segment.Always},
+			"context.tokens":               {Show: segment.Never},
+			"usage.five_hour":              {Show: segment.Auto, ShowWhen: []string{"off_pace", "wont_make_it"}},
+			"cost.session":                 {Show: segment.Auto, ShowWhen: []string{"over_warn", "over_critical"}},
+			"project.folder_name":          {Show: segment.Never},
+			"git.detached":                 {Show: segment.Never},
+			"git.commits_behind_indicator": {Show: segment.Never},
+			"git.commits_behind":           {Show: segment.Never},
+			"git.commits_ahead_indicator":  {Show: segment.Never},
+			"git.commits_ahead":            {Show: segment.Never},
+		},
+	}
+}
+
+// detailedPreset is docs/design/presets/detailed/design.md's definition.
+func detailedPreset() variant {
+	return variant{
+		choices: map[string]config.Prefs{"usage.seven_day": {Show: segment.Always}},
+		values:  func(s *segment.Settings) { s.ProjectTrailingSlash = true },
+		from:    map[string]int{"group.project_overview": 2, "group.git_overview": 2},
+	}
+}
+
+// TestPresetMockups is each preset's mockup, as ADR-0020 asks, at 80
+// columns with one line preferred.
+func TestPresetMockups(t *testing.T) {
+	t.Parallel()
+	rest := presetSession(168_000, 42, 37, 40)
+	tests := []struct {
+		name string
+		v    variant
+		snap snapshot.Snapshot
+		git  collect.Git
+		want string
+	}{
+		{"balanced, at rest", variant{}, rest, repo(collect.Clean, 0, 0),
+			"Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | luma-hud main"},
+		{"balanced, with changes, behind and ahead", variant{}, rest, repo(collect.Dirty, 1, 2),
+			"Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | luma-hud main* ⇣1⇡2"},
+		{"minimal, at rest", minimalPreset(), presetSession(120_000, 30, 37, 40), repo(collect.Clean, 0, 0),
+			"Opus 4.5 (high) 30% | main"},
+		{"minimal, compaction coming, off pace, changes made", minimalPreset(), presetSession(290_000, 72, 52, 46), repo(collect.Dirty, 0, 0),
+			"Opus 4.5 (high) 72% | 5h 52% | main*"},
+		{"detailed, at rest", detailedPreset(), rest, repo(collect.Clean, 0, 0),
+			"Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% 7d 20%\nluma-hud/ main"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			v := tt.v
+			v.snap, v.git = tt.snap, tt.git
+			if got := strings.Join(composed(t, v, 80, 1), "\n"); got != tt.want {
+				t.Errorf("got\n%s\nwant\n%s", got, tt.want)
+			}
+		})
 	}
 }

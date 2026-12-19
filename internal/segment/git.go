@@ -41,8 +41,9 @@ func GitOverview(set Settings) Group {
 			{After: "git.commits_behind", Before: "git.commits_ahead_indicator", Text: ""},
 			{After: "git.commits_ahead_indicator", Before: "git.commits_ahead", Text: ""},
 		},
-		Backfill: true,
-		Drops:    []string{"git.detached", "git.label"},
+		NoSeparatorAfter: []string{"group.project_overview"},
+		Backfill:         true,
+		Drops:            []string{"git.detached", "git.label"},
 	}
 }
 

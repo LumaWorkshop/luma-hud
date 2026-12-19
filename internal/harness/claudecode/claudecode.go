@@ -38,6 +38,7 @@ type (
 	}
 	rawWorkspace struct {
 		CurrentDir string `json:"current_dir"`
+		ProjectDir string `json:"project_dir"`
 	}
 )
 
@@ -97,8 +98,11 @@ func Parse(r io.Reader) (snapshot.Snapshot, error) {
 	}
 	readField(fields, "cwd", &out.Dir)
 	var ws rawWorkspace
-	if readField(fields, "workspace", &ws) && ws.CurrentDir != "" {
-		out.Dir = ws.CurrentDir
+	if readField(fields, "workspace", &ws) {
+		if ws.CurrentDir != "" {
+			out.Dir = ws.CurrentDir
+		}
+		out.ProjectDir = ws.ProjectDir
 	}
 	var cost rawCost
 	if readField(fields, "cost", &cost) && cost.TotalCostUSD != nil {

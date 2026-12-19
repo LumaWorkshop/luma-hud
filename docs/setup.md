@@ -118,6 +118,7 @@ Everything works without settings. To change something, name the setting:
 hud set model.effort.show never              no effort after the model
 hud set usage.seven_day.show always          the seven-day window all the time
 hud set git.disabled true                    no Git, and Git is never run
+hud set project.folder_name.trailing_slash true   luma-hud/ main, a slash after the folder
 hud set context.percent.color_when critical  red near compaction, never amber
 hud set context.tokens.color_when none       tokens never colored
 hud set layout.preferred_line_max 2          up to two lines, before anything shrinks

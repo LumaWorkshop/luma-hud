@@ -150,3 +150,14 @@ func TestParseOddText(t *testing.T) {
 		t.Errorf("a newline in the name should read as a space: %q", s.Model)
 	}
 }
+
+func TestParseProjectDir(t *testing.T) {
+	t.Parallel()
+	s, err := Parse(strings.NewReader(`{"workspace": {"current_dir": "/work/luma-hud/docs", "project_dir": "/work/luma-hud"}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.ProjectDir != "/work/luma-hud" || s.Dir != "/work/luma-hud/docs" {
+		t.Errorf("%+v", s)
+	}
+}

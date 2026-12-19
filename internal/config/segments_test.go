@@ -52,6 +52,8 @@ func TestSegmentRows(t *testing.T) {
 	want := []string{
 		"layout.preferred_line_max=1",
 		"context.disabled=false",
+		"group.model.starts_from_line=1",
+		"group.context_overview.starts_from_line=1",
 		"model.name.color_when=[]",
 		"model.effort.show=always",
 		"model.effort.show_when=[expensive]",
