@@ -3,6 +3,7 @@ package config
 import (
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/lumaworkshop/luma-hud/internal/segment"
 )
@@ -35,6 +36,7 @@ func segmentTable(groups []segment.Group) []Setting {
 		{Key: "layout.preferred_line_max", Kind: KindNumber, Default: "1", Min: 1, Max: 10,
 			Description: "The most lines you would like the composite to take; it guides and never hides anything"},
 	}
+	rows = append(rows, valueRows()...)
 	var facets []string
 	for _, g := range groups {
 		for _, s := range g.Segments {
@@ -55,6 +57,86 @@ func segmentTable(groups []segment.Group) []Setting {
 		}
 	}
 	return rows
+}
+
+// valueRows are the settings about the segments' values, in line order, as
+// each segment group's design lists them under Settings read.
+func valueRows() []Setting {
+	efforts := segment.Efforts()
+	return []Setting{
+		{Key: "effort_expensive_from", Kind: KindChoice, Default: "xhigh", Choices: efforts, PerModel: true,
+			Description: "The effort from which model.effort is expensive, for a model the model table does not know"},
+		{Key: "context.thresholds.warn_margin", Kind: KindNumber, Default: "100000", Min: 0,
+			Description: "Context is warn with fewer tokens than this left before compaction"},
+		{Key: "context.thresholds.critical_margin", Kind: KindNumber, Default: "40000", Min: 0,
+			Description: "Context is critical with fewer tokens than this left before compaction"},
+		{Key: "context.gauge.cells", Kind: KindNumber, Default: "8", Min: 5, Max: 10,
+			Description: "How many cells the context gauge has, from 5 to 10"},
+		{Key: "usage.five_hour.shown_before_reset", Kind: KindNumber, Default: "10", Min: 0, Max: 300,
+			Description: "Minutes before a reset in which the five-hour window shows, set to auto with before_reset"},
+		{Key: "usage.five_hour.shown_after_reset", Kind: KindNumber, Default: "10", Min: 0, Max: 300,
+			Description: "Minutes after a reset in which the five-hour window shows, set to auto with after_reset"},
+		{Key: "usage.five_hour.warn_before_reset", Kind: KindNumber, Default: "0", Min: 0, Max: 300,
+			Description: "Minutes before a reset in which the five-hour window is warn; 0 for never"},
+		{Key: "usage.five_hour.warn_after_reset", Kind: KindNumber, Default: "0", Min: 0, Max: 300,
+			Description: "Minutes after a reset in which the five-hour window is warn; 0 for never"},
+		{Key: "cost.session.warn_over", Kind: KindNumber, Default: "3", Min: 0,
+			Description: "The session's cost is warn over this many dollars"},
+		{Key: "cost.session.critical_over", Kind: KindNumber, Default: "8", Min: 0,
+			Description: "The session's cost is critical over this many dollars"},
+	}
+}
+
+// segmentSettings are the settings about the segments' values, from
+// written values; num reads a number by key.
+func segmentSettings(written map[string]string, get func(string) string, num func(string) int) segment.Settings {
+	overrides := map[string]string{}
+	for key, w := range written {
+		if s, name, err := Lookup(key); err == nil && name != "" && s.Key == "effort_expensive_from" {
+			overrides[name] = w
+		}
+	}
+	unknown := get("effort_expensive_from")
+	return segment.Settings{
+		ExpensiveFrom: func(model string) string {
+			for _, table := range []map[string]string{overrides, efforts()} {
+				if v, ok := longestPrefix(model, table); ok {
+					return v
+				}
+			}
+			return unknown
+		},
+		WarnMargin:       num("context.thresholds.warn_margin"),
+		CriticalMargin:   num("context.thresholds.critical_margin"),
+		GaugeCells:       num("context.gauge.cells"),
+		ShownBeforeReset: minutes(num("usage.five_hour.shown_before_reset")),
+		ShownAfterReset:  minutes(num("usage.five_hour.shown_after_reset")),
+		WarnBeforeReset:  minutes(num("usage.five_hour.warn_before_reset")),
+		WarnAfterReset:   minutes(num("usage.five_hour.warn_after_reset")),
+		CostWarnOver:     float64(num("cost.session.warn_over")),
+		CostCriticalOver: float64(num("cost.session.critical_over")),
+	}
+}
+
+// minutes is a whole number of minutes as a duration.
+func minutes(n int) time.Duration {
+	return time.Duration(n) * time.Minute
+}
+
+// longestPrefix finds a model in a table by its name, then each shorter name
+// before a hyphen: claude-opus-6-0, claude-opus-6, claude-opus, claude.
+func longestPrefix(model string, table map[string]string) (string, bool) {
+	for name := model; name != ""; {
+		if v, ok := table[name]; ok {
+			return v, true
+		}
+		i := strings.LastIndex(name, "-")
+		if i < 0 {
+			break
+		}
+		name = name[:i]
+	}
+	return "", false
 }
 
 // rowsFor are one segment's choice and color settings.

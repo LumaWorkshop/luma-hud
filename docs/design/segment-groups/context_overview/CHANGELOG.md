@@ -9,6 +9,10 @@ was written; a status change gets its own line.
 - How the auto-compact window is known, since Claude Code does not send it
   and rounds its share: taken as a likely size when the rounding allows, so
   `21K/420K` never shows for a 400K window. No change to the look.
+- Two gauges corrected to the design's own rule, cells filled by rounding
+  down, found when the variants became tests: 49% fills 3 of 8 cells, not
+  4; 5% fills none, not 1. *Gauge alone* sets tokens to never as well as
+  the percent, since tokens show by default.
 
 ## Provisional, 2026-12-18
 

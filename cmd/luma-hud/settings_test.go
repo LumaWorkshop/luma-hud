@@ -2,6 +2,7 @@ package main
 
 import (
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -98,11 +99,15 @@ func TestSettingsLists(t *testing.T) {
 	if code != exitOK {
 		t.Fatalf("exit %d: %s", code, out)
 	}
+	// Columns are as wide as the longest key and value, so the test reads
+	// them with every run of spaces as two.
+	squeeze := regexp.MustCompile(` {2,}`)
+	out = squeeze.ReplaceAllString(out, "  ")
 	for _, want := range []string{
-		"SETTING                            VALUE         FROM\n",
-		"slim.default                       slim.minimal  config.toml\n",
-		"branch.cap                         50            default\n",
-		"branch.disabled                    false         default\n",
+		"SETTING  VALUE  FROM\n",
+		"slim.default  slim.minimal  config.toml\n",
+		"branch.cap  50  default\n",
+		"branch.disabled  false  default\n",
 		"luma-hud: config.toml: branch.cap: must be 8 or more; using the default\n",
 		"luma-hud: config.toml: unknown key brnach.cap; did you mean branch.cap?; ignored\n",
 		"Your settings are in ~/.config/luma/luma-hud/config.toml\n",

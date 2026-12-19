@@ -36,8 +36,8 @@ func (g Group) JoinOf(after, before string) string {
 }
 
 // Groups are the segment groups, in priority order: the composite's
-// design. Each joins as its design is built (docs/design/mvp-roadmap.md,
-// phase 5, steps 7 to 9).
-func Groups() []Group {
-	return nil
+// design, built with the settings about their values. Each joins as its
+// design is built (docs/design/mvp-roadmap.md, phase 5, steps 7 to 9).
+func Groups(set Settings) []Group {
+	return []Group{Model(set), ContextOverview(set), UsageOverview(set), CostOverview(set)}
 }

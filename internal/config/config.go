@@ -50,6 +50,8 @@ type Settings struct {
 	Deadline time.Duration
 	// Choices are v0.4's: what shows and what is colored.
 	Choices Choices
+	// Segments are v0.4's settings about the segments' values.
+	Segments segment.Settings
 	// PreferredLineMax is layout.preferred_line_max: the most lines a person
 	// would like, which decides when a segment group shrinks rather than
 	// falls (P32).
@@ -279,7 +281,8 @@ func apply(written map[string]string) (Settings, error) {
 		// git status takes about 5 ms in a small repository; 40 ms leaves
 		// room under R7's 50 ms for the render itself. Measured 2026-12-17.
 		Deadline:         40 * time.Millisecond,
-		Choices:          choices(segment.Groups(), get),
+		Choices:          choices(segment.Groups(segment.Settings{}), get),
+		Segments:         segmentSettings(written, get, num),
 		PreferredLineMax: num("layout.preferred_line_max"),
 		Context: collect.ContextThresholds{
 			Overrides:         overrides,

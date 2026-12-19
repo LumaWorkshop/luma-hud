@@ -4,6 +4,15 @@ Each version of the segment group's design, newest first: what changed and
 why, and the commit holding the version before. Dates are when the version
 was written; a status change gets its own line.
 
+## v1, corrected, 2026-12-18
+
+- Two variants corrected to the design's own conditions, found when the
+  variants became tests. *A burst* showed `5h 41%`, which cannot be plain
+  early in a window; now `5h 12%`, 9 points over pace with 3% gone. *The
+  seven-day window, off pace* showed `7d 64%` with half the week gone, 14
+  points over and so `critical`; now `7d 55%`, `warn`. No change to the
+  look or the logic.
+
 ## Provisional, 2026-12-18
 
 - Moved to `provisional` by the maintainer: agreed enough to build and

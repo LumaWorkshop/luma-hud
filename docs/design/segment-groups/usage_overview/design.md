@@ -51,21 +51,23 @@ red: change something now. Red also at 100% used.
 **A burst**
 
 ```
-5h 41%
+5h 12%
 ```
 
-One large request lifted usage a few points over pace early in the window,
-where the tolerance is loose: plain (SGR16). The tolerance is a U-shaped
+One large request lifted usage to 12% with 3% of the window gone, 9 points
+over pace, early in the window, where the tolerance is loose: plain
+(SGR16). Past 10 points it would be *won't make it*, red, since the
+critical step caps the tolerance at 5. The tolerance is a U-shaped
 curve over the window: loose at the start, tight from about 20% to 50%,
 loose near the end (research, *v0.1: stateless pace*).
 
 **The seven-day window, off pace**
 
 ```
-5h 37% 7d 64%
+5h 37% 7d 55%
 ```
 
-The seven-day window is set to auto: here off pace, 64% used
+The seven-day window is set to auto: here off pace, 55% used
 with 50% of the week gone, so it is `warn`. Calm, it hides, and the group
 is the five-hour window alone. A space joins the two windows for the MVP;
 a comma is an idea for later (research). The week's pace uses the same

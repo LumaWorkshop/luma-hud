@@ -51,7 +51,7 @@ type Setting struct {
 // Table is every setting Luma HUD reads, in the order luma-hud settings
 // lists them (S1). A test fails if any lacks a description.
 func Table() []Setting {
-	return append(v03Table(), segmentTable(segment.Groups())...)
+	return append(v03Table(), segmentTable(segment.Groups(segment.Settings{}))...)
 }
 
 // v03Table is the settings v0.3's render reads, until v0.4's switch

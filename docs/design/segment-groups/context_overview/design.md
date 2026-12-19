@@ -43,7 +43,7 @@ the MVP (SGR9).
 **Past a million**
 
 ```
-▓▓▓▓░░░░ 49% 999K/2.0M
+▓▓▓░░░░░ 49% 999K/2.0M
 ▓▓▓▓▓░░░ 65% 1.3M/2.0M
 ```
 
@@ -104,7 +104,7 @@ of these can change in the settings.
 ▓▓▓░░░░░
 ```
 
-The percent set to never. The gauge stays plain, so `critical` no longer
+The percent and tokens set to never. The gauge stays plain, so `critical` no longer
 shows, unless the person turns on color for the gauge.
 
 **Color on the gauge**
@@ -122,7 +122,7 @@ color on the line all session.
 
 ```
 Opus 4.5 (high) ░░░░░░░░             | 5h 37%
-Opus 4.5 (high) ▓░░░░░░░ 5% 20K/400K | 5h 37%
+Opus 4.5 (high) ░░░░░░░░ 5% 20K/400K | 5h 37%
 ```
 
 Claude Code sends no context used until the session's first response,

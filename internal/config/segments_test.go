@@ -35,7 +35,14 @@ func TestSegmentRows(t *testing.T) {
 	t.Parallel()
 	got := map[string]string{}
 	var keys []string
+	values := map[string]bool{}
+	for _, s := range valueRows() {
+		values[s.Key] = true
+	}
 	for _, s := range segmentTable(toyGroups()) {
+		if values[s.Key] {
+			continue
+		}
 		got[s.Key] = s.Default
 		keys = append(keys, s.Key)
 		if s.Description == "" {

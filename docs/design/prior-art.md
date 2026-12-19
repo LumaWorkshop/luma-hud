@@ -211,6 +211,19 @@ Almost every segment in the field reports state. Three come closer to shaping be
 
 None of them track a trend across sessions, suggest an action, or show how often work was delegated to agents. That absence is a larger gap than the single-line format, and the formative segments in the data catalog should be designed against it.
 
+### To study
+
+Added on December 18, 2026, to study later. None is surveyed above yet.
+
+| Status | Tool | Read so far |
+| --- | --- | --- |
+| Read in part, 2026-12-18 | [lumira][lumira] | How it knows the auto-compact window, in `src/auto-compact.ts`: tokens over `used_percentage` as a range, the same as Luma HUD, but only from 50% used; below that, `CLAUDE_CODE_AUTO_COMPACT_WINDOW`, written with a `k` or `m` suffix, at least 100K and no more than the model's window; then a fixed 84%. A 33K buffer, marked in its code as inferred, and a 200K window measured compacting at 166,177 tokens. Its percent is against the model's full window |
+| Not reviewed | [erwint/claude-code-statusline][erwint] | |
+| Not reviewed | [cangokturk/claude-statusline][cangokturk] | |
+| Not reviewed | [claudia-statusline][claudia] | |
+| Not reviewed | [claude-statusline-hud][thewhey] | |
+| Not reviewed | [tsalkin/claude-code-statusline][tsalkin] | |
+
 ## Patterns Luma HUD adopts
 
 | Pattern | Source | Luma HUD decision |
@@ -292,3 +305,9 @@ This is recorded as a direction, not a decision. The first release ships the sin
 [demwunz]: https://github.com/demwunz/cc-statusline
 [rileychh]: https://github.com/rileychh/cc-statusline
 [s1d18]: https://github.com/S1d18/claude-statusline
+[lumira]: https://github.com/cativo23/lumira
+[erwint]: https://github.com/erwint/claude-code-statusline
+[cangokturk]: https://github.com/cangokturk/claude-statusline
+[claudia]: https://github.com/hagan/claudia-statusline
+[thewhey]: https://github.com/Thewhey-Brian/claude-statusline-hud
+[tsalkin]: https://github.com/tsalkin/claude-code-statusline

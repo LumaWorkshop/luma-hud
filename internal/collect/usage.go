@@ -33,6 +33,10 @@ type WindowState struct {
 	Known bool
 	// Level is plain, warn when off pace, or critical when it won't make it.
 	Level Level
+	// OffPace and WontMakeIt are the two conditions apart: early in a window,
+	// where the tolerance is loose, it can be past critical's line and not
+	// warn's.
+	OffPace, WontMakeIt bool
 	// ResetKnown is true when the harness sent the reset time; ToReset and
 	// SinceReset are then the time left before the next reset and gone since
 	// the last.
@@ -52,22 +56,23 @@ func WindowPace(w *snapshot.Window, length time.Duration, now time.Time, p Pace,
 		st.ToReset = min(max(w.ResetsAt.Sub(now), 0), length)
 		st.SinceReset = length - st.ToReset
 	}
-	switch {
-	case w.UsedPercent >= 100:
-		st.Level = Critical
-	case !st.ResetKnown:
-	default:
+	if st.ResetKnown {
 		// Multiplied before dividing, in whole durations, so a share that
 		// falls exactly on a minute comes out exact.
 		elapsed := 100 * float64(st.SinceReset) / float64(length)
 		gap := w.UsedPercent - elapsed
 		tol := p.Tolerance(elapsed)
-		switch {
-		case gap > min(tol, p.CriticalCap)+p.CriticalMargin+n.Critical:
-			st.Level = Critical
-		case gap > tol+n.Warn:
-			st.Level = Warn
-		}
+		st.WontMakeIt = gap > min(tol, p.CriticalCap)+p.CriticalMargin+n.Critical
+		st.OffPace = gap > tol+n.Warn
+	}
+	if w.UsedPercent >= 100 {
+		st.WontMakeIt = true
+	}
+	switch {
+	case st.WontMakeIt:
+		st.Level = Critical
+	case st.OffPace:
+		st.Level = Warn
 	}
 	return st
 }

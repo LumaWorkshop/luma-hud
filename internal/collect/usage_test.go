@@ -103,7 +103,7 @@ func TestWindowReset(t *testing.T) {
 	}{
 		{"no window", nil, collect.WindowState{}},
 		{"no reset time", &snapshot.Window{UsedPercent: 37}, collect.WindowState{Known: true}},
-		{"no reset time, used up", &snapshot.Window{UsedPercent: 100}, collect.WindowState{Known: true, Level: collect.Critical}},
+		{"no reset time, used up", &snapshot.Window{UsedPercent: 100}, collect.WindowState{Known: true, Level: collect.Critical, WontMakeIt: true}},
 		{"8 minutes before the reset", &snapshot.Window{UsedPercent: 37, ResetsAt: now.Add(8 * time.Minute)},
 			collect.WindowState{Known: true, ResetKnown: true, ToReset: 8 * time.Minute, SinceReset: 4*time.Hour + 52*time.Minute}},
 		{"3 minutes after the reset", &snapshot.Window{UsedPercent: 1, ResetsAt: now.Add(4*time.Hour + 57*time.Minute)},
@@ -114,6 +114,32 @@ func TestWindowReset(t *testing.T) {
 	for _, tt := range tests {
 		if got := collect.WindowPace(tt.w, collect.FiveHourLength, now, collect.PaceCurve(), collect.Nudge{}); got != tt.want {
 			t.Errorf("%s: got %+v, want %+v", tt.name, got, tt.want)
+		}
+	}
+}
+
+// TestBothConditions checks the two conditions apart: early in a window,
+// past critical's line but inside warn's loose tolerance.
+func TestBothConditions(t *testing.T) {
+	t.Parallel()
+	reset := time.Date(2026, 1, 1, 17, 0, 0, 0, time.UTC)
+	at := func(elapsed float64) time.Time {
+		return reset.Add(-collect.FiveHourLength + time.Duration(elapsed/100*float64(collect.FiveHourLength)))
+	}
+	tests := []struct {
+		name              string
+		used, elapsed     float64
+		offPace, wontMake bool
+	}{
+		{"on pace", 37, 40, false, false},
+		{"off pace", 52, 46, true, false},
+		{"won't make it", 61, 40, true, true},
+		{"early: past critical, inside warn", 13, 1, false, true},
+	}
+	for _, tt := range tests {
+		st := collect.WindowPace(&snapshot.Window{UsedPercent: tt.used, ResetsAt: reset}, collect.FiveHourLength, at(tt.elapsed), collect.PaceCurve(), collect.Nudge{})
+		if st.OffPace != tt.offPace || st.WontMakeIt != tt.wontMake {
+			t.Errorf("%s: %+v", tt.name, st)
 		}
 	}
 }

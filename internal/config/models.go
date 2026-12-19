@@ -16,3 +16,14 @@ func models() map[string]int {
 		"claude-sonnet": 32_000,
 	}
 }
+
+// efforts is the model table's effort from which each model's effort is
+// expensive (docs/design/segment-groups/model/design.md, Settings read). A
+// model the table does not have takes effort_expensive_from.
+func efforts() map[string]string {
+	return map[string]string{
+		"claude-opus":   "xhigh",
+		"claude-sonnet": "xhigh",
+		"claude-haiku":  "max",
+	}
+}

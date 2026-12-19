@@ -1,0 +1,329 @@
+package render_test
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/lumaworkshop/luma-hud/internal/collect"
+	"github.com/lumaworkshop/luma-hud/internal/config"
+	"github.com/lumaworkshop/luma-hud/internal/render"
+	"github.com/lumaworkshop/luma-hud/internal/segment"
+	"github.com/lumaworkshop/luma-hud/internal/snapshot"
+)
+
+// variant is one mockup variant of a segment group's design: a snapshot,
+// any settings changed, and the line it must draw, with no color, and the
+// style class of each colored segment.
+type variant struct {
+	name    string
+	snap    snapshot.Snapshot
+	choices map[string]config.Prefs
+	values  func(*segment.Settings)
+	want    string
+	classes string // "segment:class ...", the colored ones only
+}
+
+// now is the time every variant is drawn at.
+var now = time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC) //nolint:gochecknoglobals // a test's fixed clock
+
+// window is a usage window with used percent used and elapsed percent of
+// its length gone.
+func window(used, elapsed float64, length time.Duration) *snapshot.Window {
+	return &snapshot.Window{UsedPercent: used, ResetsAt: now.Add(time.Duration((100 - elapsed) / 100 * float64(length)))}
+}
+
+// session is a snapshot as the designs draw it: Opus 4.5 at high effort, a
+// 1M model with the 400K auto-compact window, tokens and their share.
+func session(tokens int, percent float64) snapshot.Snapshot {
+	return snapshot.Snapshot{
+		Model: "Opus 4.5", ModelKey: "claude-opus-4-5", Effort: "high",
+		Context: snapshot.Context{Known: true, Tokens: tokens, UsedPercent: percent, WindowSize: 1_000_000},
+	}
+}
+
+// draw draws a variant: the segment groups with the default settings, and
+// the variant's changes over them.
+func draw(t *testing.T, v variant) (string, string) {
+	t.Helper()
+	d := config.Defaults()
+	set := d.Segments
+	if v.values != nil {
+		v.values(&set)
+	}
+	c := config.Choices{Segments: map[string]config.Prefs{}, Disabled: d.Choices.Disabled}
+	for name, p := range d.Choices.Segments {
+		c.Segments[name] = p
+	}
+	for name, p := range v.choices {
+		merged := c.Segments[name]
+		if p.Show != "" {
+			merged.Show = p.Show
+		}
+		if p.ShowWhen != nil {
+			merged.ShowWhen = p.ShowWhen
+		}
+		if p.ColorWhen != nil {
+			merged.ColorWhen = p.ColorWhen
+		}
+		c.Segments[name] = merged
+	}
+	groups := segment.Groups(set)
+	in := segment.Input{Snapshot: v.snap, Values: collect.Values{
+		Now:            now,
+		Compaction:     collect.CompactionOf(v.snap.Context, 0),
+		FiveHourWindow: collect.WindowPace(v.snap.FiveHour, collect.FiveHourLength, now, collect.PaceCurve(), collect.Nudge{}),
+		SevenDayWindow: collect.WindowPace(v.snap.SevenDay, collect.SevenDayLength, now, collect.PaceCurve(), collect.Nudge{}),
+	}}
+	line, failures := render.Line(groups, c, in, render.Options{Separator: "|"})
+	if len(failures) > 0 {
+		t.Fatalf("failures: %v", failures)
+	}
+	var colored []string
+	for _, g := range groups {
+		shown, _ := render.Resolve(g.Segments, c, in)
+		for _, s := range shown {
+			if s.Class != "" {
+				colored = append(colored, s.Segment.Name+":"+s.Class)
+			}
+		}
+	}
+	return line, strings.Join(colored, " ")
+}
+
+func checkVariants(t *testing.T, variants []variant) {
+	t.Helper()
+	for _, v := range variants {
+		t.Run(v.name, func(t *testing.T) {
+			t.Parallel()
+			line, classes := draw(t, v)
+			if line != v.want {
+				t.Errorf("got  %q\nwant %q", line, v.want)
+			}
+			if classes != v.classes {
+				t.Errorf("colored %q, want %q", classes, v.classes)
+			}
+		})
+	}
+}
+
+// never sets segments to never.
+func never(names ...string) map[string]config.Prefs {
+	m := map[string]config.Prefs{}
+	for _, n := range names {
+		m[n] = config.Prefs{Show: segment.Never}
+	}
+	return m
+}
+
+// TestModelVariants is every variant of group.model's design.
+func TestModelVariants(t *testing.T) {
+	t.Parallel()
+	model := func(name, key, effort string) snapshot.Snapshot {
+		return snapshot.Snapshot{Model: name, ModelKey: key, Effort: effort}
+	}
+	auto := map[string]config.Prefs{"model.effort": {Show: segment.Auto}}
+	hideContext := never("context.gauge", "context.percent", "context.tokens")
+	with := func(a, b map[string]config.Prefs) map[string]config.Prefs {
+		m := map[string]config.Prefs{}
+		for k, v := range a {
+			m[k] = v
+		}
+		for k, v := range b {
+			m[k] = v
+		}
+		return m
+	}
+	checkVariants(t, []variant{
+		{name: "standard look", snap: model("Opus 4.5", "claude-opus-4-5", "high"), choices: hideContext, want: "Opus 4.5 (high)"},
+		{name: "effort unknown", snap: model("Opus 4.5", "claude-opus-4-5", ""), choices: hideContext, want: "Opus 4.5"},
+		{name: "effort set to never", snap: model("Opus 4.5", "claude-opus-4-5", "high"),
+			choices: with(hideContext, never("model.effort")), want: "Opus 4.5"},
+		{name: "auto, Opus at high", snap: model("Opus 4.5", "claude-opus-4-5", "high"), choices: with(hideContext, auto), want: "Opus 4.5"},
+		{name: "auto, Opus at xhigh", snap: model("Opus 4.5", "claude-opus-4-5", "xhigh"), choices: with(hideContext, auto), want: "Opus 4.5 (xhigh)"},
+		{name: "auto, Haiku at xhigh", snap: model("Haiku 4.5", "claude-haiku-4-5", "xhigh"), choices: with(hideContext, auto), want: "Haiku 4.5"},
+		{name: "auto, Haiku at max", snap: model("Haiku 4.5", "claude-haiku-4-5", "max"), choices: with(hideContext, auto), want: "Haiku 4.5 (max)"},
+		{name: "version not in the display name", snap: model("", "claude-opus-4-5", ""), choices: hideContext, want: "Opus 4.5"},
+		{name: "model unknown", snap: model("", "", ""), choices: hideContext, want: "Unknown Model"},
+		{name: "model unknown, effort known", snap: model("", "", "high"), choices: hideContext, want: "Unknown Model (high)"},
+		{name: "model unknown, colored when asked", snap: model("", "", ""),
+			choices: with(hideContext, map[string]config.Prefs{"model.name": {ColorWhen: []string{"unknown"}}}),
+			want:    "Unknown Model", classes: "model.name:unknown"},
+		{name: "longest likely", snap: model("Sonnet 4.5", "claude-sonnet-4-5", "medium"), choices: hideContext, want: "Sonnet 4.5 (medium)"},
+	})
+}
+
+// TestContextVariants is every variant of group.context_overview's design,
+// after group.model as it is drawn.
+func TestContextVariants(t *testing.T) {
+	t.Parallel()
+	allAuto := map[string]config.Prefs{}
+	minimal := map[string]config.Prefs{"model.effort": {Show: segment.Auto, ShowWhen: []string{}}}
+	for _, n := range []string{"context.gauge", "context.percent", "context.tokens", "context.window"} {
+		allAuto[n] = config.Prefs{Show: segment.Auto}
+		minimal[n] = config.Prefs{Show: segment.Auto, ShowWhen: []string{"compaction_close"}}
+	}
+	twoMillion := func(tokens int, percent float64) snapshot.Snapshot {
+		s := session(tokens, percent)
+		s.Context.WindowSize = 2_000_000
+		return s
+	}
+	gaugeColor := map[string]config.Prefs{"context.gauge": {ColorWhen: []string{"critical"}}}
+	gaugeAlone := never("context.percent", "context.tokens")
+	gaugeAloneColored := never("context.percent", "context.tokens")
+	gaugeAloneColored["context.gauge"] = config.Prefs{ColorWhen: []string{"critical"}}
+	cells := func(n int) func(*segment.Settings) { return func(s *segment.Settings) { s.GaugeCells = n } }
+	checkVariants(t, []variant{
+		{name: "standard look", snap: session(168_000, 42), want: "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K"},
+		{name: "calm, on a 1M auto-compact window", snap: session(150_000, 15), want: "Opus 4.5 (high) ▓░░░░░░░ 15% 150K/1.0M"},
+		{name: "past a million, just under", snap: twoMillion(999_000, 49), want: "Opus 4.5 (high) ▓▓▓░░░░░ 49% 999K/2.0M"},
+		{name: "past a million", snap: twoMillion(1_300_000, 65), want: "Opus 4.5 (high) ▓▓▓▓▓░░░ 65% 1.3M/2.0M"},
+		{name: "compaction coming", snap: session(290_000, 72), want: "Opus 4.5 (high) ▓▓▓▓▓░░░ 72% 290K/400K",
+			classes: "context.percent:warn"},
+		{name: "compaction close", snap: session(340_000, 85), want: "Opus 4.5 (high) ▓▓▓▓▓▓░░ 85% 340K/400K",
+			classes: "context.percent:critical"},
+		{name: "fewer numbers, no window", snap: session(168_000, 42), choices: never("context.window"),
+			want: "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K"},
+		{name: "fewer numbers, no tokens", snap: session(168_000, 42), choices: never("context.window", "context.tokens"),
+			want: "Opus 4.5 (high) ▓▓▓░░░░░ 42%"},
+		{name: "tokens alone, with the gauge", snap: session(340_000, 85), choices: never("context.percent"),
+			want: "Opus 4.5 (high) ▓▓▓▓▓▓░░ 340K/400K", classes: "context.tokens:critical"},
+		{name: "tokens alone", snap: session(340_000, 85), choices: never("context.percent", "context.gauge"),
+			want: "Opus 4.5 (high) 340K/400K", classes: "context.tokens:critical"},
+		{name: "gauge alone", snap: session(340_000, 85), choices: gaugeAlone, want: "Opus 4.5 (high) ▓▓▓▓▓▓░░"},
+		{name: "color on the gauge", snap: session(340_000, 85), choices: gaugeColor,
+			want: "Opus 4.5 (high) ▓▓▓▓▓▓░░ 85% 340K/400K", classes: "context.gauge:critical context.percent:critical"},
+		{name: "color on the gauge, alone", snap: session(340_000, 85), choices: gaugeAloneColored,
+			want: "Opus 4.5 (high) ▓▓▓▓▓▓░░", classes: "context.gauge:critical"},
+		{name: "before the first response", snap: snapshot.Snapshot{Model: "Opus 4.5", ModelKey: "claude-opus-4-5", Effort: "high"},
+			want: "Opus 4.5 (high) ░░░░░░░░            "},
+		{name: "the first response", snap: session(20_000, 5), want: "Opus 4.5 (high) ░░░░░░░░ 5% 20K/400K"},
+		{name: "set to auto, calm", snap: session(168_000, 42), choices: allAuto, want: "Opus 4.5 (high)"},
+		{name: "set to auto, compaction coming", snap: session(290_000, 72), choices: allAuto,
+			want: "Opus 4.5 (high) ▓▓▓▓▓░░░ 72% 290K/400K", classes: "context.percent:warn"},
+		{name: "the minimal preset, compaction coming", snap: session(290_000, 72), choices: minimal, want: "Opus 4.5"},
+		{name: "the minimal preset, compaction close", snap: session(340_000, 85), choices: minimal,
+			want: "Opus 4.5 ▓▓▓▓▓▓░░ 85% 340K/400K", classes: "context.percent:critical"},
+		{name: "five cells", snap: session(168_000, 42), values: cells(5), want: "Opus 4.5 (high) ▓▓░░░ 42% 168K/400K"},
+		{name: "ten cells", snap: session(168_000, 42), values: cells(10), want: "Opus 4.5 (high) ▓▓▓▓░░░░░░ 42% 168K/400K"},
+		{name: "longest likely", snap: session(1_000_000, 100), values: cells(10),
+			want: "Opus 4.5 (high) ▓▓▓▓▓▓▓▓▓▓ 100% 1.0M/1.0M", classes: "context.percent:critical"},
+	})
+}
+
+// TestContextWidths checks the widths in group.context_overview's design,
+// the segment group alone.
+func TestContextWidths(t *testing.T) {
+	t.Parallel()
+	for _, tt := range []struct {
+		snap  snapshot.Snapshot
+		width int
+	}{
+		{session(168_000, 42), 22},
+		{session(150_000, 15), 22},
+		{snapshot.Snapshot{Model: "Opus 4.5"}, 20},
+		{session(20_000, 5), 20},
+	} {
+		line, _ := draw(t, variant{snap: tt.snap})
+		group := strings.TrimPrefix(strings.TrimPrefix(line, "Opus 4.5 (high) "), "Opus 4.5 ")
+		if got := len([]rune(group)); got != tt.width {
+			t.Errorf("%q: %d columns, want %d", group, got, tt.width)
+		}
+	}
+}
+
+func TestTokens(t *testing.T) {
+	t.Parallel()
+	for n, want := range map[int]string{
+		0: "0K", 999: "0K", 20_000: "20K", 168_999: "168K", 999_999: "999K",
+		1_000_000: "1.0M", 1_099_999: "1.0M", 1_300_000: "1.3M", 2_000_000: "2.0M",
+	} {
+		if got := segment.Tokens(n); got != want {
+			t.Errorf("%s: got %s, want %s", fmt.Sprint(n), got, want)
+		}
+	}
+}
+
+// usageOnly hides model and context, to draw a usage or cost variant
+// alone, as its design shows it.
+func usageOnly(extra map[string]config.Prefs) map[string]config.Prefs {
+	m := never("model.effort", "context.gauge", "context.percent", "context.tokens")
+	for k, v := range extra {
+		m[k] = v
+	}
+	return m
+}
+
+// subscription is a snapshot with the usage windows given, and no model
+// name to draw: model.name is required, so each line starts with it.
+func subscription(five, seven *snapshot.Window) snapshot.Snapshot {
+	return snapshot.Snapshot{Model: "Opus 4.5", FiveHour: five, SevenDay: seven, UsageWindows: five != nil || seven != nil}
+}
+
+// TestUsageVariants is every variant of group.usage_overview's design.
+func TestUsageVariants(t *testing.T) {
+	t.Parallel()
+	calmWeek := window(20, 50, collect.SevenDayLength)
+	checkVariants(t, []variant{
+		{name: "on pace", snap: subscription(window(37, 40, collect.FiveHourLength), calmWeek), choices: usageOnly(nil), want: "Opus 4.5 | 5h 37%"},
+		{name: "off pace", snap: subscription(window(52, 46, collect.FiveHourLength), calmWeek), choices: usageOnly(nil),
+			want: "Opus 4.5 | 5h 52%", classes: "usage.five_hour:warn"},
+		{name: "won't make it", snap: subscription(window(61, 40, collect.FiveHourLength), calmWeek), choices: usageOnly(nil),
+			want: "Opus 4.5 | 5h 61%", classes: "usage.five_hour:critical"},
+		{name: "won't make it, used up", snap: subscription(window(100, 90, collect.FiveHourLength), calmWeek), choices: usageOnly(nil),
+			want: "Opus 4.5 | 5h 100%", classes: "usage.five_hour:critical"},
+		{name: "a burst", snap: subscription(window(12, 3, collect.FiveHourLength), calmWeek), choices: usageOnly(nil), want: "Opus 4.5 | 5h 12%"},
+		{name: "the seven-day window, off pace", snap: subscription(window(37, 40, collect.FiveHourLength), window(55, 50, collect.SevenDayLength)),
+			choices: usageOnly(nil), want: "Opus 4.5 | 5h 37% 7d 55%", classes: "usage.seven_day:warn"},
+		{name: "the five-hour window resetting", snap: subscription(nil, calmWeek), choices: usageOnly(nil), want: "Opus 4.5"},
+		{name: "an API-key account", snap: snapshot.Snapshot{Model: "Opus 4.5"}, choices: usageOnly(nil), want: "Opus 4.5"},
+		{name: "longest likely", snap: subscription(window(100, 90, collect.FiveHourLength), window(100, 90, collect.SevenDayLength)),
+			choices: usageOnly(nil), want: "Opus 4.5 | 5h 100% 7d 100%", classes: "usage.five_hour:critical usage.seven_day:critical"},
+		{name: "auto near a reset, used up: shown for the reset, and red", snap: subscription(window(100, 98, collect.FiveHourLength), calmWeek),
+			choices: usageOnly(map[string]config.Prefs{"usage.five_hour": {Show: segment.Auto, ShowWhen: []string{"before_reset"}}}),
+			want:    "Opus 4.5 | 5h 100%", classes: "usage.five_hour:critical"},
+		{name: "auto near a reset", snap: subscription(window(70, 97, collect.FiveHourLength), calmWeek),
+			choices: usageOnly(map[string]config.Prefs{"usage.five_hour": {Show: segment.Auto, ShowWhen: []string{"before_reset"}}}),
+			want:    "Opus 4.5 | 5h 70%"},
+		{name: "auto, far from a reset", snap: subscription(window(37, 40, collect.FiveHourLength), calmWeek),
+			choices: usageOnly(map[string]config.Prefs{"usage.five_hour": {Show: segment.Auto, ShowWhen: []string{"before_reset"}}}),
+			want:    "Opus 4.5"},
+	})
+}
+
+// TestCostVariants is every variant of group.cost_overview's design.
+func TestCostVariants(t *testing.T) {
+	t.Parallel()
+	billed := func(usd float64) snapshot.Snapshot {
+		return snapshot.Snapshot{Model: "Opus 4.5", Cost: &snapshot.Cost{USD: usd}}
+	}
+	auto := usageOnly(map[string]config.Prefs{"cost.session": {Show: segment.Auto}})
+	checkVariants(t, []variant{
+		{name: "an API-key account", snap: billed(1.84), choices: usageOnly(nil), want: "Opus 4.5 | $1.84"},
+		{name: "spending too much", snap: billed(3.40), choices: usageOnly(nil), want: "Opus 4.5 | $3.40", classes: "cost.session:warn"},
+		{name: "spending far too much", snap: billed(8.75), choices: usageOnly(nil), want: "Opus 4.5 | $8.75", classes: "cost.session:critical"},
+		{name: "set to auto, calm", snap: billed(1.84), choices: auto, want: "Opus 4.5"},
+		{name: "set to auto, spending too much", snap: billed(3.40), choices: auto, want: "Opus 4.5 | $3.40", classes: "cost.session:warn"},
+		{name: "a subscription", snap: func() snapshot.Snapshot {
+			s := subscription(window(37, 40, collect.FiveHourLength), nil)
+			s.Cost = &snapshot.Cost{USD: 1.84}
+			return s
+		}(), choices: usageOnly(nil), want: "Opus 4.5 | 5h 37%"},
+		{name: "before the first response", snap: billed(0), choices: usageOnly(nil), want: "Opus 4.5"},
+		{name: "large amounts", snap: billed(1234.56), choices: usageOnly(nil), want: "Opus 4.5 | $1234.56", classes: "cost.session:critical"},
+		{name: "large amounts, past $10,000", snap: billed(12345.67), choices: usageOnly(nil), want: "Opus 4.5 | $12,345.67", classes: "cost.session:critical"},
+	})
+}
+
+func TestDollars(t *testing.T) {
+	t.Parallel()
+	for cents, want := range map[int64]string{
+		1: "$0.01", 184: "$1.84", 123456: "$1234.56", 999999: "$9999.99",
+		1000000: "$10,000.00", 1234567: "$12,345.67", 123456789: "$1,234,567.89",
+	} {
+		if got := segment.Dollars(cents); got != want {
+			t.Errorf("%d: got %s, want %s", cents, got, want)
+		}
+	}
+}

@@ -312,9 +312,9 @@ kept beside the new until the switch. Each step is one commit, with
 | 4 | Done 2026-12-18 | Segment groups as data, and one line: joins, `no_separator_after`, the six style classes, dim, blank space, stripping, a crashing segment hidden |
 | 5 | Done 2026-12-18 | The new settings rows, each with a check and a description: lists, `show`, `show_when`, `color_when`, `color_unless_shown`, facets off and `layout.preferred_line_max`, made from each segment's design. Each group's numbers join with it, steps 7 to 9 |
 | 6 | Done 2026-12-18 | Collection: where compaction runs and its margins; the seven-day window, pace over any window with a nudge at 0, minutes to and since a reset; Git by `git status --porcelain=v2 --branch`, for behind and ahead |
-| 7 | Next | `group.model` and `group.context_overview`, every variant a test |
-| 8 | | `group.usage_overview` and `group.cost_overview`, every variant a test |
-| 9 | | `group.git_overview`, every variant but shrinking a test |
+| 7 | Done 2026-12-18 | `group.model` and `group.context_overview`, every variant a test |
+| 8 | Done 2026-12-18 | `group.usage_overview` and `group.cost_overview`, every variant a test |
+| 9 | Next | `group.git_overview`, every variant but shrinking a test |
 | 10 | | Fitting (5c): lines in priority order, falling, backfill, shrinking at the preferred line max; Git's shrinking variants; 60, 80 and 120 columns |
 | 11 | | The switch: `render`, `debug` and `doctor` on the new code; `internal/legacy/`, views, `style.reach` and `disabled` on segments removed. The live line changes here: ask the maintainer first |
 | 12 | | `README.md`, `setup.md`, each design's `implemented:`, this roadmap (5g) |
