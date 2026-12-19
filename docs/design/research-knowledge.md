@@ -57,6 +57,11 @@ interface's work (step 7):
   changelog, update the code and each segment's plain-words description,
   make each changed variant a test, update what the program says about
   itself, check, and mark `implemented`.
+- **Generate, assemble, review,** raised by the maintainer on 2026-12-19
+  for the vocabulary, perhaps the pipeline's pattern generally: the code
+  generates the raw facts, never wrong or forgotten; an agent assembles
+  them into something written for people; a person reviews it and has the
+  final say. Not written by hand, and not an agent's alone.
 - **The vocabulary under C:** generated from the code, replacing the test
   against the glossary agreed earlier the same day
   (agent-interface/research.md, *Words people know*).
