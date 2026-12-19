@@ -115,15 +115,37 @@ shows the command that fixes each problem. If the status line ever reads
 Everything works without settings. To change something, name the setting:
 
 ```sh
-hud set slim.default slim.minimal     a shorter line, for narrow panes
-hud set branch.disabled true          no branch
-hud set layout.separator.default "·"  another separator
-hud unset branch.disabled             back to the default
-hud settings                          every setting, and where each came from
+hud set model.effort.show never              no effort after the model
+hud set usage.seven_day.show always          the seven-day window all the time
+hud set git.disabled true                    no Git, and Git is never run
+hud set context.percent.color_when critical  red near compaction, never amber
+hud set context.tokens.color_when none       tokens never colored
+hud set layout.preferred_line_max 2          up to two lines, before anything shrinks
+hud set layout.separator.default "·"         another separator
+hud unset git.disabled                       back to the default
+hud settings                                 every setting, and where each came from
 ```
 
-`hud settings --help` lists what each setting is for. The next update shows
-a change. Settings live in `~/.config/luma/luma-hud/config.toml`; you can
+Each part of the line is a segment, such as `context.percent`, with the
+same few settings:
+
+- **`show`:** `never`, `always`, or `auto`, shown only while it is relevant.
+- **`show_when`:** with `auto`, the conditions that show it, such as
+  `wont_make_it` for the seven-day window. Each segment's design lists
+  its conditions.
+- **`color_when`:** `warn`, amber then red; `critical`, red only;
+  `unknown`; or `none`. Showing and color are apart: color never makes a
+  segment show.
+- **A facet off,** such as `git.disabled true`, hides all of its segments
+  and keeps their own settings for when it is back on.
+
+A list takes its words apart, such as `hud set
+usage.five_hour.color_when warn`. `hud settings --help` lists what each
+setting is for. The next update shows a change.
+
+**From v0.3:** v0.4 changes the settings, and does not carry v0.3's over.
+An old key, such as `branch.cap`, is reported by `hud doctor` as unknown
+and otherwise ignored; `hud settings` lists the new ones. Settings live in `~/.config/luma/luma-hud/config.toml`; you can
 edit it by hand too, and `hud set` changes only the line it needs, keeping
 your comments. A mistake in the file never blanks the status line: the
 default is used, and `hud doctor` says what is wrong.

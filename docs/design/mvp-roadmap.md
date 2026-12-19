@@ -116,7 +116,7 @@ release plan wins.
 |---|---|
 | `luma-hud render`: the slim view `slim.default` names, from the harness snapshot, Git and `config.toml`, a few milliseconds a render | `internal/`, `cmd/luma-hud/render.go` |
 | Git read under a 40 ms deadline, no cache, never the network or the index lock | `internal/collect/git.go`, ADR-0015 |
-| A part fitted to the room the terminal leaves, from `COLUMNS` (R2) | `internal/legacy/render/render.go`, ADR-0013 |
+| A part fitted to the room the terminal leaves, from `COLUMNS` (R2) | `internal/render/render.go` at the `v0.3.0` tag, ADR-0013; replaced on `main` by v0.4's fitting |
 | The accepted mockups: `slim.core` v5, color on the value in amber, an eight-cell gauge, context colors by model, stateless five-hour pace, branch; `slim.minimal` v1, the five-hour window only when warn or critical | [views/slim.core](views/slim.core/mockup.md), [views/slim.minimal](views/slim.minimal/mockup.md) |
 | `install`, `uninstall`: a `$HOME`-relative command with a not-installed fallback; `--replace`, `--project`, `--local`; `state.json` to restore | `cmd/luma-hud/setup.go`, `state.go` |
 | `doctor`, in the Luma family's shape | `cmd/luma-hud/doctor.go` |
@@ -317,7 +317,7 @@ kept beside the new until the switch. Each step is one commit, with
 | 9 | Done 2026-12-18 | `group.git_overview`, every variant but shrinking a test |
 | 10 | Done 2026-12-18 | Fitting (5c): lines in priority order, falling, backfill, shrinking at the preferred line max; Git's shrinking variants; 60, 80 and 120 columns |
 | 11 | Done 2026-12-18 | The switch: `render`, `debug` and `doctor` on the new code; `internal/legacy/`, views, `style.reach` and `disabled` on segments removed. The live line changes here: ask the maintainer first |
-| 12 | Next | `README.md`, `setup.md`, each design's `implemented:`, this roadmap (5g) |
+| 12 | Done 2026-12-18 | `README.md`, `setup.md`, each design's `implemented:`, this roadmap (5g) |
 
 Left for after these: presets and the starting point (5d), the project
 facet (5e), meta (phase 7), the color schemes (P34), `model.window`.

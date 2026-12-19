@@ -10,14 +10,24 @@ quiet line at the bottom of Claude Code.
 
 ## What this is
 
-> **Status: early.** v0.1: the default slim view, for Claude Code. The
-> design is in [docs/](docs/README.md).
+> **Status: early.** v0.3 is released; `main` has v0.4's new model, not yet
+> released. For Claude Code. The design is in [docs/](docs/README.md).
 
 Luma HUD is a status line for Claude Code: a small, fast program the harness
-runs on every update. One line shows the model and its effort, a gauge of
-context used, and your five-hour usage window, or the session's cost on an
-API-key account. When you want more, expand it into full views of the
-session, Git and context, then collapse it again.
+runs on every update.
+
+```
+Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37% | main* ⇣1⇡2
+```
+
+One line shows the model and its effort; context used, as a gauge, a
+percent and tokens of the window where Claude Code compacts; your five-hour
+usage window, or the session's cost on an API-key account; and the branch,
+with its changes and how far it is from upstream. Each piece shows always,
+never, or only while it matters, and color comes only when something needs
+acting on. You change what it shows by naming a setting, and later by
+asking your agent. When there is more than one line holds, it can take a
+second, if you allow it.
 
 ## Why
 
@@ -34,8 +44,8 @@ and it stays out of the way until something needs your attention.
   line.
 - [Design principles](docs/design/design-principles.md): what Luma HUD is
   for, and how it decides what to show.
-- [`slim.core`](docs/design/views/slim.core/mockup.md): the default line,
-  mocked up in every state.
+- [Segment groups](docs/design/segment-groups/): each part of the line,
+  mocked up in every state: model, context, usage, cost and Git.
 - [Requirements](docs/requirements.md): what it promises to do.
 
 **Working on Luma HUD**
@@ -47,8 +57,8 @@ and it stays out of the way until something needs your attention.
 - [Decision records](docs/decisions/README.md): what is settled, and why.
 - [Policies](docs/policy/): the command line, Go, and where configuration
   lives.
-- [Views](docs/design/views/README.md): how a view is mocked up before it is
-  built.
+- [The segment group template](docs/design/segment-groups/_template/): how
+  a part of the line is designed and mocked up before it is built.
 
 ## License
 
