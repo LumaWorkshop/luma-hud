@@ -3,7 +3,7 @@ type: design
 group: group.usage_overview
 version: 1
 status: provisional
-implemented: v0.4, unreleased
+implemented: v0.4
 date: 2026-12-18
 ---
 

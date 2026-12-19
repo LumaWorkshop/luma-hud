@@ -86,15 +86,16 @@ stage is in its own front matter, and nowhere else:
 
 ## Where we are
 
-*Updated 2026-12-18: v0.3.0 is released.* If this date is far behind the latest commit, this section
+*Updated 2026-12-18: v0.4.0 is released.* If this date is far behind the latest commit, this section
 is stale: check the release plan's *Last checked* and the commit log before
 trusting it.
 
-**v0.3.0 is released**
-([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.3.0)):
-settings, with `set`, `unset` and `settings`, and `slim.minimal`, on top of
-branch in `slim.core` v5, installed with one line, no Go needed
-([setup.md](../setup.md)). Releases follow
+**v0.4.0 is released**
+([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.4.0)):
+the new model, five segment groups each shown never, always or auto,
+fitted to the terminal and the preferred line max, installed with one line,
+no Go needed ([setup.md](../setup.md)). v0.3's views and setting keys are
+gone. Releases follow
 [release-plan.md](release-plan.md): each adds one thing, and everything
 stays v0.x well past the MVP (ADR-0012). The phases below are the work
 inside those releases; where a phase's own release wording disagrees, the
@@ -111,6 +112,7 @@ release plan wins.
 | v0.2.0 | `slim.core` v5: branch, with `*` or `?`, fitted to the terminal |
 | v0.2.1 | Claude through Bedrock, Vertex or a gateway shows its version and the right context color |
 | v0.3.0 | Settings in `config.toml`, with `set`, `unset` and `settings`; `slim.minimal`; a model table in code |
+| v0.4.0 | The new model: model, context, usage, cost and Git as segment groups; `show`, `show_when`, `color_when`; fitting to lines; Git behind and ahead; the seven-day window; context as tokens of the auto-compact window |
 
 | What v0.3 has | Where |
 |---|---|
@@ -135,15 +137,14 @@ collection (ADR-0015), the command line on Cobra (ADR-0016).
 
 **Next, in order:**
 
-1. **v0.4: the new model,** phase 5 below, from
-   [mvp-pivot-proposal.md](mvp-pivot-proposal.md) and ADR-0017 to ADR-0021,
-   its segment groups and presets mocked up first (ADR-0020). v0.3's setting
-   keys are not carried over, and the code, `README.md` and
-   `setup.md` drop the old concepts with it.
+1. **v0.4.1: presets,** minimal, balanced and detailed, and the starting
+   point, each designed and mocked up first (ADR-0020); then **v0.4.2: the
+   project facet** (phase 5, 5d and 5e). v0.4.0 shipped the rest of phase 5
+   on 2026-12-18.
 
 Then v0.5 to v0.8, phases 6 to 9, in [release-plan.md](release-plan.md).
 The audit for old terms and concepts is done in the documents, 2026-12-18;
-its code part goes with v0.4.
+its code part went with v0.4.
 
 **After display choices, phase 8: retire `docs/design/views/`.** Until then it stays
 as it is, and much of it is copied into the new `segment-groups/` mockups

@@ -1,10 +1,10 @@
 # Luma HUD
 
 A heads-up display for your AI agent: a status line for Claude Code and,
-later, other agent harnesses. Written in Go. v0.3 is released; the design
-is pivoting to facets, segment groups and presets, changed by talking to the
-agent (`docs/design/mvp-pivot-proposal.md`, ADR-0017 to ADR-0021). The
-design is in `docs/`.
+later, other agent harnesses. Written in Go. v0.4 is released: the new
+model of facets and segment groups (`docs/design/mvp-pivot-proposal.md`,
+ADR-0017 to ADR-0021); presets, the project facet and talking to the agent
+come next. The design is in `docs/`.
 
 ## Read first
 
