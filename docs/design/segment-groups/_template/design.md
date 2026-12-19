@@ -10,7 +10,7 @@ date: YYYY-MM-DD
 <!--
 Copy the _template folder to a folder named for the segment group, such as
 git_overview/. A later version is an edit to this file: raise version, set
-status back to proposed, and say what changed and why in CHANGELOG.md,
+status back to draft, and say what changed and why in CHANGELOG.md,
 naming the commit that holds the version before. Fill every section; one
 with nothing real in it says "None". Delete these comments. What belongs
 in this file, and what never does, is ADR-0020's *What goes where*; the six
