@@ -2,7 +2,7 @@
 type: design
 group: group.cost_overview
 version: 1
-status: draft
+status: provisional
 implemented: in part, v0.2
 date: 2026-12-18
 ---
