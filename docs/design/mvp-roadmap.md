@@ -189,6 +189,7 @@ where the research lives.
 
 | Choice | Revisit when | Research |
 |---|---|---|
+| Cost's warn and critical amounts per session, not per day, $3 and $8, a guess | After the MVP, with state across sessions: a daily budget, as people think of one, with amounts set from the daily figures | [segment-groups/cost_overview/research.md](segment-groups/cost_overview/research.md), *Ideas for later* |
 | Pace's curve fixed in code, with no knob to tune it | After the MVP, once use shows it needs tuning: `usage.pace.warn_sensitivity` and `critical_sensitivity`, with per-window overrides | [segment-groups/usage_overview/research.md](segment-groups/usage_overview/research.md), *Ideas for later* |
 | Pace colors computed fresh each update, so they can flicker near a line | After the MVP: hysteresis, a lower line to turn back, with the last color stored per session; then acceleration and deceleration with memory (v0.8) | [segment-groups/usage_overview/research.md](segment-groups/usage_overview/research.md), *Ideas for later* |
 | The five-hour window hidden for the moment it resets | After the MVP, with memory between updates: hold its place on a subscription, which can then be told from an API-key account | [segment-groups/usage_overview/research.md](segment-groups/usage_overview/research.md), *Agreed* |
