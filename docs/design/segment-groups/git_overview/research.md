@@ -26,6 +26,10 @@ Notes from the catalog review, 2026-12-18:
 - **Ahead and behind** are only as fresh as the last fetch, and Luma HUD
   never fetches (R10). "Ahead" counts the person's own commits, so it is
   always accurate; "behind" may be stale.
+- **Style classes `added` and `removed`,** named by the maintainer on
+  2026-12-18, for marks such as `+123 -234`; first said as add and
+  subtract. When they come is for this segment group's design. Weigh
+  against R5: color is rare.
 - **`*` already prompts the decision** that there are changes; the counts
   and line totals add size, which matters before a commit, a new task or a
   handover.

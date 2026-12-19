@@ -35,7 +35,7 @@ Opus 4.5 (high) ▓▓▓░░░░░ 42%
 168K tokens of a 400K auto-compact window, past 128K, where an Opus
 model's measured quality has fallen by a tenth. The condition *past its
 best* is true. Plain by default, since only critical is colored; with
-`context.percent.color` set to `warn`, the percent is `warn`: think about
+`context.percent.color_when` set to `["warn"]`, the percent is `warn`: think about
 resetting. The condition still shows the segment when it is set to
 relevant.
 
@@ -79,8 +79,20 @@ true and the percent is `critical`: time to wrap up. `critical` wins over
 
 `context.tokens` set to always: tokens used, or tokens used of the
 auto-compact window, as the person chooses with
-`context.tokens.with_window`. Colored like the percent, by its own
-setting; plain here, past its best by default.
+`context.tokens.with_window`. Plain here, past its best by default.
+
+**Tokens near compaction**
+
+```
+▓▓▓▓▓▓▓░ 93% 372K/400K
+▓▓▓▓▓▓▓░ 372K/400K
+```
+
+Compaction close. With the percent shown, the percent is `critical` and
+tokens stay plain: `context.tokens.color_unless_shown` is
+`[context.percent]` by default, so two numbers never both shout. With the
+percent set to never, tokens are `critical`, so the warning is never
+lost. Set to `[]`, both are red.
 
 **Tokens alone**
 
@@ -108,7 +120,7 @@ shows, unless the person turns on color for the gauge.
 ▓▓▓▓▓▓▓░
 ```
 
-`context.gauge.color` set to `critical`. The gauge takes `critical` too,
+`context.gauge.color_when` set to `["critical"]`. The gauge takes `critical` too,
 with the percent or without it. Off by default: a colored gauge is more
 color on the line all session.
 
@@ -210,12 +222,18 @@ The same two for each of the three segments:
 | Segment | Class | Emphasis | When |
 |---|---|---|---|
 | `context.gauge`, `context.percent`, `context.tokens` | | dim | `context.used is unknown` |
-| Each of `context.gauge`, `context.percent`, `context.tokens` whose color is `warn` | `warn` | | Past its best |
-| Each of `context.gauge`, `context.percent`, `context.tokens` whose color is `warn` or `critical` | `critical` | | Compaction close |
+| Each of `context.gauge`, `context.percent`, `context.tokens` whose `color_when` lists `unknown` | `unknown` | | `context.used is unknown` |
+| Each of `context.gauge`, `context.percent`, `context.tokens` whose `color_when` lists `warn` | `warn` | | Past its best |
+| Each of `context.gauge`, `context.percent`, `context.tokens` whose `color_when` lists `warn` or `critical` | `critical` | | Compaction close |
 
-Each segment's color is its own: `off`, no color; `critical`, only when
-compaction is close; `warn`, past its best too. Changing one, or setting
-one to never, changes nothing for the others.
+A segment whose `color_unless_shown` lists a segment that is shown takes
+no style class, whatever its `color_when`. Each segment's `color_when` is
+its own list: `[]`, no color; `critical`, when compaction is close; `warn`,
+when past its best, which brings `critical` with it, as a log level
+includes the levels above it; `unknown`, while context used is unknown,
+apart from the ladder, so listed only when wanted. Changing one, or
+setting a segment to never, changes nothing for the others, except
+through `color_unless_shown`.
 
 **Join rules**
 
@@ -244,9 +262,12 @@ Does not shrink: 27 columns at most.
 | `context.thresholds.wrap_up_share` | 10% of the auto-compact window |
 | `context.gauge.cells` | 8, from 5 to 10 (P10) |
 | `context.tokens.with_window` | false: "168K"; true: "168K/400K" |
-| `context.gauge.color` | `off`; or `critical`, or `warn` |
-| `context.percent.color` | `critical`; or `off`, or `warn` |
-| `context.tokens.color` | `critical`; or `off`, or `warn` |
+| `context.gauge.color_when` | `[]`; any of `unknown`, `warn`, `critical` |
+| `context.percent.color_when` | `["critical"]` |
+| `context.tokens.color_when` | `["critical"]` |
+| `context.gauge.color_unless_shown` | `[]` |
+| `context.percent.color_unless_shown` | `[]` |
+| `context.tokens.color_unless_shown` | `[context.percent]`: plain while the percent is shown |
 
 The keys are v0.3's where they exist; how they translate to the new model
 is phase 5's (v0.4).
@@ -261,6 +282,7 @@ is phase 5's (v0.4).
 | On a 1M auto-compact window | 12 |
 | Compaction close | 12 |
 | Tokens on | 17, 22 |
+| Tokens near compaction | 22, 18 |
 | Tokens alone | 9 |
 | Gauge alone | 8 |
 | Color on the gauge | 12, 8 |
@@ -272,9 +294,11 @@ is phase 5's (v0.4).
 
 ## Open questions
 
-1. **The color settings' name and values, and tokens' default.** Lean:
-   `context.<segment>.color`, with `off`, `critical` or `warn`, each
-   including those after it; tokens like the percent, `critical`.
+1. **`color_unless_shown`'s scope, and the contract.** The name is agreed.
+   Lean: it may list only segments of the same segment group; Luma HUD
+   sets each default in this design, empty except tokens'; and ADR-0019
+   is amended so the renderer tells a segment which segments of its
+   segment group are shown, never their values.
 2. **Tokens' window.** The auto-compact window, 400K, which is what fills;
    or the model's whole window, 1M, which is what the model holds. Lean:
    the auto-compact window, as the percent is.

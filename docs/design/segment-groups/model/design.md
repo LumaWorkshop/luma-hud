@@ -68,8 +68,9 @@ Unknown Model
 
 The harness snapshot has neither a display name nor a model id.
 `model.name` is never blank, so it says the model is unknown; effort shows
-after it if known. Whether it takes a style class is open (*Open
-questions*, 2). This replaces v0.3, which hid the model. The composite's `[Error] run: luma-hud doctor` line
+after it if known. Plain by default, like any model name. This replaces
+v0.3, which hid the model. With `model.name.color_when` set to `["unknown"]`, `Unknown Model` takes
+the `unknown` class, amber in every scheme for now. The composite's `[Error] run: luma-hud doctor` line
 stays for a harness snapshot that cannot be read at all.
 
 **Longest likely**
@@ -113,8 +114,11 @@ condition.
 
 **Style rules**
 
-None. Model and effort are always plain; an expensive effort takes no style
-class in this version (*Open questions*, 1).
+| Segment | Class | Emphasis | When |
+|---|---|---|---|
+| `model.name`, if its `color_when` lists `unknown` | `unknown` | | `model is unknown` |
+
+Otherwise plain. An expensive effort takes no style class.
 
 **Join rules**
 
@@ -140,6 +144,7 @@ which fits any terminal the harness draws a status line in.
 | Setting | Default |
 |---|---|
 | `models.<name>.effort_expensive_from` | From the model table, by the longest matching model name: `claude-opus` `xhigh`; `claude-sonnet` `xhigh`; `claude-haiku` `max`; any other model `xhigh`. A person can override it as `[models.<name>]`, rarely |
+| `model.name.color_when` | `[]`; `["unknown"]` colors `Unknown Model` |
 
 **Width**
 
@@ -157,10 +162,9 @@ which fits any terminal the harness draws a status line in.
 1. **Whether every model offers every effort level,** such as `xhigh` or
    `max`. To check before the model table's `effort_expensive_from` is
    filled.
-2. **Whether `Unknown Model` takes a style class:** `warn`, `critical` or
-   plain. Lean: `warn`, since the session still works. And whether a skill
-   guideline tells the agent how to look into why, such as running
-   `luma-hud doctor`, then `luma-hud debug`. Lean: yes.
+2. **Whether a skill guideline tells the agent how to look into `Unknown
+   Model`,** such as running `luma-hud doctor`, then `luma-hud debug`.
+   Lean: yes.
 3. **Long display names.** Through a gateway or on another harness, the
    display name may be long or unfamiliar. Whether it then needs a shrink,
    such as falling back to the model name, is left until such a name is

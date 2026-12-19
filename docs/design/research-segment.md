@@ -66,15 +66,20 @@ Agreed with the maintainer on 2026-12-17 and 2026-12-18.
   combined. A need for two outcomes at once is met by a new style class.
 - **Style classes name outcomes, never elements.** The set is open and
   small: `warn` and `critical` for thresholds, `error` only for Luma HUD's
-  own failure (glossary, *Style class*). Adding one is a name and a line in
-  each color scheme; a class a scheme does not define renders plain.
+  own failure (glossary, *Style class*), and `unknown`, for a value that
+  cannot be read, when a person asks for it to be colored. Adding one is a
+  name and a line in each color scheme; a class a scheme does not define
+  renders plain.
+- **Few colors, agreed with the maintainer on 2026-12-18:** for now
+  `unknown` takes the `warn` color and `error` the `critical` color, so
+  every scheme has only two: amber and red.
 - **Color and emphasis are separate axes.** A style class says the color;
   emphasis says how loud: dim, normal or strong. A scheme maps each, and
   under no color there is neither.
 
   | Axis | Values | The color scheme maps it to |
   |---|---|---|
-  | Style class | `warn`, `critical`, `error`, or none | A color |
+  | Style class | `warn`, `critical`, `error`, `unknown`, or none | A color: `unknown` as `warn`, `error` as `critical`, for now |
   | Emphasis | dim, normal (default), strong | Dim, nothing, bold |
 
 - **Start plain.** Nothing is dimmed or emphasized by default, the
@@ -191,8 +196,12 @@ entries.
 
 1. The vocabulary for color scheme entries: the exact words, for the
    maintainer's sign-off.
-2. Which further style classes, if any, beyond `warn`, `critical` and
-   `error`.
+2. Which further style classes, if any, beyond `warn`, `critical`,
+   `error` and `unknown`. Named by the maintainer on 2026-12-18, for after
+   the MVP: `normal`, perhaps blue, and `success`, perhaps green, each also
+   a value of `color_when`. Also raised the same day: `added` and
+   `removed`, named by the maintainer, for marks such as Git's
+   `+123 -234`; when they come is for the Git segment group's design.
 3. Whether a color scheme can target a segment as well as a style class, the
    way CSS targets an id as well as a class. Not needed to start, and against
    "never per segment" unless a real need appears.

@@ -14,8 +14,8 @@ Stated by the maintainer on 2026-12-18.
 |---|---|---|
 | SGR1 | Each segment's color is a choice of its own. Changing one, or setting a segment to never, changes nothing for the others. | With the percent set to never, the gauge's color is unchanged. |
 | SGR2 | By default, only the percent and tokens are colored, and only when compaction is close. Past its best is plain. | At 168K of 400K on Opus, the default composite has no color; at 93%, the percent is `critical`. |
-| SGR3 | The gauge is never colored unless the person asks for it. Most find a colored gauge distracting; some want it. | By default, the gauge has no style class at any context used. |
-| SGR4 | A person can choose, for each segment: no color, critical only, or warn and critical. | Each of the three choices, on each segment, renders as the design shows. |
+| SGR3 | The gauge is never colored unless the person asks for it. A colored gauge is distracting; few may want that. | By default, the gauge has no style class at any context used. |
+| SGR4 | A person can choose, for each segment, when it is colored: a list of `unknown`, `warn` and `critical`, where `warn` brings `critical` with it; an empty list never colors it. | Each of the three choices, on each segment, renders as the design shows. |
 
 ## Problems it solves
 
