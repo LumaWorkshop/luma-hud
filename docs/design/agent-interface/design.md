@@ -35,7 +35,7 @@ them asks for.
 | Dimension | The question | Unsaid, the agent | It asks when |
 |---|---|---|---|
 | **What** | Which segments or settings? | Maps the person's words, from each segment group's *In conversation* | The words fit more than one change: "hide the Git stuff", the whole facet or only the arrows |
-| **Where** | Every session, this one, or a view? | Every session (AR4) | A hint it is temporary without a clear word, such as "for this task". *Open:* also whenever other sessions are open (research, *Where*) |
+| **Where** | Every session, this one, or a view? | This session, then asks whether everywhere too (AR4) | Never needs to: "for now" means this session, "everywhere" every session, and neither, this session then the question |
 | **How much** | One setting, or many? | | Many: it shows the result and asks |
 | **Fit** | Does it pass the preferred line max? | | It would: AR16 |
 | **Risk** | Does it hide a warning on the line right now? | | It would: it pushes back once |
@@ -53,9 +53,14 @@ them asks for.
 - **Short first:** what changed, in a sentence, with the scope.
 - **The setting, under it:** `key = value (was …)`, so it can be undone
   or typed by hand.
-- **The new line,** drawn by `print`. *Open:* every reply, or only when
-  asked (research, C6). Lean: every change shows the new line; it is the
-  quickest way to see the change landed.
+- **The new line,** drawn by `print`, usually: where the person is going,
+  not where they were. Sometimes the old line and the new together, when
+  comparing helps or they ask; if the old line is still on screen above,
+  that is enough (maintainer, 2026-12-19; research, C6).
+- **What was asked for, and a better way, only when there is one:** the
+  agent usually just does what was asked. When it is confident of a
+  better way, it shows the request and its alternatives, numbered, and
+  asks which (AR8).
 - **How to undo,** in a few words.
 - **Next steps, as a rule of thumb:** two or three that fit what the
   person seems to want, or one, "is this what you're after?", when it is
@@ -151,16 +156,21 @@ agent to read, or the skill holding the list (D4, new).
 The person says: "hide the 5 hour thing" · "I don't care about usage" ·
 "get rid of the 37%".
 
-The agent runs `luma-hud set usage.five_hour.show never` and says:
+Nothing said about where, so the agent runs `luma-hud set --session <this
+session> usage.five_hour.show never` and says:
 
 ```
-Hid the five-hour usage window, for every session.
+Hid the five-hour usage window, in this session.
   usage.five_hour.show = never   (was always)
 
 Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | luma-hud main
 
-"Undo that" puts it back. The seven-day window still shows when you're off pace.
+Want it hidden in every session too? "Undo that" puts it back.
 ```
+
+Said with "everywhere", it runs `luma-hud set` without `--session`, and
+says "for every session". *Open:* whether a related note helps, such as
+"the seven-day window still shows when you're off pace", or is noise.
 
 **Just this session** (AR4, AR5) — just does it
 
@@ -199,27 +209,35 @@ Picked 1, it runs `set context.percent.show always` and `set
 context.tokens.show never`, and says what changed, as in *Hiding
 something*.
 
-**Coloring the branch** (AR8, AR14) — pushes back, with options
+**Coloring something** (AR8, AR9) — shows and asks
 
-The person says: "can we color the git branch?" · "make main stand out".
+The person says: "can the gauge turn red when I'm running out?" · "make
+the bar show when it's getting full".
 
-The branch has no color of its own: it is never a problem, so nothing
-says when to color it (git design). The agent says:
+The chat may not show color (open, to test), so the agent draws the line
+once and lists the ways to color it, never the same line twice pretending
+each is colored (AR31):
 
 ```
-The branch itself can't be colored: it only ever shows which branch you're on,
-so there's nothing for a color to warn about. What can be colored:
+Opus 4.5 (high) ▓▓▓▓▓▓░░ 340K/400K | 5h 37% | luma-hud main
 
-1. The arrows when you're behind or far ahead (already amber when that happens)
-2. Those counts too, not just the arrows
-3. Behind in red and ahead in green, like a diff
+Ways to color it as it fills:
+  1  the tokens red, close to compaction (as now)
+  2  the gauge red too
+  3  the gauge amber, then red, like the tokens
 
-I'd leave it as it is: color here means "act on this", and the branch name
-never needs acting on. Want any of these instead?
+I'd go with 1: the same warning, with less color. Want to try one? I'll show
+it in your status line for this session, and you can keep it or put it back.
 ```
 
-*Open:* whether coloring the branch belongs in the ideas for later
-(git research, *Ideas for later*, already holds branch coloring).
+Picked, it applies the color to this session only, so the person sees it
+in the status line itself, then asks whether to keep it, everywhere too,
+or put it back. Where the chat can show color, it draws each option in
+its colors instead.
+
+Something that cannot be colored, such as the branch today, the agent
+says so, and offers what can be (coloring the branch is for after the MVP,
+research, *Ideas for later*).
 
 **Already set** (AR10) — just does it, changing nothing
 
@@ -236,10 +254,11 @@ using it faster than the week allows. Nothing to change.
 
 The person says: "undo that" · "put it back" · "back to normal".
 
-The agent reverses its own last change with `luma-hud unset` or `set` to
-the old value, and says what it restored. "Back to normal" reverses every
-change it made this conversation, the latest first. *Open:* how far back,
-and whether it undoes changes made by hand (B6).
+The agent sets back the values it changed, with `luma-hud set` or `unset`,
+and says what it restored. "Back to normal" reverses every change it made
+in this conversation, the latest first. No undo command for the MVP;
+`hud undo`, with a history of changes, is for after it (research, *Ideas
+for later*).
 
 ### Fitting
 
@@ -360,12 +379,12 @@ each as it would look; it loads the one picked.
 
 | # | Question | Lean |
 |---|---|---|
-| 1 | Show the new line in every reply (C6) | Yes, for every change |
-| 2 | Where a change goes when other sessions are open | Every session, saying so, with how to make it this one only |
 | 3 | Who labels the line (D1) | Luma HUD, `print --labels` |
 | 4 | What the drawing is called (D5) | *Anatomy*, pending the glossary |
 | 5 | How the agent learns what can be added (D4), for every area and for one | A command that lists every segment, from the segment groups' designs |
 | 6 | Asking before passing the line max, or after (B7) | Before, as in *A change that needs another line* |
-| 7 | Undo: how far back, and by hand (B6) | This conversation's changes, latest first; not changes made by hand |
+| 10 | Where the skill lives at the repository's root (AR30) | `skills/hud/`, with `SKILL.md` and its supporting files, such as the style guide and how to use the commands; Claude Code's plugin wraps it from `.claude-plugin/` |
+| 11 | The templates, one per kind: line options of a few lines, of many lines, color options, menus, demonstrations (AR28) | To draw and try out: an arrow for what was asked for; the recommendation in text |
+| 12 | Where a demonstration's sample data comes from (AR32) | Each segment group's design variants, drawn by `print`; needs a way for `print` to take a variant's sample data |
 | 8 | Each segment group's *In conversation* section (C3) | Yes: the words people use, what its settings mean, how its colors are explained |
 | 9 | How often the agent may suggest, unasked (AR26) | After the MVP. Then: once a session per goal; never again for something declined |
