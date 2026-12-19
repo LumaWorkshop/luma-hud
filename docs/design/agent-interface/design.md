@@ -339,13 +339,40 @@ Your status line is set to use one line. You can:
 
 The person says: "why is 168K amber?" · "what does the yellow mean?".
 
-The agent reads the session's last update and the context design's *In
-conversation* (C3), and says:
+The agent runs `luma-hud print --why`, which gives this session's values
+and why each piece looks as it does, and says:
 
 ```
-168K is amber because compaction is coming: Claude Code compacts this session
-at about 367K, and you're within 100K of it. Red comes within 40K. A good
-time to finish what you're doing, or save notes before it compacts.
+That's the context you've used, and it's showing your warning color, amber
+here, because compaction is getting close. The idea is to give you a heads-up while there's still room to finish
+what you're doing; red comes later, when it's time to wrap up and save notes
+before Claude Code compacts. Until then it stays plain, so it only catches
+your eye when it matters.
+
+Right now: 168K used, compaction at about 367K. Amber starts 100K before
+that, red 40K before.
+```
+
+The story first, what the color is for; the numbers second (AR14). The
+color named by its meaning, warning, and by the color the person sees,
+from their settings (AR37).
+
+**Make it more noticeable** (AR36) — shows and asks
+
+The person says: "I didn't notice we compacted, can you make it more
+noticeable?" · "I keep missing when context gets full".
+
+```
+I can make compaction harder to miss. A few ways:
+
+  1  Opus 4.5 (high) ▓▓▓▓▓▓░░ 340K/400K | 5h 37% | luma-hud main
+     the gauge turns red too, not only the tokens
+  2  warn earlier: amber from 150K left before compaction, not 100K
+  3  Opus 4.5 (high) ▓▓▓▓▓▓░░ 85% 340K/400K | 5h 37% | luma-hud main
+     show the percent as well, so there's more to catch your eye
+
+I'd go with 1: the same warning, on a bigger piece of the line. Want to try it
+in this session?
 ```
 
 **Where did it go?** (AR14)
@@ -418,5 +445,5 @@ each as it would look; it loads the one picked.
 | 10 | Where the skill lives at the repository's root (AR30) | `skills/hud/`, with `SKILL.md` and its supporting files, such as the style guide and how to use the commands; Claude Code's plugin wraps it from `.claude-plugin/` |
 | 11 | The templates, one per kind: line options of a few lines, of many lines, color options, menus, demonstrations (AR28) | To draw and try out: an arrow for what was asked for; the recommendation in text |
 | 12 | Where a demonstration's sample data comes from (AR32) | Each segment group's design variants, drawn by `print`; needs a way for `print` to take a variant's sample data |
-| 8 | Each segment group's *In conversation* section (C3) | Yes: the words people use, what its settings mean, how its colors are explained |
+| 8 | Where explanations come from (C3) | Agreed: the program, each segment's plain-words description in the code and `print --why` (research-knowledge.md, way C) |
 | 9 | How often the agent may suggest, unasked (AR26) | After the MVP. Then: once a session per goal; never again for something declined |

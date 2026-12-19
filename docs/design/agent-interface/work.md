@@ -13,7 +13,8 @@ answers, are in [research.md](research.md).
 | 4 | Done 2026-12-19, for the MVP: one skill, `hud` | **One skill, or several** | A4 |
 | 5 | | **Design the skill,** with many questions to the maintainer | A5 |
 | 6 | | **Make a plan,** then review and iterate on it several times | A6 |
-| 7 | | **Build it,** to the plan: `--session` on `set` and `unset`; `render` keeping each session's last update; `print`; the skill (roadmap, phase 6, 6a to 6d) | |
+| 7 | | **The pipeline from design to program,** designed and documented: the check that warns when a design is ahead of its code, and the recipe agents follow (research-knowledge.md). The agent is its first user: each segment's plain-words description and `print --why` | |
+| 8 | | **Build it,** to the plan: `--session` on `set` and `unset`; `render` keeping each session's last update; `print`; the skill (roadmap, phase 6, 6a to 6d) | |
 
 **Step 3, how it is done,** set by the maintainer on 2026-12-19:
 

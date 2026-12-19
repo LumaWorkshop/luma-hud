@@ -52,7 +52,7 @@ just does it, shows and asks, or pushes back; and how it is all tested.
 |---|---|---|---|
 | C1 | Open, lean | **The shape:** two layers | Short numbered requirements, AR1 and on, in `purpose.md`; and scenarios in `design.md`, one block each, like a segment group's variants: what a person says, in several phrasings; what the agent runs; exactly what it prints; its mode; how it is tested; and the requirements it meets |
 | C2 | Open, lean | **What the agent shows** | Written out in full in each scenario, as a mock transcript |
-| C3 | Open, lean | **Each segment group's words** | A section in each segment group's design, *In conversation*: the words people use for it, what its settings mean in plain words, and how the agent explains its colors. The skill learns each segment group from there |
+| C3 | Revised 2026-12-19 | **Each segment group's words** | First leaning to an *In conversation* section in each segment group's design. Revised by way C (research-knowledge.md): each segment's plain-words description lives beside it in the code, and the agent reads it from the program, not the design |
 | C4 | Open, lean | **Three modes** | *Just does it*: clear, small and undoable. *Shows it and asks*: unclear, big, such as a preset, or past the line max. *Pushes back*: works against what the person said they want, or hides a live warning; says so once, then does it if they still want it, never refusing (G4) |
 | C5 | Open, lean | **Testing** | Three layers: the commands, by Go tests; the skill, each scenario a scripted conversation run against Claude Code with the skill installed in a throwaway home folder, checking `config.toml` and the transcript, perhaps with `claude plugin eval`, to look into; and the maintainer, reading transcripts and using it |
 | C6 | Agreed 2026-12-19 | **Does every reply show the new line?** | Usually: the new line, where the person is going. Sometimes the old and the new together, when comparing helps or they ask; the old line still on screen above is enough. Stated by the maintainer |
@@ -143,6 +143,12 @@ proposal's *Who changes things*, there marked *Later*, brought into v0.5;
 needs the skill to join in when the person talks about tokens, cost or
 context, not only the status line (B1).
 
+**"I missed this; make it more noticeable next time."** A person who did
+not notice something, such as compaction coming, asks for more color or
+emphasis. The agent offers the levers it has: color on a bigger piece,
+such as the gauge; warning earlier, a larger margin; another piece shown
+beside it. Raised by the maintainer on 2026-12-19.
+
 **When a view is already loaded, it asks whether to save as a new view or
 overwrite the one in use,** showing the view that would be overwritten,
 so the person sees what they would lose.
@@ -190,6 +196,9 @@ it recommends `auto`.
 | Demonstrations | Showing off what a segment group does, such as how a long branch with a Jira-style key shrinks: a demonstration, not a choice. Raised by the maintainer on 2026-12-19. The agent's addition, to review: drawn from each segment group's design variants, with their sample data, so a demonstration never drifts | |
 | Sample values | Shorter words in an example line, so it never wraps. Raised by the maintainer on 2026-12-19. The agent's addition, to review: saying so when it uses sample values | |
 | The preferred line max, to the agent | A cue to check in, more a conversation starter than anything: within it, the agent just makes a change; past it, even when the person asked for the line, such as "put Git on its own line", it shows the lines, names the setting plainly, assuming the person may not know it exists, and asks: make it the setting, keep it as an exception, or put it back. Stated by the maintainer on 2026-12-19 | Asking for another line counting as raising the max, with no check-in |
+| Where the agent's facts come from | The program answers, and the skill holds only behavior: way C in [research-knowledge.md](../research-knowledge.md), agreed with the maintainer on 2026-12-19, with a pipeline from design into the program. Explanations come from each segment's plain-words description in the code and `print --why`, not from the design documents | Knowledge written into the skill; the agent reading settled designs |
+| Naming colors | By meaning, warning or critical, since colors can change per scheme; and by the color the person actually sees, looked up from their settings, from its value if need be, in everyday words: yellow, red, light blue, bluish, never a paint-chart name. Agreed with the maintainer on 2026-12-19 | The class's own name, `warn`; the meaning alone; assuming amber and red |
+| How the agent explains | A story first: what the piece is, what its look is for and the problem it solves, how it changes and why, how it stays out of the way; the numbers second; then what to do, or an offer, when it fits. In one reply, with no limit on length, as a person explaining a design they care about, not robotic speech. Stated by the maintainer on 2026-12-19 | A limit of two or three sentences; numbers first |
 | Words people know | Luma HUD's terms and the plain words the agent uses for them, with a note, live in the skill, in `skills/hud/vocabulary.md`, not a glossary column: the agent's knowledge (AR30), and the glossary stays ours. The glossary gets a line pointing to it, and a test keeps the two in step: every glossary term has a row in the vocabulary, and every row a glossary term. Agreed with the maintainer on 2026-12-19; the file named by the maintainer. Its rows are reviewed with the skill. Open: *composite*, said as "your status line" (lean), or "the HUD" | A column in the glossary, which would crowd it; a note asking whoever edits the glossary to update the skill, which is skipped where a test is not; `words.md` |
 | Two levels of line max | Everywhere, the most ever wanted in any view; and a view's own, which may be larger. Raising it always asks: this view, saved into the view, or everywhere, the global setting. Most people will accept a large detailed view and small others, but everyone has a size past which it just looks bad in any view. Stated by the maintainer on 2026-12-19; the tooling is built to it in v0.6 (research-lines.md) | One line max for everywhere, as ADR-0018 has it |
 | Showing color | Draw each option in color when the chat can; when it cannot, the line once and the ways to color it listed underneath, never the same line twice pretending each is colored; and say the color shows once applied. Stated by the maintainer on 2026-12-19. The agent's addition, to review: applying it to this session as a preview, in the real status line, to keep or put back. Open: whether Claude Code shows color in what the agent prints | The same line drawn once per option, each labeled as if colored |
@@ -224,6 +233,9 @@ Luma is a brand people see and type.
 
 ## Ideas for later
 
+- **A mark that compaction just happened,** brief, after context drops:
+  today nothing says it did. Found on 2026-12-19, from the maintainer's
+  example of missing it.
 - **`hud undo`,** with a history of changes, reversing the latest from any
   source, the agent or by hand, across conversations. Wanted by the
   maintainer on 2026-12-19, for after the MVP.

@@ -57,8 +57,10 @@ Numbered AR, agent requirements, never reused (research, C7).
 
 | ID | Requirement | Check |
 |---|---|---|
-| AR14 | The agent explains any piece of the line in plain words: what it is, why it is colored, why something is hidden (principle 9). | *(proposed)* |
+| AR14 | The agent explains any piece of the line as a story, in one reply, covering what applies: what the piece is; what it is for, the goal of how it looks and the problem it solves; how it changes, and why; how it stays out of the way; then the numbers, second; and what to do, or an offer, when it fits. No limit on length: what needs saying, said like a person explaining a design they care about, not a list of settings. Stated by the maintainer on 2026-12-19. | An explanation of a color says what the color is for before any number. |
+| AR37 | The agent names a color by what it means, warning or critical, and by the color the person actually sees, looked up from their settings, never assumed: "your warning color, amber here". It names colors in everyday words, such as yellow, red, light blue or bluish, never a paint-chart name. Stated by the maintainer on 2026-12-19. | A warning shown in a changed color is named by that color. |
 | AR15 | The agent explains the two context windows when asked about context or compaction (G10). | |
+| AR36 | When a person missed something, such as compaction coming, and asks for it to be more noticeable, the agent offers the levers it has: color on a bigger piece, warning earlier, another piece shown beside it; and recommends one. Raised by the maintainer on 2026-12-19. | |
 
 **Fitting**
 
