@@ -3,7 +3,7 @@ type: design
 group: group.context_overview
 version: 2
 status: provisional
-implemented: v0.4
+implemented: v0.4.1
 date: 2026-12-19
 ---
 

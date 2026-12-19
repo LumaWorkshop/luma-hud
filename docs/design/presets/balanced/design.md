@@ -3,7 +3,7 @@ type: design
 preset: balanced
 version: 1
 status: provisional
-implemented: no
+implemented: v0.4.1, as the defaults; applied by name in v0.6
 date: 2026-12-18
 ---
 

@@ -86,13 +86,13 @@ stage is in its own front matter, and nowhere else:
 
 ## Where we are
 
-*Updated 2026-12-18: v0.4.0 is released.* If this date is far behind the latest commit, this section
+*Updated 2026-12-19: v0.4.1 is released.* If this date is far behind the latest commit, this section
 is stale: check the release plan's *Last checked* and the commit log before
 trusting it.
 
-**v0.4.0 is released**
-([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.4.0)):
-the new model, five segment groups each shown never, always or auto,
+**v0.4.1 is released**
+([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.4.1)):
+the balanced look by default, on v0.4.0's new model, five segment groups each shown never, always or auto,
 fitted to the terminal and the preferred line max, installed with one line,
 no Go needed ([setup.md](../setup.md)). v0.3's views and setting keys are
 gone. Releases follow
@@ -113,6 +113,7 @@ release plan wins.
 | v0.2.1 | Claude through Bedrock, Vertex or a gateway shows its version and the right context color |
 | v0.3.0 | Settings in `config.toml`, with `set`, `unset` and `settings`; `slim.minimal`; a model table in code |
 | v0.4.0 | The new model: model, context, usage, cost and Git as segment groups; `show`, `show_when`, `color_when`; fitting to lines; Git behind and ahead; the seven-day window; context as tokens of the auto-compact window |
+| v0.4.1 | The balanced look by default: the gauge and tokens of the auto-compact window, the percent off; the presets minimal, balanced and detailed designed; a ticket key exactly as wide as its room shown whole |
 
 | What v0.3 has | Where |
 |---|---|
@@ -137,10 +138,10 @@ collection (ADR-0015), the command line on Cobra (ADR-0016).
 
 **Next, in order:**
 
-1. **v0.4.1: the balanced look by default,** the percent off, with the
-   three presets designed (`docs/design/presets/`); then **v0.4.2: the
-   project facet** (phase 5, 5e). Applying a preset moved to v0.6, with
-   views (2026-12-19). v0.4.0 shipped the rest of phase 5 on 2026-12-18.
+1. **v0.4.2: the project facet** (phase 5, 5e), designed and mocked up
+   first. v0.4.1 shipped the balanced look by default, with the three
+   presets designed, on 2026-12-19; applying a preset moved to v0.6, with
+   views.
 
 Then v0.5 to v0.8, phases 6 to 9, in [release-plan.md](release-plan.md).
 The audit for old terms and concepts is done in the documents, 2026-12-18;
