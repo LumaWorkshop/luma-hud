@@ -16,6 +16,9 @@ type Group struct {
 	NoSeparatorAfter []string
 	// Backfill lets it move up to a gap on an earlier line (P30).
 	Backfill bool
+	// Drops are its segments that drop when it shrinks, first first, before
+	// any segment is cut.
+	Drops []string
 }
 
 // Join is what goes between two segments of a segment group, After then

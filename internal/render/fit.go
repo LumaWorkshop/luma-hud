@@ -1,0 +1,156 @@
+package render
+
+import (
+	"slices"
+	"strings"
+
+	"github.com/lumaworkshop/luma-hud/internal/config"
+	"github.com/lumaworkshop/luma-hud/internal/segment"
+)
+
+// Margin is the room the harness keeps beside the line: Claude Code cuts a
+// line with … unless it is this much narrower than the terminal.
+const Margin = 4
+
+// Options say how to draw the composite.
+type Options struct {
+	// Separator is the glyph between segment groups.
+	Separator string
+	// Color is false under NO_COLOR or the no-color scheme: no escape codes.
+	Color bool
+	// Columns is the terminal's width, from the harness; zero draws one line
+	// and fits nothing.
+	Columns int
+	// PreferredLineMax is layout.preferred_line_max: segment groups fall to
+	// a new line while within it, and shrink only once falling would pass
+	// it. It never hides anything (P24).
+	PreferredLineMax int
+}
+
+// line is one line of the composite as it is filled.
+type line struct {
+	text  strings.Builder
+	width int
+	last  string // the segment group shown last on it
+}
+
+// lead is what goes before segment group g on l: nothing at its start, a
+// space after a segment group g names in NoSeparatorAfter, else the
+// separator.
+func (l *line) lead(g segment.Group, sep string) string {
+	switch {
+	case l.last == "":
+		return ""
+	case slices.Contains(g.NoSeparatorAfter, l.last):
+		return " "
+	}
+	return " " + sep + " "
+}
+
+func (l *line) add(g segment.Group, text string, w int, sep string) {
+	lead := l.lead(g, sep)
+	l.text.WriteString(lead + text)
+	l.width += columns(lead) + w
+	l.last = g.Name
+}
+
+// Compose draws the segment groups, in priority order, on as many lines as
+// they need, and returns the lines and the reasons any segments failed. A
+// segment group's segments always share a line (R37). One that does not
+// fit falls whole to the next line while that stays within the preferred
+// line max (R38); one with backfill may fill a gap on an earlier line (P30).
+// At the max, it shrinks as its design allows (R39); if even that is not
+// enough, the composite goes past the max, since nothing asked for is lost
+// to fitting (R40). A segment group wider than a whole line shrinks to it
+// wherever it is (P29).
+func Compose(groups []segment.Group, c config.Choices, in segment.Input, opt Options) ([]string, []error) {
+	var failures []error
+	room := opt.Columns - Margin
+	most := max(opt.PreferredLineMax, 1)
+	var lines []*line
+	for _, g := range groups {
+		shown, failed := Resolve(g.Segments, c, in)
+		failures = append(failures, failed...)
+		if len(shown) == 0 {
+			continue
+		}
+		full, w := drawGroup(g, shown, opt.Color, noLimit)
+		if opt.Columns <= 0 {
+			if len(lines) == 0 {
+				lines = append(lines, &line{})
+			}
+			lines[0].add(g, full, w, opt.Separator)
+			continue
+		}
+		candidates := lines
+		if !g.Backfill && len(lines) > 0 {
+			candidates = lines[len(lines)-1:]
+		}
+		if l := firstFit(candidates, g, w, room, opt.Separator); l != nil {
+			l.add(g, full, w, opt.Separator)
+			continue
+		}
+		if len(lines) >= most {
+			if l, text, sw := shrinkInto(candidates, g, shown, room, opt); l != nil {
+				l.add(g, text, sw, opt.Separator)
+				continue
+			}
+		}
+		l := &line{}
+		lines = append(lines, l)
+		if w <= room {
+			l.add(g, full, w, opt.Separator)
+			continue
+		}
+		if text, sw := drawGroup(g, shown, opt.Color, room); text != "" {
+			l.add(g, text, sw, opt.Separator)
+			continue
+		}
+		lines = lines[:len(lines)-1]
+	}
+	out := make([]string, 0, len(lines))
+	for _, l := range lines {
+		out = append(out, l.text.String())
+	}
+	return out, failures
+}
+
+// firstFit is the first of lines a segment group w columns wide fits on
+// whole, or nil.
+func firstFit(lines []*line, g segment.Group, w, room int, sep string) *line {
+	for _, l := range lines {
+		if l.width+columns(l.lead(g, sep))+w <= room {
+			return l
+		}
+	}
+	return nil
+}
+
+// shrinkInto shrinks a segment group into the one of lines with the most
+// room, so it is cut least, and returns that line and the text; nil when
+// it cannot shrink enough for any of them.
+func shrinkInto(lines []*line, g segment.Group, shown []Shown, room int, opt Options) (*line, string, int) {
+	var best *line
+	bestRoom := 0
+	for _, l := range lines {
+		if r := room - l.width - columns(l.lead(g, opt.Separator)); r > bestRoom {
+			best, bestRoom = l, r
+		}
+	}
+	if best == nil {
+		return nil, "", 0
+	}
+	text, w := drawGroup(g, shown, opt.Color, bestRoom)
+	if text == "" {
+		return nil, "", 0
+	}
+	return best, text, w
+}
+
+// Line draws the segment groups as one line, fitting nothing: Compose with
+// no width.
+func Line(groups []segment.Group, c config.Choices, in segment.Input, opt Options) (string, []error) {
+	opt.Columns = 0
+	lines, failures := Compose(groups, c, in, opt)
+	return strings.Join(lines, "\n"), failures
+}

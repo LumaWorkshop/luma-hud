@@ -26,7 +26,7 @@ func GitOverview(set Settings) Group {
 		Name: "group.git_overview",
 		Segments: []Segment{
 			gitLabel(set),
-			gitBranch(),
+			gitBranch(set),
 			gitDirty(),
 			gitDetached(),
 			gitIndicator("git.commits_behind_indicator", "⇣", "git.commits_behind", behind, set.GitBehindThreshold, set.GitBehindColorAs),
@@ -42,6 +42,7 @@ func GitOverview(set Settings) Group {
 			{After: "git.commits_ahead_indicator", Before: "git.commits_ahead", Text: ""},
 		},
 		Backfill: true,
+		Drops:    []string{"git.detached", "git.label"},
 	}
 }
 
@@ -92,9 +93,12 @@ func branchName(g collect.Git) string {
 	return g.Commit
 }
 
-func gitBranch() Segment {
+// gitBranch is the branch, cut by the middle when long, keeping the start
+// and the end and never cutting the first Jira-style key; never more than
+// git.branch.max_length, and the segment group hides below 8 columns.
+func gitBranch(set Settings) Segment {
 	return gitSegment("git.branch", Always, func(g collect.Git) Output {
-		return Output{Text: branchName(g)}
+		return Output{Text: branchName(g), Shrink: &Shrink{Max: set.GitBranchMaxLength, Min: 8, KeepKey: true}}
 	})
 }
 

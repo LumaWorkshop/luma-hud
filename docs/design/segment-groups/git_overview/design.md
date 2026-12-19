@@ -123,12 +123,13 @@ v0.1.5
 
 ```
 Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37%
-feature/LUMA-1234-make-the-gauge-adapt-to-narrow-terminals*
+feature/LUMA-1234-make-t…adapt-to-narrow-terminals*
 ```
 
 With a preferred line max of two or more, a branch too long for the first
-line falls whole to the next, before anything shrinks (R38); it shrinks
-only at the line max, or when wider than the whole terminal.
+line falls whole to the next, before anything shrinks (R38), at its cap of
+50 columns; it shrinks further only at the line max, or when wider than
+the whole terminal.
 
 **Outside a repository**
 
@@ -141,10 +142,11 @@ Git does not apply, so the segment group hides, holding no space (R6).
 **Longest likely**
 
 ```
-feature/LUMA-1234…-gauge-adapt-to-narrow-terminals*
+feature/LUMA-1234-make-t…adapt-to-narrow-terminals*
 ```
 
-The name at the cap, 50 columns, however wide the terminal, then `*`:
+The name at the cap, 50 columns, cut by the middle, which here leaves the
+key whole, however wide the terminal, then `*`:
 51 in all.
 
 ## Explainer

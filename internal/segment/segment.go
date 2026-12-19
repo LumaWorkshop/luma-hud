@@ -77,6 +77,19 @@ type Output struct {
 	ClassAs string
 	// Emphasis is how loud it is; normal when not set.
 	Emphasis Emphasis
+	// Shrink, when set, is how its text may be cut; nil for never.
+	Shrink *Shrink
+}
+
+// Shrink is how a segment's text may be cut. The renderer always cuts it to
+// Max, and tighter only once falling to the next line would pass the
+// preferred line max (ADR-0017); with less room than Min, the segment group
+// cannot fit there.
+type Shrink struct {
+	Max, Min int
+	// KeepKey cuts the middle but never through the first Jira-style key,
+	// as the branch's.
+	KeepKey bool
 }
 
 // Empty reports an output that hides its segment.

@@ -381,3 +381,144 @@ func TestGitVariants(t *testing.T) {
 		{name: "git off", snap: m, git: repo(collect.Dirty, 1, 2), choices: gitOnly(nil), off: []string{"git"}, want: "Opus 4.5"},
 	})
 }
+
+// composed draws a variant fitted to a terminal columns wide, with a
+// preferred line max, and returns its lines.
+func composed(t *testing.T, v variant, columns, most int) []string {
+	t.Helper()
+	d := config.Defaults()
+	c := config.Choices{Segments: map[string]config.Prefs{}, Disabled: map[string]bool{}}
+	for name, p := range d.Choices.Segments {
+		c.Segments[name] = p
+	}
+	for name, p := range v.choices {
+		merged := c.Segments[name]
+		if p.Show != "" {
+			merged.Show = p.Show
+		}
+		c.Segments[name] = merged
+	}
+	in := segment.Input{Snapshot: v.snap, Values: collect.Values{
+		Now:            now,
+		Git:            v.git,
+		Compaction:     collect.CompactionOf(v.snap.Context, 0),
+		FiveHourWindow: collect.WindowPace(v.snap.FiveHour, collect.FiveHourLength, now, collect.PaceCurve(), collect.Nudge{}),
+	}}
+	lines, failures := render.Compose(segment.Groups(d.Segments), c, in, render.Options{Separator: "|", Columns: columns, PreferredLineMax: most})
+	if len(failures) > 0 {
+		t.Fatalf("failures: %v", failures)
+	}
+	return lines
+}
+
+func branch(name string, detached bool) collect.Git {
+	g := collect.Git{Known: true, Branch: name, Dirty: collect.Dirty}
+	if detached {
+		g = collect.Git{Known: true, Detached: true, Tag: name, Commit: "a1b2c3d", Dirty: collect.Clean}
+	}
+	return g
+}
+
+// TestGitShrinking is group.git_overview's shrinking variants: the room is
+// what the line leaves after "Opus 4.5 | ", 11 columns, and the harness's 4.
+func TestGitShrinking(t *testing.T) {
+	t.Parallel()
+	m := snapshot.Snapshot{Model: "Opus 4.5"}
+	long := "feature/LUMA-1234-make-the-gauge-adapt-to-narrow-terminals"
+	tests := []struct {
+		name string
+		git  collect.Git
+		room int
+		want string
+	}{
+		{"a long branch, shrunk", branch("claude/fix-render-deadline-a1b2c3d4e5", false), 37, "claude/fix-render…eadline-a1b2c3d4e5*"},
+		{"a long branch with a ticket key, shrunk", branch(long, false), 37, "feature/LUMA-1234…o-narrow-terminals*"},
+		{"very little room", branch(long, false), 17, "…LUMA-1234…inals*"},
+		{"detached, little room", branch("v0.1.5", true), 6, "v0.1.5"},
+		{"detached, room for it", branch("v0.1.5", true), 17, "v0.1.5 (detached)"},
+		{"longest likely, at the cap however wide", branch(long, false), 200, "feature/LUMA-1234-make-t…adapt-to-narrow-terminals*"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			lines := composed(t, variant{snap: m, git: tt.git, choices: usageOnly(nil)}, tt.room+11+render.Margin, 1)
+			if want := []string{"Opus 4.5 | " + tt.want}; strings.Join(lines, "\n") != strings.Join(want, "\n") {
+				t.Errorf("got  %q\nwant %q", lines, want)
+			}
+		})
+	}
+}
+
+// full is a session with every segment group the designs show by default
+// on a subscription, and a long branch.
+func full() variant {
+	s := session(168_000, 42)
+	s.FiveHour = window(37, 40, collect.FiveHourLength)
+	s.UsageWindows = true
+	return variant{snap: s, git: branch("feature/LUMA-1234-make-the-gauge-adapt-to-narrow-terminals", false)}
+}
+
+// TestFalling checks a segment group falls whole to the next line while
+// within the preferred line max, and shrinks only at it (R38, R39).
+func TestFalling(t *testing.T) {
+	t.Parallel()
+	first := "Opus 4.5 (high) ▓▓▓░░░░░ 42% 168K/400K | 5h 37%"
+	tests := []struct {
+		name          string
+		columns, most int
+		want          []string
+	}{
+		{"two lines allowed: it falls whole, at its cap", 80, 2, []string{first, "feature/LUMA-1234-make-t…adapt-to-narrow-terminals*"}},
+		{"one line: it shrinks to the room left", 80, 1, []string{first + " | feature/LUMA-1234…rminals*"}},
+		{"wide enough: one line", 160, 1, []string{first + " | feature/LUMA-1234-make-t…adapt-to-narrow-terminals*"}},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			if got := composed(t, full(), tt.columns, tt.most); strings.Join(got, "\n") != strings.Join(tt.want, "\n") {
+				t.Errorf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(tt.want, "\n"))
+			}
+		})
+	}
+}
+
+// TestTooNarrowForTheMax checks the composite goes past the preferred line
+// max rather than lose a segment group (R40), and that a segment group
+// with less than its smallest width hides rather than show a fragment.
+func TestTooNarrowForTheMax(t *testing.T) {
+	t.Parallel()
+	got := composed(t, full(), 30, 1)
+	// Context cannot fit beside the model, so it goes past the max; usage
+	// backfills the gap it left.
+	want := []string{"Opus 4.5 (high) | 5h 37%", "▓▓▓░░░░░ 42% 168K/400K", "feature/LUMA-1234…rminals*"}
+	if strings.Join(got, "\n") != strings.Join(want, "\n") {
+		t.Errorf("got\n%s\nwant\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	}
+	if got := composed(t, variant{snap: snapshot.Snapshot{Model: "Opus 4.5"}, git: branch("feature/LUMA-1234-x-y-z", false), choices: usageOnly(nil)}, 12, 1); strings.Join(got, "\n") != "Opus 4.5" {
+		t.Errorf("below 8 columns: got %q", got)
+	}
+}
+
+// TestFitsEveryWidth is R2, R37 and R40's check: at 60, 80 and 120 columns,
+// with one line preferred and two, no line passes the room, and every
+// segment group shown at 120 is there, whole on one line.
+func TestFitsEveryWidth(t *testing.T) {
+	t.Parallel()
+	wide := composed(t, full(), 120, 2)
+	for _, columns := range []int{60, 80, 120} {
+		for _, most := range []int{1, 2} {
+			lines := composed(t, full(), columns, most)
+			for _, l := range lines {
+				if n := len([]rune(l)); n > columns-render.Margin {
+					t.Errorf("%d columns, max %d: %d-column line %q", columns, most, n, l)
+				}
+			}
+			all := strings.Join(lines, " | ")
+			for _, part := range []string{"Opus 4.5 (high)", "42% 168K/400K", "5h 37%", "feature/LUMA-1234"} {
+				if !strings.Contains(strings.Join(wide, " | "), part) || !strings.Contains(all, part) {
+					t.Errorf("%d columns, max %d: %q lost from %q", columns, most, part, lines)
+				}
+			}
+		}
+	}
+}
