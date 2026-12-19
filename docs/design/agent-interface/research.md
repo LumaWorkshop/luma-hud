@@ -22,7 +22,7 @@ here when settled.
 | A1a | Agreed 2026-12-19 | **Does every Luma product's command start with `luma`?** | No: a skill is named for what it does, and the brand comes from its plugin, one per product, named for the product, so each installs alone: `luma-hud`'s skill `hud`, and a later `luma-vox`'s skill `vox`. See *Agreed* |
 | A2 | Agreed 2026-12-19 | **Where the agent's design lives** | `docs/design/agent-interface/`, with `purpose.md`, `design.md`, `CHANGELOG.md`, `research.md` and `work.md`. See *Agreed* |
 | A3 | Open | **What should the agent be able to do?** Written as requirements | The pivot's guidelines G1 to G12 are a start (mvp-pivot-proposal.md, *The skill's guidelines*) |
-| A4 | Open | **One skill, or several?** | |
+| A4 | Agreed 2026-12-19, for the MVP | **One skill, or several?** | One skill, `hud`, for the MVP: noticing what a person is trying to do, and the second skill it would need, come after the MVP. Both sides in *One skill, or several (A4)*, kept for then |
 | A5 | Open | **How the skill is designed** | Many questions to come, one at a time |
 | A6 | Open | **The plan,** reviewed and iterated several times before anything is built | |
 
@@ -57,6 +57,42 @@ just does it, shows and asks, or pushes back; and how it is all tested.
 | C5 | Open, lean | **Testing** | Three layers: the commands, by Go tests; the skill, each scenario a scripted conversation run against Claude Code with the skill installed in a throwaway home folder, checking `config.toml` and the transcript, perhaps with `claude plugin eval`, to look into; and the maintainer, reading transcripts and using it |
 | C6 | Open | **Does every reply show the new line,** or only when asked? | |
 | C7 | Open, lean | **The requirements' prefix** | AR, agent requirements |
+
+## One skill, or several (A4)
+
+Raised by the maintainer on 2026-12-19: should noticing what a person is
+trying to do (AR26) be a skill of its own, picked up far more often, which
+hands off to `hud` to make a change once the person agrees? Argued both
+ways, to review in step 4.
+
+How it would work: a small second skill, picked up whenever a person talks
+about tokens, cost, context or usage, even without mentioning the status
+line; it only notices and suggests, and on a yes hands off to `hud`.
+
+**For keeping them separate:**
+
+| Reason | Why it matters |
+|---|---|
+| Different triggers | `hud` wakes on talk about the status line; noticing must wake on much more. A skill has one description, which decides when it is picked up, so one skill is hard to make both narrow and wide |
+| Cost per trigger | A skill's text is loaded each time it is picked up. `hud` will be large: every segment, setting and scenario. Loading it on every question about tokens is waste; a small noticing skill costs little |
+| Switched off alone | Someone who finds suggestions annoying keeps `hud` and drops noticing |
+| Tested and tuned alone | How often it suggests, and what counts as a goal, change without touching how changes are made |
+| One job each | One notices and suggests; the other changes the line |
+
+**For keeping them together:**
+
+| Reason | Why it matters |
+|---|---|
+| One plugin installs both anyway | And no one can switch off one skill of a plugin (Claude Code issues #98220, #88302, #89724), so switching noticing off needs its own way, such as a setting it reads, or a plugin of its own |
+| Two skills to keep in step | Noticing must know which segments serve which goal, as `hud` does: the same knowledge twice, unless both read one source, such as each segment group's *In conversation* (C3) |
+| The hand-off can fail | Noticing must get the agent to use `hud`: usual, but one more step to go wrong |
+| More in the `/` menu | Unless noticing is model-only, `user-invocable: false`, kept out of the menu |
+
+**Decided for the MVP, with the maintainer on 2026-12-19: no noticing,
+and so no second skill.** One skill, `hud`. The case above stays for after
+the MVP, when noticing is taken up: then, the agent's read was separate,
+mostly for the first two reasons, with a setting to switch it off, such as
+`hud set agent.suggestions off`, and kept out of the menu.
 
 ## The maintainer's brain dump
 
@@ -98,6 +134,14 @@ picks one by its number.
 it, explaining what a view is: most people will not know views exist.
 Views come in v0.6, so before then the offer waits.
 
+**When it notices what the person is trying to do, it suggests segments
+for it,** such as when they keep working out how many tokens they are
+using: it names two or three segments that would help, shows them, or the
+line with them in, and asks. Never adds them unasked. Stage 2 of the
+proposal's *Who changes things*, there marked *Later*, brought into v0.5;
+needs the skill to join in when the person talks about tokens, cost or
+context, not only the status line (B1).
+
 **When a view is already loaded, it asks whether to save as a new view or
 overwrite the one in use,** showing the view that would be overwritten,
 so the person sees what they would lose.
@@ -127,6 +171,7 @@ it recommends `auto`.
 | D1 | Open, lean | **Who labels the line:** the agent, guessing columns, or Luma HUD, which knows where each segment starts and ends | Luma HUD, as an option on `print`, so the labels are always right |
 | D2 | Open | **How the labels are laid out:** staggered, one per row, each pointing up; or numbers under each piece, with a key below | Both drawn 2026-12-19. Staggered reads at a glance but is tall; numbered is short |
 | D3 | Open | **Is the model's version its own piece?** Today `Opus 5.5` is one segment, `model.name`; the maintainer's sketch labelled the version apart | A change to the model's design if so: then the version could be hidden or colored on its own |
+| D4 | Open, lean | **How the agent learns what can be added:** a command that lists every segment with what it shows, or the skill holding the list | A command, from the segment groups' designs, so the list is never out of date. Raised in drafting, 2026-12-19 |
 
 ## Agreed
 
@@ -160,6 +205,9 @@ Luma is a brand people see and type.
 
 ## Ideas for later
 
+- **Noticing what a person is trying to do,** and suggesting segments for
+  it, in a skill of its own (AR26; *One skill, or several*). Raised by the
+  maintainer on 2026-12-19, and left for after the MVP the same day.
 - **A `/hud` shortcut,** off by default: a tiny second skill, typed only
   (`disable-model-invocation: true`), that hands off to the canonical one,
   turned on by `hud install --shortcut` or a setting. Agreed with the
