@@ -43,7 +43,7 @@ requirement first.
   HUD shows the harness's figure wherever it has one and never recomputes a
   percentage the harness reports (R16).
 - **Show what matters, in the lines a person prefers** (ADR-0017). Each
-  segment shows never, always or when relevant; the composite grows to show
+  segment shows never, always or auto; the composite grows to show
   what was asked for, and the agent helps keep it within the preferred line
   max (R1).
 - **Every collection is bounded.** A deadline, a cache, and a segment that
@@ -201,7 +201,7 @@ where the research lives.
 | Color reaching the value only (`style.reach = value`), and amber for `warn` | After trying both reaches over time; on a light background | [views/slim.core](views/slim.core/mockup.md) |
 | The gauge: eight cells, shade on shade | When it reads wrong at a glance, or a better glyph turns up | The same, and [research-gauge.md](research-gauge.md) |
 | Five-hour colors: stateless pace in v0.1, and every pace number | With real usage, before pace with memory in v0.8 | The same, *The five-hour window: pace* |
-| The five-hour window shown only when warn or critical, first in `slim.minimal`, now a *relevant* default | The segment flickers on and off near the warn edge and the composite jumps; or pace with memory lands in v0.8 | [views/slim.minimal](views/slim.minimal/mockup.md), open question 3 |
+| The five-hour window shown only when warn or critical, first in `slim.minimal`, now a *auto* default | The segment flickers on and off near the warn edge and the composite jumps; or pace with memory lands in v0.8 | [views/slim.minimal](views/slim.minimal/mockup.md), open question 3 |
 | Unknown context shown as a dim empty gauge and `--%` (`slim.core` v3) | When someone new reads the line (R3's two-second test), or a harness never reports context and `--%` stays all session | [views/slim.core](views/slim.core/mockup.md), *Before the first response* |
 | Segment groups falling to the next line, backfill, and shrinking only past the preferred line max (R37 to R40) | Groups moving between lines distracts more than a gap would, then strict order; or a second harness that cuts or wraps lines differently | [mvp-pivot-proposal.md](mvp-pivot-proposal.md), P30; [ADR-0017](../decisions/ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md) |
 | A Homebrew tap per organization, over one shared tap for the Luma family | When tools move between organizations, or people ask for every Luma tool in one place | [release-plan.md](release-plan.md), *How people install Luma HUD* |
@@ -238,7 +238,7 @@ pieces, prove it.
 | 2 | The line, from the harness snapshot alone | v0.1 | Done: `slim.core`, shipped |
 | 3 | Git, bounded | v0.2 | Done: the line renders in time with `git` replaced by a 5-second sleep |
 | 4 | Settings | v0.3 | Done: settings in `config.toml`, a bad file never costs the line |
-| 5 | The new model | v0.4 | Segments shown never, always or when relevant; groups that fall, backfill and shrink; presets and the starting point |
+| 5 | The new model | v0.4 | Segments shown never, always or auto; groups that fall, backfill and shrink; presets and the starting point |
 | 6 | Talking to the agent | v0.5 | A change asked for in words reaches the composite within the next update, everywhere or for one session |
 | 7 | Views | v0.6 | A view saved, loaded and listed beside the presets; the *meta* facet shows it |
 | 8 | Display choices | v0.7 | Each color scheme, and gauge cells from 5 to 10, render as their mockups show |
@@ -281,7 +281,7 @@ presets, replacing `slim.core` and `slim.minimal` as views.
 - 5a. Segments without parts, each named `facet.segment_name` and returning
   styled text (ADR-0019); the renderer's groups, join rules and the separator
   as a glyph (ADR-0018).
-- 5b. Never, always and relevant, with conditions and their tags; the
+- 5b. Never, always and auto, with conditions and their tags; the
   required model (ADR-0017).
 - 5c. Fitting: the preferred line max, falling, backfill and shrinking by a
   segment's design (R2, R37 to R40).

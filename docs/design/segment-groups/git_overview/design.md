@@ -187,10 +187,10 @@ The name at the cap, 50 columns, however wide the terminal, then `*`:
 
 **Conditions**
 
-| Segment | Condition | Tag | Ticked by default | True when |
-|---|---|---|---|---|
-| `git.commits_behind` | Behind past the threshold | warn | Yes | More than `git.commits_behind.threshold` commits behind |
-| `git.commits_ahead` | Ahead past the threshold | warn | Yes | More than `git.commits_ahead.threshold` commits ahead |
+| Segment | Condition | Name | Tag | Ticked by default | True when |
+|---|---|---|---|---|---|
+| `git.commits_behind` | Behind past the threshold | `over_threshold` | warn | Yes | More than `git.commits_behind.threshold` commits behind |
+| `git.commits_ahead` | Ahead past the threshold | `over_threshold` | warn | Yes | More than `git.commits_ahead.threshold` commits ahead |
 
 Each indicator takes its count's condition, as context's segments share
 theirs: one threshold says when, for both.

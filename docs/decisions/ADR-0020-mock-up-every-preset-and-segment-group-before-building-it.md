@@ -109,7 +109,7 @@ something belongs. The same for segment groups and presets.
   Agreed with the maintainer on 2026-12-18, over a code per group, such as
   `SGR-CTX1`, which would churn whenever a group is renamed.
 - **A segment's settings are all in `design.md`:** its choice, never,
-  always or relevant, in the Segments table's *Default*; its conditions and
+  always or auto, in the Segments table's *Default*; its conditions and
   which are ticked, in the Conditions table; every other setting it reads,
   with its default, in *Settings read*. Why each default is what it is
   belongs in research.

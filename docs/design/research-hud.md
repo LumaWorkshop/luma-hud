@@ -4,7 +4,7 @@ What is worth showing, and the evidence behind it: every candidate segment
 scored, what other tools do, and what research on glanceable displays says.
 **Draft, awaiting the maintainer's review.** Its candidate lines led to
 `slim.core` (candidate B), which shipped; the pivot then replaced fixed lines
-with segments shown never, always or when relevant
+with segments shown never, always or auto
 ([ADR-0017](../decisions/ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md)),
 and each segment's value is now the [catalog](agent-session-data-catalog.md)'s.
 *Brought up to the pivot on 2026-12-18.*
@@ -90,7 +90,7 @@ compact, and every tool in the field puts it on the line. It goes first.
 **The seven-day window changes too slowly to earn a place on the line** by
 the "changes" dimension, but it is the one number that tells a subscriber
 whether tomorrow is in jeopardy, and it costs six columns. A natural
-*relevant* segment: shown when off pace.
+*auto* segment: shown when off pace.
 
 **Session cost means two different things.** For an API-key account it is
 real money and belongs on the line. For a subscriber it is a notional figure
@@ -154,7 +154,7 @@ When used percentage exceeds elapsed share by a margin, the segment appears:
 
 The margin is a setting. On pace, the segment is hidden. This is a
 calculated value, and a formative signal: it appears when behaviour needs to
-change and says nothing otherwise, which is what *relevant* is for.
+change and says nothing otherwise, which is what *auto* is for.
 
 ### Project and branch
 

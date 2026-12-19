@@ -88,7 +88,7 @@ paths. Where several style rules match, the later one wins.
 
 <!--
 Every segment of this segment group, in order. Default is the curated
-choice, never, always or relevant, or Required. Hides when it doesn't
+choice, never, always or auto, or Required. Hides when it doesn't
 apply: when the segment returns empty text, whatever its choice, because
 its value has no meaning here. When unknown: whether the segment hides or
 shows as unknown when its value should be there but can't be read, and
@@ -98,8 +98,8 @@ or make the composite blink or jump (R6).
 
 | Segment | Facet | Text | Default | Hides when it doesn't apply | When unknown |
 |---|---|---|---|---|---|
-| `example.label` | Example | "5h" | Relevant | `five_hour is absent`: an API-key account | Hides, with `example.percent` |
-| `example.percent` | Example | "37%" | Relevant | `five_hour is absent`: an API-key account | Hides: nothing is lost before the first response |
+| `example.label` | Example | "5h" | Auto | `five_hour is absent`: an API-key account | Hides, with `example.percent` |
+| `example.percent` | Example | "37%" | Auto | `five_hour is absent`: an API-key account | Hides: nothing is lost before the first response |
 
 **Conditions**
 
@@ -110,9 +110,9 @@ Tag: warn, critical or situational. A condition's number is a setting,
 listed under Settings read.
 -->
 
-| Segment | Condition | Tag | Ticked by default | True when |
-|---|---|---|---|---|
-| `example.percent` | Off pace | critical | Yes | `five_hour.used - five_hour.elapsed > example.critical_margin` |
+| Segment | Condition | Name | Tag | Ticked by default | True when |
+|---|---|---|---|---|---|
+| `example.percent` | Off pace | `off_pace` | critical | Yes | `five_hour.used - five_hour.elapsed > example.critical_margin` |
 
 **Style rules**
 

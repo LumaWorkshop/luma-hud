@@ -65,7 +65,7 @@ loose near the end (research, *v0.1: stateless pace*).
 5h 37% 7d 64%
 ```
 
-The seven-day window shows only when relevant: here off pace, 64% used
+The seven-day window is set to auto: here off pace, 64% used
 with 50% of the week gone, so it is `warn`. Calm, it hides, and the group
 is the five-hour window alone. A space joins the two windows for the MVP;
 a comma is an idea for later (research). The week's pace uses the same
@@ -114,7 +114,7 @@ Both windows used up: 15 columns. Both percents `critical`.
 - **Two segments for the five-hour window, label and percent,** so color
   reaches only the percent, the smallest thing that says it (principle 3).
 - **The five-hour window always shows** on a subscription: it is the limit
-  most often hit mid-task. **The seven-day window shows when relevant,**
+  most often hit mid-task. **The seven-day window is set to auto,**
   since it matters only off pace
   (catalog). The seven-day window shows only when it is warn or
   critical. The reset time is for after the MVP (research, *Ideas for
@@ -132,25 +132,25 @@ Both windows used up: 15 columns. Both percents `critical`.
 |---|---|---|---|---|---|
 | `usage.five_hour_label` | Usage | "5h" | Always | No five-hour window: an API-key account | Hides, with the percent |
 | `usage.five_hour` | Usage | "37%", a whole number | Always | The same | Hides: on an API-key account it never comes (R46) |
-| `usage.seven_day_label` | Usage | "7d" | Relevant | No seven-day window | Hides, with the percent |
-| `usage.seven_day` | Usage | "64%" | Relevant | The same | Hides |
+| `usage.seven_day_label` | Usage | "7d" | Auto | No seven-day window | Hides, with the percent |
+| `usage.seven_day` | Usage | "64%" | Auto | The same | Hides |
 
 The labels show and hide with their percents.
 
 **Conditions**
 
-| Segment | Condition | Tag | Ticked by default | True when |
-|---|---|---|---|---|
-| `usage.five_hour` | Off pace | warn | Yes | `used - elapsed > tolerance(elapsed)` |
-| `usage.five_hour` | Won't make it | critical | Yes | `used - elapsed > min(tolerance(elapsed), 5) + 5`, or `used >= 100` |
-| `usage.five_hour` | Close to a reset | situational | No | Fewer than `usage.five_hour.shown_before_reset` minutes before the reset |
-| `usage.five_hour` | Just reset | situational | No | Fewer than `usage.five_hour.shown_after_reset` minutes since the reset |
-| `usage.five_hour` | Around a reset | warn | Yes | Fewer than `usage.five_hour.warn_before_reset` minutes before the reset, or `warn_after_reset` after it; never, at their default of 0 |
-| `usage.seven_day` | Off pace | warn | Yes | As the five-hour window's, over the week |
-| `usage.seven_day` | Won't make it | critical | Yes | As the five-hour window's, over the week |
+| Segment | Condition | Name | Tag | Ticked by default | True when |
+|---|---|---|---|---|---|
+| `usage.five_hour` | Off pace | `off_pace` | warn | Yes | `used - elapsed > tolerance(elapsed)` |
+| `usage.five_hour` | Won't make it | `wont_make_it` | critical | Yes | `used - elapsed > min(tolerance(elapsed), 5) + 5`, or `used >= 100` |
+| `usage.five_hour` | Close to a reset | `before_reset` | situational | No | Fewer than `usage.five_hour.shown_before_reset` minutes before the reset |
+| `usage.five_hour` | Just reset | `after_reset` | situational | No | Fewer than `usage.five_hour.shown_after_reset` minutes since the reset |
+| `usage.five_hour` | Around a reset | `around_reset` | warn | Yes | Fewer than `usage.five_hour.warn_before_reset` minutes before the reset, or `warn_after_reset` after it; never, at their default of 0 |
+| `usage.seven_day` | Off pace | `off_pace` | warn | Yes | As the five-hour window's, over the week |
+| `usage.seven_day` | Won't make it | `wont_make_it` | critical | Yes | As the five-hour window's, over the week |
 
 The *shown* settings only make the window show, when it is set to
-relevant; they never color it. The *warn* settings color it amber around
+auto; they never color it. The *warn* settings color it amber around
 a reset, and are 0 by default, so nothing is colored for a reset unless a
 person asks. The pace curve's numbers are fixed in code for the MVP, not settings: the
 tolerance, a U-shaped curve over elapsed, 15 points at the start, 3 from

@@ -33,7 +33,7 @@ to never, or the minimal preset is applied, which ticks only critical
 conditions and effort has none. `model.effort` hides whole, parentheses
 included. The model name is required and stays.
 
-**Effort set to relevant**
+**Effort set to auto**
 
 ```
 Opus 4.5
@@ -42,7 +42,7 @@ Haiku 4.5
 Haiku 4.5 (max)
 ```
 
-With `model.effort` set to relevant and its default condition ticked,
+With `model.effort` set to auto and its default condition ticked,
 effort shows only when it is expensive for the model in use: for Opus,
 from `xhigh`, so hidden at `high` and shown at `xhigh`; for Haiku, from
 `max`, so hidden at `xhigh` and shown at `max`. An expensive effort is
@@ -91,7 +91,7 @@ effort, 19 columns. Plain.
 - **First in the priority order,** so the composite always starts with the
   one thing it always shows.
 - **Plain,** because neither value is a problem in itself; an expensive
-  effort shows, when set to relevant, but is not a warning.
+  effort shows, when set to auto, but is not a warning.
 
 ## Logic
 
@@ -104,11 +104,11 @@ effort, 19 columns. Plain.
 
 **Conditions**
 
-| Segment | Condition | Tag | Ticked by default | True when |
-|---|---|---|---|---|
-| `model.effort` | Expensive | situational | Yes | `effort >= models[model].effort_expensive_from`, in the order `low`, `medium`, `high`, `xhigh`, `max` |
+| Segment | Condition | Name | Tag | Ticked by default | True when |
+|---|---|---|---|---|---|
+| `model.effort` | Expensive | `expensive` | situational | Yes | `effort >= models[model].effort_expensive_from`, in the order `low`, `medium`, `high`, `xhigh`, `max` |
 
-One condition, so *relevant* has no checkboxes: it means expensive. What
+One condition, so *auto* has no checkboxes: it means expensive. What
 expensive means differs by model, so it is in the model table, not the
 condition.
 
@@ -152,7 +152,7 @@ which fits any terminal the harness draws a status line in.
 |---|---|
 | Standard look | 15 |
 | Effort unknown, or set to never | 8 |
-| Effort set to relevant | 8, 16, 9, 15 |
+| Effort set to auto | 8, 16, 9, 15 |
 | Version not in the display name | 8 |
 | Model unknown | 13 |
 | Longest likely | 19 |

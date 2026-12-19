@@ -374,7 +374,7 @@ Weighed and dropped on 2026-12-17.
 ### Superseded by the pivot, 2026-12-18
 
 Slim and full views were replaced by facets, segments shown never, always or
-when relevant, and views as saved settings
+auto, and views as saved settings
 ([mvp-pivot-proposal.md](mvp-pivot-proposal.md), ADR-0017 to ADR-0021).
 The commands for them went with them:
 

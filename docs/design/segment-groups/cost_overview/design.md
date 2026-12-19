@@ -36,7 +36,7 @@ $8.75
 ```
 
 Past `cost.session.warn_over`, the amount is `warn`, amber; past
-`critical_over`, `critical`, red. Set to relevant, cost shows only from
+`critical_over`, `critical`, red. Set to auto, cost shows only from
 the warn amount on. Amounts are per session for the MVP; per day after it
 (research, *Ideas for later*).
 
@@ -94,12 +94,12 @@ $1234.56
 
 **Conditions**
 
-| Segment | Condition | Tag | Ticked by default | True when |
-|---|---|---|---|---|
-| `cost.session` | Spending too much | warn | Yes | Cost over `cost.session.warn_over` |
-| `cost.session` | Spending far too much | critical | Yes | Cost over `cost.session.critical_over` |
+| Segment | Condition | Name | Tag | Ticked by default | True when |
+|---|---|---|---|---|---|
+| `cost.session` | Spending too much | `over_warn` | warn | Yes | Cost over `cost.session.warn_over` |
+| `cost.session` | Spending far too much | `over_critical` | critical | Yes | Cost over `cost.session.critical_over` |
 
-Always shows cost all the time on an account billed by use; relevant shows
+Always shows cost all the time on an account billed by use; auto shows
 it only from the warn amount on. Stated by the maintainer on 2026-12-18.
 
 **Style rules**

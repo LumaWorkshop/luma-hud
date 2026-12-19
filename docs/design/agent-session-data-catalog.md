@@ -18,7 +18,7 @@ better founded updates the other: when a segment group's research sets or
 corrects a value, the row here is updated and cites that research; when a
 value here is set first, the segment groups that consider the row are
 updated. Each change cites its source and date. A row's value guides its
-segment's default, always, relevant or never, which its segment group's
+segment's default, always, auto or never, which its segment group's
 mockup decides.
 
 ## Data sources and priorities
@@ -38,7 +38,7 @@ mockup decides.
 
 **Value** levels. **Core** = nearly everyone needs it, nearly always. **High** = clearly changes what people do, or helps them find their place. **Medium** = helps some people, some of the time. **Low** = may have some value, perhaps interesting, but rarely changes anything. **Excluded** = deliberately never shown: worthless here, already shown by the harness, or against a rule such as "used, never remaining". **Undetermined** = not yet researched; the default for every row. These are values, not build priorities.
 
-**A value can depend on the situation,** written as a value at rest and a value when it matters: "Low; High when off pace". The *when* is of three kinds: a **condition** Luma HUD can detect from data, such as off pace; an **account**, such as API-key or subscription; or a **goal** the agent can recognize in the conversation, such as auditing tokens, for which it suggests showing the segment, never turning it on unasked. A condition becomes a first draft of the segment's *relevant* condition.
+**A value can depend on the situation,** written as a value at rest and a value when it matters: "Low; High when off pace". The *when* is of three kinds: a **condition** Luma HUD can detect from data, such as off pace; an **account**, such as API-key or subscription; or a **goal** the agent can recognize in the conversation, such as auditing tokens, for which it suggests showing the segment, never turning it on unasked. A condition becomes a first draft of the segment's *auto* condition.
 
 **Status** says how settled a row's priority is, with the glossary's vocabulary. **Draft** = a guess from reading the documentation, awaiting the maintainer's review; not yet researched, measured or tried in a HUD. **Provisional** = in use, on trial, cheap to change. **Stable** = settled; other things depend on it. Only the maintainer moves a row to Provisional or Stable. Every row is Draft today, and every priority Undetermined.
 

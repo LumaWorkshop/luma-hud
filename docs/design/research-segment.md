@@ -55,7 +55,7 @@ Agreed with the maintainer on 2026-12-17 and 2026-12-18.
   behind a condition; the color scheme maps a class to a look. Conditions are
   code, never a template a person writes.
 - **Whether a segment shows is the renderer's,** by the person's never,
-  always or relevant (ADR-0017). A segment not shown is never called.
+  always or auto (ADR-0017). A segment not shown is never called.
 - **The gauge is drawn from props,** `Percent` and optional `Cells`, so the
   glyphs and breaks of [research-gauge.md](research-gauge.md) apply
   everywhere.
@@ -212,7 +212,7 @@ entries.
 
 Answered since: the first style classes (`warn`, `critical`, `error`); how
 the composite shortens (falling, then shrinking); which schemes ship (five);
-R19 (replaced); how a segment is turned on (never, always or relevant); how
+R19 (replaced); how a segment is turned on (never, always or auto); how
 an unknown key is reported (by `doctor`).
 
 ## Dead ends
@@ -229,7 +229,7 @@ an unknown key is reported (by `doctor`).
   segment groups are Luma HUD's own data instead (ADR-0018).
 - **A segment part's on-off key,** `percent = false` under `[context]`,
   replaced by `disabled = true` on its own key, since TOML cannot make one
-  key both a switch and a table; then by never, always or relevant.
+  key both a switch and a table; then by never, always or auto.
 - **ADR-0010, withdrawn unreviewed.** An agent wrote it from little
   direction. It fixed one style per segment, exactly four styles (Plain,
   Identity, Warn, Alert), and segments blind to width with only

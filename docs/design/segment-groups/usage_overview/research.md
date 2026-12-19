@@ -324,7 +324,7 @@ With the maintainer, on 2026-12-18, for the MVP: keep it simple.
 | Two windows side by side | A space, `5h 37% 7d 64%`, for the MVP | A comma, `5h 37%, 7d 64%`, for later |
 | The week's pace | The same U-shaped tolerance as the five-hour window, scaled to the week | A curve of its own |
 | The five-hour window at a reset | Hidden for the moment Claude Code sends none, as v0.3 does; to revisit after the MVP | Holding its place, right on a subscription and wrong on an API-key account |
-| Around a reset | Kept: *close to a reset* and *just reset* show the window, set to relevant, for `shown_before_reset` and `shown_after_reset` minutes, 10 and 10. Apart, `warn_before_reset` and `warn_after_reset` color it amber around a reset, 0 and 0 by default, so a reset colors nothing unless asked. Named by the maintainer | 30 minutes each; 20 before and 10 after; `reset_before`, `mins_before_reset`; dropping the conditions |
+| Around a reset | Kept: *close to a reset* and *just reset* show the window, set to auto, for `shown_before_reset` and `shown_after_reset` minutes, 10 and 10. Apart, `warn_before_reset` and `warn_after_reset` color it amber around a reset, 0 and 0 by default, so a reset colors nothing unless asked. Named by the maintainer | 30 minutes each; 20 before and 10 after; `reset_before`, `mins_before_reset`; dropping the conditions |
 | Cost on an API-key account | A segment group of its own, in usage's place (SGR18) | One segment group for usage and cost |
 
 ## Ideas for later

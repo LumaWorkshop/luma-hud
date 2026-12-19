@@ -27,7 +27,7 @@ With the maintainer, all on 2026-12-18.
 
 | What | Agreed | Weighed |
 |---|---|---|
-| Effort under *relevant* | Shows when *expensive*, a situational condition | *At max* alone; *at low*, for shallow work on a hard task; a `warn` class when expensive. None added, since nothing says an effort is wrong for the task at hand |
+| Effort under *auto* | Shows when *expensive*, a situational condition | *At max* alone; *at low*, for shallow work on a hard task; a `warn` class when expensive. None added, since nothing says an effort is wrong for the task at hand |
 | What expensive means | Per model, in the model table: `effort_expensive_from`, a floor. `claude-opus` `xhigh`, `claude-sonnet` `xhigh`, `claude-haiku` `max`, any other model `xhigh`; a person may override it, rarely | A list of levels, which allows gaps that mean nothing. Names: `effort_expensive`, `model_effort_expensive`, which says model twice, `expensive_effort` |
 | The model when unknown | Shows `Unknown Model`, never blank, with a capital M, since it takes a name's place. No color by default; `model.name.color_when = ["unknown"]` colors it, with the `unknown` class | Hiding it, v0.3's behavior, which breaks the promise that the model always shows; `?` or `--`, which keep a place but say little; `Unknown model`, in sentence case; `warn` or `critical` by default |
 | Context's place | A segment group of its own, joined to this one by a space (P40) | One segment group for model and context; segment groups inside segment groups (P39) |

@@ -139,7 +139,7 @@ Sources: [Claude Code expertise, Anthropic](https://anthropic.com/research/claud
 |---|---|---|
 | Usage and cost | Separate segment groups, cost in usage's place (SGR18) | One segment group for both |
 | Cost for subscribers | Never, for the MVP (P18, SGR19) | Off by default, labelled |
-| Always and relevant | Always: shown all the time on an account billed by use. Relevant: shown only once spending passes the warn amount | |
+| Always and auto | Always: shown all the time on an account billed by use. Auto: shown only once spending passes the warn amount | |
 | Warn and critical | Amounts a person sets, `warn_over` and `critical_over`, in dollars; defaults $3 and $8 a session, a guess for the MVP, in *Sessions and their cost* | No color at all; $13 and $30, a whole day; $5 and $15; $10 and $25, $6 and $12, from out-of-date figures |
 | Large amounts | No separator below $10,000, `$1234.56`; one from it, `$12,345.67`: four digits read easily, five do not | A separator always; no cents past $1,000 |
 | Per session or per day | Per session for the MVP; per day after it | Per day in the MVP, which needs state across sessions |

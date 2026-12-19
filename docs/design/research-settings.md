@@ -105,7 +105,7 @@ is a promise: it never shows. Left unset, it promises nothing: when it
 shows is still decided elsewhere, as `slim.minimal` does with the five-hour
 window.
 
-*From v0.4, each segment shows never, always or when relevant (ADR-0017),
+*From v0.4, each segment shows never, always or auto (ADR-0017),
 which replaces `disabled`: `disabled = true` becomes never, translated once.
 The reasoning above, naming the exception rather than the usual case,
 carries into never.* A
@@ -494,6 +494,48 @@ agreed with the maintainer on 2026-12-18.
 - **Reading time.** One small file per update, well inside R7's 50 ms:
   measured once built, about 3 ms a render with a settings file (median of
   50, 2026-12-18).
+- **A segment's choice is `show`, and its third value is `auto`.** Agreed
+  with the maintainer on 2026-12-18. TOML cannot make `context.gauge` both
+  a value and the table holding `context.gauge.cells`, so the choice takes
+  a key of its own: `context.gauge.show = "never" | "always" | "auto"`.
+  The ticked conditions are `context.gauge.conditions = [...]`, a list, as
+  `color_when` is. `show` reads as a sentence and pairs with `color_when`,
+  one saying whether a segment appears, the other when it is colored.
+  *Auto* was first named *relevant*; renamed because it is familiar from
+  `--color=auto` and CSS, short, honest that Luma HUD decides, and frees the
+  plain key `conditions`. Its cost, weighed and accepted: it sits near
+  Claude Code's *auto-compact*, mostly in `context.window`.
+
+  | Weighed for the key | Why not |
+  |---|---|
+  | `display` | *Display choice* already means an appearance preference, such as the separator |
+  | `shown` | `color_unless_shown` uses *shown* for "on the line right now" |
+  | `mode`, `when`, `trigger` | Say nothing, read oddly, or fit only one of the three values |
+
+  | Weighed for the value | Why not |
+  |---|---|
+  | `relevant` | The close second: says what it means, but formal, and its key, `relevant_when`, reads worse than `conditions` |
+  | `when_needed`, `as_needed` | Plain, but two words, and "needed" suggests the person asked |
+  | `conditional`, `on_condition` | Exact, but reads like code |
+  | `situational`, `contextual` | Taken: a condition tag, and the context facet |
+  | `triggered`, `flagged`, `alert` | Read as an alarm; an expensive effort is not wrong |
+  | `important`, `useful` | Judgments that make *always* sound less so |
+  | `sometimes`, `when`, `when_it_matters`, `on_cue`, `adaptive`, `dynamic`, `smart` | Vague, odd as a setting, or too long |
+
+  | Weighed for the ticked conditions | Why not |
+  |---|---|
+  | `relevant_when` | Fit *relevant*; reads badly with *auto* |
+  | A switch for each condition, `conditions.off_pace = false` | What is ticked spreads over several lines, some only in the defaults |
+  | `show_when` | Suggests it decides showing on its own, even with `show = "always"` |
+- **Conditions have names for the file,** agreed with the maintainer on
+  2026-12-18, listed in each design's *Conditions* table, column *Name*:
+  lowercase with underscores, unique within a segment. Mostly the design's
+  words; shorter where a name can point at the setting holding its number:
+  `before_reset` and `after_reset` for `shown_before_reset` and
+  `shown_after_reset`; `over_warn` and `over_critical` for `warn_over` and
+  `critical_over`; `over_threshold` for Git's `threshold`. Weighed: the
+  design's words written out, such as `spending_far_too_much`, which read
+  more like English but are longer and point at no number.
 
 ## Dead ends
 

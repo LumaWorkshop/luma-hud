@@ -42,7 +42,7 @@ over unchanged. Agreed with the maintainer on 2026-12-18, through
 
 ADR-0013's segments returned segment parts, so that one piece of a segment
 could be styled, hidden, turned off or cut alone. With each segment now
-shown never, always or when relevant (ADR-0017), every part would need that
+shown never, always or auto (ADR-0017), every part would need that
 choice too, and the settings would have to say "a segment or a segment part"
 everywhere. Parts also carried layout, attaching, separating and dropping
 first, that belongs with the segment groups that now own layout (ADR-0018).
@@ -57,7 +57,7 @@ first, that belongs with the segment groups that now own layout (ADR-0018).
   `git.branch`, `git.dirty`.
 - **It is named `facet.segment_name`,** which is also its settings key, and
   belongs to exactly one facet.
-- **It may be required:** always shown, outside never, always and relevant.
+- **It may be required:** always shown, outside never, always and auto.
   For now, only the model's name.
 
 **What a segment is given**
@@ -106,7 +106,7 @@ first, that belongs with the segment groups that now own layout (ADR-0018).
 **What the renderer does**
 
 - **Decides which segments show:** required ones always; otherwise by the
-  person's choice, never, always or relevant, and for relevant, by the
+  person's choice, never, always or auto, and for auto, by the
   segment's true conditions against the ticked ones. A segment not shown is
   never called, so a turned-off Git segment runs no Git.
 - **Maps style classes and emphasis to the color scheme,** or to nothing under
@@ -129,7 +129,7 @@ first, that belongs with the segment groups that now own layout (ADR-0018).
 ## Why
 
 - **One piece per segment** gives every setting one shape: each segment shows
-  never, always or when relevant, with no "segment or segment part".
+  never, always or auto, with no "segment or segment part".
 - **Layout in segment groups** keeps a segment ignorant of its neighbors, as
   ADR-0013 already wanted.
 - **Conditions reported by the segment, combined by the renderer,** keep the

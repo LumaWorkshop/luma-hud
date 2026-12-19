@@ -19,7 +19,7 @@ Decided elsewhere, and not reopened here:
 |---|---|
 | R1 | The composite shows what the person asked for, in as few lines as it can, and the agent helps keep it within the person's preferred line max, one line by default |
 | R2, R37 to R40 | Every line fits the terminal; a segment group's segments share a line; a group that does not fit falls to the next line before anything shrinks; only segments that support shrinking shrink; nothing asked for is lost |
-| [ADR-0017](../decisions/ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md) | Segments show never, always or when relevant; the composite grows to show what was asked for, guided by the preferred line max, which `render` knows only to decide when to shrink |
+| [ADR-0017](../decisions/ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md) | Segments show never, always or auto; the composite grows to show what was asked for, guided by the preferred line max, which `render` knows only to decide when to shrink |
 | [ADR-0018](../decisions/ADR-0018-views-are-saved-settings-and-segment-groups-lay-out-the-composite.md) | Views are saved settings; segment groups lay out the composite |
 | [ADR-0021](../decisions/ADR-0021-the-command-line-and-the-skill-that-drives-it.md) | `print` shows the composite, or what a change would show, once, without changing anything |
 

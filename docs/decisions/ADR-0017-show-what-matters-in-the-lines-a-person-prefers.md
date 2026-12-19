@@ -11,7 +11,7 @@ reopen_trigger: People find the composite changing on its own more distracting t
 
 ## Summary
 
-Each segment shows never, always, or when relevant, by conditions Luma HUD
+Each segment shows never, always, or auto, by conditions Luma HUD
 curates for it; required segments always show. Presets set many segments in
 one step. The composite shows what the person asked for, in as few lines as
 it can, guided by the person's preferred line max, one line by default: a
@@ -36,8 +36,8 @@ know what is best.
 
 ## Decision
 
-- **Each segment shows never, always, or when relevant.** *Relevant* means
-  when any of its ticked conditions is true. Conditions are curated by Luma
+- **Each segment shows never, always, or auto.** *Auto* means
+  shown while relevant: when any of its ticked conditions is true. Conditions are curated by Luma
   HUD, a few per segment, never written by a person; they are joined by *or*,
   may take a number, and each carries a tag: warn, critical or situational.
   Each segment's choice and conditions have a curated default, which is the
@@ -70,13 +70,13 @@ know what is best.
 ## Why
 
 - Principle 10: a person controls what matters and how much room it takes;
-  how it is displayed is mostly Luma HUD's. Never, always or relevant is
+  how it is displayed is mostly Luma HUD's. Never, always or auto is
   control over what matters; curated conditions and layout keep display
   Luma HUD's.
 - Principle 11: help the person get what they asked for. A limit that hides
   what was asked for refuses the person; a preference that guides the agent
   helps them.
-- Principle 7, meaningful change over continuous reporting: *relevant* shows
+- Principle 7, meaningful change over continuous reporting: *auto* shows
   a segment when it matters and hides it when it does not.
 - One shape for every segment replaces two kinds of view, two defaults,
   separate commands and reserved names, and needs no combination designed by
@@ -92,7 +92,7 @@ know what is best.
   view left up costs rows all session, and needs an auto-return rule that
   rebuilds the split.
 - **Importance and urgency as two axes, filtered by a global "how early".**
-  Replaced by each segment's never, always or relevant: importance became
+  Replaced by each segment's never, always or auto: importance became
   the default, urgency became conditions, how early became presets.
 - **A hard line limit that hides what does not fit.** Rejected: it refuses
   what the person asked for.

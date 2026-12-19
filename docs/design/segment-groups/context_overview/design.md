@@ -139,13 +139,13 @@ placeholder to read: `--%`, `--K` and `--K/--K` were weighed. No style
 class, unless `color_when` lists `unknown`, which then colors the gauge
 only, since blank space shows no color.
 
-**Set to relevant**
+**Set to auto**
 
 ```
 ▓▓▓▓▓░░░ 72% 290K/400K
 ```
 
-The segments set to relevant, with their default conditions ticked. Calm,
+The segments set to auto, with their default conditions ticked. Calm,
 the segment group hides whole, and whatever follows `group.model` takes
 the separator, by its own join rule. With compaction coming, as here, it
 shows, amber.
@@ -224,10 +224,10 @@ context off (P19).
 
 The same two for each of its segments, both about compaction:
 
-| Condition | Tag | Ticked by default | True when |
-|---|---|---|---|
-| Compaction coming | warn | Yes | `context.compact_at - context.tokens < context.thresholds.warn_margin`: room to finish the task at hand |
-| Compaction close | critical | Yes | `context.compact_at - context.tokens < context.thresholds.critical_margin`: room to save the context to disk |
+| Condition | Name | Tag | Ticked by default | True when |
+|---|---|---|---|---|
+| Compaction coming | `compaction_coming` | warn | Yes | `context.compact_at - context.tokens < context.thresholds.warn_margin`: room to finish the task at hand |
+| Compaction close | `compaction_close` | critical | Yes | `context.compact_at - context.tokens < context.thresholds.critical_margin`: room to save the context to disk |
 
 `context.compact_at` is where compaction runs: the auto-compact window
 less Claude Code's buffer, about 33K. The same margins on every model and
@@ -304,7 +304,7 @@ is phase 5's (v0.4).
 | Gauge alone | 8 |
 | Color on the gauge | 22, 8 |
 | Before the first response | 20, 20 |
-| Set to relevant | 0 calm, 22 |
+| Set to auto | 0 calm, 22 |
 | The minimal preset | 0, 22 |
 | Gauge cells | 19, 24 |
 | Longest likely | 25 |
