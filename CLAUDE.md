@@ -15,7 +15,10 @@ presets. The design is in `docs/`.
    install front doors, and the seams v0.1 built. It says when it expires.
 4. `docs/glossary.md`: use a term only once it is there, and say "harness",
    "segment", "gauge", "usage window", never "host", "widget", "bar", bare
-   "usage".
+   "usage". With the maintainer and in the docs, use the glossary's terms
+   where they apply, such as *facet*, not a plain-words stand-in such as
+   "area"; plain words are for the people who use Luma HUD, through the
+   agent's vocabulary (`docs/design/agent-interface/`).
 5. `docs/maintainers.md`: run the clone's build, check a change, commit.
 
 ## Rules that bind here

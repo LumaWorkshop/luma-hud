@@ -459,6 +459,6 @@ each as it would look; it loads the one picked.
 | 13 | What the agent calls the composite, in `vocabulary.md` (AR35) | *Your status line*, Claude Code's own word |
 | 10 | Where the skill lives at the repository's root (AR30) | `skills/hud/`, with `SKILL.md` and its supporting files, such as the style guide and how to use the commands; Claude Code's plugin wraps it from `.claude-plugin/` |
 | 11 | The templates, one per kind: line options of a few lines, of many lines, color options, menus, demonstrations (AR28) | To draw and try out: an arrow for what was asked for; the recommendation in text |
-| 12 | Where a demonstration's sample data comes from (AR32) | Each segment group's design variants, drawn by `print`; needs a way for `print` to take a variant's sample data |
+| 12 | Where a demonstration's data comes from (AR32) | Agreed: `print --given name=value`, the person's own line with values replaced |
 | 8 | Where explanations come from (C3) | Agreed: the program, each segment's plain-words description in the code and `print --why` (research-knowledge.md, way C) |
 | 9 | How often the agent may suggest, unasked (AR26) | After the MVP. Then: once a session per goal; never again for something declined |
