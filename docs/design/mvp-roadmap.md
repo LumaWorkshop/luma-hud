@@ -307,8 +307,8 @@ kept beside the new until the switch. Each step is one commit, with
 |---|---|---|
 | 1 | Done 2026-12-18 | The settings' shape: `show`, `show_when`, condition names, `<facet>.disabled`, `layout.preferred_line_max`, showing apart from color, no translation |
 | 2 | Done 2026-12-18 | v0.3's `segment` and `render` moved to `internal/legacy/`; no change in behavior |
-| 3 | Next | The segment contract: text or a gauge, a level, a class, true conditions, a shrink; each segment's facet, conditions, default and *shows with*. The renderer's showing (required, facet off, never, always, auto) and color (`color_when`, `color_unless_shown`), the same for every segment (R48) |
-| 4 | | Segment groups as data, and one line: joins, `no_separator_after`, the six style classes, dim, blank space, stripping, a crashing segment hidden |
+| 3 | Done 2026-12-18 | The segment contract: text or a gauge, a level, a class, true conditions, a shrink; each segment's facet, conditions, default and *shows with*. The renderer's showing (required, facet off, never, always, auto) and color (`color_when`, `color_unless_shown`), the same for every segment (R48) |
+| 4 | Next | Segment groups as data, and one line: joins, `no_separator_after`, the six style classes, dim, blank space, stripping, a crashing segment hidden |
 | 5 | | The new settings rows, each with a check and a description |
 | 6 | | Collection: where compaction runs and its margins; the seven-day window, pace over any window with a nudge at 0, minutes to and since a reset; Git by `git status --porcelain=v2 --branch`, for behind and ahead |
 | 7 | | `group.model` and `group.context_overview`, every variant a test |
