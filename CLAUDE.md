@@ -50,7 +50,9 @@ design is in `docs/`.
   variant; presets in `docs/design/presets/<preset>/`, their definition and
   one mockup. Each folder holds `purpose.md`, `design.md`, `CHANGELOG.md`
   and `research.md`, and ADR-0020's *What goes where* says what belongs in
-  each. The code implements the `accepted` designs; each variant is a test.
+  each. The code implements the `provisional` and `stable` designs; each
+  variant is a test. Status is `draft`, `provisional`, `stable`,
+  `deprecated` or `retired`; only the maintainer moves one past `draft`.
   A new version is an edit to `design.md`, with the reason in the
   changelog.
 - **Run `scripts/check` after every change.** Build, vet, tests,

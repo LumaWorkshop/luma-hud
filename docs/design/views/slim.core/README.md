@@ -7,7 +7,7 @@ much of the five-hour window is used, at a glance, all session.
 |---|---|
 | Kind | Slim view, the default (`slim.default`) |
 | Mockup | [mockup.md](mockup.md), v5 |
-| Status | `accepted`, 2026-12-17: v5, branch, the version v0.2 implements |
+| Status | `deprecated`, 2026-12-18: still built by v0.3, replaced by the segment groups in v0.4; to retire after. `accepted` 2026-12-17: v5, branch, the version v0.2 implements |
 | Implemented | Yes: v5 in v0.2.0 |
 
 ## Problems it solves

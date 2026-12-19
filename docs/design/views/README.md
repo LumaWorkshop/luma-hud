@@ -90,5 +90,5 @@ Only the maintainer moves a mockup to `accepted`.
 
 | View | Latest mockup | Status |
 |---|---|---|
-| [`slim.core`](slim.core/README.md) | [v5](slim.core/mockup.md) | `accepted` |
-| [`slim.minimal`](slim.minimal/README.md) | [v1](slim.minimal/mockup.md) | `accepted` |
+| [`slim.core`](slim.core/README.md) | [v5](slim.core/mockup.md) | `deprecated` |
+| [`slim.minimal`](slim.minimal/README.md) | [v1](slim.minimal/mockup.md) | `deprecated` |

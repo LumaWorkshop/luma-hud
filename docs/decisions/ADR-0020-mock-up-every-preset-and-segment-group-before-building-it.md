@@ -15,8 +15,8 @@ Nothing that shows in the composite is built without a mockup. A **segment
 group** mockup states how its segments work, once, in every variant. A
 **preset** is defined, by its choices, and has one mockup: a single picture
 of its composite at rest, with nothing explained, since how each piece works
-is its segment groups'. The code implements the accepted mockups, and each
-variant becomes a test.
+is its segment groups'. The code implements the provisional and stable
+designs, and each variant becomes a test.
 
 Supersedes ADR-0011, which mocked up views, now replaced by presets and saved
 settings (ADR-0017, ADR-0018). What ADR-0011 decided about mocking up first,
@@ -35,7 +35,7 @@ segment's design in every preset that shows it.
 ## Decision
 
 - **Nothing that shows in the composite is built without a mockup,** and the
-  code implements the mockup's `accepted` version.
+  code implements its version once `provisional` or `stable`.
 - **A preset is defined, and has one mockup,** in
   `docs/design/presets/<preset>/`, such as `presets/balanced/`: its
   definition, each segment's choice and the conditions ticked; and one
@@ -58,8 +58,8 @@ segment's design in every preset that shows it.
   same day: most of it is explainer and logic, and with purpose and
   research apart it reads as the design. Mocking up remains the act.
 - **A new version is an edit to `design.md`:** its version raised and its
-  status set back to `proposed`; the changelog says what changed and why,
-  and names the commit holding the version before.
+  status set back to `draft`; the changelog says what changed and why, and
+  names the commit holding the version before.
 - **A segment group's design meets six requirements:** the standard look
   first; every variant that looks different, one per kind, such as calm,
   warn, critical, narrow, falling to a second line and shrinking; prose for
@@ -67,8 +67,21 @@ segment's design in every preset that shows it.
   cheap to keep.
 - **Every variant is a test,** and so is each preset's one mockup: a fixture
   harness snapshot in, the composite out.
-- **Status is `draft`, `proposed` or `accepted`.** Only the maintainer moves a
-  design to `accepted`.
+- **Status is one of five,** agreed with the maintainer on 2026-12-18,
+  replacing `draft`, `proposed` and `accepted`:
+
+  | Status | Means | Code may build it | Set by |
+  |---|---|---|---|
+  | `draft` | Being written, or written; open questions say what is still undecided | No | The agent, when writing it |
+  | `provisional` | Agreed enough to build and try; may change once used | Yes | The maintainer |
+  | `stable` | Proven in use; a change needs a reason in the changelog | Yes | The maintainer |
+  | `deprecated` | Still built, but being replaced; new work does not depend on it | Yes, until removed | The maintainer |
+  | `retired` | No longer built; kept as a record | No | The maintainer |
+
+  The agent says when a draft is ready to review; the maintainer moves it
+  to `provisional` when it is agreed. A separate status for an unfinished
+  draft, `idea` or `captured`, was weighed and dropped: the open questions
+  already say what is undecided.
 
 ### What goes where
 
@@ -148,7 +161,7 @@ something belongs. The same for segment groups and presets.
 
 ## Follow-up
 
-- Retire `docs/design/views/`: `slim.core`'s accepted mockup becomes the basis
+- Retire `docs/design/views/`: `slim.core`'s last mockup becomes the basis
   of `presets/balanced/`, and `slim.minimal` is retired.
 - Write the two templates.
 

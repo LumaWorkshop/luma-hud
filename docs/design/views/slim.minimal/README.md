@@ -7,7 +7,7 @@ for narrow panes. The five-hour window joins only to warn.
 |---|---|
 | Kind | Slim view |
 | Mockup | [mockup.md](mockup.md), v1 |
-| Status | `accepted`, 2026-12-17: v1, the version v0.3 implements |
+| Status | `deprecated`, 2026-12-18: still built by v0.3, replaced by the segment groups and presets in v0.4; to retire after. `accepted` 2026-12-17: v1, the version v0.3 implements |
 | Implemented | No |
 
 ## Problems it solves

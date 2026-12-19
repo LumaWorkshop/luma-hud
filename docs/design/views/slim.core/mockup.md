@@ -2,7 +2,7 @@
 type: mockup
 view: slim.core
 version: 5
-status: accepted
+status: deprecated
 date: 2026-12-17
 ---
 

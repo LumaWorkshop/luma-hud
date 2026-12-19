@@ -3,6 +3,11 @@
 Each version of the view's mockup, newest first: what changed and why.
 Dates are when the version was written; a status change gets its own line.
 
+## Deprecated, 2026-12-18
+
+- Deprecated by the maintainer: v0.3 still builds it, and the segment
+  groups and presets replace it in v0.4 (ADR-0020). To retire after.
+
 ## v5, 2026-12-17, for v0.2
 
 - 2026-12-18, a wording change, no new version: `style.reach` is set with
