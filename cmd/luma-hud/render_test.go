@@ -209,7 +209,17 @@ func TestRenderReadsTheSessionsRepository(t *testing.T) {
 	}
 	snap := strings.Replace(fixture(t, "standard"), `"session_id": "fixture",`, `"session_id": "fixture", "workspace": {"current_dir": "`+dir+`"},`, 1)
 	s := newSandbox(t, true)
-	if out, _ := s.runAt(fixedNow(), snap, "render"); out != "Opus 4.5 (high) ▓▓▓░░░░░ 84K/200K | 5h 37% | feature/LUMA-42-branch*\n" {
+	// git status may miss render's 40 ms deadline on a busy machine, which
+	// draws ? as designed; what this checks is that render reads the
+	// session's repository, so it tries a few times, git warmer each time.
+	want := "Opus 4.5 (high) ▓▓▓░░░░░ 84K/200K | 5h 37% | feature/LUMA-42-branch*\n"
+	var out string
+	for range 5 {
+		if out, _ = s.runAt(fixedNow(), snap, "render"); out == want {
+			break
+		}
+	}
+	if out != want {
 		t.Errorf("got %q", out)
 	}
 	// Turned off, Git never shows, and is never run.
