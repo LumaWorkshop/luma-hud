@@ -24,5 +24,8 @@ in `views/<name>.toml` with the version that wrote it; V8, the model of
 the view in use as a setting and unsaved changes as `config.toml`'s. The setting
 is `view.active`. V7: the starting point is the view active everywhere, no
 setting of its own. V6: a view's own line max, `layout.line_max`; with no view active,
-the balanced preset. ADR-0018 amended for it, with the maintainer's approval. Next:
-V9, the *meta* facet, mocked up.
+the balanced preset. ADR-0018 amended for it, with the maintainer's approval. V9: the view on the line,
+`view: reviewing*`, off in every preset, on its own line when turned on, through `starts_new_line`, a property
+any segment group may have;
+AR39 for the agent explaining the two line maxes. Next: the *meta*
+segment group's mockup, `segment-groups/meta_overview/`.
