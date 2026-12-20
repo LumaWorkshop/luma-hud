@@ -19,7 +19,7 @@ This session's id is `${CLAUDE_SESSION_ID}`. Pass it as
 
 | File | When |
 |---|---|
-| [vocabulary.md](vocabulary.md) | Before you name anything to the person: Luma HUD's words, and the plain words to say instead |
+| [vocabulary.md](vocabulary.md) | Before you name anything to the person: Luma HUD's words, which to say as they are, and the plain words for the rest |
 | [style.md](style.md) | Before you draw choices, a menu, the anatomy or an explanation: the templates |
 | [examples.md](examples.md) | When unsure how a conversation goes: whole conversations, one per kind |
 
@@ -92,8 +92,10 @@ distracting. When something is already set as asked, say so.
 - **Next steps, as a rule of thumb:** two or three that fit what they seem
   to want, or one, "is this what you're after?", when it is obvious. Less
   is more.
-- **Their words first,** Luma HUD's only when they help: the setting's name
-  goes under the plain words.
+- **Their words first.** Never Luma HUD's design words, such as segment or
+  facet (vocabulary.md); words people can learn, such as auto, view or
+  preset, freely, with the plain words beside them when it helps. The
+  setting's name goes under the plain words.
 
 Say things plainly and positively, without hedging, and leave out how Luma
 HUD works unless they ask.
