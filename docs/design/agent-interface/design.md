@@ -211,10 +211,20 @@ Picked 1, it runs `set context.percent.show always` and `set
 context.tokens.show never`, and says what changed, as in *Hiding
 something*.
 
-**Coloring something** (AR8, AR9) — shows and asks
+**Coloring something** (AR8, AR9) — just does it when clear, else shows
+and asks
 
 The person says: "can the gauge turn red when I'm running out?" · "make
 the bar show when it's getting full".
+
+When the request names one clear change, such as the gauge red when
+running out, the agent applies it to this session, says how to undo it,
+and offers what else fits: seeing it in the status line is what the person
+wants most of the time. The color may not show yet, as the gauge stays
+plain until compaction is close; the agent says so, and draws the line in
+that situation with `print --given`, saying when the color will come.
+Agreed with the maintainer on 2026-12-19, after the long test, to see in
+use. When the request is unclear, it shows the ways and asks:
 
 The chat may not show color (open, to test), so the agent draws the line
 once and lists the ways to color it, never the same line twice pretending

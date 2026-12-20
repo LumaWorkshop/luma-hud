@@ -260,6 +260,11 @@ Luma is a brand people see and type.
 - **Noticing what a person is trying to do,** and suggesting segments for
   it, in a skill of its own (AR26; *One skill, or several*). Raised by the
   maintainer on 2026-12-19, and left for after the MVP the same day.
+- **Drawing a piece in a style class directly,** such as making the gauge
+  critical without data that makes it so. Raised by the maintainer on
+  2026-12-19, and left for later the same day: `--given` reaches the same
+  look with real numbers, coloring what the design says, and a forced color
+  could show what cannot happen, such as a red branch.
 - **A `/hud` shortcut,** off by default: a tiny second skill, typed only
   (`disable-model-invocation: true`), that hands off to the canonical one,
   turned on by `hud install --shortcut` or a setting. Agreed with the
@@ -325,6 +330,7 @@ Tried on 2026-12-19 with a throwaway project skill, `hud-spike`, through
 | S7 | `transcript_path` on every update, the session's file | Yes | In every logged update, present, existing, named `<session_id>.jsonl`; documented in the status line's input |
 | S3 | Color in what the agent prints | No | In a live session, the agent's reply showed the codes as text, `[31m372K[0m`, not red. The skill draws the line once and lists the ways to color it (AR31), as designed; and `print` draws without color codes when its output is not a terminal, as the command-line policy asks, so the agent never receives them |
 | S2 | `/clear` starts a new session id | Yes | After `/clear`, a new id and a new transcript; the old transcript is kept, so the old session's files stay until Claude Code removes it. One-session changes end at `/clear`, as agreed. Compacting keeps the id |
+| S8 | Color shows in what `!` prints, a command the person types | To see | Decides whether `print --force-color` is built (plan, choice 16) |
 
 ### The long test (plan, slice 8)
 
@@ -337,9 +343,12 @@ approved by the maintainer. All pass after these fixes:
 | The agent chained commands with `&&`, `;` and a shell variable, which can stop for permission, and once read Claude Code's own settings file | SKILL.md: each `luma-hud` command on its own, with the id written out; facts only from `luma-hud`. The test checks both in every turn |
 | A wrong `--with` key said only "no setting is called context.gauge" | `--with` and `--without` suggest the nearest key, as `set` does |
 
-Open, for the maintainer: asked "can the bar turn red when I'm running
-out?", the agent applied that one change to the session and offered more,
-where the design's *Coloring something* draws the ways and asks first.
+Asked "can the bar turn red when I'm running out?", the agent applied that
+one change to the session and offered more, where the design then drew the
+ways and asked first. Agreed with the maintainer the same day: a clear
+request is applied to the session, with how to undo it, since seeing it is
+what a person usually wants; the agent says when the color will not show
+yet. To see in use (roadmap, *To revisit*).
 
 ## Dead ends
 

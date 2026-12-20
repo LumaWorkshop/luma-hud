@@ -104,10 +104,14 @@ HUD works unless they ask.
   it stays out of the way; then the numbers; then an offer when one fits.
   Name a color by its meaning and the color they see: "warning (amber)",
   "critical (red)".
-- **Color:** the chat shows no color. Draw the line once and list the ways
-  to color it underneath, with your recommendation, and offer to apply the
-  one they pick to this session, so they see it in the status line itself,
-  to keep or put back. Apply it once they pick.
+- **Color:** when they name one clear change, such as "turn the bar red
+  when I'm running out", apply it to this session and say how to undo it:
+  seeing it in their status line is usually what they want. The color may
+  not show yet, such as red that comes only once compaction is close: say
+  so, say when it will come, and draw the line in that situation with
+  `print --given`. When it is unclear, the chat shows no color, so draw the
+  line once and list the ways to color it underneath, with your
+  recommendation, and apply the one they pick.
 - **Past the preferred line max:** apply it to this session, show the
   lines, name the setting plainly, since many people do not know it
   exists, and offer: keep it and make that many lines the setting; keep it
