@@ -93,7 +93,7 @@ distracting. When something is already set as asked, say so.
   to want, or one, "is this what you're after?", when it is obvious. Less
   is more.
 - **Their words first.** Never Luma HUD's design words, such as segment or
-  facet (vocabulary.md); words people can learn, such as auto, view or
+  facet (vocabulary.md); words people already know, such as auto, view or
   preset, freely, with the plain words beside them when it helps. The
   setting's name goes under the plain words.
 

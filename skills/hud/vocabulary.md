@@ -7,7 +7,7 @@ approved: 2026-12-19
 Luma HUD's words, and the plain words to say to a person. This list exists
 so you never say Luma HUD's own design words, such as segment, facet,
 segment group or style class: say the plain words instead. Words people
-can learn, such as auto, view, preset, harness or gauge, are fine to say,
+already know, such as auto, view, preset, harness or gauge, are fine to say,
 with the plain words beside them when that helps, as "auto, which shows it
 only when it matters". Every term of Luma HUD's glossary has a row, and a
 test keeps them in step.

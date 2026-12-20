@@ -59,7 +59,7 @@ func TestExplain(t *testing.T) {
 	s.fixtureUpdate(s.lastUpdateFile("fixture"), nil)
 	out, code := s.run("explain", "--frozen", "--given", "context.tokens=100K")
 	for _, want := range []string{
-		"context_overview\n",
+		"Context overview\n",
 		"It is warning (amber): close enough to compaction",
 		"Next, it turns critical (red)",
 		"Warning starts under 100K left, critical under 40K.",
