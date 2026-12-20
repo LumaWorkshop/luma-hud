@@ -47,6 +47,10 @@ when to slow down, when to hand work off. It renders what Claude Code
 already reports instead of guessing, so the numbers are the harness's own,
 and it stays out of the way until something needs your attention.
 
+## Watch a demo
+
+https://github.com/user-attachments/assets/dd5a2a07-1695-4de0-a7ce-9db9cca0a6ca
+
 ## Getting started
 
 **Using Luma HUD**
