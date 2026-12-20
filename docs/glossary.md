@@ -4,6 +4,9 @@ The words maintainers use for Luma HUD's concepts. Everyday words people say are
 mapped onto these later. Use a term in a design, plan or conversation only once
 it's in here.
 
+The plain words the agent says to people for each term are in the skill's
+[vocabulary.md](../skills/hud/vocabulary.md); a test keeps the two in step.
+
 **Agents must not edit this glossary** unless they have first (1) shown the proposed changes and (2) received explicit approval for them. **Approval names what it approves:** "yes, approve segment" is approval; "yes", "sure" or "ok" alone is not. When the reply doesn't name it, the agent says what it understands is being approved and waits for that to be confirmed. A status changes only when the maintainer names the term and its new status. **A term an agent changes goes back to Draft,** whatever its status was, so it gets reviewed again, unless the maintainer's approval says to keep its status.
 
 Status: **Draft** = proposed, awaiting the maintainer's review. **Provisional** =
