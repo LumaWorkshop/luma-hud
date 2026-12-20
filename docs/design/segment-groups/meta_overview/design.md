@@ -3,7 +3,7 @@ type: design
 group: group.meta_overview
 version: 1
 status: provisional
-implemented: no
+implemented: v0.6.0
 date: 2026-12-19
 ---
 

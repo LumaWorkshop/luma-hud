@@ -4,6 +4,10 @@ Each version of the preset's design, newest first: what changed and why,
 and the commit holding the version before. Dates are when the version was
 written; a status change gets its own line.
 
+## Provisional, 2026-12-19
+
+- v3 moved to `provisional` by the maintainer.
+
 ## v3, 2026-12-19
 
 - Its own line max, `layout.line_max = 2`: a preset could not carry one,

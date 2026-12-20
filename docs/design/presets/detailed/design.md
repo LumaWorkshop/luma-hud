@@ -2,8 +2,8 @@
 type: design
 preset: detailed
 version: 3
-status: draft
-implemented: no
+status: provisional
+implemented: v0.6.0
 date: 2026-12-19
 ---
 

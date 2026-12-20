@@ -3,7 +3,7 @@ type: design
 preset: minimal
 version: 2
 status: provisional
-implemented: no
+implemented: v0.6.0
 date: 2026-12-18
 ---
 

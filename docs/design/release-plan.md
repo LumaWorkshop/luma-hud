@@ -13,7 +13,7 @@ pay for. Agreed with the maintainer on 2026-12-17. **Draft.**
 > - **The seams.** Once every seam in *Building without cutting corners*
 >   has a decision record and code, that section is history; the records
 >   bind, and this table only explains why they were written first.
-> - **Last checked:** 2026-12-19: v0.5.0 released, talking to the agent.
+> - **Last checked:** 2026-12-19: v0.6.0 released, views and presets.
 >
 > Whoever finds it stale updates *Last checked*, or marks the document
 > history at the top. Do not quietly follow a plan that has been overtaken.
@@ -42,7 +42,7 @@ changes or adds is mocked up and accepted before code (ADR-0020).
 | **v0.4.1**, released 2026-12-19 | **The balanced look by default:** the gauge and tokens of the auto-compact window, `▓▓▓░░░░░ 168K/400K`, the percent off; the three presets designed, minimal, balanced and detailed, with balanced's choices as the defaults | Split from v0.4 on 2026-12-18. Applying a preset moved to v0.6 with the maintainer on 2026-12-19: applying a preset and loading a view are one act, best designed once | 5 |
 | **v0.4.2**, released 2026-12-19 | **The project facet**, designed and mocked up first; and `starts_from_line`, placing a segment group on a line or lower | Split from v0.4 on 2026-12-18 | 5 |
 | **v0.5**, released 2026-12-19 | **Talking to the agent:** the skill; `--session` for one session; `print` with `--last`, `--session`, `--with` and `--without`; `render` keeping each session's last update; and, from the agent interface's plan, `explain`, `segments`, `print --labels`, `--given`, `--frozen` and `--from` | The main way people change the HUD; needs v0.4's model to change | 6 | None |
-| **v0.6** | **Views and presets:** save, load and list views, and apply the presets minimal, balanced and detailed beside them; any view or preset as the starting point; the *meta* facet, showing the view in use | Needs the skill and the settings; *meta* only makes sense with views | 7 | *meta*'s segment group |
+| **v0.6**, released 2026-12-19 | **Views and presets:** save, load and list views, and apply the presets minimal, balanced and detailed beside them; any view or preset as the starting point; the *meta* facet, showing the view in use | Needs the skill and the settings; *meta* only makes sense with views | 7 | *meta*'s segment group |
 | **v0.7** | **Display choices:** the color schemes no-color, dark, dark-dim, light and light-dim, and class colors per scheme; the gauge's cells, 5 to 10; context's tokens segment | Small and independent | 8 | Context's segment group, revised |
 | **v0.8** | **Pace with memory,** stateful (and remembering a session's usage windows, so cost never shows for a subscriber: not on resume, not after `/clear`, not mid-session when an update arrives without usage windows; see `slim.core`'s changelog, v3): bursting, warn before critical, a fast burn warned in time, a slow overrun turned critical before it runs out, smoothing; the seven-day window when off pace. | Needs a small cache of samples; three more releases of stateless pace show what is needed first. Placed after display choices by the maintainer, 2026-12-18. | 9 | Usage's segment group, revised |
 | **v0.x, MVP complete** | Formative hints, through conditions, and whatever the goal still lacks | What the roadmap calls the MVP. Still v0.x. | 10 and 11 | As needed |

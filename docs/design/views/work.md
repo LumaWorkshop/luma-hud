@@ -10,7 +10,7 @@ designed already, in the agent interface (AR19 to AR22, AR34).
 | 1 | Done 2026-12-19 | **Agree first,** from the roadmap: the commands' names; the setting that asks before unsaved changes are lost; whether Luma HUD ships views of its own |
 | 2 | Done 2026-12-19 | **Design views:** what a view file holds and where; the view in use per session; unsaved changes; the starting point; each view's own line max; the *meta* facet's segment group, mocked up; ADR-0018 amended for the line max |
 | 3 | Done 2026-12-19: [plan.md](plan.md) | **The plan,** reviewed |
-| 4 | Next | **Build,** then `scripts/skill-test` with views scenarios, once the maintainer approves; then the release |
+| 4 | Done 2026-12-19: v0.6.0 | **Build,** then `scripts/skill-test` with views scenarios, once the maintainer approves; then the release |
 
 ## Where we are
 
@@ -36,4 +36,5 @@ presets as data, the view layer, unsaved changes, `hud view`, the *meta*
 facet and the skill; decisions made while building in plan.md, approved. Slice 8:
 `scripts/skill-test --all`, all 15 passing, which found that a preset
 could not carry its own line max: `detailed` v3 sets `layout.line_max = 2`,
-agreed. Next: slice 9, the release, asked before tagging.
+agreed. Slice 9, the release, v0.6.0, prepared the same day and tagged once the
+maintainer approved.

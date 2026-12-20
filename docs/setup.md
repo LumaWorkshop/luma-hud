@@ -156,6 +156,33 @@ hud segments                                 every item it could show
 through resume, until something is changed for every session; they are
 removed once Claude Code no longer keeps the session.
 
+**Views and presets.** A view is your settings saved under a name, to
+come back to. A preset is a view built into Luma HUD: `balanced`, in
+effect until you load another, `minimal` and `detailed`.
+
+```sh
+hud view list                                your views and the presets, the one in effect marked
+hud view load minimal                        a view or a preset; --session for this session only
+hud view save reviewing                      the settings in effect, as a view
+hud view delete reviewing                    a view of yours
+hud print --with view.active=minimal         how a view would look, changing nothing
+```
+
+- **A view never changes a global setting,** such as the separator, the
+  color scheme or `layout.preferred_line_max`.
+- **Changes on top of a view are unsaved** until `hud view save`;
+  loading another view drops them and lists them, so you can put them
+  back. `hud set view.unsaved_changes ask` makes loading ask first.
+- **A preset you load is followed:** a later release that improves
+  `balanced` improves your line. Saving your own `balanced`, with
+  `--overwrite`, takes its place and stays as you saved it; the preset is
+  always `preset:balanced`, and deleting yours brings it back.
+- **A view may keep its own line max,** `layout.line_max`, so a view meant
+  for two lines doesn't count against a one-line preference.
+- **To see the view on the line,** `hud set meta.view.show always`: it
+  shows `view: reviewing` on a line of its own, `*` once it has unsaved
+  changes.
+
 Each part of the line is a segment, such as `context.percent`, with the
 same few settings:
 

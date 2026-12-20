@@ -10,8 +10,8 @@ quiet line at the bottom of Claude Code.
 
 ## What this is
 
-> **Status: early.** v0.5.0: change it by asking Claude, for Claude Code.
-> The design is in [docs/](docs/README.md).
+> **Status: early.** v0.6.0: views and presets, for Claude Code. The
+> design is in [docs/](docs/README.md).
 
 Luma HUD is a status line for Claude Code: a small, fast program the harness
 runs on every update.
@@ -34,6 +34,10 @@ thing for now", "why is that amber?", "put Git on its own line". The
 `hud` skill, installed with Luma HUD, shows you your line with each item
 named, makes the change for this session or every session, and says how
 to undo it. Type `/hud` to start it by name.
+
+**Save what you like as a view,** and come back to it by name, or start
+from a preset: minimal, balanced or detailed. `hud view list` shows them
+all.
 
 ## Why
 
