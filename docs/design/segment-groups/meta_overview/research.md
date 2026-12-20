@@ -30,6 +30,18 @@ for presets.
   name is, as `hud: balanced` could be a mode or a theme; `hud view:`, nine
   columns of label; and `viewing:`, which reads oddly with many names,
   `viewing: reviewing`, and as what is being looked at, not a saved setup.
+- A view loaded for this session only: the label `session:` in place of
+  `view:`, `session: minimal`, chosen by the maintainer on 2026-12-19 for
+  three more columns rather than ten. Weighed, as a mark after the name:
+  `(session)`, exact but ten columns; `(local)`, which already means
+  "this project, just for me" in `install --local`; `(temp)`, which says it
+  ends soon, though it lasts the session; `(here)`, `(for now)`,
+  `(this session)`, `(override)`, `(sess)`, `(s)`, a superscript `ˢ`, and
+  others.
+- The label beside `session:`: `view:` kept by the maintainer on
+  2026-12-19, since it is what is seen nearly always and reads without
+  explaining. Weighed for a pair that matches: `hud:`, which says nothing of
+  what the name is; `global:`, a programmer's word.
 - The segment group: `group.meta_overview`, as the other segment groups
   are named for their facet.
 

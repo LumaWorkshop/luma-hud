@@ -28,5 +28,6 @@ the balanced preset. ADR-0018 amended for it, with the maintainer's approval. V9
 `view: reviewing*`, off in every preset, on its own line when turned on, through `starts_new_line`, a property
 any segment group may have;
 AR39 for the agent explaining the two line maxes. The *meta*
-segment group's mockup drafted, `segment-groups/meta_overview/`, for the
-maintainer's review. Then step 3, the plan.
+segment group's mockup, `segment-groups/meta_overview/`, provisional;
+a view loaded for one session reads `session: minimal`.
+Then step 3, the plan.

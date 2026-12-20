@@ -2,7 +2,7 @@
 type: design
 group: group.meta_overview
 version: 1
-status: draft
+status: provisional
 implemented: no
 date: 2026-12-19
 ---
@@ -51,6 +51,27 @@ own view.
 ```
 view: balanced*
 ```
+
+**A view loaded for this session only**
+
+```
+session: minimal
+```
+
+`minimal` loaded "for now", in this session's own file, while every other
+session stays on its view: the label says `session:` in place of `view:`,
+so it says so without a mark after the name, and takes three more columns,
+not ten. With unsaved changes, `session: minimal*`.
+
+**The view in effect no longer exists**
+
+```
+view: balanced
+```
+
+`view.active` names a view deleted since, such as from another session:
+the balanced preset is drawn, so the line says `balanced`, what is in
+effect, and `hud doctor` warns, naming the view.
 
 **Nothing loaded yet**
 
@@ -113,9 +134,11 @@ At the cap, with the mark: 31 columns.
 - **Off in every preset:** most people use one view; whoever switches
   turns it on.
 - **Never colored:** an unsaved change is not a problem.
-- **No mark for a preset, nor for a view loaded for this session only:**
-  the line names what is in effect here; `hud view list` and the agent say
-  the rest.
+- **A view loaded for this session only says `session:`** in place of
+  `view:`: the word that is right, for three more columns, not a mark after
+  the name.
+- **No mark for a preset:** the name is enough; `hud view list` marks
+  presets.
 
 ## Logic
 
@@ -123,7 +146,7 @@ At the cap, with the mark: 31 columns.
 
 | Segment | Facet | Text | Default | Hides when it doesn't apply | When unknown |
 |---|---|---|---|---|---|
-| `meta.view_label` | Meta | "view:" | Always, with `meta.view` | With `meta.view` | Never unknown |
+| `meta.view_label` | Meta | "view:"; "session:" when the view in effect was loaded for this session only, `view.active` from the session's own file | Always, with `meta.view` | With `meta.view` | Never unknown |
 | `meta.view` | Meta | "reviewing": the name of the view in effect, `view.active` from the session's settings | Never | Never: a view is always in effect, `balanced` at least | Never unknown: a name with no view falls back to balanced, which it shows |
 | `meta.view_unsaved` | Meta | "*" | Always, with `meta.view` | No unsaved changes | Never unknown |
 
@@ -179,6 +202,8 @@ Only at the preferred line max, or when wider than the whole terminal
 | Unsaved changes | 16 |
 | On a preset | 14 |
 | A preset with unsaved changes | 15 |
+| A view loaded for this session only | 16 |
+| The view in effect no longer exists | 14 |
 | Nothing loaded yet | 14 |
 | On two lines | 15 |
 | Only when changed, saved | 0 |
@@ -187,7 +212,4 @@ Only at the preferred line max, or when wider than the whole terminal
 
 ## Open questions
 
-| Question | Options | Lean |
-|---|---|---|
-| A view loaded for this session only: marked on the line? | Nothing; `view: minimal (here)` | Nothing: the line names what is in effect here, and the agent says it when it makes the change |
-| `view.active` naming a view that no longer exists | Show `balanced`, what is drawn; show the name with `?` | `balanced`: the line says what is in effect, and `hud doctor` warns |
+None.
