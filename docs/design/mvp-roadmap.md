@@ -120,23 +120,22 @@ release plan wins.
 | v0.4.0 | The new model: model, context, usage, cost and Git as segment groups; `show`, `show_when`, `color_when`; fitting to lines; Git behind and ahead; the seven-day window; context as tokens of the auto-compact window |
 | v0.4.1 | The balanced look by default: the gauge and tokens of the auto-compact window, the percent off; the presets minimal, balanced and detailed designed; a ticket key exactly as wide as its room shown whole |
 | v0.4.2 | The project facet: the folder the session started in, before the branch, `luma-hud main`; `starts_from_line`, placing a segment group on a line or lower; principle 10 and P41: segment groups move like widgets |
-| v0.6.0 | Views and presets: `hud view list`, `load`, `save` and `delete`; presets as views built into Luma HUD, followed, `preset:<name>`; `view.active`, unsaved changes and `view.unsaved_changes`; a view's own line max, `layout.line_max`; `starts_new_line`; the *meta* facet, `view: reviewing*`; `print --force-color`; the skill's views |
 | v0.5.0 | Talking to the agent: the `hud` skill, installed by `install` with its allow rule, and as a plugin; `--session` on `set`, `unset` and `settings`; `render` keeping each session's last update; `print` with `--labels`, `--with`, `--given`, `--frozen` and `--from`; `explain`; `segments`; `--filter facet=`; the pipeline from design to program, and `scripts/skill-test` |
+| v0.6.0 | Views and presets: `hud view list`, `load`, `save` and `delete`; presets as views built into Luma HUD, followed, `preset:<name>`; `view.active`, unsaved changes and `view.unsaved_changes`; a view's own line max, `layout.line_max`; `starts_new_line`; the *meta* facet, `view: reviewing*`; `print --force-color`; the skill's views |
 
-| What v0.3 has | Where |
+| What exists, as of v0.6 | Where |
 |---|---|
-| `luma-hud render`: the slim view `slim.default` names, from the harness snapshot, Git and `config.toml`, a few milliseconds a render | `internal/`, `cmd/luma-hud/render.go` |
-| Git read under a 40 ms deadline, no cache, never the network or the index lock | `internal/collect/git.go`, ADR-0015 |
-| A part fitted to the room the terminal leaves, from `COLUMNS` (R2) | `internal/render/render.go` at the `v0.3.0` tag, ADR-0013; replaced on `main` by v0.4's fitting |
-| The accepted mockups: `slim.core` v5, color on the value in amber, an eight-cell gauge, context colors by model, stateless five-hour pace, branch; `slim.minimal` v1, the five-hour window only when warn or critical | [views/slim.core](views/archived/slim.core/mockup.md), [views/slim.minimal](views/archived/slim.minimal/mockup.md) |
-| `install`, `uninstall`: a `$HOME`-relative command with a not-installed fallback; `--replace`, `--project`, `--local`; `state.json` to restore | `cmd/luma-hud/setup.go`, `state.go` |
-| `doctor`, in the Luma family's shape | `cmd/luma-hud/doctor.go` |
-| `debug on`, `off`, `status`: logs every update while on, expiring; a log under `log.max_size` | `cmd/luma-hud/debug.go`, `log.go` |
-| Settings: 15 keys, each with a default, a check and a description; read from `config.toml` over the defaults on every render; a bad file never costs the line | `internal/config/`, [research-settings.md](research-settings.md) |
-| `settings`, `set`, `unset`: `set` changes only its key's line; `doctor` reports what is wrong in the file | `cmd/luma-hud/settings.go`, `doctor.go` |
-| A model table in code, looked up by the model's id normalized, longest prefix first; overrides as `[models.<name>]` | `internal/config/models.go`, S11 |
-| The model read the same through Bedrock, Vertex or a gateway: the id normalized first (v0.2.1) | `internal/harness/claudecode/claudecode.go`, [research-settings.md](research-settings.md), S11 |
-| A test for every mockup variant, at several widths, and for Git in real repositories | `scripts/check`, run by CI on every pull request and push to `main` |
+| `luma-hud render`: the composite from the harness snapshot, Git and the settings, about 3 ms a render; each session's last update kept for `print` | `cmd/luma-hud/render.go`, `lastupdate.go` |
+| Settings resolved in layers: the defaults, the view in effect, `config.toml`, a session's own file; a bad file never costs the line | `internal/config/`, [views/research.md](views/research.md) |
+| Seven segment groups, each a provisional design and every variant a test: model, context, usage, cost, project, Git, meta | `internal/segment/`, [segment-groups/](segment-groups/) |
+| Fitting: priority order, falling, backfill, shrinking at the line max, `starts_from_line`, `starts_new_line` | `internal/render/fit.go`, [research-lines.md](research-lines.md) |
+| Git read under a 40 ms deadline, never the network or the index lock | `internal/collect/git.go`, ADR-0015 |
+| Views and presets: `hud view`, presets as views built in and followed, unsaved changes, a view's own line max | `cmd/luma-hud/view.go`, `internal/config/views.go`, `presets.go` |
+| Seeing and changing: `print`, `explain`, `segments`, `settings`, `set`, `unset`, one-session changes with `--session` | `cmd/luma-hud/` |
+| The `hud` skill, built in and installed with its allow rule, or as a plugin | `skills/hud/`, `.claude-plugin/`, [agent-interface/](agent-interface/) |
+| `install`, `uninstall`, `doctor`, `debug` | `cmd/luma-hud/setup.go`, `doctor.go`, `debug.go` |
+| The pipeline from design to code: `tools/designcheck` warns when a design is ahead | [pipeline.md](pipeline.md) |
+| Tests for every design variant; the skill's free checks in `scripts/check`; `scripts/skill-test`, run when the maintainer approves | `scripts/check`, run by CI on every push to `main` |
 | Releases built, attested and install-checked on five platforms | `.github/workflows/`, [research-ci.md](research-ci.md) |
 
 **Records:** listed under *Decided so far*; each record's front matter
@@ -147,7 +146,13 @@ collection (ADR-0015), the command line on Cobra (ADR-0016).
 **Next, in order:**
 
 1. **v0.7: display choices,** phase 8. Phase 7 is done: v0.6.0 shipped
-   it, by the plan in [views/plan.md](views/plan.md).
+   it, by the plan in [views/plan.md](views/plan.md). To start it as v0.5
+   and v0.6 were started: a design home with `work.md`, the phase's
+   *Agree first* one question at a time, a design, a plan reviewed, then
+   the build. **Check first:** 8b, the gauge's cells from 5 to 10, and 8c,
+   context's tokens segment, look built already, in v0.4
+   (`context.gauge.cells`, `context.tokens`); if so, phase 8 is the color
+   schemes alone.
 
 Then v0.5 to v0.8, phases 6 to 9, in [release-plan.md](release-plan.md).
 The audit for old terms and concepts is done in the documents, 2026-12-18;
@@ -254,9 +259,9 @@ pieces, prove it.
 | 2 | The line, from the harness snapshot alone | v0.1 | Done: `slim.core`, shipped |
 | 3 | Git, bounded | v0.2 | Done: the line renders in time with `git` replaced by a 5-second sleep |
 | 4 | Settings | v0.3 | Done: settings in `config.toml`, a bad file never costs the line |
-| 5 | The new model | v0.4 | Segments shown never, always or auto; groups that fall, backfill and shrink; presets and the starting point |
-| 6 | Talking to the agent | v0.5 | A change asked for in words reaches the composite within the next update, everywhere or for one session |
-| 7 | Views | v0.6 | A view saved, loaded and listed beside the presets; the *meta* facet shows it |
+| 5 | The new model | v0.4 | Done: segments shown never, always or auto; groups that fall, backfill and shrink; v0.4.0 to v0.4.2 |
+| 6 | Talking to the agent | v0.5 | Done: a change asked for in words reaches the composite, everywhere or for one session; v0.5.0 |
+| 7 | Views | v0.6 | Done: a view saved, loaded and listed beside the presets; the *meta* facet shows it; v0.6.0 |
 | 8 | Display choices | v0.7 | Each color scheme, and gauge cells from 5 to 10, render as their mockups show |
 | 9 | Pace with memory | v0.8 | Warn comes before critical on a steady climb; bursting is warned in time |
 | | *Completing the MVP* | | |
@@ -335,12 +340,15 @@ kept beside the new until the switch. Each step is one commit, with
 | 11 | Done 2026-12-18 | The switch: `render`, `debug` and `doctor` on the new code; `internal/legacy/`, views, `style.reach` and `disabled` on segments removed. The live line changes here: ask the maintainer first |
 | 12 | Done 2026-12-18 | `README.md`, `setup.md`, each design's `implemented:`, this roadmap (5g) |
 
-Left for after these: presets and the starting point (5d), the project
-facet (5e), meta (phase 7), the color schemes (P34), `model.window`.
+Left for after these, and where each went: presets and the starting point
+(5d), applied by name in v0.6; the project facet (5e), v0.4.2; meta, v0.6;
+the color schemes (P34), phase 8; `model.window`, still open.
 
 ### Phase 6 — Talking to the agent
 
-v0.5.
+v0.5. **Done:** v0.5.0, 2026-12-19, by the plan in
+[agent-interface/plan.md](agent-interface/plan.md); the steps in
+[agent-interface/work.md](agent-interface/work.md).
 
 **Agree first:**
 - The skill: its words, its guidelines G1 to G9 (proposal), and its
@@ -364,7 +372,9 @@ nothing (R45).
 
 ### Phase 7 — Views
 
-v0.6.
+v0.6. **Done:** v0.6.0, 2026-12-19, by the plan in
+[views/plan.md](views/plan.md); what was agreed, including the answers to
+*Agree first*, in [views/research.md](views/research.md).
 
 **Agree first:**
 - The names of the view and preset commands (ADR-0021).
@@ -387,8 +397,8 @@ shows `review*`.
 v0.7.
 
 **Agree first:** the colors of the dark-dim and light-dim schemes, tried in
-real terminals; how a color is written (proposal, P34); whether
-`style.reach` and `branch.cap` stay (P10).
+real terminals; how a color is written (proposal, P34). `style.reach` and
+`branch.cap`, once asked about here (P10), went with v0.4's new model.
 
 **Pieces:**
 - 8a. The five color schemes, and each style class's color per scheme.

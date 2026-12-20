@@ -143,6 +143,16 @@ before doing anything else. They decide how to remove it.
 
 ## Working style the maintainer has set
 
+- **Each question stands on its own.** Say what it is for, show it with
+  an example, drawn as the line would look, and give the options in a
+  table with a lean. Never lean on shorthand from earlier messages: the
+  maintainer answers only what they can see in front of them.
+- **When the maintainer can't choose, or asks for brutal honesty,**
+  recommend one plainly, with the reason, rather than another survey.
+  When they ask for options, give many, twenty if asked, each with how it
+  reads.
+- **Long flags are written `--name`,** as clig.dev does, in docs and
+  scripts too.
 - One decision at a time, each as a record with the reasoning copied in.
 - **Never decide what the maintainer has not weighed in on.** Lay out the
   options in a table with a recommendation, and wait. Record what is agreed

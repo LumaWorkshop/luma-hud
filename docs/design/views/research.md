@@ -32,6 +32,16 @@ Evidence and options, not the design. The steps are in [work.md](work.md).
 | The view on the line | The *meta* facet's one item: `view: reviewing`, with `*` once the view has unsaved changes, `view: reviewing*`. Off in every preset, `detailed` too: for whoever turns it on. Turned on, it goes on **a line of its own, after everything else**, however many lines there are: it never moves, as the line's rule asks (R46), and it keeps what is about Luma HUD apart from what is about the work. "Its own line" is `starts_new_line`, a property any segment group may have, set on in the meta segment group's design and changeable as a setting (research-lines.md, *Segment groups placed lower*): `starts_from_line` names a fixed line, which would need changing as the line count changes. Agreed with the maintainer on 2026-12-19, a toss-up, settled for steadiness; on the roadmap's *To revisit* | At the end of a line with room, backfilling, which moves between lines as they grow; last on the last line, which moves only when the line count changes and costs no line; first on line 1; `hud:` or `hud view:` as the label; a mark for presets or for a view loaded for one session; on by default in `detailed` |
 | The design's home | `docs/design/views/`, the old slim and full views archived to `views/archived/` on 2026-12-19, before phase 8 as planned, with the maintainer | `views-and-presets/`, needed only while presets were not views; `saved-views/` |
 
+## The long test (plan, slice 8)
+
+Run on 2026-12-19 with `scripts/skill-test --all`, fifteen conversations,
+the five new ones about views; approved by the maintainer. All pass.
+
+| Found | Done |
+|---|---|
+| A preset could not carry its own line max, so `detailed`, built for two lines, set off the check-in about a one-line preference on every load, and quieting it meant saving one's own `detailed`, which stops its updates | `detailed` v3 sets `layout.line_max = 2`, agreed with the maintainer; the line-max scenario now loads a two-line view of the person's own |
+| Asked to "make balanced the preset again", the agent first searched the project's files for "balanced" before using `luma-hud` | Harmless in a throwaway project; the skill already says facts come from `luma-hud`. Watched for, not a new rule |
+
 ## Dead ends
 
 None yet.

@@ -18,9 +18,10 @@ answers, are in [research.md](research.md).
 
 ## Where we are
 
-*Updated 2026-12-19, before compacting the conversation.* Step 5, the
-skill's design, question by question; answers go in research.md,
-*Agreed*, and the requirements and scenarios in purpose.md and design.md.
+*Updated 2026-12-19, after v0.6.0.* **v0.5.0 shipped the agent
+interface; every step is done.** The skill keeps growing with each
+release, as views did in v0.6 (views/plan.md, slice 7). What follows is
+how it got here.
 
 **Done in step 5:** 1, when the skill joins in (B1); 2, its files; 3, the
 commands it needs; 4, this session (B4, B11); 5, installing it (B9); 6,
@@ -48,18 +49,24 @@ maintainer approved. Spike S8 said yes the same day, so `print --force-color` is
 shipping with the next release. The decisions made while building are in
 plan.md, *Decided while building*.
 
-**Waiting on the maintainer:** the glossary line pointing to the skill's
-`vocabulary.md`; whether a command's output the agent ran, expanded in the
-chat, shows color.
+**Waiting on the maintainer:**
+
+- Whether a command's output the agent ran, expanded in the chat, shows
+  color. If it does, the skill could point there rather than give a
+  command to type with `!`. Nothing waits on it.
+- Whether vocabulary rows for terms people already know, such as Harness
+  (now "Claude Code") and View ("a saved view"), should lead with the term
+  itself. A row change, so it goes back for review.
 
 **Loose ends, waiting on the maintainer:**
 
 - The glossary *Segment* wording and the catalog's *Detached HEAD*, from
   the roadmap.
 
-**To check when building:** whether `/clear` starts a new session id;
-whether Claude Code shows color in what the agent prints; whether the
-heads-up before "everywhere" replaces a session change comes for free.
+**Answered by the spikes:** `/clear` starts a new session id (S2); no
+color in what the agent prints (S3); color in what `!` prints (S8).
+**Still unchecked:** whether the heads-up before "everywhere" replaces a
+session change comes for free (research.md, *Ideas for later*).
 
 **How the maintainer works in this phase:** one question at a time, with
 context and a lean, recorded as it is settled; "commit and next" moves on;

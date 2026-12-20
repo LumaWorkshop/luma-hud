@@ -14,6 +14,9 @@ designed already, in the agent interface (AR19 to AR22, AR34).
 
 ## Where we are
 
+**v0.6.0 is released, 2026-12-19: every step is done.** Next is v0.7,
+display choices (roadmap, phase 8). What follows is how it got here.
+
 *2026-12-19.* Step 1: the commands' names agreed, and presets made views
 built into Luma HUD (research.md, *Agreed*). The old slim and full views
 archived to `archived/`, so this folder is v0.6's home. The setting
