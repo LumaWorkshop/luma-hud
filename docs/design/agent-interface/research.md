@@ -326,6 +326,21 @@ Tried on 2026-12-19 with a throwaway project skill, `hud-spike`, through
 | S3 | Color in what the agent prints | No | In a live session, the agent's reply showed the codes as text, `[31m372K[0m`, not red. The skill draws the line once and lists the ways to color it (AR31), as designed; and `print` draws without color codes when its output is not a terminal, as the command-line policy asks, so the agent never receives them |
 | S2 | `/clear` starts a new session id | Yes | After `/clear`, a new id and a new transcript; the old transcript is kept, so the old session's files stay until Claude Code removes it. One-session changes end at `/clear`, as agreed. Compacting keeps the id |
 
+### The long test (plan, slice 8)
+
+Run on 2026-12-19 with `scripts/skill-test -all`, ten conversations,
+approved by the maintainer. All pass after these fixes:
+
+| Found | Fixed |
+|---|---|
+| "Hide the 5h everywhere" was pushed back on, as turning a warning off everywhere | SKILL.md follows AR38: pushing back only for a warning showing now; hiding a plain piece is an ordinary hide, even everywhere |
+| The agent chained commands with `&&`, `;` and a shell variable, which can stop for permission, and once read Claude Code's own settings file | SKILL.md: each `luma-hud` command on its own, with the id written out; facts only from `luma-hud`. The test checks both in every turn |
+| A wrong `--with` key said only "no setting is called context.gauge" | `--with` and `--without` suggest the nearest key, as `set` does |
+
+Open, for the maintainer: asked "can the bar turn red when I'm running
+out?", the agent applied that one change to the session and offered more,
+where the design's *Coloring something* draws the ways and asks first.
+
 ## Dead ends
 
 None yet.

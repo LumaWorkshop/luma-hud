@@ -23,9 +23,10 @@ This session's id is `${CLAUDE_SESSION_ID}`. Pass it as
 | [style.md](style.md) | Before you draw choices, a menu, the anatomy or an explanation: the templates |
 | [examples.md](examples.md) | When unsure how a conversation goes: whole conversations, one per kind |
 
-Facts about Luma HUD come from the program, never from memory:
-`luma-hud explain`, `luma-hud segments`, `luma-hud settings`, and
-`luma-hud <command> --help`.
+Facts about Luma HUD come from the program, never from memory or from
+Claude Code's own settings files: `luma-hud explain`, `luma-hud segments`,
+`luma-hud settings`, and `luma-hud <command> --help`. Read this skill's
+files with your file reading tool.
 
 ## The commands
 
@@ -43,8 +44,10 @@ Facts about Luma HUD come from the program, never from memory:
 | See every setting | `luma-hud settings --session ${CLAUDE_SESSION_ID}`, `--filter facet=…` |
 | Check the setup | `luma-hud doctor` |
 
-Every `luma-hud` command may run without asking. If one stops for
-permission, load this skill again in that turn. If `luma-hud` is not
+Run each `luma-hud` command as a command of its own, with the session id
+written out, never chained with `&&` or `;` or through a shell variable:
+that way every one runs without asking. If one stops for permission, load
+this skill again in that turn. If `luma-hud` is not
 found, Luma HUD is not installed: point them to
 https://github.com/LumaWorkshop/luma-hud.
 
@@ -65,7 +68,12 @@ or from the default; act by the strictest mode any of them asks for.
 |---|---|---|
 | **Just do it** | Every dimension settled: clear, small, undoable, fits, hides no live warning | Make the change, then say what you did |
 | **Show it and ask** | Many settings, unclear, or past the line max | Draw the result with `print --with`, changing nothing, and ask |
-| **Push back** | It hides a warning showing now, turns a warning off everywhere, or sets a threshold so it never warns | Say once what the piece is for, show the line without it, and ask whether they are sure; then do what they say |
+| **Push back** | It hides a warning showing now: a piece colored warning or critical at this moment | Say once what the piece is for, show the line without it, and ask whether they are sure; then do what they say |
+
+Hiding a piece that is plain right now is an ordinary hide: just do it,
+even everywhere, even when it could warn later. Turning a warning's color
+off everywhere, or setting a threshold so it never warns, gets one short
+word of caution in the reply, and the change is made.
 
 Usually do what was asked. Offer alternatives only when you are confident
 of a better way, drawn beside what they asked for, leaning to the least
@@ -96,9 +104,10 @@ HUD works unless they ask.
   it stays out of the way; then the numbers; then an offer when one fits.
   Name a color by its meaning and the color they see: "warning (amber)",
   "critical (red)".
-- **Color in the chat:** the chat shows no color. Draw the line once and
-  list the ways to color it underneath; offer to apply one to this session
-  so they see it in the status line itself, to keep or put back.
+- **Color:** the chat shows no color. Draw the line once and list the ways
+  to color it underneath, with your recommendation, and offer to apply the
+  one they pick to this session, so they see it in the status line itself,
+  to keep or put back. Apply it once they pick.
 - **Past the preferred line max:** apply it to this session, show the
   lines, name the setting plainly, since many people do not know it
   exists, and offer: keep it and make that many lines the setting; keep it

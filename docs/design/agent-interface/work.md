@@ -41,9 +41,9 @@ by the maintainer.
 *The spikes*). Slice 1, the pipeline, which is step 7, done the same
 day. Slices 2 to 8 built the same day: the last update, one-session changes,
 `print`, `explain`, `segments` and the anatomy, the skill's files,
-installing it, and `scripts/skill-test`, not yet run. Next: running
-`scripts/skill-test` once the maintainer approves, the long test, then
-slice 9, the release.
+installing it, and `scripts/skill-test`, not yet run. `scripts/skill-test -all`, the long
+test, run once the maintainer approved: all ten pass after three fixes
+(research.md, *The long test*). Next: slice 9, the release, asked first.
 
 **Loose ends, waiting on the maintainer:**
 

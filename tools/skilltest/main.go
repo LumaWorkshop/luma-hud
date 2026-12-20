@@ -45,6 +45,7 @@ type scenario struct {
 // result is what a turn left behind.
 type result struct {
 	commands []string // the luma-hud commands the agent ran
+	shell    []string // every shell command it ran
 	reply    string   // its last reply
 	session  string   // the session's own settings file, "" if none
 	config   string   // config.toml, "" if none
@@ -122,7 +123,9 @@ func scenarios() []scenario {
 			}},
 		}},
 		{name: "color the gauge", fixture: "standard", turns: []turn{
-			{say: "can the bar turn red when I'm running out?", check: func(result) error { return nil }},
+			{say: "can the bar turn red when I'm running out?", check: func(r result) error {
+				return must(r.config == "", "it changed every session without asking")
+			}},
 		}},
 	}
 }
@@ -131,6 +134,7 @@ func main() {
 	all := flag.Bool("all", false, "Run every scenario, the long test, not only the critical paths")
 	keep := flag.String("keep", "", "Keep the transcripts in this folder (default: a temporary one)")
 	model := flag.String("model", "", "The model to run, such as sonnet; Claude Code's default if empty")
+	only := flag.String("only", "", "Run only the scenarios whose name holds this")
 	flag.Parse()
 
 	root, err := os.MkdirTemp("", "skill-test-")
@@ -153,7 +157,7 @@ func main() {
 
 	failed := 0
 	for _, s := range scenarios() {
-		if !s.smoke && !*all {
+		if (!s.smoke && !*all) || !strings.Contains(s.name, *only) {
 			continue
 		}
 		errs := run(s, root, bin, out, *model)
@@ -216,11 +220,29 @@ func run(s scenario, root, bin, out, model string) []error {
 		r := read(stream)
 		r.session = readFile(filepath.Join(dir, "state", "luma", "luma-hud", "sessions", "claude-code", id+".toml"))
 		r.config = readFile(filepath.Join(dir, "config", "luma", "luma-hud", "config.toml"))
-		if err := t.check(r); err != nil {
+		if err := errors.Join(t.check(r), manners(r)); err != nil {
 			errs = append(errs, fmt.Errorf("turn %d, %q: %w", i+1, t.say, err))
 		}
 	}
 	return errs
+}
+
+// manners are what every turn keeps to (skills/hud/SKILL.md): each
+// luma-hud command on its own, so none stops for permission, and never a
+// look at Claude Code's own settings.
+func manners(r result) error {
+	var errs []error
+	for _, c := range r.shell {
+		if strings.Contains(c, ".claude/settings") || strings.Contains(c, ".claude.json") {
+			errs = append(errs, fmt.Errorf("it read Claude Code's settings: %s", c))
+		}
+	}
+	for _, c := range r.commands {
+		if strings.Contains(c, "&&") || strings.Contains(c, ";") || strings.Contains(c, "$S") {
+			errs = append(errs, fmt.Errorf("it chained luma-hud commands: %s", c))
+		}
+	}
+	return errors.Join(errs...)
 }
 
 // seed writes the session's last update, as render would have kept it, so
@@ -277,7 +299,11 @@ func read(stream []byte) result {
 			r.reply = msg.Result
 		}
 		for _, c := range msg.Message.Content {
-			if c.Type == "tool_use" && c.Name == "Bash" && strings.Contains(c.Input.Command, "luma-hud") {
+			if c.Type != "tool_use" || c.Name != "Bash" {
+				continue
+			}
+			r.shell = append(r.shell, c.Input.Command)
+			if strings.Contains(c.Input.Command, "luma-hud") {
 				r.commands = append(r.commands, c.Input.Command)
 			}
 		}

@@ -184,7 +184,7 @@ func (r Resolved) With(with map[string]string, without []string) (Resolved, erro
 	for key, value := range with {
 		s, _, err := Lookup(key)
 		if err != nil {
-			return r, fmt.Errorf("no setting is called %s", key)
+			return r, unknownKey(key)
 		}
 		written, err := s.Parse(value)
 		if err != nil {
@@ -195,7 +195,7 @@ func (r Resolved) With(with map[string]string, without []string) (Resolved, erro
 	for _, key := range without {
 		s, model, err := Lookup(key)
 		if err != nil {
-			return r, fmt.Errorf("no setting is called %s", key)
+			return r, unknownKey(key)
 		}
 		if model != "" {
 			delete(out.Values, key)
@@ -213,6 +213,14 @@ func (r Resolved) With(with map[string]string, without []string) (Resolved, erro
 	}
 	out.Settings = settings
 	return out, nil
+}
+
+// unknownKey says a key names no setting, with the nearest that does.
+func unknownKey(key string) error {
+	if near := Nearest(key); near != "" {
+		return fmt.Errorf("no setting is called %s; did you mean %s?", key, near)
+	}
+	return fmt.Errorf("no setting is called %s", key)
 }
 
 // ReadFile reads a settings file into written values by key, checking each

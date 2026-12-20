@@ -8,6 +8,7 @@
 #   scripts/skill-test -all         every scenario: the long test
 #   scripts/skill-test -keep DIR    keep the transcripts in DIR
 #   scripts/skill-test -model NAME  run a model other than the default
+#   scripts/skill-test -only NAME   run only the scenarios named so
 set -e
 
 root=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
