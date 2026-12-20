@@ -72,9 +72,9 @@ func explainLine(e env, out, errOut io.Writer, f printFlags, only string, all bo
 		if b.Len() > 0 {
 			b.WriteString("\n")
 		}
-		// The segment group's name in full, as its settings' keys start:
-		// explain is mostly for the agent, which can then set it.
-		b.WriteString(told[0].Group + "\n")
+		// The segment group's own name, as the code has it: explain is
+		// mostly for the agent, and settings shows the keys in full.
+		b.WriteString(strings.TrimPrefix(told[0].Group, "group.") + "\n")
 		for _, p := range told {
 			b.WriteString(wrap(x.piece(p, cut[p.Segment.Name]), "  ", 76))
 		}
