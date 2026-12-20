@@ -95,6 +95,9 @@ something belongs. The same for segment groups and presets.
 | **`research.md`**: why the design is what it is. Grows | Catalog rows considered, with their values. Evidence and sources, including where each number comes from. Options weighed, and why each was kept or dropped. What was agreed with the maintainer, and when. Names weighed. Ideas for later: for after the MVP, with who raised them and what they would need. Dead ends | The design itself. Goals |
 | **`CHANGELOG.md`**: the design's versions | Each version: what changed, why, and the commit holding the version before. Status changes | Anything not tied to a version |
 
+- **A design ahead of its code is carried down by the pipeline,**
+  [pipeline.md](../design/pipeline.md): the code records the design version
+  it draws, and `scripts/check` warns when the design moves past it.
 - **When a question is settled,** the design keeps only the answer; the
   options weighed and who agreed move to research.
 - **When something fits two files,** it goes in the one that changes least

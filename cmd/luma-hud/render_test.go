@@ -257,24 +257,25 @@ func TestReleaseCheckLine(t *testing.T) {
 		t.Fatalf("found %d inputs and %d expected lines", len(input), len(want))
 	}
 	for i := range input {
-		var out bytes.Buffer
-		code := run([]string{"render"}, env{
-			stdin:  strings.NewReader(input[i][1]),
-			stdout: &out,
-			stderr: &bytes.Buffer{},
-			getenv: func(k string) string {
-				switch k {
-				case "NO_COLOR":
-					return "1"
-				case "XDG_STATE_HOME", "XDG_CONFIG_HOME":
-					return t.TempDir()
-				}
-				return ""
-			},
-			now: fixedNow,
-		})
-		if got := strings.TrimSuffix(out.String(), "\n"); code != exitOK || got != want[i][1] {
+		dirs := map[string]string{"XDG_STATE_HOME": t.TempDir(), "XDG_CONFIG_HOME": t.TempDir(), "XDG_CACHE_HOME": t.TempDir(), "NO_COLOR": "1"}
+		draw := func(args ...string) (string, int) {
+			var out bytes.Buffer
+			code := run(args, env{
+				stdin:  strings.NewReader(input[i][1]),
+				stdout: &out,
+				stderr: &bytes.Buffer{},
+				getenv: func(k string) string { return dirs[k] },
+				now:    fixedNow,
+			})
+			return strings.TrimSuffix(out.String(), "\n"), code
+		}
+		if got, code := draw("render"); code != exitOK || got != want[i][1] {
 			t.Errorf("release-check.yml expects %q; render draws %q", want[i][1], got)
+		}
+		if strings.Contains(string(data), "luma-hud print --session release-check") {
+			if got, code := draw("print", "--session", "release-check"); code != exitOK || got != want[i][1] {
+				t.Errorf("release-check.yml expects print to draw %q; it draws %q", want[i][1], got)
+			}
 		}
 	}
 }

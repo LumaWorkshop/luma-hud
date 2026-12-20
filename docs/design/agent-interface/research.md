@@ -311,6 +311,21 @@ release notes, and Claude Code's issues.
 **What it shows:** a plugin always lists its skills prefixed, and nobody can opt out; the bare name runs it too when nothing else claims it; the biggest suites are mostly picked up from conversation, so the prefix is rarely typed; suites installed by copying files in carry the brand inside the name instead, as `gsd-`.
 
 
+### The spikes (plan, slice 0)
+
+Tried on 2026-12-19 with a throwaway project skill, `hud-spike`, through
+`claude -p`, and from Claude Code's documentation.
+
+| # | Question | Answer | Seen |
+|---|---|---|---|
+| S1 | `${CLAUDE_SESSION_ID}` filled in, and the id `render` receives | Yes | The skill printed the session's own id, the one Claude Code reported for the run. The status line's `session_id` names the transcript file (S7), and so does this id |
+| S4 | The agent runs `/context` itself | No | It has no tool for built-in commands; the docs list only a few, such as `/init`, as callable. It suggests it, as agreed |
+| S5 | `allowed-tools: Bash(luma-hud *)` lets `luma-hud` run unprompted | Only in the turn that starts the skill; so `install` adds the rule (plan, choice 15) | The docs: "the grant clears when you send a message after the turn that invokes the skill ends". Seen: run in the first turn, stopped for approval in the next, run again once the skill was started again |
+| S6 | `claude plugin eval` for the smoke tests | Partly | Each case runs in a throwaway home and can check which commands ran; one turn per case, more only by replaying an earlier conversation; it grades files created, not files changed |
+| S7 | `transcript_path` on every update, the session's file | Yes | In every logged update, present, existing, named `<session_id>.jsonl`; documented in the status line's input |
+| S3 | Color in what the agent prints | No | In a live session, the agent's reply showed the codes as text, `[31m372K[0m`, not red. The skill draws the line once and lists the ways to color it (AR31), as designed; and `print` draws without color codes when its output is not a terminal, as the command-line policy asks, so the agent never receives them |
+| S2 | `/clear` starts a new session id | Yes | After `/clear`, a new id and a new transcript; the old transcript is kept, so the old session's files stay until Claude Code removes it. One-session changes end at `/clear`, as agreed. Compacting keeps the id |
+
 ## Dead ends
 
 None yet.

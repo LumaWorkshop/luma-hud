@@ -36,6 +36,9 @@ type Snapshot struct {
 	// ProjectDir is the folder the session started in, the project; empty
 	// when the harness sent none.
 	ProjectDir string
+	// Transcript is the file holding the session's conversation; empty when
+	// the harness sent none. Once it is gone, the session cannot be resumed.
+	Transcript string
 }
 
 // Context is how full the context window is.

@@ -11,12 +11,13 @@ import (
 // (docs/design/segment-groups/context_overview/design.md).
 func ContextOverview(set Settings) Group {
 	return Group{
-		Name: "group.context_overview",
+		Name:          "group.context_overview",
+		DesignVersion: 2,
 		Segments: []Segment{
-			contextGauge(set),
-			contextPercent(set),
-			contextTokens(set),
-			contextWindow(set),
+			worded(contextGauge(set), "context gauge", "How full the model's context window is, as a bar."),
+			worded(contextPercent(set), "context used, as a share", "How full the model's context window is, as a percent."),
+			worded(contextTokens(set), "context used", "How much of the conversation Claude Code is holding, in tokens."),
+			worded(contextWindow(set), "where Claude Code compacts", "The size at which Claude Code compacts the conversation, replacing it with a summary to make room. Shown after the tokens, as in 168K/400K."),
 		},
 		Joins:            []Join{{After: "context.tokens", Before: "context.window", Text: "/"}},
 		NoSeparatorAfter: []string{"group.model"},
@@ -27,8 +28,8 @@ func ContextOverview(set Settings) Group {
 // its segments.
 func compactionConditions() []Condition {
 	return []Condition{
-		{Name: "compaction_coming", Tag: TagWarn, Ticked: true},
-		{Name: "compaction_close", Tag: TagCritical, Ticked: true},
+		{Name: "compaction_coming", Label: "compaction coming", About: "Close enough to compaction to start finishing what you are doing.", Tag: TagWarn, Ticked: true},
+		{Name: "compaction_close", Label: "compaction close", About: "So close to compaction that it is time to wrap up and save notes.", Tag: TagCritical, Ticked: true},
 	}
 }
 

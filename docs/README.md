@@ -30,6 +30,7 @@ question, and follow its links.
 | [design/agent-interface/](design/agent-interface/) | How a person changes Luma HUD by talking to their agent: the `hud` skill and the commands it runs. `purpose.md`, `design.md`, `research.md`, the steps in `work.md`, and the build in `plan.md`. |
 | [design/presets/](design/presets/) | A folder per preset: its definition and one mockup, from a template (ADR-0020). |
 | [design/views/](design/views/README.md) | A folder per view: its versioned mockups, with style, explainer and logic; its changelog; its own research. From a template. The code implements the accepted mockup (ADR-0011). |
+| [design/pipeline.md](design/pipeline.md) | From design to program: how a design change reaches the code and what the program says about itself, the check that warns when a design is ahead, and the recipe agents follow. |
 | [design/prior-art.md](design/prior-art.md) | What exists already, what Luma HUD takes from each tool and what it rejects. |
 | [design/agent-session-data-catalog.md](design/agent-session-data-catalog.md) | Everything Luma HUD could show, with its source and its value, by the vision's *Information Value Test*. Candidates, not a plan. |
 | [design/programming-language-selection.md](design/programming-language-selection.md) | Why Go, with the alternatives weighed. |

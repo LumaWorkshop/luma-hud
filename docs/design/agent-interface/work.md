@@ -12,9 +12,9 @@ answers, are in [research.md](research.md).
 | 3 | Done 2026-12-19, the brain dump open for more | **Write down everything the agent should be able to do,** as requirements | A3, B1 to B11 |
 | 4 | Done 2026-12-19, for the MVP: one skill, `hud` | **One skill, or several** | A4 |
 | 5 | Done 2026-12-19 | **Design the skill,** with many questions to the maintainer | A5 |
-| 6 | In progress: a first draft, [plan.md](plan.md) | **Make a plan,** then review and iterate on it several times | A6 |
-| 7 | | **The pipeline from design to program,** designed and documented: the check that warns when a design is ahead of its code, and the recipe agents follow (research-knowledge.md). The agent is its first user: each segment's plain-words description and `hud explain` | |
-| 8 | | **Build it,** to the plan: `--session` on `set` and `unset`; `render` keeping each session's last update; `print`; the skill (roadmap, phase 6, 6a to 6d) | |
+| 6 | Done 2026-12-19: [plan.md](plan.md) | **Make a plan,** then review and iterate on it several times | A6 |
+| 7 | Done 2026-12-19: [pipeline.md](../pipeline.md) | **The pipeline from design to program,** designed and documented: the check that warns when a design is ahead of its code, and the recipe agents follow (research-knowledge.md). The agent is its first user: each segment's plain-words description and `hud explain` | |
+| 8 | Next: the plan's slices 2 to 9 | **Build it,** to the plan: `--session` on `set` and `unset`; `render` keeping each session's last update; `print`; the skill (roadmap, phase 6, 6a to 6d) | |
 
 ## Where we are
 
@@ -36,6 +36,14 @@ provisional after a light skim; ADR-0021 amended with the new commands.
 Round 2, the same day: the choices folded into the build, the last update
 moved before one-session changes; the build order and the spikes approved
 by the maintainer.
+
+**Step 6 is done.** Slice 0, the spikes, done the same day (research.md,
+*The spikes*). Slice 1, the pipeline, which is step 7, done the same
+day. Slices 2 to 8 built the same day: the last update, one-session changes,
+`print`, `explain`, `segments` and the anatomy, the skill's files,
+installing it, and `scripts/skill-test`, not yet run. Next: running
+`scripts/skill-test` once the maintainer approves, the long test, then
+slice 9, the release.
 
 **Loose ends, waiting on the maintainer:**
 

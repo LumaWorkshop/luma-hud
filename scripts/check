@@ -30,6 +30,10 @@ run go vet ./...
 run go test ./...
 run "$lint" run
 
+# A design ahead of its code is a warning, never a failure: designing ahead
+# is normal. Code ahead of its design fails (docs/design/pipeline.md).
+run go run ./tools/designcheck
+
 # gofmt reports rather than fails, so the exit status has to be built here.
 printf '\n==> gofmt -l .\n'
 unformatted=$(gofmt -l .)
@@ -42,7 +46,7 @@ fi
 # The one-line installer runs on machines we never see: lint it when the
 # linter is there, and say so when it is not.
 if command -v shellcheck >/dev/null 2>&1; then
-	run shellcheck -s sh install.sh scripts/check
+	run shellcheck -s sh install.sh scripts/check scripts/skill-test
 else
 	printf '\n==> shellcheck: not installed, install.sh not checked\n'
 fi

@@ -1,0 +1,14 @@
+{
+  "name": "lumaworkshop",
+  "owner": {
+    "name": "LumaWorkshop"
+  },
+  "description": "Luma tools for Claude Code.",
+  "plugins": [
+    {
+      "name": "luma-hud",
+      "source": "./",
+      "description": "Change and understand Luma HUD, your Claude Code status line, by asking Claude in your own words."
+    }
+  ]
+}

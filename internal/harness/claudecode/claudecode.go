@@ -68,6 +68,7 @@ func Parse(r io.Reader) (snapshot.Snapshot, error) {
 
 	var out snapshot.Snapshot
 	readField(fields, "session_id", &out.SessionID)
+	readField(fields, "transcript_path", &out.Transcript)
 	var model rawModel
 	if readField(fields, "model", &model) {
 		out.Model = modelName(strip(model.DisplayName), model.ID)

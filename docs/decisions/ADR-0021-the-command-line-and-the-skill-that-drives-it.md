@@ -59,7 +59,8 @@ agent to run them.
   change applies everywhere and is kept (proposal, P3).
 - **A one-session change is kept in a file of its own,** named by the
   session's id, in the state folder: `sessions/claude-code/<id>.toml`, in
-  `config.toml`'s own keys, with the project inside.
+  `config.toml`'s own keys, with the project and transcript in comment
+  lines at its top.
 - **The newer of `config.toml` and a session's file wins, whole.** A
   session with its own changes uses them until something is changed
   everywhere, then goes back to everywhere; a session change made after

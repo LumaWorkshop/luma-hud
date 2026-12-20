@@ -53,20 +53,21 @@ func renderLine(e env) (line string) {
 
 // drawLine is renderLine's work, which renderLine guards.
 func drawLine(e env) string {
-	resolved := config.Resolve(e.getenv)
+	raw, readErr := io.ReadAll(e.stdin)
+	snap, err := claudecode.Parse(bytes.NewReader(raw))
+	// The session's own changes are layered on when its file is the newer
+	// (agent-interface/plan.md, choice 2); with no session, config.toml.
+	resolved := config.ResolveFor(e.getenv, snap.SessionID)
 	settings := resolved.Settings
 	color := e.getenv("NO_COLOR") == "" && e.getenv("TERM") != "dumb" && settings.Scheme != "none"
 	if err := settingsFailure(resolved); err != nil {
 		recordFailure(e, err)
 	}
-
-	raw, err := io.ReadAll(e.stdin)
-	if err != nil {
-		recordFailure(e, err)
+	if readErr != nil {
+		recordFailure(e, readErr)
 		return render.Fallback(color)
 	}
 	debugOn := debugIsOn(e)
-	snap, err := claudecode.Parse(bytes.NewReader(raw))
 	if err != nil {
 		recordFailure(e, err)
 		line := render.Fallback(color)
@@ -77,20 +78,21 @@ func drawLine(e env) string {
 	}
 
 	groups := segment.Groups(settings.Segments)
+	window, columns := autoCompactWindow(e.getenv), columnsFrom(e.getenv)
 	values := collect.Gather(needs(groups, settings.Choices), collect.Sources{
 		Clock:             e.now,
 		Git:               collect.ReadGit,
 		Deadline:          settings.Deadline,
-		AutoCompactWindow: autoCompactWindow(e.getenv),
+		AutoCompactWindow: window,
 	}, snap)
+	update := lastUpdate{Input: raw, Columns: columns, AutoCompactWindow: window, Now: values.Now}
+	if values.Git.Known {
+		update.Git = &values.Git
+	}
+	keepLastUpdate(e, snap.SessionID, update)
 
 	in := segment.Input{Snapshot: snap, Values: values}
-	lines, failures := render.Compose(groups, settings.Choices, in, render.Options{
-		Separator:        settings.Separator,
-		Color:            color,
-		Columns:          columnsFrom(e.getenv),
-		PreferredLineMax: settings.PreferredLineMax,
-	})
+	lines, failures := compose(groups, settings, in, columns, color)
 	if len(failures) > 0 {
 		recordFailure(e, errors.Join(failures...))
 	}
@@ -103,6 +105,17 @@ func drawLine(e env) string {
 		logUpdate(e, raw, snap, line, render.Explain(groups, settings.Choices, in), settings.LogMaxSize)
 	}
 	return line
+}
+
+// compose draws the composite for one update: what render and print share,
+// so print can never draw differently (ADR-0021).
+func compose(groups []segment.Group, settings config.Settings, in segment.Input, columns int, color bool) ([]string, []error) {
+	return render.Compose(groups, settings.Choices, in, render.Options{
+		Separator:        settings.Separator,
+		Color:            color,
+		Columns:          columns,
+		PreferredLineMax: settings.PreferredLineMax,
+	})
 }
 
 // errNothingShown means every segment hid or failed.

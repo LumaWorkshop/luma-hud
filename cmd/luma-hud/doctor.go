@@ -63,7 +63,7 @@ func doctor(e env, w io.Writer) error {
 	line, exe := statusLineCheck(e)
 	checks := []checkResult{line, commandCheck(e, exe)}
 	checks = append(checks, settingsChecks(e)...)
-	checks = append(checks, lastRenderCheck(e))
+	checks = append(checks, skillCheck(e), lastRenderCheck(e))
 
 	problems, warnings := 0, 0
 	for _, c := range checks {
@@ -112,6 +112,30 @@ func plural(n int, noun string) string {
 		return "1 " + noun
 	}
 	return strconv.Itoa(n) + " " + noun + "s"
+}
+
+// skillCheck finds the hud skill, the person's or the project's, and warns
+// when it differs from the one built into this luma-hud, as after an
+// upgrade that did not run install.
+func skillCheck(e env) checkResult {
+	c := checkResult{name: "hud skill"}
+	for _, scope := range []claudecode.Scope{claudecode.User, claudecode.Project} {
+		dir, err := skillPath(e, scope)
+		if err != nil {
+			continue
+		}
+		switch skillState(dir) {
+		case skillSame:
+			c.status, c.detail = checkOK, tilde(e, dir)
+			return c
+		case skillDiffers:
+			c.status, c.detail = checkWarning, tilde(e, dir)+" is from another version of luma-hud"
+			c.fix = "luma-hud install" + scopeFlag(scope)
+			return c
+		}
+	}
+	c.status, c.detail = checkSkipped, "not installed; add it with: luma-hud install"
+	return c
 }
 
 // colorOut reports whether a person's terminal should get color: standard

@@ -48,7 +48,7 @@ func pieces(shown []Shown) []piece {
 // a segment that may be cut is cut; it returns no text when even that is
 // not enough. Blank space holds its join's place too, so the line does not
 // move when the value arrives (R46).
-func drawGroup(g segment.Group, shown []Shown, color bool, budget int) (string, int) {
+func drawGroup(g segment.Group, shown []Shown, color bool, budget int) drawing {
 	ps := pieces(shown)
 	if budget >= 0 {
 		for _, name := range g.Drops {
@@ -60,11 +60,11 @@ func drawGroup(g segment.Group, shown []Shown, color bool, budget int) (string, 
 		if over := width(g, ps) - budget; over > 0 {
 			i := slices.IndexFunc(ps, func(p piece) bool { return p.shrink != nil })
 			if i < 0 {
-				return "", 0
+				return drawing{}
 			}
 			room := columns(ps[i].text) - over
 			if room < ps[i].shrink.Min {
-				return "", 0
+				return drawing{}
 			}
 			ps[i].text = cut(ps[i].full, room, ps[i].shrink.KeepKey)
 		}
@@ -73,13 +73,30 @@ func drawGroup(g segment.Group, shown []Shown, color bool, budget int) (string, 
 }
 
 func width(g segment.Group, ps []piece) int {
-	_, w := join(g, ps, false)
-	return w
+	return join(g, ps, false).width
+}
+
+// drawing is drawn text, its width in columns, and where each piece is in
+// it, for the anatomy and explain.
+type drawing struct {
+	text  string
+	width int
+	spans []Span
+}
+
+// Span is where one shown segment sits in a line: its first column, from
+// zero, and how many it takes, without the joins; Cut says its text was cut
+// to fit.
+type Span struct {
+	Segment      string
+	Start, Width int
+	Cut          bool
 }
 
 // join draws pieces with their segment group's joins between them.
-func join(g segment.Group, ps []piece, color bool) (string, int) {
+func join(g segment.Group, ps []piece, color bool) drawing {
 	var b strings.Builder
+	var spans []Span
 	w := 0
 	for i, p := range ps {
 		isBlank := blank(p.text)
@@ -95,10 +112,11 @@ func join(g segment.Group, ps []piece, color bool) (string, int) {
 			b.WriteString(p.text)
 		} else {
 			b.WriteString(style(p.text, p.class, p.emphasis, color))
+			spans = append(spans, Span{Segment: p.name, Start: w, Width: columns(p.text), Cut: p.text != p.full})
 		}
 		w += columns(p.text)
 	}
-	return b.String(), w
+	return drawing{text: b.String(), width: w, spans: spans}
 }
 
 // blank reports text that is only blank space, holding a place.

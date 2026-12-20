@@ -45,6 +45,9 @@ type Setting struct {
 	// PerModel settings may also be set for one model, under
 	// models.<name> (S11).
 	PerModel bool
+	// EverywhereOnly settings are about Luma HUD itself, never one session's
+	// line, so set --session refuses them.
+	EverywhereOnly bool
 }
 
 // Table is every setting Luma HUD reads, in the order luma-hud settings
@@ -60,10 +63,12 @@ func generalTable() []Setting {
 			Description: "The separator between segment groups, at most 3 columns"},
 		{Key: "style.scheme", Kind: KindChoice, Default: "default", Choices: []string{"default", "none"},
 			Description: "The color scheme; none for no color"},
-		{Key: "log.max_size", Kind: KindSize, Default: "100MB", Min: 10 << 20,
+		{Key: "log.max_size", Kind: KindSize, Default: "100MB", Min: 10 << 20, EverywhereOnly: true,
 			Description: "The most the log folder holds; the oldest files go first"},
-		{Key: "debug.for", Kind: KindDuration, Default: "1h", Min: 60,
+		{Key: "debug.for", Kind: KindDuration, Default: "1h", Min: 60, EverywhereOnly: true,
 			Description: "How long luma-hud debug on lasts unless told otherwise"},
+		{Key: "session.keep_for", Kind: KindDuration, Default: "30d", Min: 3600, EverywhereOnly: true,
+			Description: "How long a session's own changes are kept when its harness gives no transcript to go by"},
 	}
 }
 

@@ -6,6 +6,9 @@ package segment
 type Group struct {
 	// Name is group.group_name, such as "group.model".
 	Name string
+	// DesignVersion is the version of its design.md this code draws;
+	// scripts/check warns when the design is ahead (docs/design/pipeline.md).
+	DesignVersion int
 	// Segments are its segments, in order.
 	Segments []Segment
 	// Joins say what goes between two of its segments shown side by side;

@@ -40,7 +40,23 @@ Install the linter once, at the version the script names:
 go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.16.0
 ```
 
-The script finds it on your `PATH` or in Go's bin folder.
+The script finds it on your `PATH` or in Go's bin folder. It also warns
+when a design is ahead of its code ([the pipeline](design/pipeline.md)),
+and checks the hud skill: every command and flag it names exists, its
+examples run, and `vocabulary.md` matches the glossary.
+
+## Try the skill with Claude Code
+
+```sh
+scripts/skill-test          # the critical paths
+scripts/skill-test -all     # every scenario, the long test
+```
+
+It runs the hud skill through Claude Code, each conversation in a
+throwaway project with its own settings, and checks what each one changed;
+the transcripts are kept for reading. It uses your own Claude Code login,
+so it runs only when the maintainer approves: recommended before every
+release, never from `scripts/check` or CI.
 
 ## Before every commit
 
@@ -53,6 +69,8 @@ The script finds it on your `PATH` or in Go's bin folder.
 
 ## Releasing
 
+0. Recommend running `scripts/skill-test` first; run it once the
+   maintainer approves.
 1. Commit, then tag the commit: `git tag -a v0.1.3 -m "v0.1.3: what it adds"`.
 2. Push the commit and the tag: `git push origin main v0.1.3`.
 3. Write the release notes: `gh release create v0.1.3 --verify-tag`. If
@@ -73,5 +91,7 @@ tagged commit must be the one pushed.
 - Decisions are recorded in [docs/decisions](decisions/README.md); terms in
   the [glossary](glossary.md); every view is mocked up before it is built,
   in [docs/design/views](design/views/README.md) (ADR-0011).
+- When `scripts/check` warns that a design is ahead of its code, follow
+  [the pipeline](design/pipeline.md).
 - [CLAUDE.md](../CLAUDE.md) holds the rules agents follow here, the privacy
   rule included, which applies to people too.

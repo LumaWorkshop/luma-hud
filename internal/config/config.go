@@ -7,6 +7,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"regexp"
 	"sort"
 	"strconv"
 	"time"
@@ -27,6 +28,9 @@ type Settings struct {
 	LogMaxSize int64
 	// DebugFor is debug.for: how long debug mode lasts by default.
 	DebugFor time.Duration
+	// SessionKeepFor is session.keep_for: how long a session's files are
+	// kept when its harness gives no transcript to go by.
+	SessionKeepFor time.Duration
 	// Deadline bounds all collection for one render (ADR-0015).
 	Deadline time.Duration
 	// Choices are what shows and what is colored.
@@ -53,6 +57,9 @@ type Source string
 const (
 	FromDefault Source = "default"
 	FromFile    Source = "config.toml"
+	// FromSession is a session's own file, layered over config.toml while
+	// it is the newer (agent-interface/plan.md, choices 1 and 2).
+	FromSession Source = "this session"
 )
 
 // Value is one setting's effective value, as written, and where it came from.
@@ -95,6 +102,10 @@ type Resolved struct {
 	Settings Settings
 	// Path is the settings file read, whether or not it exists.
 	Path string
+	// SessionPath is the session's own file, when one was asked for,
+	// whether or not it exists; SessionUsed says it was layered on.
+	SessionPath string
+	SessionUsed bool
 	// Values are the effective values, by key; per-model overrides are keyed
 	// models.<name>.<setting>.
 	Values map[string]Value
@@ -107,6 +118,13 @@ type Resolved struct {
 // on every call; a file that is missing is no problem, and one that is wrong
 // never costs the line.
 func Resolve(getenv func(string) string) Resolved {
+	return ResolveFor(getenv, "")
+}
+
+// ResolveFor is Resolve for one session: the session's own file is layered
+// over config.toml when it is the newer of the two, whole, and not at all
+// when config.toml changed since (choice 2). An empty session is Resolve.
+func ResolveFor(getenv func(string) string, session string) Resolved {
 	r := Resolved{Values: map[string]Value{}}
 	for k, w := range defaultValues() {
 		r.Values[k] = Value{Written: w, From: FromDefault}
@@ -122,6 +140,22 @@ func Resolve(getenv func(string) string) Resolved {
 	for k, w := range written {
 		r.Values[k] = Value{Written: w, From: FromFile}
 	}
+	if session != "" {
+		if file, err := SessionFile(getenv, session); err == nil {
+			r.SessionPath = file
+			if SessionApplies(path, file) {
+				r.SessionUsed = true
+				own, problems := ReadFile(file)
+				for _, p := range problems {
+					p.Msg = "this session: " + p.Msg
+					r.Problems = append(r.Problems, p)
+				}
+				for k, w := range own {
+					r.Values[k] = Value{Written: w, From: FromSession}
+				}
+			}
+		}
+	}
 	all := map[string]string{}
 	for k, v := range r.Values {
 		all[k] = v.Written
@@ -135,6 +169,50 @@ func Resolve(getenv func(string) string) Resolved {
 	}
 	r.Settings = settings
 	return r
+}
+
+// FromWith is a value print --with layered on, saved nowhere.
+const FromWith Source = "--with"
+
+// With layers changes on the resolved settings without saving them, as
+// print --with and --without do (ADR-0021): each key in with takes its
+// value, written as set takes it, and each key in without its default. A
+// key or value set would refuse is refused here too.
+func (r Resolved) With(with map[string]string, without []string) (Resolved, error) {
+	out := r
+	out.Values = maps.Clone(r.Values)
+	for key, value := range with {
+		s, _, err := Lookup(key)
+		if err != nil {
+			return r, fmt.Errorf("no setting is called %s", key)
+		}
+		written, err := s.Parse(value)
+		if err != nil {
+			return r, fmt.Errorf("%s cannot be %s: %w", key, value, err)
+		}
+		out.Values[key] = Value{Written: written, From: FromWith}
+	}
+	for _, key := range without {
+		s, model, err := Lookup(key)
+		if err != nil {
+			return r, fmt.Errorf("no setting is called %s", key)
+		}
+		if model != "" {
+			delete(out.Values, key)
+			continue
+		}
+		out.Values[key] = Value{Written: s.Default, From: FromDefault}
+	}
+	all := map[string]string{}
+	for k, v := range out.Values {
+		all[k] = v.Written
+	}
+	settings, err := apply(all)
+	if err != nil {
+		return r, err
+	}
+	out.Settings = settings
+	return out, nil
 }
 
 // ReadFile reads a settings file into written values by key, checking each
@@ -231,12 +309,15 @@ func apply(written map[string]string) (Settings, error) {
 	errs = append(errs, err)
 	debugFor, err := ParseDuration(get("debug.for"))
 	errs = append(errs, err)
+	keepFor, err := ParseDuration(get("session.keep_for"))
+	errs = append(errs, err)
 
 	s := Settings{
-		Separator:  get("layout.separator.default"),
-		Scheme:     get("style.scheme"),
-		LogMaxSize: size,
-		DebugFor:   debugFor,
+		Separator:      get("layout.separator.default"),
+		Scheme:         get("style.scheme"),
+		LogMaxSize:     size,
+		DebugFor:       debugFor,
+		SessionKeepFor: keepFor,
 		// git status takes about 5 ms in a small repository; 40 ms leaves
 		// room under R7's 50 ms for the render itself. Measured 2026-12-17.
 		Deadline:         40 * time.Millisecond,
@@ -265,6 +346,51 @@ func File(getenv func(string) string) (string, error) {
 // $XDG_STATE_HOME/luma/luma-hud, or ~/.local/state/luma/luma-hud (ADR-0008).
 func StateDir(getenv func(string) string) (string, error) {
 	return xdg(getenv, "XDG_STATE_HOME", filepath.Join(".local", "state"))
+}
+
+// Harness names the harness in the folders sessions are kept under, so
+// another harness's session ids never meet Claude Code's.
+const Harness = "claude-code"
+
+// sessionID is what a session id may hold to name a file: Claude Code's are
+// UUIDs. Anything else names no file, so no id can reach another folder.
+var sessionID = regexp.MustCompile(`^[A-Za-z0-9_-]{1,128}$`)
+
+// ValidSessionID reports whether id can name a session's files.
+func ValidSessionID(id string) bool { return sessionID.MatchString(id) }
+
+// errSessionID means a session id that cannot name a file.
+var errSessionID = errors.New("not a session id")
+
+// SessionFile is a session's own settings:
+// <state>/sessions/claude-code/<id>.toml (choice 1).
+func SessionFile(getenv func(string) string, id string) (string, error) {
+	if !ValidSessionID(id) {
+		return "", errSessionID
+	}
+	dir, err := StateDir(getenv)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, "sessions", Harness, id+".toml"), nil
+}
+
+// SessionApplies reports whether a session's file is layered on: it exists,
+// and config.toml is missing or older.
+func SessionApplies(configFile, sessionFile string) bool {
+	own, err := os.Stat(sessionFile)
+	if err != nil {
+		return false
+	}
+	everywhere, err := os.Stat(configFile)
+	return err != nil || own.ModTime().After(everywhere.ModTime())
+}
+
+// CacheDir is where Luma HUD keeps what it can make again, such as each
+// session's last update: $XDG_CACHE_HOME/luma/luma-hud, or
+// ~/.cache/luma/luma-hud (ADR-0008).
+func CacheDir(getenv func(string) string) (string, error) {
+	return xdg(getenv, "XDG_CACHE_HOME", ".cache")
 }
 
 // xdg is Luma HUD's folder under an XDG base directory, or under its default

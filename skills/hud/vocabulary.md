@@ -1,0 +1,59 @@
+# Words
+
+Luma HUD's words, and the plain words to say to a person instead. Use the
+plain words; give Luma HUD's word only when it helps, such as with a
+setting's name. Every term of Luma HUD's glossary has a row, and a test
+keeps them in step.
+
+| Term | Say | Note |
+|---|---|---|
+| Luma HUD | Luma HUD | The tool that draws their status line |
+| Luma | Luma | The family of tools; say Luma HUD for this one |
+| HUD | your status line | People rarely say HUD; follow them if they do |
+| Renderer | the status line updating | Rarely needed |
+| Companion command | a `luma-hud` command | |
+| Harness | Claude Code | Say the name of the tool they use |
+| Status line | the status line, the line at the bottom | Claude Code's word |
+| Harness snapshot | what Claude Code sends | Rarely needed |
+| Normalized snapshot | what Luma HUD reads | Rarely needed |
+| Update | each time the status line redraws | |
+| Refresh interval | how often it redraws on its own | |
+| Compaction | compaction, when Claude Code compacts | "replaces the conversation with a summary to make room", when they do not know it |
+| Segment | a piece of your status line | Name the piece: the branch, the five-hour usage |
+| Style class | the warning color, the critical color | Name it by meaning and the color they see: warning (amber) |
+| Emphasis | dimmer, bolder | |
+| Color scheme | your colors | |
+| Composite | your status line | Claude Code's word, which people know |
+| Anatomy | your status line with each piece named | Or an annotated diagram |
+| Priority order | which pieces come first | |
+| Line | a line | "your status line takes two lines" |
+| View | a saved look | From v0.6; explain it the first time |
+| Starting point | what a new session starts with | From v0.6 |
+| Gauge | the gauge, the bar of blocks | People say bar; follow them |
+| Segment group | the context part, the Git part | Name the part by what it shows |
+| Facet | Git, usage, context, cost, project | The facet's own name; "area" only if they need a word for it |
+| Auto | only when it matters | Say what it matters for: "only when you're using the week faster than it allows" |
+| Condition | when it shows, when it turns amber | Say the situation itself |
+| Required | always there | The model always shows |
+| Preset | a ready-made look: minimal, balanced, detailed | From v0.6 |
+| Preferred line max | how many lines you'd like it to take | Name the setting too, since most people do not know it exists |
+| Separator | the divider, the `\|` | |
+| Formative signal | a hint | |
+| Native | from Claude Code | |
+| Untrusted text | a branch or folder name | Rarely needed |
+| Collected | read from Git | Rarely needed |
+| Calculated | worked out from | Rarely needed |
+| Estimate | an estimate | Always say when a number is one |
+| Unknown | not known yet | |
+| Cached | remembered from before | Rarely needed |
+| Context used | how much of the conversation Claude Code is holding | Never "left" or "remaining" |
+| Usage window | your five-hour limit, your weekly limit | Never bare "usage" |
+| Session cost | what this session has cost | |
+| Effort | effort, how hard the model thinks | |
+| Model name | the model | |
+| Model table | per-model defaults | Rarely needed |
+| Session | this session, this conversation | |
+| Maintainer | Luma HUD's maintainer | Rarely needed |
+| Catalog | | Not for people |
+| Platform | macOS, Linux, Windows | |
+| Release | a version of Luma HUD | |

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -47,18 +48,19 @@ func scopeFlag(s claudecode.Scope) string {
 
 func newInstallCommand(e env) *cobra.Command {
 	var flags scopeFlags
-	var replace bool
+	var replace, noSkill bool
 	c := &cobra.Command{
 		Use:         "install",
 		Short:       "Show Luma HUD in Claude Code's status line",
 		Annotations: map[string]string{"group": groupStart},
 		Args:        cobra.NoArgs,
 		RunE: func(c *cobra.Command, _ []string) error {
-			return install(e, c.OutOrStdout(), flags.scope(), replace)
+			return install(e, c.OutOrStdout(), flags.scope(), replace, !noSkill)
 		},
 	}
 	flags.add(c)
 	c.Flags().BoolVar(&replace, "replace", false, "Replace another status line, keeping it for uninstall to restore")
+	c.Flags().BoolVar(&noSkill, "no-skill", false, "Leave out the hud skill, which lets you change the status line by asking Claude")
 	return c
 }
 
@@ -77,7 +79,7 @@ func newUninstallCommand(e env) *cobra.Command {
 	return c
 }
 
-func install(e env, w io.Writer, scope claudecode.Scope, replace bool) error {
+func install(e env, w io.Writer, scope claudecode.Scope, replace, withSkill bool) error {
 	path, err := settingsPath(e, scope)
 	if err != nil {
 		return err
@@ -93,6 +95,20 @@ func install(e env, w io.Writer, scope claudecode.Scope, replace bool) error {
 
 	if current != nil && claudecode.IsOurs(current) && claudecode.Command(current) == command {
 		_, _ = fmt.Fprintf(w, "Luma HUD is Claude Code's status line\n  in %s\n  runs %s\n", shown, command)
+		if withSkill {
+			added, err := allowLumaHUD(e, &s, path)
+			if err != nil {
+				return err
+			}
+			if added {
+				if err := s.Write(path); err != nil {
+					return fmt.Errorf("writing %s: %w", shown, err)
+				}
+			}
+			if err := installSkill(e, w, scope, added); err != nil {
+				return err
+			}
+		}
 		if scope == claudecode.Project {
 			warnIfNotOnPath(e, w)
 		}
@@ -109,6 +125,12 @@ func install(e env, w io.Writer, scope claudecode.Scope, replace bool) error {
 		}
 	}
 	s.SetStatusLine(entry)
+	added := false
+	if withSkill {
+		if added, err = allowLumaHUD(e, &s, path); err != nil {
+			return err
+		}
+	}
 	if err := s.Write(path); err != nil {
 		return fmt.Errorf("writing %s: %w", shown, err)
 	}
@@ -119,6 +141,11 @@ func install(e env, w io.Writer, scope claudecode.Scope, replace bool) error {
 		_, _ = fmt.Fprintf(w, "  updated from %s\n", claudecode.Command(current))
 	default:
 		_, _ = fmt.Fprintf(w, "  replaced %s, kept for uninstall to restore\n", claudecode.Command(current))
+	}
+	if withSkill {
+		if err := installSkill(e, w, scope, added); err != nil {
+			return err
+		}
 	}
 	if scope == claudecode.Project {
 		_, _ = fmt.Fprintln(w, "\nThis file is shared: teammates without Luma HUD see where to get it.")
@@ -189,7 +216,87 @@ func uninstall(e env, w io.Writer, scope claudecode.Scope) error {
 	if previous != nil {
 		_, _ = fmt.Fprintf(w, "  restored %s\n", claudecode.Command(previous))
 	}
+	return uninstallSkill(e, w, scope, path)
+}
+
+// allowLumaHUD adds the rule that lets the skill run luma-hud in any turn,
+// remembering it was install's, so uninstall takes out only its own.
+func allowLumaHUD(e env, s *claudecode.Settings, path string) (bool, error) {
+	added, err := s.Allow(allowRule)
+	if err != nil || !added {
+		return false, err
+	}
+	st, file, err := readState(e)
+	if err != nil {
+		return false, err
+	}
+	if !slices.Contains(st.Install.AllowRules, path) {
+		st.Install.AllowRules = append(st.Install.AllowRules, path)
+	}
+	return true, writeState(file, st)
+}
+
+// installSkill writes the hud skill for the scope, and says so.
+func installSkill(e env, w io.Writer, scope claudecode.Scope, allowed bool) error {
+	dir, err := skillPath(e, scope)
+	if err != nil {
+		return err
+	}
+	before := skillState(dir)
+	if before != skillSame {
+		if err := writeSkill(dir); err != nil {
+			return fmt.Errorf("writing the hud skill: %w", err)
+		}
+		st, file, err := readState(e)
+		if err != nil {
+			return err
+		}
+		if !slices.Contains(st.Install.Skills, dir) {
+			st.Install.Skills = append(st.Install.Skills, dir)
+			if err := writeState(file, st); err != nil {
+				return err
+			}
+		}
+	}
+	verb := map[string]string{skillMissing: "added", skillDiffers: "updated", skillSame: "already there"}[before]
+	_, _ = fmt.Fprintf(w, "\nThe hud skill: ask Claude to change your status line, or type /hud\n  in %s, %s\n", tilde(e, dir), verb)
+	if allowed {
+		_, _ = fmt.Fprintf(w, "  allowed to run luma-hud without asking: %s\n", allowRule)
+	}
 	return nil
+}
+
+// uninstallSkill removes the skill and the allow rule, if install added
+// them for this scope.
+func uninstallSkill(e env, w io.Writer, scope claudecode.Scope, path string) error {
+	st, file, err := readState(e)
+	if err != nil {
+		return err
+	}
+	dir, err := skillPath(e, scope)
+	if err != nil {
+		return err
+	}
+	if slices.Contains(st.Install.Skills, dir) {
+		if err := removeSkill(dir); err != nil {
+			return fmt.Errorf("removing the hud skill: %w", err)
+		}
+		st.Install.Skills = slices.DeleteFunc(st.Install.Skills, func(d string) bool { return d == dir })
+		_, _ = fmt.Fprintf(w, "  removed the hud skill from %s\n", tilde(e, dir))
+	}
+	if slices.Contains(st.Install.AllowRules, path) {
+		s, err := claudecode.ReadSettings(path)
+		if err != nil {
+			return err
+		}
+		if removed, err := s.Disallow(allowRule); err == nil && removed {
+			if err := s.Write(path); err != nil {
+				return err
+			}
+		}
+		st.Install.AllowRules = slices.DeleteFunc(st.Install.AllowRules, func(p string) bool { return p == path })
+	}
+	return writeState(file, st)
 }
 
 func settingsPath(e env, scope claudecode.Scope) (string, error) {

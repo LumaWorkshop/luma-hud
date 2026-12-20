@@ -19,12 +19,17 @@ func UsageOverview(set Settings) Group {
 		return in.Snapshot.SevenDay, paceConditions(in.Values.SevenDayWindow)
 	}
 	return Group{
-		Name: "group.usage_overview",
+		Name:          "group.usage_overview",
+		DesignVersion: 1,
 		Segments: []Segment{
-			usageLabel("usage.five_hour_label", "5h", "usage.five_hour", Always, fiveHourConditionList(), five),
-			usagePercent("usage.five_hour", Always, fiveHourConditionList(), five),
-			usageLabel("usage.seven_day_label", "7d", "usage.seven_day", Always, paceConditionList(), seven),
-			usagePercent("usage.seven_day", Auto, paceConditionList(), seven),
+			worded(usageLabel("usage.five_hour_label", "5h", "usage.five_hour", Always, fiveHourConditionList(), five),
+				"five-hour label", "Names the five-hour usage window, before its percent."),
+			worded(usagePercent("usage.five_hour", Always, fiveHourConditionList(), five),
+				"five-hour usage", "How much of your subscription's five-hour usage limit you have used, until it resets."),
+			worded(usageLabel("usage.seven_day_label", "7d", "usage.seven_day", Always, paceConditionList(), seven),
+				"seven-day label", "Names the seven-day usage window, before its percent."),
+			worded(usagePercent("usage.seven_day", Auto, paceConditionList(), seven),
+				"seven-day usage", "How much of your subscription's weekly usage limit you have used, until it resets."),
 		},
 		Backfill: true,
 	}
@@ -33,8 +38,8 @@ func UsageOverview(set Settings) Group {
 // paceConditionList are a usage window's conditions about pace.
 func paceConditionList() []Condition {
 	return []Condition{
-		{Name: "off_pace", Tag: TagWarn, Ticked: true},
-		{Name: "wont_make_it", Tag: TagCritical, Ticked: true},
+		{Name: "off_pace", Label: "off pace", About: "Using the window faster than an even pace through it would.", Tag: TagWarn, Ticked: true},
+		{Name: "wont_make_it", Label: "won't make it", About: "At this rate, the limit will be reached before the window resets.", Tag: TagCritical, Ticked: true},
 	}
 }
 
@@ -43,9 +48,9 @@ func paceConditionList() []Condition {
 // never at its default of 0 minutes.
 func fiveHourConditionList() []Condition {
 	return append(paceConditionList(),
-		Condition{Name: "before_reset", Tag: TagSituational},
-		Condition{Name: "after_reset", Tag: TagSituational},
-		Condition{Name: "around_reset", Tag: TagWarn, Ticked: true},
+		Condition{Name: "before_reset", Label: "just before reset", About: "In the last minutes before the five-hour window resets.", Tag: TagSituational},
+		Condition{Name: "after_reset", Label: "just after reset", About: "In the first minutes after the five-hour window resets.", Tag: TagSituational},
+		Condition{Name: "around_reset", Label: "around reset", About: "Within the minutes around the five-hour window's reset that are set to warn.", Tag: TagWarn, Ticked: true},
 	)
 }
 

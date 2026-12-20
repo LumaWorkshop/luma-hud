@@ -10,9 +10,10 @@ import (
 // without usage windows (docs/design/segment-groups/cost_overview/design.md).
 func CostOverview(set Settings) Group {
 	return Group{
-		Name:     "group.cost_overview",
-		Segments: []Segment{costSession(set)},
-		Backfill: true,
+		Name:          "group.cost_overview",
+		DesignVersion: 1,
+		Segments:      []Segment{costSession(set)},
+		Backfill:      true,
 	}
 }
 
@@ -20,11 +21,13 @@ func CostOverview(set Settings) Group {
 // not the bill (SGR19), and at $0.00, before the first response.
 func costSession(set Settings) Segment {
 	return Segment{
-		Name: "cost.session",
-		Show: Always,
+		Name:  "cost.session",
+		Label: "session cost",
+		About: "What this session has cost so far, on an account billed by use. Not shown on a subscription, where it is not your bill.",
+		Show:  Always,
 		Conditions: []Condition{
-			{Name: "over_warn", Tag: TagWarn, Ticked: true},
-			{Name: "over_critical", Tag: TagCritical, Ticked: true},
+			{Name: "over_warn", Label: "over the warning amount", About: "The session has cost more than the amount set to warn at.", Tag: TagWarn, Ticked: true},
+			{Name: "over_critical", Label: "over the critical amount", About: "The session has cost more than the amount set as critical.", Tag: TagCritical, Ticked: true},
 		},
 		ColorWhen: []string{ColorWarn},
 		Render: func(in Input) Output {

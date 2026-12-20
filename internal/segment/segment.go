@@ -14,6 +14,12 @@ type Segment struct {
 	// Name is the segment's name, facet.segment_name, such as
 	// "model.effort"; also its settings key.
 	Name string
+	// Label is its name in plain words, a few of them, as the anatomy
+	// writes it under the line, such as "five-hour usage".
+	Label string
+	// About says in plain words what it is and what it means, never how it
+	// is set: the agent's and segments' words for it (research-knowledge.md).
+	About string
 	// Required segments always show, whatever a person's choice.
 	Required bool
 	// Show is the segment's default choice.
@@ -36,6 +42,12 @@ type Segment struct {
 	Render func(Input) Output
 }
 
+// worded gives a segment its plain words, Label and About.
+func worded(s Segment, label, about string) Segment {
+	s.Label, s.About = label, about
+	return s
+}
+
 // Facet is the facet the segment belongs to, the first part of its name.
 func (s Segment) Facet() string {
 	facet, _, _ := strings.Cut(s.Name, ".")
@@ -47,6 +59,8 @@ type Condition struct {
 	// Name is how the condition is written in show_when, such as
 	// "off_pace".
 	Name string
+	// Label and About are its plain words, as a segment's are.
+	Label, About string
 	// Tag is warn, critical or situational.
 	Tag Tag
 	// Ticked conditions are in show_when by default.

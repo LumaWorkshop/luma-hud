@@ -33,6 +33,11 @@ type installState struct {
 	// ReplacedStatusLines are the status lines install replaced, by the
 	// settings file they were in, for uninstall to restore.
 	ReplacedStatusLines map[string]json.RawMessage `json:"replaced_status_lines,omitempty"`
+	// Skills are the skill folders install wrote, for uninstall to remove.
+	Skills []string `json:"skills,omitempty"`
+	// AllowRules are the settings files install added the allow rule to,
+	// for uninstall to take out again; a rule a person added stays.
+	AllowRules []string `json:"allow_rules,omitempty"`
 }
 
 // debugState is when debug mode ends. Off is an until in the past; never set
@@ -86,7 +91,7 @@ func readState(e env) (state, string, error) {
 // goes.
 func writeState(file string, s state) error {
 	dir := filepath.Dir(file)
-	if len(s.Install.ReplacedStatusLines) == 0 && s.Debug == (debugState{}) {
+	if len(s.Install.ReplacedStatusLines) == 0 && len(s.Install.Skills) == 0 && len(s.Install.AllowRules) == 0 && s.Debug == (debugState{}) {
 		if err := os.Remove(file); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return err
 		}

@@ -23,16 +23,21 @@ func GitOverview(set Settings) Group {
 		labelJoin = ""
 	}
 	return Group{
-		Name: "group.git_overview",
+		Name:          "group.git_overview",
+		DesignVersion: 4,
 		Segments: []Segment{
-			gitLabel(set),
-			gitBranch(set),
-			gitDirty(),
-			gitDetached(),
-			gitIndicator("git.commits_behind_indicator", "⇣", "git.commits_behind", behind, set.GitBehindThreshold, set.GitBehindColorAs),
-			gitCount("git.commits_behind", behind, set.GitBehindThreshold, set.GitBehindColorAs),
-			gitIndicator("git.commits_ahead_indicator", "⇡", "git.commits_ahead", ahead, set.GitAheadThreshold, set.GitAheadColorAs),
-			gitCount("git.commits_ahead", ahead, set.GitAheadThreshold, set.GitAheadColorAs),
+			worded(gitLabel(set), "Git label", "A mark before the branch, saying it is Git's."),
+			worded(gitBranch(set), "branch", "The Git branch you are on; on a detached HEAD, the tag or commit instead."),
+			worded(gitDirty(), "changes", "A * after the branch when there are changes not yet committed; a ? when Git took too long to say."),
+			worded(gitDetached(), "detached", "Says you are on a commit, not a branch."),
+			worded(gitIndicator("git.commits_behind_indicator", "⇣", "git.commits_behind", behind, set.GitBehindThreshold, set.GitBehindColorAs),
+				"behind", "An arrow saying the remote branch has commits you do not have yet."),
+			worded(gitCount("git.commits_behind", behind, set.GitBehindThreshold, set.GitBehindColorAs),
+				"commits behind", "How many commits the remote branch has that you do not: pull to catch up."),
+			worded(gitIndicator("git.commits_ahead_indicator", "⇡", "git.commits_ahead", ahead, set.GitAheadThreshold, set.GitAheadColorAs),
+				"ahead", "An arrow saying you have commits not yet pushed."),
+			worded(gitCount("git.commits_ahead", ahead, set.GitAheadThreshold, set.GitAheadColorAs),
+				"commits ahead", "How many of your commits are not pushed yet."),
 		},
 		Joins: []Join{
 			{After: "git.label", Before: "git.branch", Text: labelJoin},
@@ -151,7 +156,7 @@ func commits(g collect.Git, count func(collect.Git) int, threshold int, colorAs,
 }
 
 func overThreshold() []Condition {
-	return []Condition{{Name: "over_threshold", Tag: TagWarn, Ticked: true}}
+	return []Condition{{Name: "over_threshold", Label: "over the threshold", About: "More commits than the threshold set.", Tag: TagWarn, Ticked: true}}
 }
 
 // gitCount is commits behind or ahead, a count.

@@ -32,6 +32,7 @@ type line struct {
 	text  strings.Builder
 	width int
 	last  string // the segment group shown last on it
+	spans []Span
 }
 
 // lead is what goes before segment group g on l: nothing at its start, a
@@ -47,11 +48,23 @@ func (l *line) lead(g segment.Group, sep string) string {
 	return " " + sep + " "
 }
 
-func (l *line) add(g segment.Group, text string, w int, sep string) {
+func (l *line) add(g segment.Group, d drawing, sep string) {
 	lead := l.lead(g, sep)
-	l.text.WriteString(lead + text)
-	l.width += columns(lead) + w
+	l.text.WriteString(lead + d.text)
+	start := l.width + columns(lead)
+	for _, s := range d.spans {
+		s.Start += start
+		l.spans = append(l.spans, s)
+	}
+	l.width = start + d.width
 	l.last = g.Name
+}
+
+// DrawnLine is one line of a drawn composite: its text, and where each
+// shown segment sits in it.
+type DrawnLine struct {
+	Text  string
+	Spans []Span
 }
 
 // Compose draws the segment groups, in priority order, on as many lines as
@@ -68,6 +81,16 @@ func (l *line) add(g segment.Group, text string, w int, sep string) {
 // whole, for the terminal to deal with: nothing is hidden because it does
 // not fit.
 func Compose(groups []segment.Group, c config.Choices, in segment.Input, opt Options) ([]string, []error) {
+	lines, failures := ComposeLines(groups, c, in, opt)
+	out := make([]string, len(lines))
+	for i, l := range lines {
+		out[i] = l.Text
+	}
+	return out, failures
+}
+
+// ComposeLines is Compose, with where each shown segment sits on its line.
+func ComposeLines(groups []segment.Group, c config.Choices, in segment.Input, opt Options) ([]DrawnLine, []error) {
 	var failures []error
 	room := opt.Columns - Margin
 	most := max(opt.PreferredLineMax, 1)
@@ -78,12 +101,13 @@ func Compose(groups []segment.Group, c config.Choices, in segment.Input, opt Opt
 		if len(shown) == 0 {
 			continue
 		}
-		full, w := drawGroup(g, shown, opt.Color, noLimit)
+		full := drawGroup(g, shown, opt.Color, noLimit)
+		w := full.width
 		if opt.Columns <= 0 {
 			if len(lines) == 0 {
 				lines = append(lines, &line{})
 			}
-			lines[0].add(g, full, w, opt.Separator)
+			lines[0].add(g, full, opt.Separator)
 			continue
 		}
 		// A segment group never sits above the line it starts from, and
@@ -98,33 +122,33 @@ func Compose(groups []segment.Group, c config.Choices, in segment.Input, opt Opt
 			candidates = candidates[len(candidates)-1:]
 		}
 		if l := firstFit(candidates, g, w, room, opt.Separator); l != nil {
-			l.add(g, full, w, opt.Separator)
+			l.add(g, full, opt.Separator)
 			continue
 		}
 		if len(lines) >= most {
-			if l, text, sw := shrinkInto(candidates, g, shown, room, opt); l != nil {
-				l.add(g, text, sw, opt.Separator)
+			if l, d := shrinkInto(candidates, g, shown, room, opt); l != nil {
+				l.add(g, d, opt.Separator)
 				continue
 			}
 		}
 		l := &line{}
 		lines = append(lines, l)
 		if w <= room {
-			l.add(g, full, w, opt.Separator)
+			l.add(g, full, opt.Separator)
 			continue
 		}
-		if text, sw := drawGroup(g, shown, opt.Color, room); text != "" {
-			l.add(g, text, sw, opt.Separator)
+		if d := drawGroup(g, shown, opt.Color, room); d.text != "" {
+			l.add(g, d, opt.Separator)
 			continue
 		}
 		// It fits nowhere, even shrunk: print it whole and let the terminal
 		// deal with it. Nothing is hidden because it does not fit (R40).
-		l.add(g, full, w, opt.Separator)
+		l.add(g, full, opt.Separator)
 	}
-	out := make([]string, 0, len(lines))
+	out := make([]DrawnLine, 0, len(lines))
 	for _, l := range lines {
 		if l.last != "" {
-			out = append(out, l.text.String())
+			out = append(out, DrawnLine{Text: l.text.String(), Spans: l.spans})
 		}
 	}
 	return out, failures
@@ -144,7 +168,7 @@ func firstFit(lines []*line, g segment.Group, w, room int, sep string) *line {
 // shrinkInto shrinks a segment group into the one of lines with the most
 // room, so it is cut least, and returns that line and the text; nil when
 // it cannot shrink enough for any of them.
-func shrinkInto(lines []*line, g segment.Group, shown []Shown, room int, opt Options) (*line, string, int) {
+func shrinkInto(lines []*line, g segment.Group, shown []Shown, room int, opt Options) (*line, drawing) {
 	var best *line
 	bestRoom := 0
 	for _, l := range lines {
@@ -153,13 +177,13 @@ func shrinkInto(lines []*line, g segment.Group, shown []Shown, room int, opt Opt
 		}
 	}
 	if best == nil {
-		return nil, "", 0
+		return nil, drawing{}
 	}
-	text, w := drawGroup(g, shown, opt.Color, bestRoom)
-	if text == "" {
-		return nil, "", 0
+	d := drawGroup(g, shown, opt.Color, bestRoom)
+	if d.text == "" {
+		return nil, drawing{}
 	}
-	return best, text, w
+	return best, d
 }
 
 // Line draws the segment groups as one line, fitting nothing: Compose with

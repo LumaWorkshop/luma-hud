@@ -10,8 +10,9 @@ import (
 // (docs/design/segment-groups/model/design.md).
 func Model(set Settings) Group {
 	return Group{
-		Name:     "group.model",
-		Segments: []Segment{modelName(), modelEffort(set)},
+		Name:          "group.model",
+		DesignVersion: 1,
+		Segments:      []Segment{modelName(), modelEffort(set)},
 	}
 }
 
@@ -20,6 +21,8 @@ func Model(set Settings) Group {
 func modelName() Segment {
 	return Segment{
 		Name:      "model.name",
+		Label:     "model",
+		About:     "The Claude model this session is using.",
 		Required:  true,
 		ColorWhen: []string{},
 		Render: func(in Input) Output {
@@ -60,10 +63,12 @@ func Efforts() []string { return []string{"low", "medium", "high", "xhigh", "max
 // is true from the model's effort_expensive_from on; it never colors.
 func modelEffort(set Settings) Segment {
 	return Segment{
-		Name: "model.effort",
-		Show: Always,
+		Name:  "model.effort",
+		Label: "effort",
+		About: "How hard the model thinks before it answers: more effort is slower, and uses more of your limits or costs more.",
+		Show:  Always,
 		Conditions: []Condition{
-			{Name: "expensive", Tag: TagSituational, Ticked: true},
+			{Name: "expensive", Label: "expensive effort", About: "The effort is at or above the level set as expensive for this model.", Tag: TagSituational, Ticked: true},
 		},
 		Render: func(in Input) Output {
 			effort := in.Snapshot.Effort

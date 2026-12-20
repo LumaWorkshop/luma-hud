@@ -91,7 +91,8 @@ func TestInstallWritesTheUserSettings(t *testing.T) {
 		t.Fatalf("exit %d: %s", code, out)
 	}
 	// Relative to home: no username is written.
-	want := "{\n  \"statusLine\": {\n    \"type\": \"command\",\n    \"command\": \"$HOME/bin/luma-hud render 2>/dev/null || echo 'luma-hud not installed: github.com/LumaWorkshop/luma-hud'\"\n  }\n}\n"
+	want := "{\n  \"statusLine\": {\n    \"type\": \"command\",\n    \"command\": \"$HOME/bin/luma-hud render 2>/dev/null || echo 'luma-hud not installed: github.com/LumaWorkshop/luma-hud'\"\n  },\n" +
+		"  \"permissions\": {\n    \"allow\": [\n      \"Bash(luma-hud *)\"\n    ]\n  }\n}\n"
 	if got := s.read(s.userSettings()); got != want {
 		t.Errorf("got\n%s", got)
 	}
@@ -158,7 +159,7 @@ func TestInstallThenUninstallRemoves(t *testing.T) {
 		t.Fatalf("exit %d: %s", code, out)
 	}
 	out, code := s.run("uninstall")
-	if code != exitOK || out != "Luma HUD is no longer Claude Code's status line\n  in ~/.claude/settings.json\n" {
+	if code != exitOK || out != "Luma HUD is no longer Claude Code's status line\n  in ~/.claude/settings.json\n  removed the hud skill from ~/.claude/skills/hud\n" {
 		t.Fatalf("exit %d: %s", code, out)
 	}
 	want := "{\n  \"theme\": \"dark\",\n  \"model\": \"opus\"\n}\n"
@@ -286,5 +287,67 @@ func TestDoctorColorsOnlyATerminal(t *testing.T) {
 	writeDoctor(&colored, []checkResult{{name: "status line", status: checkProblem, detail: "not set up", fix: "luma-hud install"}}, 1, 0, true)
 	if !strings.Contains(colored.String(), "\x1b[31m[problem]\x1b[0m") {
 		t.Errorf("no red [problem]: %q", colored.String())
+	}
+}
+
+// TestInstallTheSkill checks install adds the hud skill and the allow rule,
+// --no-skill leaves both out, an upgrade rewrites a changed skill, doctor
+// warns on one, and uninstall takes out only what install added.
+func TestInstallTheSkill(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	skill := filepath.Join(s.home, ".claude", "skills", "hud", "SKILL.md")
+
+	if out, code := s.run("install", "--no-skill"); code != exitOK || strings.Contains(out, "hud skill") {
+		t.Fatalf("--no-skill: exit %d: %s", code, out)
+	}
+	if _, err := os.Stat(skill); err == nil {
+		t.Fatal("--no-skill wrote the skill")
+	}
+
+	out, code := s.run("install")
+	if code != exitOK || !strings.Contains(out, "in ~/.claude/skills/hud, added") || !strings.Contains(out, "Bash(luma-hud *)") {
+		t.Fatalf("install: exit %d: %s", code, out)
+	}
+	if !strings.Contains(s.read(skill), "name: hud") {
+		t.Error("the skill was not written")
+	}
+
+	s.write(skill, "an older skill\n")
+	if out, _ := s.run("doctor"); !strings.Contains(out, "is from another version of luma-hud") {
+		t.Errorf("doctor did not warn:\n%s", out)
+	}
+	if out, _ := s.run("install"); !strings.Contains(out, "updated") {
+		t.Errorf("an upgrade did not rewrite the skill:\n%s", out)
+	}
+	if out, _ := s.run("doctor"); !regexpMatch(`\[ok\]\s+hud skill`, out) {
+		t.Errorf("doctor after install:\n%s", out)
+	}
+
+	if _, code := s.run("uninstall"); code != exitOK {
+		t.Fatal("uninstall failed")
+	}
+	if _, err := os.Stat(skill); err == nil {
+		t.Error("uninstall left the skill")
+	}
+	if strings.Contains(s.read(s.userSettings()), "luma-hud") {
+		t.Errorf("uninstall left the allow rule:\n%s", s.read(s.userSettings()))
+	}
+}
+
+// TestUninstallKeepsAPersonsRule checks an allow rule the person wrote
+// themselves stays after uninstall.
+func TestUninstallKeepsAPersonsRule(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	s.write(s.userSettings(), `{"permissions": {"allow": ["Bash(luma-hud *)"]}}`)
+	if _, code := s.run("install"); code != exitOK {
+		t.Fatal("install failed")
+	}
+	if _, code := s.run("uninstall"); code != exitOK {
+		t.Fatal("uninstall failed")
+	}
+	if !strings.Contains(s.read(s.userSettings()), "Bash(luma-hud *)") {
+		t.Error("uninstall took out a rule the person wrote")
 	}
 }

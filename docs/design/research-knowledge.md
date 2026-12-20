@@ -41,22 +41,19 @@ guide, the vocabulary, how to use the commands. What the program holds:
 each segment's plain-words description, beside the segment in the code;
 the settings and what each is for; what each piece shows now and why.
 
+**The pipeline, agreed with the maintainer on 2026-12-19** (agent
+interface plan, slice 1): the code records the design version it draws,
+`DesignVersion`, downstream, so updating the code is what moves it;
+`scripts/check` warns, never failing, when a design is ahead; each segment
+and condition has its plain words, `Label` and `About`, in the code only,
+reviewed through `hud segments` and `hud explain`; the recipe is
+[pipeline.md](pipeline.md). Weighed: the design version recorded in the
+design's header, `implemented: 2 (v0.4.1)`, upstream and edited apart
+from the code it describes; the trigger first sketched as `version` past
+`implemented`, which holds a release, not a version.
+
 ## Open
 
-- **The pipeline:** how a design change is carried into the program and
-  the skill, and checked, as a workflow the project follows. Stated by the
-  maintainer on 2026-12-19: a well-documented pipeline, which fires up
-  when a design changes, so the codified knowledge is never forgotten;
-  agents turn designs into code reliably, with little of the maintainer's
-  time once a few have set the pattern. The agent's sketch, approved by
-the maintainer the same day as the shape to design, in the agent
-interface's work (step 7):
-  the trigger, `scripts/check` warning when a design's `version` is past
-  its `implemented`, such as "context_overview v3 designed, v2
-  implemented"; the recipe, documented for agents to follow: read the
-  changelog, update the code and each segment's plain-words description,
-  make each changed variant a test, update what the program says about
-  itself, check, and mark `implemented`.
 - **Generate, assemble, review,** raised by the maintainer on 2026-12-19
   for the vocabulary, perhaps the pipeline's pattern generally: the code
   generates the raw facts, never wrong or forgotten; an agent assembles

@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 )
 
@@ -106,23 +107,150 @@ func ReadSettings(path string) (Settings, error) {
 	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
 		return Settings{}, fmt.Errorf("%s is not a JSON object", path)
 	}
-	var s Settings
+	fields, err := readFields(dec)
+	if err != nil {
+		return Settings{}, fmt.Errorf("reading %s: %w", path, err)
+	}
+	return Settings{fields: fields}, nil
+}
+
+// readFields reads an object's fields in order, after its opening brace.
+func readFields(dec *json.Decoder) ([]field, error) {
+	var fields []field
 	for dec.More() {
 		tok, err := dec.Token()
 		if err != nil {
-			return Settings{}, fmt.Errorf("reading %s: %w", path, err)
+			return nil, err
 		}
 		key, ok := tok.(string)
 		if !ok {
-			return Settings{}, fmt.Errorf("reading %s: a key is not a string", path)
+			return nil, errors.New("a key is not a string")
 		}
 		var raw json.RawMessage
 		if err := dec.Decode(&raw); err != nil {
-			return Settings{}, fmt.Errorf("reading %s: %w", path, err)
+			return nil, err
 		}
-		s.fields = append(s.fields, field{key: key, value: raw})
+		fields = append(fields, field{key: key, value: raw})
 	}
-	return s, nil
+	return fields, nil
+}
+
+// object reads a JSON object's fields in order; none for an empty value.
+func object(raw json.RawMessage) ([]field, error) {
+	if len(bytes.TrimSpace(raw)) == 0 {
+		return nil, nil
+	}
+	dec := json.NewDecoder(bytes.NewReader(raw))
+	if tok, err := dec.Token(); err != nil || tok != json.Delim('{') {
+		return nil, errors.New("not a JSON object")
+	}
+	return readFields(dec)
+}
+
+// encode writes fields as a JSON object, in order.
+func encode(fields []field) (json.RawMessage, error) {
+	var b bytes.Buffer
+	b.WriteByte('{')
+	for i, f := range fields {
+		if i > 0 {
+			b.WriteByte(',')
+		}
+		key, err := json.Marshal(f.key)
+		if err != nil {
+			return nil, err
+		}
+		b.Write(key)
+		b.WriteByte(':')
+		b.Write(f.value)
+	}
+	b.WriteByte('}')
+	return b.Bytes(), nil
+}
+
+// get is a field's value, or nil.
+func get(fields []field, key string) json.RawMessage {
+	for _, f := range fields {
+		if f.key == key {
+			return f.value
+		}
+	}
+	return nil
+}
+
+// put sets a field, in place if it exists.
+func put(fields []field, key string, v json.RawMessage) []field {
+	for i := range fields {
+		if fields[i].key == key {
+			fields[i].value = v
+			return fields
+		}
+	}
+	return append(fields, field{key: key, value: v})
+}
+
+// Allows reports whether permissions.allow holds rule.
+func (s *Settings) Allows(rule string) bool {
+	rules, _, err := s.allowRules()
+	return err == nil && slices.Contains(rules, rule)
+}
+
+// Allow adds rule to permissions.allow, leaving the rest as written; false
+// when it is there already.
+func (s *Settings) Allow(rule string) (bool, error) {
+	rules, perms, err := s.allowRules()
+	if err != nil || slices.Contains(rules, rule) {
+		return false, err
+	}
+	return true, s.setAllow(perms, append(rules, rule))
+}
+
+// Disallow removes rule from permissions.allow; false when it was not
+// there.
+func (s *Settings) Disallow(rule string) (bool, error) {
+	rules, perms, err := s.allowRules()
+	if err != nil || !slices.Contains(rules, rule) {
+		return false, err
+	}
+	return true, s.setAllow(perms, slices.DeleteFunc(rules, func(r string) bool { return r == rule }))
+}
+
+// allowRules are permissions.allow, and the permissions object's fields.
+func (s *Settings) allowRules() ([]string, []field, error) {
+	perms, err := object(get(s.fields, "permissions"))
+	if err != nil {
+		return nil, nil, fmt.Errorf("permissions: %w", err)
+	}
+	var rules []string
+	if raw := get(perms, "allow"); raw != nil {
+		if err := json.Unmarshal(raw, &rules); err != nil {
+			return nil, nil, fmt.Errorf("permissions.allow: %w", err)
+		}
+	}
+	return rules, perms, nil
+}
+
+// setAllow writes permissions.allow; with no rules left, it takes out the
+// list, and the permissions object when nothing else is in it.
+func (s *Settings) setAllow(perms []field, rules []string) error {
+	if len(rules) == 0 {
+		perms = slices.DeleteFunc(perms, func(f field) bool { return f.key == "allow" })
+	} else {
+		allow, err := json.Marshal(rules)
+		if err != nil {
+			return err
+		}
+		perms = put(perms, "allow", allow)
+	}
+	if len(perms) == 0 {
+		s.fields = slices.DeleteFunc(s.fields, func(f field) bool { return f.key == "permissions" })
+		return nil
+	}
+	obj, err := encode(perms)
+	if err != nil {
+		return err
+	}
+	s.fields = put(s.fields, "permissions", obj)
+	return nil
 }
 
 // StatusLine returns the statusLine entry as written, or nil.
@@ -160,23 +288,12 @@ func (s *Settings) RemoveStatusLine() {
 // Write writes the settings, indented two spaces, through a temporary file
 // so a failure never leaves the file half written.
 func (s *Settings) Write(path string) error {
-	var b bytes.Buffer
-	b.WriteByte('{')
-	for i, f := range s.fields {
-		if i > 0 {
-			b.WriteByte(',')
-		}
-		key, err := json.Marshal(f.key)
-		if err != nil {
-			return err
-		}
-		b.Write(key)
-		b.WriteByte(':')
-		b.Write(f.value)
+	b, err := encode(s.fields)
+	if err != nil {
+		return err
 	}
-	b.WriteByte('}')
 	var out bytes.Buffer
-	if err := json.Indent(&out, b.Bytes(), "", "  "); err != nil {
+	if err := json.Indent(&out, b, "", "  "); err != nil {
 		return err
 	}
 	out.WriteByte('\n')

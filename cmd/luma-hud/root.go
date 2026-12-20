@@ -43,6 +43,9 @@ func newRootCommand(e env) *cobra.Command {
 		newSettingsCommand(e),
 		newSetCommand(e),
 		newUnsetCommand(e),
+		newPrintCommand(e),
+		newExplainCommand(e),
+		newSegmentsCommand(e),
 	)
 	root.SetHelpFunc(func(c *cobra.Command, _ []string) {
 		_, _ = fmt.Fprint(c.OutOrStdout(), help(c))
@@ -93,7 +96,7 @@ func help(c *cobra.Command) string {
 func helpLayoutFor() []helpGroup {
 	return []helpGroup{
 		{groupStart, []string{"install", "doctor", "uninstall"}},
-		{groupSettings, []string{"settings", "set", "unset"}},
+		{groupSettings, []string{"print", "explain", "segments", "settings", "set", "unset"}},
 		{groupDebug, []string{"debug"}},
 		{groupHarness, []string{"render"}},
 	}

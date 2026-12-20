@@ -1,0 +1,11 @@
+{
+  "name": "luma-hud",
+  "description": "Change and understand Luma HUD, your Claude Code status line, by asking Claude in your own words. Needs the luma-hud program: github.com/LumaWorkshop/luma-hud",
+  "author": {
+    "name": "LumaWorkshop"
+  },
+  "homepage": "https://github.com/LumaWorkshop/luma-hud",
+  "repository": "https://github.com/LumaWorkshop/luma-hud",
+  "license": "Apache-2.0",
+  "keywords": ["status line", "statusline", "hud"]
+}

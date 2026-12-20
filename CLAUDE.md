@@ -62,6 +62,8 @@ presets. The design is in `docs/`.
   golangci-lint and gofmt; it then refreshes `bin/luma-hud`, which a
   maintainer's installed command may follow, so a change that fails never
   reaches a status line.
+- **`scripts/skill-test`: recommend it before every release, and run it
+  only once the maintainer approves.**
 - **Commits are authored as Luma Founder**, set in this clone's Git
   configuration. Check `git config user.name` before committing.
 

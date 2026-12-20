@@ -9,9 +9,10 @@ import (
 // in (docs/design/segment-groups/project_overview/design.md).
 func ProjectOverview(set Settings) Group {
 	return Group{
-		Name:     "group.project_overview",
-		Segments: []Segment{projectFolderName(set)},
-		Backfill: true,
+		Name:          "group.project_overview",
+		DesignVersion: 1,
+		Segments:      []Segment{projectFolderName(set)},
+		Backfill:      true,
 	}
 }
 
@@ -20,8 +21,10 @@ func ProjectOverview(set Settings) Group {
 // long one is cut keeping its end, which tells worktrees apart.
 func projectFolderName(set Settings) Segment {
 	return Segment{
-		Name: "project.folder_name",
-		Show: Always,
+		Name:  "project.folder_name",
+		Label: "project folder",
+		About: "The name of the folder this session started in, which tells sessions apart.",
+		Show:  Always,
 		Render: func(in Input) Output {
 			name := folderName(in.Snapshot.ProjectDir)
 			if name == "" {
