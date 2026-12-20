@@ -5,6 +5,9 @@ plain words; give Luma HUD's word only when it helps, such as with a
 setting's name. Every term of Luma HUD's glossary has a row, and a test
 keeps them in step.
 
+Approved by Luma HUD's maintainer on 2026-12-19. A row changed since goes
+back for review.
+
 | Term | Say | Note |
 |---|---|---|
 | Luma HUD | Luma HUD | The tool that draws their status line |
