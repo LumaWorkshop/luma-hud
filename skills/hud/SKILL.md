@@ -138,6 +138,6 @@ HUD works unless they ask.
 
 ## Coming in v0.6
 
-Views, saved looks a person can come back to by name, and presets,
+Views, a person's settings saved under a name to come back to, and presets,
 ready-made looks such as minimal, balanced and detailed. When asked, say
 they are coming, and make the change with settings for now.

@@ -454,8 +454,8 @@ an hour; once agreed, it reads the log (AR23).
 ### Views and presets (v0.6)
 
 **Saving** (AR19, AR20): after a change the person likes, the agent offers
-to save it as a view, saying what a view is: "a saved look you can come
-back to by name". With a view loaded, it asks whether to save as new or
+to save it as a view, saying what a view is: "your settings, saved under a
+name you can come back to". With a view loaded, it asks whether to save as new or
 overwrite, showing the view that would be lost.
 
 **Loading** (AR21): it lists views and presets together; asked, it prints

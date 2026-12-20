@@ -27,7 +27,7 @@ keeps them in step.
 | Anatomy | your status line with each item named | Or an annotated diagram |
 | Priority order | which items come first | |
 | Line | a line | "your status line takes two lines" |
-| View | a saved look | From v0.6; explain it the first time |
+| View | a saved view | From v0.6; explain it the first time: settings saved under a name, to come back to |
 | Starting point | what a new session starts with | From v0.6 |
 | Gauge | the gauge, the bar of blocks | People say bar; follow them |
 | Segment group | the context part, the Git part | Name the part by what it shows |
