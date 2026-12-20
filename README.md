@@ -49,7 +49,7 @@ and it stays out of the way until something needs your attention.
 
 ## Watch a demo
 
-https://github.com/user-attachments/assets/dd5a2a07-1695-4de0-a7ce-9db9cca0a6ca
+https://github.com/user-attachments/assets/548f22b8-5d84-4763-b7ac-0a9f6b0c446c
 
 ## Getting started
 
