@@ -104,6 +104,14 @@ func TestViewLayer(t *testing.T) {
 			t.Errorf("line max %d, want the view's 1", got)
 		}
 	})
+	t.Run("detailed's own line max over a preferred 1", func(t *testing.T) {
+		t.Parallel()
+		h := newHome(t)
+		h.write(configToml, "[view]\nactive = \"detailed\"\n")
+		if got := ResolveFor(h.getenv, "").Settings.PreferredLineMax; got != 2 {
+			t.Errorf("line max %d, want detailed's 2", got)
+		}
+	})
 	t.Run("a session's own view", func(t *testing.T) {
 		t.Parallel()
 		h := newHome(t)

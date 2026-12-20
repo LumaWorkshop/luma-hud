@@ -334,7 +334,7 @@ Tried on 2026-12-19 with a throwaway project skill, `hud-spike`, through
 
 ### The long test (plan, slice 8)
 
-Run on 2026-12-19 with `scripts/skill-test -all`, ten conversations,
+Run on 2026-12-19 with `scripts/skill-test --all`, ten conversations,
 approved by the maintainer. All pass after these fixes:
 
 | Found | Fixed |

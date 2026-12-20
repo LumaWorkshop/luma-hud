@@ -1,8 +1,8 @@
 ---
 type: design
 preset: detailed
-version: 2
-status: provisional
+version: 3
+status: draft
 implemented: no
 date: 2026-12-19
 ---
@@ -38,8 +38,12 @@ needed by most are designed, each joins here.
 
 **Layout:** `group.project_overview` and `group.git_overview` each
 `starts_from_line = 2` (research-lines.md, *Segment groups placed
-lower*). With a preferred line max of 1, this preset passes it; what the
-agent says then is for v0.5.
+lower*).
+
+**Its own line max:** `layout.line_max = 2`. It is built for two lines,
+so it says so: loading it never sets off the agent's check-in about a
+preferred line max of 1, which still applies to every other view
+(views/research.md, *Each view's line max*).
 
 **Also sets** `project.folder_name.trailing_slash = true`, so the project
 reads as a folder, `luma-hud/ main`. The maintainer's choice on
@@ -47,7 +51,7 @@ reads as a folder, `luma-hud/ main`. The maintainer's choice on
 show.
 
 **Left as they are:** every other setting, such as the thresholds, the
-separator and the preferred line max.
+separator and the preferred line max, which is global.
 
 ## Open questions
 

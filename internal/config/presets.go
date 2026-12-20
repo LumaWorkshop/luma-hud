@@ -36,7 +36,8 @@ func Presets() []Preset {
 			"git.commits_ahead_indicator.show":  "never",
 			"git.commits_ahead.show":            "never",
 		}},
-		{Name: "detailed", DesignVersion: 2, Values: map[string]string{
+		{Name: "detailed", DesignVersion: 3, Values: map[string]string{
+			"layout.line_max":                         "2",
 			"usage.seven_day.show":                    "always",
 			"project.folder_name.trailing_slash":      "true",
 			"group.project_overview.starts_from_line": "2",

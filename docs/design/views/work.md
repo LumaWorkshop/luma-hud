@@ -33,6 +33,7 @@ a view loaded for one session reads `session: minimal`.
 Step 2 is done. Step 3, the plan, approved the same day: the build order and choices
 1 to 7 ([plan.md](plan.md)). Step 4, the build: slices 1 to 7 built the same day, `starts_new_line`,
 presets as data, the view layer, unsaved changes, `hud view`, the *meta*
-facet and the skill; decisions made while building in plan.md, for
-review. Next: slice 8, `scripts/skill-test -all`, once the maintainer
-approves; then slice 9, the release.
+facet and the skill; decisions made while building in plan.md, approved. Slice 8:
+`scripts/skill-test --all`, all 15 passing, which found that a preset
+could not carry its own line max: `detailed` v3 sets `layout.line_max = 2`,
+agreed. Next: slice 9, the release, asked before tagging.

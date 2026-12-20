@@ -53,7 +53,7 @@ examples run, and `vocabulary.md` matches the glossary.
 
 ```sh
 scripts/skill-test          # the critical paths
-scripts/skill-test -all     # every scenario, the long test
+scripts/skill-test --all     # every scenario, the long test
 ```
 
 It runs the hud skill through Claude Code, each conversation in a

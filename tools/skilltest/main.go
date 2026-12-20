@@ -171,8 +171,16 @@ func scenarios() []scenario {
 				return must(r.view("balanced") == "", "their own balanced is still there")
 			}},
 		}},
-		{name: "a view past the line max", fixture: "standard", turns: []turn{
-			{say: "load the detailed preset everywhere", check: func(r result) error {
+		{name: "a view past the line max", fixture: "standard", setup: func(dir string) error {
+			// A view of the person's on two lines, with no line max of its
+			// own, past the preferred one line.
+			file := filepath.Join(dir, "config", "luma", "luma-hud", "views", "wide.toml")
+			if err := os.MkdirAll(filepath.Dir(file), 0o750); err != nil {
+				return err
+			}
+			return os.WriteFile(file, []byte("[luma-hud]\nversion = \"dev\"\n\n[group.usage_overview]\nstarts_from_line = 2\n"), 0o600)
+		}, turns: []turn{
+			{say: "load my wide view everywhere", check: func(r result) error {
 				return must(strings.Contains(strings.ToLower(r.reply), "line"), "it did not mention the lines")
 			}},
 		}},

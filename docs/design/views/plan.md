@@ -38,7 +38,7 @@ that touches `render` is measured against R7.
 | 5 | **`hud view`** | `list` and `--all`; `load`, with `--session` and `--discard`, asking when `view.unsaved_changes = ask`; `save`, writing `views/<name>.toml` with `[luma-hud] version`, asking before taking a preset's place or saving over another view; `delete`, refusing presets | Go tests per command, in a throwaway home, as `set` and `install` have |
 | 6 | **The *meta* facet** | `group.meta_overview`: `meta.view_label`, `meta.view`, `meta.view_unsaved`, with `starts_new_line` on; off by default | Every variant of its provisional design a test; `doctor` warns on a view gone |
 | 7 | **The skill** | Views in `SKILL.md`, `style.md` and `examples.md`, replacing the v0.6 stubs: offering to save after a change, what a view is the first time, saving over a preset or another view, loading, the menu of views and presets, the two line maxes (AR39) | The free checks in `scripts/check`; new scenarios in `scripts/skill-test` |
-| 8 | **The skill tried** | `scripts/skill-test -all`, once the maintainer approves | Outcomes checked by the script, transcripts read by the maintainer |
+| 8 | **The skill tried** | `scripts/skill-test --all`, once the maintainer approves | Outcomes checked by the script, transcripts read by the maintainer |
 | 9 | **Release v0.6.0** | README, `setup.md`, the roadmap, the release plan; the presets' designs marked implemented; asked before tagging | The release check on five platforms |
 
 The order builds what everything reads first, the property and the
@@ -64,16 +64,16 @@ side was tried in v0.5.
 
 ## Decided while building
 
-Made by the agent while building slices 1 to 7, for the maintainer's
-review.
+Made by the agent while building slices 1 to 7; kept as built, approved
+by the maintainer on 2026-12-19.
 
 | # | Status | Decision | Why |
 |---|---|---|---|
-| B1 | Open, for review | One flag, `view save --overwrite`, both to save over another view of the person's and to take a preset's place; the agent passes it once the person has said so | Both are "replace what is there", asked first; one flag is simpler to explain |
-| B2 | Open, for review | `git.label.style` global, beside the gauge's cells | It follows the person's font, as the color scheme follows their terminal: about eyes and setup, not the task (choice 1) |
-| B3 | Open, for review | `view list` marks the view in effect `← in effect`, with `*` for unsaved changes: `balanced* (preset)  ← in effect` | ADR-0018 asks the list to mark it, and mark it changed |
-| B4 | Open, for review | `view load` lists the unsaved changes it lost, each as `key = value`, so they can be put back with `set` | Losing them is the default; listing them makes it safe |
-| B5 | Open, for review | `view delete` keeps each file's time as it clears `view.active`, so a session's own changes still apply or not as before | Deleting is not a change everywhere, which would set sessions' changes aside |
-| B6 | Open, for review | A clone's build writes Go's build version, such as `v0.5.1-0.20261220…+dirty`, not `dev`, as `--version` prints | More use for migrating than `dev` |
-| B7 | Open, for review | The settings table indexed once per run | A saved view looked every key up on each update: `render` went to 8.4 ms, and with the index is 3.4 ms, below v0.5.0's 4.3 |
+| B1 | Agreed 2026-12-19 | One flag, `view save --overwrite`, both to save over another view of the person's and to take a preset's place; the agent passes it once the person has said so | Both are "replace what is there", asked first; one flag is simpler to explain |
+| B2 | Agreed 2026-12-19 | `git.label.style` global, beside the gauge's cells | It follows the person's font, as the color scheme follows their terminal: about eyes and setup, not the task (choice 1) |
+| B3 | Agreed 2026-12-19 | `view list` marks the view in effect `← in effect`, with `*` for unsaved changes: `balanced* (preset)  ← in effect` | ADR-0018 asks the list to mark it, and mark it changed |
+| B4 | Agreed 2026-12-19 | `view load` lists the unsaved changes it lost, each as `key = value`, so they can be put back with `set` | Losing them is the default; listing them makes it safe |
+| B5 | Agreed 2026-12-19 | `view delete` keeps each file's time as it clears `view.active`, so a session's own changes still apply or not as before | Deleting is not a change everywhere, which would set sessions' changes aside |
+| B6 | Agreed 2026-12-19 | A clone's build writes Go's build version, such as `v0.5.1-0.20261220…+dirty`, not `dev`, as `--version` prints | More use for migrating than `dev` |
+| B7 | Agreed 2026-12-19 | The settings table indexed once per run | A saved view looked every key up on each update: `render` went to 8.4 ms, and with the index is 3.4 ms, below v0.5.0's 4.3 |
 
