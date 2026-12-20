@@ -21,5 +21,6 @@ that asks before unsaved changes are lost agreed, `view.unsaved_changes`.
 Whether Luma HUD ships views of its own answered: only presets, followed
 until saved over. **Step 1 is done.** Step 2, designing views, begun: V5, a file per view
 in `views/<name>.toml` with the version that wrote it; V8, the model of
-the view in use as a setting and unsaved changes as `config.toml`'s. Next:
-the setting's name, then V6, each view's own line max.
+the view in use as a setting and unsaved changes as `config.toml`'s. The setting
+is `view.active`. Next: V7, the starting point, then V6, each view's own
+line max.
