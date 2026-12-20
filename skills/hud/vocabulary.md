@@ -41,7 +41,7 @@ keeps them in step.
 | Formative signal | a hint | |
 | Native | from Claude Code | |
 | Untrusted text | a branch or folder name | Rarely needed |
-| Collected | read from Git | Rarely needed |
+| Collected | read from tools, such as Git | Rarely needed |
 | Calculated | worked out from | Rarely needed |
 | Estimate | an estimate | Always say when a number is one |
 | Unknown | not known yet | |
