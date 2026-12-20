@@ -14,7 +14,7 @@ answers, are in [research.md](research.md).
 | 5 | Done 2026-12-19 | **Design the skill,** with many questions to the maintainer | A5 |
 | 6 | Done 2026-12-19: [plan.md](plan.md) | **Make a plan,** then review and iterate on it several times | A6 |
 | 7 | Done 2026-12-19: [pipeline.md](../pipeline.md) | **The pipeline from design to program,** designed and documented: the check that warns when a design is ahead of its code, and the recipe agents follow (research-knowledge.md). The agent is its first user: each segment's plain-words description and `hud explain` | |
-| 8 | Next: the plan's slices 2 to 9 | **Build it,** to the plan: `--session` on `set` and `unset`; `render` keeping each session's last update; `print`; the skill (roadmap, phase 6, 6a to 6d) | |
+| 8 | Done 2026-12-19: v0.5.0 | **Build it,** to the plan: `--session` on `set` and `unset`; `render` keeping each session's last update; `print`; the skill (roadmap, phase 6, 6a to 6d) | |
 
 ## Where we are
 
@@ -43,7 +43,8 @@ day. Slices 2 to 8 built the same day: the last update, one-session changes,
 `print`, `explain`, `segments` and the anatomy, the skill's files,
 installing it, and `scripts/skill-test`, not yet run. `scripts/skill-test -all`, the long
 test, run once the maintainer approved: all ten pass after three fixes
-(research.md, *The long test*). Next: slice 9, the release, asked first.
+(research.md, *The long test*). Slice 9, the release, v0.5.0, prepared the same day and tagged once the
+maintainer approved. Waiting: spike S8, for `print --force-color`.
 
 **Loose ends, waiting on the maintainer:**
 

@@ -86,6 +86,12 @@ every other setting as it was.
 - **For one project instead**: `--project` writes the project's shared
   `.claude/settings.json`, and `--local` its `.claude/settings.local.json`,
   just for you. Teammates without Luma HUD see where to get it.
+- **It adds the `hud` skill,** to `~/.claude/skills/hud/` (for
+  `--project` and `--local`, the project's `.claude/skills/hud/`), so you
+  can change the status line by asking Claude. It also allows
+  `Bash(luma-hud *)` in the same settings file, so Claude runs `luma-hud`
+  without asking each time. Running install again after an upgrade
+  updates the skill. `--no-skill` leaves both out.
 
 **If a dotfiles manager owns `~/.claude/settings.json`**, such as one that
 generates it from a template, it may put your old status line back the next
@@ -112,7 +118,15 @@ shows the command that fixes each problem. If the status line ever reads
 
 ## Changing what it shows
 
-Everything works without settings. To change something, name the setting:
+**Ask Claude,** in your own words: "hide the 5 hour thing for now", "what
+can this show?", "why is that amber?", "make it one line again". Said
+"for now", a change is for this session; said "everywhere", for every
+session; said neither, for this session, and Claude asks whether you want
+it everywhere too. Claude says what it changed and how to undo it. Type
+`/hud` to start the skill by name.
+
+**Or name the setting yourself.** Everything works without settings. To
+change something:
 
 ```sh
 hud set model.effort.show never              no effort after the model
@@ -126,6 +140,21 @@ hud set layout.separator.default "·"         another separator
 hud unset git.disabled                       back to the default
 hud settings                                 every setting, and where each came from
 ```
+
+**To see without changing:**
+
+```sh
+hud print                                    your status line, drawn here
+hud print --labels                           with each piece named under it
+hud print --with context.percent.show=always what a change would look like
+hud explain                                  why it looks as it does right now
+hud segments                                 every piece it could show
+```
+
+**For one session only,** add `--session <id>` to `set`, `unset` or
+`settings`; Claude does this for you. A session's own changes last
+through resume, until something is changed for every session; they are
+removed once Claude Code no longer keeps the session.
 
 Each part of the line is a segment, such as `context.percent`, with the
 same few settings:
@@ -173,6 +202,7 @@ stops it early.
 luma-hud uninstall
 ```
 
-It removes the status line entry and puts back any it replaced. Then delete
+It removes the status line entry and puts back any it replaced, and the
+`hud` skill and the permission it added. Then delete
 `luma-hud` and `hud`: from `~/.local/bin` if the installer put them there,
 or from Go's bin folder if you used `go install`.

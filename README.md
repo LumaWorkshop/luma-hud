@@ -10,8 +10,8 @@ quiet line at the bottom of Claude Code.
 
 ## What this is
 
-> **Status: early.** v0.4.2: the new model, for Claude Code. The design is
-> in [docs/](docs/README.md).
+> **Status: early.** v0.5.0: change it by asking Claude, for Claude Code.
+> The design is in [docs/](docs/README.md).
 
 Luma HUD is a status line for Claude Code: a small, fast program the harness
 runs on every update.
@@ -26,9 +26,14 @@ usage window, or the session's cost on an API-key account; and the
 project's folder and its branch, with its changes and how far it is from
 upstream. Each piece shows always,
 never, or only while it matters, and color comes only when something needs
-acting on. You change what it shows by naming a setting, and later by
-asking your agent. When there is more than one line holds, it can take a
-second, if you allow it.
+acting on. When there is more than one line holds, it can take a second,
+if you allow it.
+
+**Change it by asking Claude,** in your own words: "hide the 5 hour
+thing for now", "why is that amber?", "put Git on its own line". The
+`hud` skill, installed with Luma HUD, shows you your line with each piece
+named, makes the change for this session or every session, and says how
+to undo it. Type `/hud` to start it by name.
 
 ## Why
 
@@ -43,6 +48,9 @@ and it stays out of the way until something needs your attention.
 **Using Luma HUD**
 - [Setup](docs/setup.md): install it and show it in Claude Code's status
   line.
+- Already have the program? Add only the skill from Claude Code:
+  `/plugin marketplace add LumaWorkshop/luma-hud`, then
+  `/plugin install luma-hud@lumaworkshop`.
 - [Design principles](docs/design/design-principles.md): what Luma HUD is
   for, and how it decides what to show.
 - [Segment groups](docs/design/segment-groups/): each part of the line,

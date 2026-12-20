@@ -86,14 +86,16 @@ stage is in its own front matter, and nowhere else:
 
 ## Where we are
 
-*Updated 2026-12-19: v0.4.2 is released.* If this date is far behind the latest commit, this section
+*Updated 2026-12-19: v0.5.0 is released.* If this date is far behind the latest commit, this section
 is stale: check the release plan's *Last checked* and the commit log before
 trusting it.
 
-**v0.4.2 is released**
-([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.4.2)):
-the project's folder before the branch, and segment groups that start
-from a lower line, on v0.4's new model, five segment groups each shown never, always or auto,
+**v0.5.0 is released**
+([release](https://github.com/LumaWorkshop/luma-hud/releases/tag/v0.5.0)):
+changing the status line by asking Claude, through the `hud` skill, with
+one-session changes, `print`, `explain` and `segments`; on v0.4.2's
+project folder and segment groups that start from a lower line, and
+v0.4's new model, five segment groups each shown never, always or auto,
 fitted to the terminal and the preferred line max, installed with one line,
 no Go needed ([setup.md](../setup.md)). v0.3's views and setting keys are
 gone. Releases follow
@@ -116,6 +118,7 @@ release plan wins.
 | v0.4.0 | The new model: model, context, usage, cost and Git as segment groups; `show`, `show_when`, `color_when`; fitting to lines; Git behind and ahead; the seven-day window; context as tokens of the auto-compact window |
 | v0.4.1 | The balanced look by default: the gauge and tokens of the auto-compact window, the percent off; the presets minimal, balanced and detailed designed; a ticket key exactly as wide as its room shown whole |
 | v0.4.2 | The project facet: the folder the session started in, before the branch, `luma-hud main`; `starts_from_line`, placing a segment group on a line or lower; principle 10 and P41: segment groups move like widgets |
+| v0.5.0 | Talking to the agent: the `hud` skill, installed by `install` with its allow rule, and as a plugin; `--session` on `set`, `unset` and `settings`; `render` keeping each session's last update; `print` with `--labels`, `--with`, `--given`, `--frozen` and `--from`; `explain`; `segments`; `--filter facet=`; the pipeline from design to program, and `scripts/skill-test` |
 
 | What v0.3 has | Where |
 |---|---|
@@ -140,9 +143,9 @@ collection (ADR-0015), the command line on Cobra (ADR-0016).
 
 **Next, in order:**
 
-1. **v0.5: talking to the agent,** phase 6. Phase 5 is done: v0.4.0 to
-   v0.4.2 shipped it, but applying a preset, which moved to v0.6 with
-   views.
+1. **v0.6: views and presets,** phase 7. Phase 6 is done: v0.5.0 shipped
+   it, by the plan in [agent-interface/plan.md](agent-interface/plan.md);
+   `print --force-color` waits on spike S8.
 
 Then v0.5 to v0.8, phases 6 to 9, in [release-plan.md](release-plan.md).
 The audit for old terms and concepts is done in the documents, 2026-12-18;

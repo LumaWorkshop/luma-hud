@@ -35,7 +35,7 @@ review. Numbers in checks marked *(proposed threshold)* are starting points.
 | R9 | The renderer never leaves the status line blank. *(proposed)* | Must | A missing field, or one of the wrong type, drops only the segments it feeds, and the model still shows; malformed JSON, an empty harness snapshot, or a failure in Luma HUD itself prints `[Error] run: luma-hud doctor`. Every case exits 0. Check reworded on 2026-12-18, deferred to the agent by the maintainer: it asked for the model name from unreadable JSON, which has none. |
 | R10 | Nothing on the render path uses the network directly. *(proposed)* | Must | No connection is opened during 100 renders. |
 | R11 | Many sessions at once do not slow each other. *(proposed)* | Should | 20 sessions updating together: no render exceeds twice its solo time. |
-| R12 | Luma HUD keeps almost no state of its own. What it caches is small, keyed by session, and removed when stale. *(proposed)* | Should | After a day's sessions, Luma HUD's cache directory holds only files for sessions that are still open, none over a few kilobytes. |
+| R12 | Luma HUD keeps little state of its own: each session's own changes and its last update, small, keyed by session, and removed once the session can no longer be resumed, when its transcript is gone, or after `session.keep_for` where the harness gives no transcript. *(proposed)* | Should | Once Claude Code removes a session's transcript, the next `luma-hud` command a person runs leaves none of that session's files, and none is over a few kilobytes. |
 | R13 | Luma HUD installs as one executable with no runtime to install. | Must | On a clean machine, one download and one settings entry give a working HUD. |
 
 ## Trustworthy
