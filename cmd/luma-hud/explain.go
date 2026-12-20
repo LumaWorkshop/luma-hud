@@ -132,7 +132,7 @@ func (x explainer) piece(p render.Piece, cut bool) string {
 	case p.Shown:
 		parts = append(parts, "It shows "+quote(p.Text)+", plain.")
 	case p.Hidden == render.HiddenAuto:
-		parts = append(parts, "It is hidden, set to show only when it matters: "+x.whenShown(p)+".")
+		parts = append(parts, "It is hidden, set to auto, which shows it only when it matters: "+x.whenShown(p)+".")
 	case p.Hidden == render.HiddenNever:
 		parts = append(parts, "It is hidden: set to never show.")
 	case p.Hidden == render.HiddenFacetOff:

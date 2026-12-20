@@ -32,7 +32,7 @@ keeps them in step.
 | Gauge | the gauge, the bar of blocks | People say bar; follow them |
 | Segment group | a group of items, such as the Git overview or the context overview | Its name in plain words: group.git_overview is the Git overview, group.model the model |
 | Facet | Git, usage, context, cost, project | The facet's own name; "area" only if they need a word for it |
-| Auto | only when it matters | Say what it matters for: "only when you're using the week faster than it allows" |
+| Auto | auto | Say what it does too: it shows only when it matters, and what it matters for: "only when you're using the week faster than it allows" |
 | Condition | when it shows, when it turns amber | Say the situation itself |
 | Required | always there | The model always shows |
 | Preset | a ready-made look: minimal, balanced, detailed | From v0.6 |
