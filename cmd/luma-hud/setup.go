@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -241,6 +242,15 @@ func installSkill(e env, w io.Writer, scope claudecode.Scope, allowed bool) erro
 	dir, err := skillPath(e, scope)
 	if err != nil {
 		return err
+	}
+	if target, err := os.Readlink(dir); err == nil {
+		// A maintainer's link to their clone (scripts/dev-install): the
+		// clone is the skill, and install never writes through the link.
+		_, _ = fmt.Fprintf(w, "\nThe hud skill: ask Claude to change your status line, or type /hud\n  in %s, linked to %s: left as it is\n", tilde(e, dir), tilde(e, target))
+		if allowed {
+			_, _ = fmt.Fprintf(w, "  allowed to run luma-hud without asking: %s\n", allowRule)
+		}
+		return nil
 	}
 	before := skillState(dir)
 	if before != skillSame {

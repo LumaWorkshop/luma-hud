@@ -351,3 +351,36 @@ func TestUninstallKeepsAPersonsRule(t *testing.T) {
 		t.Error("uninstall took out a rule the person wrote")
 	}
 }
+
+// TestInstallLeavesALinkedSkill checks install never writes through a
+// maintainer's link to their clone's skill (scripts/dev-install), and
+// uninstall leaves it.
+func TestInstallLeavesALinkedSkill(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	clone := filepath.Join(s.project, "skills", "hud")
+	s.write(filepath.Join(clone, "SKILL.md"), "the clone's own skill\n")
+	link := filepath.Join(s.home, ".claude", "skills", "hud")
+	if err := os.MkdirAll(filepath.Dir(link), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(clone, link); err != nil {
+		t.Fatal(err)
+	}
+	out, code := s.run("install")
+	if code != exitOK || !strings.Contains(out, "left as it is") {
+		t.Fatalf("install: exit %d: %s", code, out)
+	}
+	if got := s.read(filepath.Join(clone, "SKILL.md")); got != "the clone's own skill\n" {
+		t.Errorf("install wrote through the link: %q", got)
+	}
+	if out, _ := s.run("doctor"); !regexpMatch(`\[ok\]\s+hud skill\s+~/.claude/skills/hud, linked to`, out) {
+		t.Errorf("doctor:\n%s", out)
+	}
+	if _, code := s.run("uninstall"); code != exitOK {
+		t.Fatal("uninstall failed")
+	}
+	if _, err := os.Lstat(link); err != nil {
+		t.Error("uninstall removed the link")
+	}
+}

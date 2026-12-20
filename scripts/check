@@ -46,7 +46,7 @@ fi
 # The one-line installer runs on machines we never see: lint it when the
 # linter is there, and say so when it is not.
 if command -v shellcheck >/dev/null 2>&1; then
-	run shellcheck -s sh install.sh scripts/check scripts/skill-test
+	run shellcheck -s sh install.sh scripts/check scripts/skill-test scripts/dev-install
 else
 	printf '\n==> shellcheck: not installed, install.sh not checked\n'
 fi

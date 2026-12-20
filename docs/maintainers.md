@@ -10,20 +10,24 @@ scripts/dev-install
 ```
 
 This builds your working folder into `bin/luma-hud`, which Git ignores, and
-puts two links in Go's bin folder: `luma-hud` to that build, and `hud` to
-`luma-hud`. It refuses to replace a real file there, so a released version
-installed with `go install` must be moved aside first.
+puts three links: in Go's bin folder, `luma-hud` to that build and `hud` to
+`luma-hud`; and in Claude Code's skills folder, `~/.claude/skills/hud` to
+your clone's `skills/hud`. It refuses to replace a real file or folder
+there, so a released version installed with `go install`, or a skill
+`luma-hud install` wrote, must be moved aside first.
 
 **From then on there is nothing to reinstall.** `scripts/check` rebuilds
 `bin/luma-hud` at its end, and only when every check has passed, so the
 installed command, and Claude Code's status line, follow your working tree
-and never run a change that failed.
+and never run a change that failed. The skill is your working tree's own,
+so an edit to `skills/hud/` reaches your next conversation with Claude.
 
 Point Claude Code at it as a user would: `luma-hud install`, or the entry it
 prints, in a dotfiles manager's source if one owns your settings. See
-[setup.md](setup.md), step 3.
+[setup.md](setup.md), step 3. Install sees the linked skill and leaves it
+as it is, and adds the rule that lets Claude run `luma-hud` without asking.
 
-To go back to a released version, delete the two links and follow
+To go back to a released version, delete the three links and follow
 [setup.md](setup.md).
 
 ## Check a change

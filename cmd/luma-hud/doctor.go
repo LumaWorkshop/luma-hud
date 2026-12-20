@@ -124,6 +124,10 @@ func skillCheck(e env) checkResult {
 		if err != nil {
 			continue
 		}
+		if target, err := os.Readlink(dir); err == nil {
+			c.status, c.detail = checkOK, tilde(e, dir)+", linked to "+tilde(e, target)
+			return c
+		}
 		switch skillState(dir) {
 		case skillSame:
 			c.status, c.detail = checkOK, tilde(e, dir)
