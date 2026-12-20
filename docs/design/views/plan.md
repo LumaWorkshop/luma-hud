@@ -5,9 +5,8 @@ and the choices the plan still needs. Step 3 of [work.md](work.md). What
 is agreed is in [research.md](research.md); the agent's side in the agent
 interface (AR19 to AR22, AR34, AR39).
 
-**First draft, 2026-12-19, for review.** Nothing is built until the
-maintainer approves the plan. Every open choice is in *Choices*, with a
-lean.
+**Approved, 2026-12-19:** the build order and choices 1 to 7, with the
+maintainer, the same day as the first draft.
 
 ## What v0.6 ships
 
@@ -55,10 +54,10 @@ side was tried in v0.5.
 
 | # | Status | Choice | Lean | Weighed |
 |---|---|---|---|---|
-| 1 | Open, lean | **Which keys a view holds** | ADR-0018's: each segment's settings, `show`, `show_when`, `color_when`, `color_unless_shown` and its thresholds; facets off, `<facet>.disabled`; the segment groups' layout, `starts_from_line` and `starts_new_line`; and `layout.line_max`. Not: the separator, the color scheme, the gauge's cells, the preferred line max, `log.*`, `debug.*`, `session.*`, `view.*`, nor per-model settings, `models.*`, which are about models, not the task | Per-model settings in views |
-| 2 | Open, lean | **What `view save` writes** | Every key a view holds, as in effect, so a saved view is the person's own and a release never changes it, as agreed for a preset saved over; the version table says which release wrote it, for migrating | Only what differs from the defaults: smaller files, but a release changing a default would change every saved view |
-| 3 | Open, lean | **Deleting the view in effect** | Allowed: `view.active` then names nothing, so the preset of that name, if any, else balanced, is in effect, and the command says which | Refusing, until another is loaded |
-| 4 | Open, lean | **What a view's name may be** | Lowercase letters, digits and hyphens, starting with a letter, at most 32 characters; never starting `preset:` | Any text, which makes file names and the line unpredictable |
-| 5 | Open, lean | **Presets kept as data, with design versions** | In code, from their designs, each with the version it draws; `tools/designcheck` warns when a preset's design is ahead, as for segment groups | Preset files shipped beside the program |
-| 6 | Open, lean | **One release** | v0.6.0, once the skill works end to end, as v0.5 was | Commands first, skill later |
-| 7 | Open, lean | **The skill's new scenarios for `skill-test`** | Saving after a change; saving over a preset, which asks; loading a view for now; "make it the preset again"; a view past the everywhere max | |
+| 1 | Agreed 2026-12-19 | **Which keys a view holds** | The rule, the maintainer's: **a view never changes a global setting.** It overrides some settings while it is active, and holds only those: each segment's settings, `show`, `show_when`, `color_when`, `color_unless_shown` and its thresholds; facets off, `<facet>.disabled`; the segment groups' layout, `starts_from_line` and `starts_new_line`; and `layout.line_max`. Every other setting is global, and stays as set whatever view is loaded: the separator, the color scheme, the gauge's cells, the preferred line max, per-model settings, `log.*`, `debug.*`, `session.*`, `view.*`. A global setting becomes one a view can override only when a release says so, such as the separator some day. Agreed with the maintainer | Per-model settings in views, for a view that warns earlier on one model |
+| 2 | Agreed 2026-12-19 | **What `view save` writes** | Every key a view holds, as in effect, so a saved view is the person's own and a release never changes it, as agreed for a preset saved over; the version table says which release wrote it, for migrating. So a release that changes a default never changes a saved view; about 70 lines a file, handled by `hud view` and the agent. Agreed with the maintainer | Only what differs from the defaults: smaller files, but a release changing a default would change every saved view |
+| 3 | Agreed 2026-12-19 | **Deleting a view, the one in effect too** | Allowed. Anything that points at the deleted view is cleared: `view.active` in `config.toml`, and in each session's own file that names it. Each then falls back to what it would have without it: a session to the view in effect everywhere, everywhere to the default, `balanced`. The command says where the person ended up. So "make it the preset again" is two commands, delete then `view load preset:<name>`, which the agent runs for one request. The maintainer's rule | Leaving `view.active` naming the deleted view, so a preset of that name took effect in one step: a name pointing at a view that is gone; refusing to delete the view in effect |
+| 4 | Agreed 2026-12-19 | **What a view's name may be** | Lowercase letters, digits, hyphens and underscores, starting with a letter, at most 32 characters: `reviewing`, `pairing-2`, `late_night`. Never capitals, since `Reviewing` and `reviewing` are one file on macOS and two on Linux; never starting `preset:`, reserved. Safe as a file name everywhere, typed without quotes. Agreed with the maintainer, underscores added by them | Capitals; any text, which needs quotes and may not be a safe file name |
+| 5 | Agreed 2026-12-19 | **Presets kept as data, with design versions** | In code, from their designs, each with the version it draws; `tools/designcheck` warns when a preset's design is ahead, as for segment groups. Agreed with the maintainer | Preset files shipped beside the program |
+| 6 | Agreed 2026-12-19 | **One release** | v0.6.0, once the skill works end to end, as v0.5 was. Agreed with the maintainer | Commands first, skill later |
+| 7 | Agreed 2026-12-19 | **The skill's new scenarios for `skill-test`** | Saving after a change; saving over a preset, which asks; loading a view for now; "make it the preset again"; a view past the everywhere max. Agreed with the maintainer | |
