@@ -58,7 +58,7 @@ func newPrintCommand(e env) *cobra.Command {
 	c.Flags().IntVar(&f.columns, "columns", 0, "Draw at this width, not the update's")
 	c.Flags().StringArrayVar(&f.with, "with", nil, "Draw as if key=value were set; repeat for more")
 	c.Flags().StringArrayVar(&f.without, "without", nil, "Draw as if key were back to its default; repeat for more")
-	c.Flags().BoolVar(&f.labels, "labels", false, "Name each piece under the line: its anatomy")
+	c.Flags().BoolVar(&f.labels, "labels", false, "Name each item under the line: its anatomy")
 	c.Flags().BoolVar(&f.force, "force-color", false, "Color the line even when the output is not a terminal, as when typed with ! in Claude Code")
 	return c
 }

@@ -19,13 +19,13 @@ keeps them in step.
 | Update | each time the status line redraws | |
 | Refresh interval | how often it redraws on its own | |
 | Compaction | compaction, when Claude Code compacts | "replaces the conversation with a summary to make room", when they do not know it |
-| Segment | a piece of your status line | Name the piece: the branch, the five-hour usage |
+| Segment | an item in your status line | Name the item: the branch, the five-hour usage |
 | Style class | the warning color, the critical color | Name it by meaning and the color they see: warning (amber) |
 | Emphasis | dimmer, bolder | |
 | Color scheme | your colors | |
 | Composite | your status line | Claude Code's word, which people know |
-| Anatomy | your status line with each piece named | Or an annotated diagram |
-| Priority order | which pieces come first | |
+| Anatomy | your status line with each item named | Or an annotated diagram |
+| Priority order | which items come first | |
 | Line | a line | "your status line takes two lines" |
 | View | a saved look | From v0.6; explain it the first time |
 | Starting point | what a new session starts with | From v0.6 |

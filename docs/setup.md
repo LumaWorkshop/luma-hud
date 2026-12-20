@@ -145,10 +145,10 @@ hud settings                                 every setting, and where each came 
 
 ```sh
 hud print                                    your status line, drawn here
-hud print --labels                           with each piece named under it
+hud print --labels                           with each item named under it
 hud print --with context.percent.show=always what a change would look like
 hud explain                                  why it looks as it does right now
-hud segments                                 every piece it could show
+hud segments                                 every item it could show
 ```
 
 **For one session only,** add `--session <id>` to `set`, `unset` or

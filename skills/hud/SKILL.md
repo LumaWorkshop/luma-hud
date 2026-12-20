@@ -33,7 +33,7 @@ files with your file reading tool.
 | To | Run |
 |---|---|
 | See their line | `luma-hud print --session ${CLAUDE_SESSION_ID}` |
-| Name each piece under it | `luma-hud print --session ${CLAUDE_SESSION_ID} --labels` |
+| Name each item under it | `luma-hud print --session ${CLAUDE_SESSION_ID} --labels` |
 | See a change before making it | `luma-hud print --session ${CLAUDE_SESSION_ID} --with key=value` |
 | Show a situation they are not in, such as a long branch | `luma-hud print --session ${CLAUDE_SESSION_ID} --given git.branch=…` |
 | Let them see a line in its colors | Ask them to type it with `!`, adding `--force-color`: `! luma-hud print --session ${CLAUDE_SESSION_ID} --force-color` |
@@ -69,9 +69,9 @@ or from the default; act by the strictest mode any of them asks for.
 |---|---|---|
 | **Just do it** | Every dimension settled: clear, small, undoable, fits, hides no live warning | Make the change, then say what you did |
 | **Show it and ask** | Many settings, unclear, or past the line max | Draw the result with `print --with`, changing nothing, and ask |
-| **Push back** | It hides a warning showing now: a piece colored warning or critical at this moment | Say once what the piece is for, show the line without it, and ask whether they are sure; then do what they say |
+| **Push back** | It hides a warning showing now: an item colored warning or critical at this moment | Say once what the item is for, show the line without it, and ask whether they are sure; then do what they say |
 
-Hiding a piece that is plain right now is an ordinary hide: just do it,
+Hiding an item that is plain right now is an ordinary hide: just do it,
 even everywhere, even when it could warn later. Turning a warning's color
 off everywhere, or setting a threshold so it never warns, gets one short
 word of caution in the reply, and the change is made.
@@ -100,7 +100,7 @@ HUD works unless they ask.
 
 ## Situations
 
-- **Explaining a piece:** run `explain`, then tell it as a story: what it
+- **Explaining an item:** run `explain`, then tell it as a story: what it
   is, what its look is for and the problem it solves, how it changes, how
   it stays out of the way; then the numbers; then an offer when one fits.
   Name a color by its meaning and the color they see: "warning (amber)",
@@ -120,7 +120,7 @@ HUD works unless they ask.
   exists, and offer: keep it and make that many lines the setting; keep it
   just here; or put it back.
 - **Fewer lines:** first a few whole lines that fit, each with what it
-  drops; if none suits, the anatomy, piece by piece.
+  drops; if none suits, the anatomy, item by item.
 - **Undo:** set back the values you changed, the latest first, with `set`
   or `unset`. "Back to normal" reverses every change you made in this
   conversation.

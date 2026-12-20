@@ -24,14 +24,14 @@ One line shows the model and its effort; context used, as a gauge and
 tokens of the window where Claude Code compacts; your five-hour
 usage window, or the session's cost on an API-key account; and the
 project's folder and its branch, with its changes and how far it is from
-upstream. Each piece shows always,
+upstream. Each item shows always,
 never, or only while it matters, and color comes only when something needs
 acting on. When there is more than one line holds, it can take a second,
 if you allow it.
 
 **Change it by asking Claude,** in your own words: "hide the 5 hour
 thing for now", "why is that amber?", "put Git on its own line". The
-`hud` skill, installed with Luma HUD, shows you your line with each piece
+`hud` skill, installed with Luma HUD, shows you your line with each item
 named, makes the change for this session or every session, and says how
 to undo it. Type `/hud` to start it by name.
 

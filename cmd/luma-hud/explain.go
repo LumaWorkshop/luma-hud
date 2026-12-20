@@ -24,9 +24,9 @@ func newExplainCommand(e env) *cobra.Command {
 		Use:   "explain [segment]",
 		Short: "Say why your status line looks as it does right now",
 		Long: "Say why the status line looks as it does right now: what each notable\n" +
-			"piece is and means, why it is colored, what is hidden and when it will\n" +
-			"show, and what will change next. Name a segment for just that piece;\n" +
-			"--all explains every piece.",
+			"item is and means, why it is colored, what is hidden and when it will\n" +
+			"show, and what will change next. Name a segment for just that item;\n" +
+			"--all explains every item.",
 		Annotations: map[string]string{"group": groupSettings},
 		Args:        cobra.MaximumNArgs(1),
 		RunE: func(c *cobra.Command, args []string) error {
@@ -39,7 +39,7 @@ func newExplainCommand(e env) *cobra.Command {
 		},
 	}
 	addUpdateFlags(c, &f)
-	c.Flags().BoolVar(&all, "all", false, "Explain every piece, not only what is notable now")
+	c.Flags().BoolVar(&all, "all", false, "Explain every item, not only what is notable now")
 	return c
 }
 
@@ -95,8 +95,8 @@ func explainLine(e env, out, errOut io.Writer, f printFlags, only string, all bo
 	}
 	flush()
 	if b.Len() == 0 {
-		b.WriteString("Nothing stands out right now: every piece is plain, and nothing is waiting\n" +
-			"to show. See every piece with: luma-hud explain --all\n")
+		b.WriteString("Nothing stands out right now: every item is plain, and nothing is waiting\n" +
+			"to show. See every item with: luma-hud explain --all\n")
 	}
 	_, _ = fmt.Fprint(out, b.String())
 	return nil
@@ -138,7 +138,7 @@ func (x explainer) piece(p render.Piece, cut bool) string {
 	case p.Hidden == render.HiddenFacetOff:
 		parts = append(parts, "It is hidden: "+s.Facet()+" is turned off.")
 	case p.Hidden == render.HiddenWith:
-		parts = append(parts, "It is hidden, as the piece it goes with is.")
+		parts = append(parts, "It is hidden, as the item it goes with is.")
 	case p.Hidden == render.HiddenNothing:
 		parts = append(parts, "It has nothing to show right now.")
 	}

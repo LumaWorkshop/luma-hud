@@ -87,7 +87,7 @@ luma-hud print --session ${CLAUDE_SESSION_ID} --with context.gauge.show=never
 ```
 
 Show the ways that fit on one line, each with what it drops, and recommend
-one. If none suits, show the anatomy and go piece by piece.
+one. If none suits, show the anatomy and go item by item.
 
 ## Hiding a live warning. Pushes back
 

@@ -88,7 +88,7 @@ Drawn by `print --labels`, never by hand. Shown as it comes, then the
 offer.
 
 ```
-Here's your status line, with each piece named:
+Here's your status line, with each item named:
 
 Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | luma-hud main
 ^^^^^^^^ ^^^^^^ ^^^^^^^^ ^^^^ ^^^^   ^^ ^^^   ^^^^^^^^ ^^^^
@@ -108,7 +108,7 @@ something?
 
 ## A demonstration
 
-Showing what a piece does, not a choice: their own line, drawn by `print
+Showing what an item does, not a choice: their own line, drawn by `print
 --given` with the data that makes the situation.
 
 ```
@@ -136,7 +136,7 @@ Your status line is set to use one line. You can:
 
 ## Pushing back
 
-Why the piece is there, the line without it, and the question. Once.
+Why the item is there, the line without it, and the question. Once.
 
 ```
 Right now context is critical (red): Claude Code will compact this session
