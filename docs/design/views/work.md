@@ -8,8 +8,8 @@ designed already, in the agent interface (AR19 to AR22, AR34).
 | Step | Status | What |
 |---|---|---|
 | 1 | Done 2026-12-19 | **Agree first,** from the roadmap: the commands' names; the setting that asks before unsaved changes are lost; whether Luma HUD ships views of its own |
-| 2 | Next | **Design views:** what a view file holds and where; the view in use per session; unsaved changes; the starting point; each view's own line max; the *meta* facet's segment group, mocked up; ADR-0018 amended for the line max |
-| 3 | | **The plan,** reviewed |
+| 2 | Done 2026-12-19 | **Design views:** what a view file holds and where; the view in use per session; unsaved changes; the starting point; each view's own line max; the *meta* facet's segment group, mocked up; ADR-0018 amended for the line max |
+| 3 | In progress: a first draft, [plan.md](plan.md) | **The plan,** reviewed |
 | 4 | | **Build,** then `scripts/skill-test` with views scenarios, once the maintainer approves; then the release |
 
 ## Where we are
@@ -30,4 +30,5 @@ any segment group may have;
 AR39 for the agent explaining the two line maxes. The *meta*
 segment group's mockup, `segment-groups/meta_overview/`, provisional;
 a view loaded for one session reads `session: minimal`.
-Then step 3, the plan.
+Step 2 is done. Step 3, the plan: a first draft in [plan.md](plan.md),
+for review.
