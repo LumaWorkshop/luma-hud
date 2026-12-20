@@ -30,7 +30,7 @@ keeps them in step.
 | View | a saved view | From v0.6; explain it the first time: settings saved under a name, to come back to |
 | Starting point | what a new session starts with | From v0.6 |
 | Gauge | the gauge, the bar of blocks | People say bar; follow them |
-| Segment group | the context part, the Git part | Name the part by what it shows |
+| Segment group | a group of items, such as the Git overview or the context overview | Its name in plain words: group.git_overview is the Git overview, group.model the model |
 | Facet | Git, usage, context, cost, project | The facet's own name; "area" only if they need a word for it |
 | Auto | only when it matters | Say what it matters for: "only when you're using the week faster than it allows" |
 | Condition | when it shows, when it turns amber | Say the situation itself |
