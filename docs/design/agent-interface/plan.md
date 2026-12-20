@@ -86,7 +86,7 @@ The plan's own choices, settled one at a time in round 1.
 | 13 | Agreed 2026-12-19 | **What the pipeline's check compares** | C: the code records the design version it draws, `DesignVersion` on the segment group, and `tools/designcheck`, run by `scripts/check`, compares it with the design's `version`: recorded downstream, not upstream, so updating the code is what moves it (maintainer). The header keeps `implemented` as the release. A warning, not a failure; designs never built are skipped. With the rest of the pipeline, P1 to P5, in [pipeline.md](../pipeline.md). Agreed with the maintainer | A, `implemented: 2 (v0.4.1)` in the design's header; B, two header fields: both upstream, edited apart from the code they describe |
 | 14 | Agreed 2026-12-19 | **Keeping a session's changes through an everywhere change** | Raised by the maintainer: told to keep a session as it is, the agent makes the change everywhere, then re-applies that session's own changes with `set --session`, which starts its file fresh (choice 2) and makes it newer again. No new command or flag. The agent reads a session's changes from `settings --session <id>`, which shows them with *this session* in its FROM column, as it needs for undo too. Revisit if a reason for more of the command line turns up. Agreed with the maintainer | A flag on `set`, `--except-session <id>`, one command that cannot half-happen; a command of its own, `hud session keep <id>`; both, in a `hud session` group with recovering sessions |
 | 15 | Agreed 2026-12-19 | **Letting `luma-hud` run without asking, every turn** | Spike S5 found a skill's `allowed-tools` lasts only for the turn that starts it, so a `set` after the person picks a choice would ask. `hud install` adds `Bash(luma-hud *)` to Claude Code's allowed commands, beside the status line it adds, and `uninstall` removes it. For the plugin, which cannot add the rule, the skill tells the agent to start the skill again on a turn where it runs `luma-hud`. Agreed with the maintainer | The skill started again on every such turn, for everyone, which loads its text each time; nothing, and one approval prompt mid-conversation for everyone |
-| 16 | Agreed 2026-12-19, built after spike S8 said yes | **Seeing the colors of a line `print` draws** | `print --force-color` writes the color codes even when its output is not a terminal, so a person who types it with `!` sees the line in its colors, such as `! luma-hud print --given context.tokens=140K --force-color`. Claude Code shows color in what `!` prints (S8), so it is built, for v0.5.1. Name agreed with the maintainer; also honouring `FORCE_COLOR=1`, a lean, not built | `--color always`, the clig.dev form, which the maintainer wanted more specific; `--ansi`, jargon; `--escape-codes`, long; drawing a piece in a style class directly, on research.md's *Ideas for later* |
+| 16 | Agreed 2026-12-19, built after spike S8 said yes | **Seeing the colors of a line `print` draws** | `print --force-color` writes the color codes even when its output is not a terminal, so a person who types it with `!` sees the line in its colors, such as `! luma-hud print --given context.tokens=140K --force-color`. Claude Code shows color in what `!` prints (S8), so it is built, shipping with the next release (B7). Name agreed with the maintainer; also honouring `FORCE_COLOR=1`, a lean, not built | `--color always`, the clig.dev form, which the maintainer wanted more specific; `--ansi`, jargon; `--escape-codes`, long; drawing a piece in a style class directly, on research.md's *Ideas for later* |
 
 ## Also needed, from earlier
 
@@ -95,3 +95,19 @@ The plan's own choices, settled one at a time in round 1.
 | The glossary's *Segment* wording, the catalog's *Detached HEAD* | Waiting on the maintainer; not blocking |
 | New terms the build may need, such as a *one-session change* | Shown for approval when first needed |
 | `docs/README.md` had no row for `agent-interface/` or `presets/` | Added with this plan |
+
+## Decided while building
+
+Made by the agent while building, then kept on its recommendation, the
+maintainer going with it on 2026-12-19.
+
+| # | Status | Decision | Why |
+|---|---|---|---|
+| B1 | Agreed 2026-12-19 | The help's SETTINGS heading became **YOUR STATUS LINE**, holding `print`, `explain`, `segments`, `settings`, `set` and `unset` | A fifth heading would pass the style guide's four |
+| B2 | Agreed 2026-12-19 | A session's file keeps its project and transcript as `# project:` and `# transcript:` comment lines | A `project` key clashes with the `[project]` settings table |
+| B3 | Agreed 2026-12-19 | `print --without key` draws that setting at its default | It mirrors `unset` |
+| B4 | Agreed 2026-12-19 | `set --session` refuses `log.max_size`, `debug.for` and `session.keep_for` | They are about Luma HUD itself, not one session's line |
+| B5 | Agreed 2026-12-19 | `install --local` writes the skill into the project's `.claude/skills/hud` | Claude Code has no folder of skills for one person in one project |
+| B6 | Agreed 2026-12-19 | `print` names the session it drew and its line count on standard error: `session 4f2a91c0, 1 line at 80 columns` | ADR-0021 asks it to name the session and give its line count; standard output keeps only the line |
+| B7 | Agreed 2026-12-19 | `print --force-color` waits for the next release, v0.5.1 or v0.6 | Small, and a maintainer's build has it already |
+

@@ -145,7 +145,8 @@ collection (ADR-0015), the command line on Cobra (ADR-0016).
 
 1. **v0.6: views and presets,** phase 7. Phase 6 is done: v0.5.0 shipped
    it, by the plan in [agent-interface/plan.md](agent-interface/plan.md);
-   `print --force-color`, built after spike S8, ships in v0.5.1.
+   `print --force-color`, built after spike S8, ships with the next
+   release.
 
 Then v0.5 to v0.8, phases 6 to 9, in [release-plan.md](release-plan.md).
 The audit for old terms and concepts is done in the documents, 2026-12-18;
@@ -220,6 +221,7 @@ where the research lives.
 | Branch fitting the terminal's room, up to 50 columns | With real branch names in split panes; branch shipped in v0.2.0 | The same, *Truncating long branch names* |
 | Wide characters, such as Chinese, Japanese and emoji, counted as one column each, so a branch or model name using them can pass the terminal's edge (R2) | After the MVP, agreed with the maintainer on 2026-12-18: a width table, such as the `rivo/uniseg` package, which also keeps emoji such as 👩‍💻 whole when cutting | [requirements.md](../requirements.md), R2 |
 | The agent applying a clearly named color change to the session straight away, with how to undo it, rather than showing the ways first | When the maintainer sees it in use, or a person is surprised by a change they only asked about | [agent-interface/research.md](agent-interface/research.md), *The long test* |
+| `install` writing its own copy of the hud skill even when the luma-hud plugin is installed, so the skill can load twice | When someone uses both and it causes trouble: detect the plugin and skip the copy | [agent-interface/research.md](agent-interface/research.md), *Agreed*, *Installing the skill* |
 | Keeping a session's changes through an everywhere change by re-applying them with `set --session`, one command per change, with no command or flag of its own | If the agent forgets or half-does it, or another reason for more of the command line turns up: `set --except-session <id>`, or a `hud session` group | [agent-interface/plan.md](agent-interface/plan.md), choice 14 |
 | The middle cut when a branch has no key | With real branch names from active repositories | The same |
 | The renderer stripping control characters from every segment's text | If stripping ever removes something legitimate | [ADR-0019](../decisions/ADR-0019-the-segment-contract-data-in-styled-text-out.md) |
