@@ -70,9 +70,14 @@ layout a view used to carry still has to live somewhere.
 
 **Presets beside views**
 
-- **A preset is not a view:** it cannot be saved over or changed. It behaves
-  like one when applied, so when a person asks what they can load, presets
-  are listed beside their views, as alternatives.
+- **A preset is a view built into Luma HUD:** it can't be changed or
+  deleted. A person's view with the same name takes its place: that name
+  then loads their view, and `preset:<name>` always loads the preset. `hud view list` marks presets *(preset)*.
+  When a person's view has the same name as a preset, the list shows only
+  theirs; `hud view list --all` also lists that preset, as
+  `preset:<name> (preset)`. The commands are `hud view list`, `load`,
+  `save` and `delete`. Amended with the maintainer on 2026-12-19, for v0.6:
+  a preset was first not a view, applied beside them.
 
 **Segment groups lay out the composite**
 

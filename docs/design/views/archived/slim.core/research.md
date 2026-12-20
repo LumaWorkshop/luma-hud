@@ -6,12 +6,12 @@ documents in `docs/design/` instead.
 **Draft, awaiting the maintainer's review.**
 
 The candidates for this view, scored segment by segment, are in
-[research-hud.md](../../research-hud.md). Phase 2 uses each for days and
+[research-hud.md](../../../research-hud.md). Phase 2 uses each for days and
 decides by record.
 
 ## Catalog rows
 
-The rows of the [agent-session-data-catalog.md](../../agent-session-data-catalog.md) considered
+The rows of the [agent-session-data-catalog.md](../../../agent-session-data-catalog.md) considered
 for this view. Research flows both ways: when this research sets or
 corrects a rating, update the catalog row and cite this document; when the
 catalog's rating is newer, update this table and cite the catalog.
@@ -34,24 +34,24 @@ Ratings set in the catalog on 2026-12-17 from this research and the view's mocku
 ## How the five-hour window is labelled
 
 Moved on 2026-12-18 to the usage segment group's research,
-[segment-groups/usage_overview/research.md](../../segment-groups/usage_overview/research.md).
+[segment-groups/usage_overview/research.md](../../../segment-groups/usage_overview/research.md).
 
 ## The branch segment, and worktree with branch
 
 Moved on 2026-12-18 to the Git segment group's research,
-[segment-groups/git_overview/research.md](../../segment-groups/git_overview/research.md).
+[segment-groups/git_overview/research.md](../../../segment-groups/git_overview/research.md).
 
 ## What context used is for
 
 Moved on 2026-12-18, with the context colors' goal, numbers and the
 revisit notes, to the context segment group's research,
-[segment-groups/context_overview/research.md](../../segment-groups/context_overview/research.md).
+[segment-groups/context_overview/research.md](../../../segment-groups/context_overview/research.md).
 
 ## The five-hour window: pace
 
 Moved on 2026-12-18, with its goal, its numbers and how the model was
 found, to the usage segment group's research,
-[segment-groups/usage_overview/research.md](../../segment-groups/usage_overview/research.md).
+[segment-groups/usage_overview/research.md](../../../segment-groups/usage_overview/research.md).
 
 ## Open questions
 

@@ -47,13 +47,13 @@ is dearer and the reasoning is lost.
   status set back to `proposed`. The changelog says what changed and why,
   and names the commit holding the version before. *Reworded:
   the first form of this record kept each version as its own file.*
-- **Every view starts from [_template/](../../design/views/_template/)**: a
+- **Every view starts from [_template/](../../design/views/archived/_template/)**: a
   README with the problems the view solves, its goals and its
   non-goals; a mockup with the standard look, every variant as a short
   entry with prose, an explainer, the logic stated once, and open
   questions; a changelog; a research document.
 - **A mockup meets six requirements**, in
-  [views/README.md](../../design/views/README.md): standard look first; every
+  [views/README.md](../../design/views/archived/README.md): standard look first; every
   variant that looks different, one per kind; prose for each variant; the
   logic stated once; each variant a test once code exists; cheap to keep.
 - **Research for one view lives in its folder**; research for every view

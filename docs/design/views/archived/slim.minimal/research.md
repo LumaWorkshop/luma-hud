@@ -7,7 +7,7 @@ documents beside this folder instead.
 
 ## Catalog rows
 
-The rows of the [agent-session-data-catalog.md](../../agent-session-data-catalog.md) considered
+The rows of the [agent-session-data-catalog.md](../../../agent-session-data-catalog.md) considered
 for this view. Research flows both ways: when this research sets or
 corrects a rating, update the catalog row and cite this document; when the
 catalog's rating is newer, update this table and cite the catalog.

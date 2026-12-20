@@ -81,11 +81,11 @@ References: [Status-line fields][native], [Git status][git-status], [Git worktre
 
 **Why these ratings.** Draft, set 2026-12-17, revised 2026-12-18; only rated rows are listed.
 
-- **Git branch** (High): Without it, you or an agent can work and commit on the wrong branch, and with several agents in parallel you lose track of which is where; you find out when the pull request is wrong. Sources: [views/slim.core](views/slim.core/README.md) research, *The branch segment*; [research-lines.md](research-lines.md).
-- **Clean/dirty repository** (High): Without it, you switch branches, start a new task or hand work to an agent with uncommitted changes lying around, and they get tangled with the next change or lost. Source: [views/slim.core](views/slim.core/README.md) research, *What it shows*.
+- **Git branch** (High): Without it, you or an agent can work and commit on the wrong branch, and with several agents in parallel you lose track of which is where; you find out when the pull request is wrong. Sources: [views/slim.core](views/archived/slim.core/README.md) research, *The branch segment*; [research-lines.md](research-lines.md).
+- **Clean/dirty repository** (High): Without it, you switch branches, start a new task or hand work to an agent with uncommitted changes lying around, and they get tangled with the next change or lost. Source: [views/slim.core](views/archived/slim.core/README.md) research, *What it shows*.
 - **Uncommitted files** (Medium): It tells you how big the pending change is, when that matters: before a commit, a new task or a handover. The `*` already prompts the decision; the size helps some people, some of the time. Source: [research-lines.md](research-lines.md), the `full.git` view.
-- **Ahead/behind upstream** (Medium): Without it, you work on a stale base and meet conflicts late, or forget to push. Only as fresh as the last fetch, which Luma HUD never does (R10): ahead is always accurate, behind may be stale. Sources: [views/slim.core](views/slim.core/README.md) research; [research-lines.md](research-lines.md).
-- **Detached HEAD** (Low; High when HEAD is detached): Without it, you or an agent commit on a detached HEAD and the work is orphaned when you switch away. It matters only when it happens. Source: [views/slim.core](views/slim.core/README.md) research, *Detached HEAD*.
+- **Ahead/behind upstream** (Medium): Without it, you work on a stale base and meet conflicts late, or forget to push. Only as fresh as the last fetch, which Luma HUD never does (R10): ahead is always accurate, behind may be stale. Sources: [views/slim.core](views/archived/slim.core/README.md) research; [research-lines.md](research-lines.md).
+- **Detached HEAD** (Low; High when HEAD is detached): Without it, you or an agent commit on a detached HEAD and the work is orphaned when you switch away. It matters only when it happens. Source: [views/slim.core](views/archived/slim.core/README.md) research, *Detached HEAD*.
 - **Stashes** (Low): Without it, stashed work is forgotten and eventually lost. It rarely changes a decision mid-session, so it matters to some people, now and then. Source: the `full.git` sketch in research-segment.md.
 
 ## 2. Model, runtime and session identity
@@ -122,8 +122,8 @@ References: [Status-line fields][native], [Claude Code settings][settings], [Hoo
 
 **Why these ratings.** Draft, set 2026-12-17, revised 2026-12-18; only rated rows are listed.
 
-- **Model and version** (Core): Without it, you use the wrong model for the job: a large model on a trivial task wastes tokens and money, and a small one on a hard task produces work you redo. Sources: [views/slim.core](views/slim.core/README.md) mockup; [research-hud.md](research-hud.md).
-- **Reasoning effort** (Core): Without it, effort left at max for a simple edit burns tokens and time, and effort left low for hard reasoning gives shallow work. Hidden when unknown. Source: [views/slim.core](views/slim.core/README.md) mockup.
+- **Model and version** (Core): Without it, you use the wrong model for the job: a large model on a trivial task wastes tokens and money, and a small one on a hard task produces work you redo. Sources: [views/slim.core](views/archived/slim.core/README.md) mockup; [research-hud.md](research-hud.md).
+- **Reasoning effort** (Core): Without it, effort left at max for a simple edit burns tokens and time, and effort left low for hard reasoning gives shallow work. Hidden when unknown. Source: [views/slim.core](views/archived/slim.core/README.md) mockup.
 - **Vim mode** (Excluded): Nothing is missed: the harness already shows it. Source: [research-hud.md](research-hud.md).
 - **Permission mode** (Excluded): Nothing is missed: the harness already shows it. Source: [research-hud.md](research-hud.md).
 
@@ -157,7 +157,7 @@ References: [Context window fields][context], [Hooks][hooks], [Monitoring][otel]
 
 **Why these ratings.** Draft, set 2026-12-17, revised 2026-12-18; only rated rows are listed.
 
-- **Context percentage** (Core): Without it, you do not see when a session has grown past the point where the model works well, which comes well before compaction, so you keep going when you should reset and start fresh. Nor do you see how much context is gone before the first task, which tells you the setup is bloated. Compaction is the late, costly fallback, not what this is for. Sources: [views/slim.core](views/slim.core/README.md) research, *What context used is for*.
+- **Context percentage** (Core): Without it, you do not see when a session has grown past the point where the model works well, which comes well before compaction, so you keep going when you should reset and start fresh. Nor do you see how much context is gone before the first task, which tells you the setup is bloated. Compaction is the late, costly fallback, not what this is for. Sources: [views/slim.core](views/archived/slim.core/README.md) research, *What context used is for*.
 - **Context remaining percentage** (Excluded): Nothing is missed: it is context used, inverted, and showing both invites misreading. Luma HUD says used, never remaining; the [glossary](../glossary.md).
 - **Context capacity** (Medium): Without it, a percentage means different things in different windows. The colors, set in tokens by model, already cover the decision to reset; what is left is planning large work, which some people do some of the time. Source: the `full.overview` sketch in research-segment.md.
 - **Context composition** (High): Without it, you see context is full but not why, and cannot fix what you cannot see. Nothing else says what is using context. Note: it takes a lot of room. Source: [research-lines.md](research-lines.md), the `full.context` view.
@@ -195,11 +195,11 @@ References: [Status-line fields][native], [Rate limit example][rate], [Spend lim
 
 **Why these ratings.** Draft, set 2026-12-17, revised 2026-12-18; only rated rows are listed.
 
-- **5-hour usage** (Core): Without it, you hit the limit mid-task and are locked out until the window resets. Seen in time, you slow down, switch to a cheaper model, or hand work off first. Source: [views/slim.core](views/slim.core/README.md) mockup and research.
-- **7-day usage** (Low; High when off pace): Without it, a heavy week reaches the weekly limit unseen, and a lockout lasts days. It says something only when off pace, which the five-hour window does not show. Sources: [research-hud.md](research-hud.md); [views/slim.core](views/slim.core/README.md) mockup, candidates.
+- **5-hour usage** (Core): Without it, you hit the limit mid-task and are locked out until the window resets. Seen in time, you slow down, switch to a cheaper model, or hand work off first. Source: [views/slim.core](views/archived/slim.core/README.md) mockup and research.
+- **7-day usage** (Low; High when off pace): Without it, a heavy week reaches the weekly limit unseen, and a lockout lasts days. It says something only when off pace, which the five-hour window does not show. Sources: [research-hud.md](research-hud.md); [views/slim.core](views/archived/slim.core/README.md) mockup, candidates.
 - **Absolute reset times** (Low; High when the window is critical): Without it, you cannot plan around a limit: whether to wait for the reset or switch to other work. Matters once the window is close to running out; the pace colors already say whether you will make it. Source: the `full.overview` sketch in research-segment.md.
 - **Remaining subscription allowance** (Excluded): Nothing is missed: it is the usage windows, inverted. Luma HUD says used, never remaining; the [glossary](../glossary.md).
-- **Estimated API cost** (High on API-key accounts; Excluded for subscribers): On an API-key account, without it spend accumulates unnoticed, and a runaway session costs real money before you look. Never shown to subscribers: their figure is not their bill, and would mislead. Sources: [views/slim.core](views/slim.core/README.md) mockup; [research-hud.md](research-hud.md).
+- **Estimated API cost** (High on API-key accounts; Excluded for subscribers): On an API-key account, without it spend accumulates unnoticed, and a runaway session costs real money before you look. Never shown to subscribers: their figure is not their bill, and would mislead. Sources: [views/slim.core](views/archived/slim.core/README.md) mockup; [research-hud.md](research-hud.md).
 
 Usage windows may not be supplied for every account/provider; an expired window can disappear until new data arrives. The spend-limit fields are gateway-specific, with some dollar amounts arriving less frequently.
 

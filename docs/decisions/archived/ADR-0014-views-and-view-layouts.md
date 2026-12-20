@@ -141,6 +141,6 @@ line, or a person needs to define a view of their own.
 - [research-segment.md](../../design/research-segment.md),
   [research-lines.md](../../design/research-lines.md),
   [research-cli.md](../../design/research-cli.md),
-  [views/README.md](../../design/views/README.md).
+  [views/README.md](../../design/views/archived/README.md).
 - [glossary](../../glossary.md): *View*, *Slim view*, *Full view*, *Default
   view*, *View layout*, *Segment group*, *Separator*.

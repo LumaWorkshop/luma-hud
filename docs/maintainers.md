@@ -93,8 +93,9 @@ tagged commit must be the one pushed.
 - What is next: the [roadmap](design/mvp-roadmap.md), *Where we are*, and
   the [release plan](design/release-plan.md).
 - Decisions are recorded in [docs/decisions](decisions/README.md); terms in
-  the [glossary](glossary.md); every view is mocked up before it is built,
-  in [docs/design/views](design/views/README.md) (ADR-0011).
+  the [glossary](glossary.md); every segment group and preset is mocked up
+  before it is built, in [segment-groups](design/segment-groups/) and
+  [presets](design/presets/) (ADR-0020).
 - When `scripts/check` warns that a design is ahead of its code, follow
   [the pipeline](design/pipeline.md).
 - [CLAUDE.md](../CLAUDE.md) holds the rules agents follow here, the privacy

@@ -16,7 +16,7 @@ window joins only to warn. Its goals and non-goals are in
 It is `slim.core`'s first segment group, drawn by the same rules, so the
 two views never disagree about what a value means. Chosen with
 `hud slim minimal` for a session, or `hud set slim.default slim.minimal`
-([research-cli.md](../../research-cli.md)).
+([research-cli.md](../../../research-cli.md)).
 
 ## Standard look
 
@@ -110,7 +110,7 @@ new must read in two seconds (R3):
 - **Model and effort**: which model is doing the work, and how hard it is
   thinking. Informs whether to switch model or lower effort.
 - **Context used**, as a gauge and a percentage. Informs when to reset and
-  start fresh. See [context's research](../../segment-groups/context_overview/research.md),
+  start fresh. See [context's research](../../../segment-groups/context_overview/research.md),
   *What context used is for*.
 
 And one only when it needs acting on:

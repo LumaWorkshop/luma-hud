@@ -14,7 +14,7 @@ session has cost. Its goals and non-goals are in
 [README.md](README.md).
 
 This is phase 0's first candidate, candidate B of
-[research-hud.md](../../research-hud.md) before branch is added; branch and
+[research-hud.md](../../../research-hud.md) before branch is added; branch and
 the other candidates are listed under *Explainer*. Phase 2 decides what
 `slim.core` finally holds.
 
@@ -221,7 +221,7 @@ Three things, each tied to a decision a person makes during a session:
   Also shows how much context is gone before the first task, a sign of a
   bloated setup. Compaction is the late, costly fallback. The gauge is read
   at a glance; the percent is there when the exact figure matters. See
-  [context's research](../../segment-groups/context_overview/research.md), *What context used is for*.
+  [context's research](../../../segment-groups/context_overview/research.md), *What context used is for*.
 - **The five-hour window**: how much of the subscription's short window is
   used. Informs whether to slow down or hand work off.
 - **Session cost**, on API-key accounts only, in the five-hour window's
@@ -241,7 +241,7 @@ it is about spending, not the session's engine.
 
 | Candidate | Where it would go | Notes |
 |---|---|---|
-| Worktree with branch | In the branch segment | After the MVP. Until then branch shows the branch as it is, `worktree-<name>` included. Five options and the mark are weighed in [the Git segment group's research](../../segment-groups/git_overview/research.md). |
+| Worktree with branch | In the branch segment | After the MVP. Until then branch shows the branch as it is, `worktree-<name>` included. Five options and the mark are weighed in [the Git segment group's research](../../../segment-groups/git_overview/research.md). |
 | Seven-day window | After the five-hour window | Only worth showing when off pace. |
 | Project | Before branch, capped at 16 columns | A live candidate in research-hud.md. |
 
@@ -303,13 +303,13 @@ which is kept for something gone wrong, such as `[Error]`.
 Yellow for context means measured quality has fallen by a tenth for this
 model family, in absolute tokens;
 red means compaction is close. Five-hour colors are about pace, not level.
-All numbers are proposals from [usage's research](../../segment-groups/usage_overview/research.md) and [context's research](../../segment-groups/context_overview/research.md), to tune with
+All numbers are proposals from [usage's research](../../../segment-groups/usage_overview/research.md) and [context's research](../../../segment-groups/context_overview/research.md), to tune with
 phase 2's logs.
 
 **Other rules**
 
 - The gauge is drawn by the renderer: eight cells, shade on shade, with the
-  glyphs and increment breaks of [research-gauge.md](../../research-gauge.md).
+  glyphs and increment breaks of [research-gauge.md](../../../research-gauge.md).
 - Percentages are whole numbers, as the harness reports them.
 - **Context never hides.** An unknown context used is shown as unknown,
   dim with `--%`, never as 0% and never as the last value read: after
@@ -323,7 +323,7 @@ phase 2's logs.
   recent samples, so yellow comes before red on a steady climb, a fast burn
   gives time to act, and a slow overrun turns red before it runs out. It
   needs a record on the new state (R12, ADR-0002) and a new version of this
-  mockup. See [usage's research](../../segment-groups/usage_overview/research.md), *v0.1: stateless pace*.
+  mockup. See [usage's research](../../../segment-groups/usage_overview/research.md), *v0.1: stateless pace*.
 
 **Width**
 
@@ -355,18 +355,18 @@ phase 2's logs.
 2. Whether effort takes a style class at `max`.
 3. Whether the seven-day window joins when off pace.
 4. How the line shortens in a narrow terminal; open in
-   [research-segment.md](../../research-segment.md).
+   [research-segment.md](../../../research-segment.md).
 5. How the five-hour window is labelled. Leaning `5h 37%`, a best guess;
-   `5h: 37%` and `5h (37%)` remain. Weighed in [usage's research](../../segment-groups/usage_overview/research.md).
+   `5h: 37%` and `5h (37%)` remain. Weighed in [usage's research](../../../segment-groups/usage_overview/research.md).
 6. Context thresholds: yellow where a model family's measured quality
    has fallen by a tenth, 128K tokens for Opus and 32K for Sonnet, from
    the only per-length data for the Claude 5 generation (Opus 5 and
    Sonnet 5, retrieval only); red when fewer than 40K tokens or 10% of the
    window remain before compaction. Haiku and Fable have no usable data
    and take the Opus number. Retest when Context Arena adds the 5.5
-   models; see [context's research](../../segment-groups/context_overview/research.md), *What context used is for*.
+   models; see [context's research](../../../segment-groups/context_overview/research.md), *What context used is for*.
 7. The five-hour pace formula: average pace, or position and direction
-   with a small shared cache. See [usage's research](../../segment-groups/usage_overview/research.md), *The
+   with a small shared cache. See [usage's research](../../../segment-groups/usage_overview/research.md), *The
    five-hour window: pace*.
 8. The five-hour window still jumps into place on the first response,
    since Claude Code sends no usage windows before it. Holding its place

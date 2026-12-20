@@ -125,7 +125,7 @@ release plan wins.
 | `luma-hud render`: the slim view `slim.default` names, from the harness snapshot, Git and `config.toml`, a few milliseconds a render | `internal/`, `cmd/luma-hud/render.go` |
 | Git read under a 40 ms deadline, no cache, never the network or the index lock | `internal/collect/git.go`, ADR-0015 |
 | A part fitted to the room the terminal leaves, from `COLUMNS` (R2) | `internal/render/render.go` at the `v0.3.0` tag, ADR-0013; replaced on `main` by v0.4's fitting |
-| The accepted mockups: `slim.core` v5, color on the value in amber, an eight-cell gauge, context colors by model, stateless five-hour pace, branch; `slim.minimal` v1, the five-hour window only when warn or critical | [views/slim.core](views/slim.core/mockup.md), [views/slim.minimal](views/slim.minimal/mockup.md) |
+| The accepted mockups: `slim.core` v5, color on the value in amber, an eight-cell gauge, context colors by model, stateless five-hour pace, branch; `slim.minimal` v1, the five-hour window only when warn or critical | [views/slim.core](views/archived/slim.core/mockup.md), [views/slim.minimal](views/archived/slim.minimal/mockup.md) |
 | `install`, `uninstall`: a `$HOME`-relative command with a not-installed fallback; `--replace`, `--project`, `--local`; `state.json` to restore | `cmd/luma-hud/setup.go`, `state.go` |
 | `doctor`, in the Luma family's shape | `cmd/luma-hud/doctor.go` |
 | `debug on`, `off`, `status`: logs every update while on, expiring; a log under `log.max_size` | `cmd/luma-hud/debug.go`, `log.go` |
@@ -152,7 +152,9 @@ Then v0.5 to v0.8, phases 6 to 9, in [release-plan.md](release-plan.md).
 The audit for old terms and concepts is done in the documents, 2026-12-18;
 its code part went with v0.4.
 
-**After display choices, phase 8: retire `docs/design/views/`.** Until then it stays
+**`docs/design/views/` retired early, on 2026-12-19,** with the maintainer:
+the old slim and full views moved to `views/archived/`, so `views/` is
+v0.6's home. The plan before was this: **after display choices, phase 8: retire `docs/design/views/`.** Until then it stays
 as it is, and much of it is copied into the new `segment-groups/` mockups
 (ADR-0020); retiring it means archiving `slim.core` and `slim.minimal` once
 the presets and segment groups cover them. Agreed with the maintainer on
@@ -205,11 +207,11 @@ where the research lives.
 | The auto-compact window shown as tokens with the window, `42% 168K/400K`, on by default | If a window of its own reads better, such as `42% of 400K` | [segment-groups/context_overview/research.md](segment-groups/context_overview/research.md), *Two windows* |
 | No segment groups inside segment groups in the MVP; a join rule instead (P39, P40) | Two segment groups must never be apart, yet cannot be one segment group | [mvp-pivot-proposal.md](mvp-pivot-proposal.md), P39 |
 | Context colors: yellow where the model family's measured quality falls by a tenth, Opus 128K and Sonnet 32K (v4); red within 40K tokens or 10% of compaction | Context Arena or another source publishes per-length results for the 5.5 models; a new model generation ships; Claude Code changes `used_percentage` or auto-compact; or yellow still feels wrong in use. Being tried for a few days from 2026-12-17: does yellow prompt a reset? The maintainer expects to revisit how yellow and red work; models nobody knows, model names and one normalizer for every harness are gathered for then. | [segment-groups/context_overview/research.md](segment-groups/context_overview/research.md), *What context used is for* and *For the revisit: models, names and the unknown* |
-| Color reaching the value only (`style.reach = value`), and amber for `warn` | After trying both reaches over time; on a light background | [views/slim.core](views/slim.core/mockup.md) |
+| Color reaching the value only (`style.reach = value`), and amber for `warn` | After trying both reaches over time; on a light background | [views/slim.core](views/archived/slim.core/mockup.md) |
 | The gauge: eight cells, shade on shade | When it reads wrong at a glance, or a better glyph turns up | The same, and [research-gauge.md](research-gauge.md) |
 | Five-hour colors: stateless pace in v0.1, and every pace number | With real usage, before pace with memory in v0.8 | The same, *The five-hour window: pace* |
-| The five-hour window shown only when warn or critical, first in `slim.minimal`, now a *auto* default | The segment flickers on and off near the warn edge and the composite jumps; or pace with memory lands in v0.8 | [views/slim.minimal](views/slim.minimal/mockup.md), open question 3 |
-| Unknown context shown as a dim empty gauge and `--%` (`slim.core` v3) | When someone new reads the line (R3's two-second test), or a harness never reports context and `--%` stays all session | [views/slim.core](views/slim.core/mockup.md), *Before the first response* |
+| The five-hour window shown only when warn or critical, first in `slim.minimal`, now a *auto* default | The segment flickers on and off near the warn edge and the composite jumps; or pace with memory lands in v0.8 | [views/slim.minimal](views/archived/slim.minimal/mockup.md), open question 3 |
+| Unknown context shown as a dim empty gauge and `--%` (`slim.core` v3) | When someone new reads the line (R3's two-second test), or a harness never reports context and `--%` stays all session | [views/slim.core](views/archived/slim.core/mockup.md), *Before the first response* |
 | Segment groups falling to the next line, backfill, and shrinking only past the preferred line max (R37 to R40) | Groups moving between lines distracts more than a gap would, then strict order; or a second harness that cuts or wraps lines differently | [mvp-pivot-proposal.md](mvp-pivot-proposal.md), P30; [ADR-0017](../decisions/ADR-0017-show-what-matters-in-the-lines-a-person-prefers.md) |
 | A Homebrew tap per organization, over one shared tap for the Luma family | When tools move between organizations, or people ask for every Luma tool in one place | [release-plan.md](release-plan.md), *How people install Luma HUD* |
 | The installer served from GitHub, attached to each release, with no address of our own | When a short address is wanted, such as for a website; it can point at the per-release script, as uv's does | [research-installer.md](research-installer.md) |
@@ -390,7 +392,7 @@ real terminals; how a color is written (proposal, P34); whether
 - 8b. Gauge cells from 5 to 10.
 - 8c. Context's tokens segment, `168K` or `168K/400K` (P19).
 
-- 8d. `docs/design/views/` retired: `slim.core` and `slim.minimal` archived,
+- 8d. Done early, on 2026-12-19. `docs/design/views/` retired: `slim.core` and `slim.minimal` archived,
   now that the presets and segment groups cover them, display choices
   included.
 

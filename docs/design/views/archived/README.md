@@ -1,4 +1,9 @@
-# Views
+# Views, archived
+
+**Archived on 2026-12-19,** before v0.6, with the maintainer: the slim
+and full views of v0.1 to v0.3, superseded by segment groups and presets
+(ADR-0017, ADR-0018, ADR-0020). Kept as history. Views as v0.6 makes them,
+saved settings, are designed in [the folder above](../).
 
 Every view is mocked up here before it is implemented (ADR-0011). Each view
 has its own folder, with its goals, its mockups, its changelog and its own
@@ -20,7 +25,7 @@ views/
   `full.git/`.
 - **`next`, `prev` and `default` are reserved** and never name a view: the
   commands `hud full next` and `hud slim default` use them
-  ([research-cli.md](../research-cli.md)).
+  ([research-cli.md](../../research-cli.md)).
 - **The README says what the view is for**: the problems it solves, its
   goals, and its non-goals: what it deliberately does not attempt. Every mockup is judged against it.
 - **A new version is an edit to the mockup**, its version raised and its
@@ -33,7 +38,7 @@ views/
 - **Research for one view goes in its folder**; research for every view
   stays in the `research-*.md` documents in `docs/design/`.
 - **Research flows both ways with the catalog.** A view's `research.md`
-  lists the [catalog](../agent-session-data-catalog.md) rows it considered,
+  lists the [catalog](../../agent-session-data-catalog.md) rows it considered,
   with their ratings. Whichever is newer and better founded updates the
   other: research on a view sets or corrects a catalog rating, and a
   catalog rating set elsewhere updates the view's research. Each change

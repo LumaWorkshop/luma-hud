@@ -227,6 +227,11 @@ balanced and detailed,** for now; to rename once what each does is clearer
 A preset changes the settings in use, exactly as asking the agent does; the
 result can then be saved as a view.
 
+*Revised on 2026-12-19, for v0.6: a preset is now a view built into Luma
+HUD, whose place a person's view with the same name can take (ADR-0018;
+[views/research.md](views/research.md)). The paragraph below is how it
+was first agreed.*
+
 **A preset is not a view,** agreed with the maintainer on 2026-12-18. A
 preset is something Luma HUD gives a person to apply: it changes the
 settings in use, and cannot be saved over or changed. A view is something
@@ -576,7 +581,7 @@ Each change needs the maintainer's approval, naming the term.
 | [mvp-roadmap.md](mvp-roadmap.md) | Phases 5 and 8 replaced; phase 7, formative signals, works through conditions |
 | [research-lines.md](research-lines.md), [research-cli.md](research-cli.md) | Views and switching sections superseded; research keeps its dead ends |
 | [research-cli.md](research-cli.md) | Gains the views list from *Listing views*, as command output, beside `doctor` and `debug status` |
-| [views/](views/README.md) | `slim.core` becomes the default view under the new meaning; `slim.minimal` goes away, its idea living on as the minimal or quiet preset (maintainer, 2026-12-18); mockups per facet |
+| [views/](views/archived/README.md) | `slim.core` becomes the default view under the new meaning; `slim.minimal` goes away, its idea living on as the minimal or quiet preset (maintainer, 2026-12-18); mockups per facet |
 | [research-settings.md](research-settings.md) | Display settings questioned (P10); `slim.default` replaced by choosing the starting point, a view or a preset |
 
 ### The code

@@ -37,7 +37,7 @@ All *(proposed)* unless they restate a requirement.
   not how much you have used. Yellow: you might still make it, but it is
   questionable; it helps you stay on track. Red: you will not make it
   unless you change your behavior now. Bursts do not count. See
-  [usage's research](../../segment-groups/usage_overview/research.md), *The goal* under the five-hour window.
+  [usage's research](../../../segment-groups/usage_overview/research.md), *The goal* under the five-hour window.
 - Context used's color says how well the session is working: yellow when
   the model is past its best, red when compaction is close.
 - Hides any value it cannot read, rather than guessing from an earlier
@@ -64,7 +64,7 @@ Branch and `*`, planned for v0.2, shipped as v5 in v0.2.0.
 
 - **Stateful five-hour pace**, in v0.5: v1 is stateless on purpose; the
   full goal needs memory between updates. See the mockup's *Other rules*
-  and [usage's research](../../segment-groups/usage_overview/research.md), *v0.1: stateless pace*.
+  and [usage's research](../../../segment-groups/usage_overview/research.md), *v0.1: stateless pace*.
 
 ## Files
 
