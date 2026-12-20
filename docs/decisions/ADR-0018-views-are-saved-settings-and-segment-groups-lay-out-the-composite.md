@@ -40,8 +40,12 @@ layout a view used to carry still has to live somewhere.
   settings, such as when it takes a color (`color_when`,
   `color_unless_shown`), so views can differ in what is colored and when.
   Which colors are used is the color scheme's, set rarely, and never in a
-  view. The preferred line max is not part of a
-  view: it is one setting for everywhere. Nor are display choices for the
+  view. The preferred line max, how many lines a person usually likes, is
+  not part of a view: it is one setting for everywhere. A view may hold its
+  own line max, `layout.line_max`, what that view is meant to take. It is
+  optional: when a view sets it, it is used in place of the everywhere one
+  while that view is active; when it doesn't, the everywhere one applies.
+  Amended with the maintainer on 2026-12-19 (AR34). Nor are display choices for the
   whole composite, the color scheme, the separator and the gauge's cells,
   which are about a person's terminal and eyes, not the task; agreed with
   the maintainer on 2026-12-18.
@@ -103,8 +107,10 @@ layout a view used to carry still has to live somewhere.
 - **A view as saved settings** is what a person wants from one: a known setup
   to return to. Saving by hand keeps it known; a view that saved itself
   would become whatever was last tried.
-- **The preferred line max outside views** keeps room a single preference,
-  not something that jumps when a view loads.
+- **Two line maxes:** the everywhere one stays a single preference; a
+  view's own lets a view meant for three lines be three lines, without
+  asking each time, while the everywhere one still says what a person
+  usually likes.
 - **Layout in segment groups** keeps display Luma HUD's (principle 10) and
   lets every combination of settings draw without a layout designed per
   view.
@@ -120,10 +126,12 @@ layout a view used to carry still has to live somewhere.
 - **Views as layouts, in two kinds,** ADR-0014. Superseded: see *Problem*.
 - **Changes saving themselves into the view.** Rejected: a view would no
   longer be a setup to return to.
-- **Views holding the preferred line max.** Rejected: room is one
-  preference for everywhere.
-- **Overwriting a view Luma HUD ships.** Not decided: whether Luma HUD ships
-  views at all is open (proposal, P27).
+- **Views holding the preferred line max itself.** Rejected: a view sits
+  under `config.toml`, so the everywhere value would always win; a key of
+  its own, `layout.line_max`, was agreed instead on 2026-12-19.
+- **Overwriting a view Luma HUD ships.** Decided on 2026-12-19: Luma HUD
+  ships only presets; a person's view with a preset's name takes its place,
+  and `preset:<name>` always loads the preset.
 - **A separator that includes its spaces.** Rejected: spacing is layout, and
   a separator without spaces would jam segments together.
 - **Wrapping or nesting segment groups.** Rejected: a group's segments share
