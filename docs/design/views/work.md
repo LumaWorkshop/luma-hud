@@ -7,8 +7,8 @@ designed already, in the agent interface (AR19 to AR22, AR34).
 
 | Step | Status | What |
 |---|---|---|
-| 1 | In progress | **Agree first,** from the roadmap: the commands' names; the setting that asks before unsaved changes are lost; whether Luma HUD ships views of its own |
-| 2 | | **Design views:** what a view file holds and where; the view in use per session; unsaved changes; the starting point; each view's own line max; the *meta* facet's segment group, mocked up; ADR-0018 amended for the line max |
+| 1 | Done 2026-12-19 | **Agree first,** from the roadmap: the commands' names; the setting that asks before unsaved changes are lost; whether Luma HUD ships views of its own |
+| 2 | Next | **Design views:** what a view file holds and where; the view in use per session; unsaved changes; the starting point; each view's own line max; the *meta* facet's segment group, mocked up; ADR-0018 amended for the line max |
 | 3 | | **The plan,** reviewed |
 | 4 | | **Build,** then `scripts/skill-test` with views scenarios, once the maintainer approves; then the release |
 
@@ -16,6 +16,10 @@ designed already, in the agent interface (AR19 to AR22, AR34).
 
 *2026-12-19.* Step 1: the commands' names agreed, and presets made views
 built into Luma HUD (research.md, *Agreed*). The old slim and full views
-archived to `archived/`, so this folder is v0.6's home. Next in step 1:
-the setting that asks before unsaved changes are lost, and whether
-Luma HUD ships views of its own.
+archived to `archived/`, so this folder is v0.6's home. The setting
+that asks before unsaved changes are lost agreed, `view.unsaved_changes`.
+Whether Luma HUD ships views of its own answered: only presets, followed
+until saved over. **Step 1 is done.** Step 2, designing views, begun: V5, a file per view
+in `views/<name>.toml` with the version that wrote it; V8, the model of
+the view in use as a setting and unsaved changes as `config.toml`'s. Next:
+the setting's name, then V6, each view's own line max.
