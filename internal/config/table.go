@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -69,6 +70,10 @@ func generalTable() []Setting {
 			Description: "How long luma-hud debug on lasts unless told otherwise"},
 		{Key: "session.keep_for", Kind: KindDuration, Default: "30d", Min: 3600, EverywhereOnly: true,
 			Description: "How long a session's own changes are kept when its harness gives no transcript to go by"},
+		{Key: "view.active", Kind: KindText, Default: DefaultView, Max: 39,
+			Description: "The view in effect, set by luma-hud view load: a view's name, or preset:<name>"},
+		{Key: "view.unsaved_changes", Kind: KindChoice, Default: "discard", Choices: []string{"discard", "ask"}, EverywhereOnly: true,
+			Description: "Loading another view discards unsaved changes, or asks first"},
 	}
 }
 
@@ -87,20 +92,27 @@ func Lookup(key string) (Setting, string, error) {
 		if !found || !modelName.MatchString(name) {
 			return Setting{}, "", errUnknownKey
 		}
-		for _, s := range Table() {
-			if s.Key == sub && s.PerModel {
-				return s, name, nil
-			}
+		if s, ok := tableIndex()[sub]; ok && s.PerModel {
+			return s, name, nil
 		}
 		return Setting{}, "", errUnknownKey
 	}
-	for _, s := range Table() {
-		if s.Key == key {
-			return s, "", nil
-		}
+	if s, ok := tableIndex()[key]; ok {
+		return s, "", nil
 	}
 	return Setting{}, "", errUnknownKey
 }
+
+// tableIndex is the settings table by key, built once: the table is the
+// same for the whole run, and a saved view looks up every key it holds on
+// each update.
+var tableIndex = sync.OnceValue(func() map[string]Setting { //nolint:gochecknoglobals // built once, then only read
+	index := map[string]Setting{}
+	for _, s := range Table() {
+		index[s.Key] = s
+	}
+	return index
+})
 
 // Nearest is the key closest to an unknown one, for "Did you mean", or empty
 // when none is close.

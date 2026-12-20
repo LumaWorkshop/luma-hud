@@ -31,6 +31,9 @@ type Settings struct {
 	// SessionKeepFor is session.keep_for: how long a session's files are
 	// kept when its harness gives no transcript to go by.
 	SessionKeepFor time.Duration
+	// AskUnsaved is view.unsaved_changes = ask: ask before loading another
+	// view loses unsaved changes, rather than discarding them.
+	AskUnsaved bool
 	// Deadline bounds all collection for one render (ADR-0015).
 	Deadline time.Duration
 	// Choices are what shows and what is colored.
@@ -106,6 +109,8 @@ type Resolved struct {
 	// whether or not it exists; SessionUsed says it was layered on.
 	SessionPath string
 	SessionUsed bool
+	// View is the view in effect, and its unsaved changes.
+	View View
 	// Values are the effective values, by key; per-model overrides are keyed
 	// models.<name>.<setting>.
 	Values map[string]Value
@@ -125,6 +130,40 @@ func Resolve(getenv func(string) string) Resolved {
 // over config.toml when it is the newer of the two, whole, and not at all
 // when config.toml changed since (choice 2). An empty session is Resolve.
 func ResolveFor(getenv func(string) string, session string) Resolved {
+	return resolve(getenv, session, nil, nil)
+}
+
+// ResolveWith is ResolveFor with changes layered on top, saved nowhere, as
+// print --with and --without do (ADR-0021): each key in with takes its
+// value, written as set takes it, and view.active among them picks the view
+// in effect; each key in without is as if unset, so it takes the view's
+// value, or its default. A key or value set would refuse is refused here
+// too.
+func ResolveWith(getenv func(string) string, session string, with map[string]string, without []string) (Resolved, error) {
+	over := map[string]string{}
+	for key, value := range with {
+		s, _, err := Lookup(key)
+		if err != nil {
+			return Resolved{}, unknownKey(key)
+		}
+		written, err := s.Parse(value)
+		if err != nil {
+			return Resolved{}, fmt.Errorf("%s cannot be %s: %w", key, value, err)
+		}
+		over[key] = written
+	}
+	for _, key := range without {
+		if _, _, err := Lookup(key); err != nil {
+			return Resolved{}, unknownKey(key)
+		}
+	}
+	return resolve(getenv, session, over, without), nil
+}
+
+// resolve layers the settings, lowest first: the defaults, the view in
+// effect, config.toml, the session's own file when it applies, then over;
+// keys in without are taken out of config.toml and the session's file.
+func resolve(getenv func(string) string, session string, over map[string]string, without []string) Resolved {
 	r := Resolved{Values: map[string]Value{}}
 	for k, w := range defaultValues() {
 		r.Values[k] = Value{Written: w, From: FromDefault}
@@ -137,25 +176,62 @@ func ResolveFor(getenv func(string) string, session string) Resolved {
 	r.Path = path
 	written, problems := ReadFile(path)
 	r.Problems = problems
-	for k, w := range written {
-		r.Values[k] = Value{Written: w, From: FromFile}
-	}
+	var own map[string]string
 	if session != "" {
 		if file, err := SessionFile(getenv, session); err == nil {
 			r.SessionPath = file
 			if SessionApplies(path, file) {
 				r.SessionUsed = true
-				own, problems := ReadFile(file)
+				var problems []Problem
+				own, problems = ReadFile(file)
 				for _, p := range problems {
 					p.Msg = "this session: " + p.Msg
 					r.Problems = append(r.Problems, p)
 				}
-				for k, w := range own {
-					r.Values[k] = Value{Written: w, From: FromSession}
-				}
 			}
 		}
 	}
+
+	for _, key := range without {
+		delete(written, key)
+		delete(own, key)
+	}
+	// The view in effect sits between the defaults and config.toml: the
+	// session's own view.active, else config.toml's, else the default
+	// (docs/design/views/research.md, How a view is used).
+	name, fromSession := DefaultView, false
+	if w, ok := written["view.active"]; ok {
+		name = w
+	}
+	if w, ok := own["view.active"]; ok {
+		name, fromSession = w, true
+	}
+	if w, ok := over["view.active"]; ok {
+		name = w
+	}
+	view, problems := loadView(getenv, name)
+	r.Problems = append(r.Problems, problems...)
+	if view.Name == "" {
+		// A view gone falls back to the default, and doctor says so.
+		view, _ = loadView(getenv, DefaultView)
+		view.Missing = name
+	}
+	view.Session = fromSession
+	for k, w := range view.Values {
+		r.Values[k] = Value{Written: w, From: FromView(view)}
+	}
+	for k, w := range written {
+		r.Values[k] = Value{Written: w, From: FromFile}
+	}
+	for k, w := range own {
+		r.Values[k] = Value{Written: w, From: FromSession}
+	}
+	for k, w := range over {
+		r.Values[k] = Value{Written: w, From: FromWith}
+	}
+	view.Unsaved = unsaved(view, written, own)
+	r.View = view
+
 	all := map[string]string{}
 	for k, v := range r.Values {
 		all[k] = v.Written
@@ -171,49 +247,33 @@ func ResolveFor(getenv func(string) string, session string) Resolved {
 	return r
 }
 
+// unsaved are the view keys set in config.toml or the session's own file
+// to a value the view in effect does not have: its unsaved changes.
+func unsaved(view View, layers ...map[string]string) []string {
+	defaults := defaultValues()
+	seen := map[string]bool{}
+	var keys []string
+	for _, layer := range layers {
+		for k, w := range layer {
+			if !IsViewKey(k) || seen[k] {
+				continue
+			}
+			has, ok := view.Values[k]
+			if !ok {
+				has = defaults[k]
+			}
+			if w != has {
+				seen[k] = true
+				keys = append(keys, k)
+			}
+		}
+	}
+	sort.Strings(keys)
+	return keys
+}
+
 // FromWith is a value print --with layered on, saved nowhere.
 const FromWith Source = "--with"
-
-// With layers changes on the resolved settings without saving them, as
-// print --with and --without do (ADR-0021): each key in with takes its
-// value, written as set takes it, and each key in without its default. A
-// key or value set would refuse is refused here too.
-func (r Resolved) With(with map[string]string, without []string) (Resolved, error) {
-	out := r
-	out.Values = maps.Clone(r.Values)
-	for key, value := range with {
-		s, _, err := Lookup(key)
-		if err != nil {
-			return r, unknownKey(key)
-		}
-		written, err := s.Parse(value)
-		if err != nil {
-			return r, fmt.Errorf("%s cannot be %s: %w", key, value, err)
-		}
-		out.Values[key] = Value{Written: written, From: FromWith}
-	}
-	for _, key := range without {
-		s, model, err := Lookup(key)
-		if err != nil {
-			return r, unknownKey(key)
-		}
-		if model != "" {
-			delete(out.Values, key)
-			continue
-		}
-		out.Values[key] = Value{Written: s.Default, From: FromDefault}
-	}
-	all := map[string]string{}
-	for k, v := range out.Values {
-		all[k] = v.Written
-	}
-	settings, err := apply(all)
-	if err != nil {
-		return r, err
-	}
-	out.Settings = settings
-	return out, nil
-}
 
 // unknownKey says a key names no setting, with the nearest that does.
 func unknownKey(key string) error {
@@ -326,14 +386,25 @@ func apply(written map[string]string) (Settings, error) {
 		LogMaxSize:     size,
 		DebugFor:       debugFor,
 		SessionKeepFor: keepFor,
+		AskUnsaved:     get("view.unsaved_changes") == "ask",
 		// git status takes about 5 ms in a small repository; 40 ms leaves
 		// room under R7's 50 ms for the render itself. Measured 2026-12-17.
 		Deadline:         40 * time.Millisecond,
 		Choices:          choices(segment.Groups(segment.Settings{}), get),
 		Segments:         segmentSettings(written, get, num),
-		PreferredLineMax: num("layout.preferred_line_max"),
+		PreferredLineMax: lineMax(num("layout.preferred_line_max"), num("layout.line_max")),
 	}
 	return s, errors.Join(errs...)
+}
+
+// lineMax is the line max in effect: the view's own, layout.line_max, when
+// it sets one, whether larger or smaller, else the preferred line max
+// (docs/design/views/research.md, Each view's line max).
+func lineMax(preferred, own int) int {
+	if own > 0 {
+		return own
+	}
+	return preferred
 }
 
 // errNoHome means neither the XDG variable nor HOME is set.

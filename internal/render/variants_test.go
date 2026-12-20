@@ -2,6 +2,8 @@ package render_test
 
 import (
 	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -24,8 +26,13 @@ type variant struct {
 	git     collect.Git
 	off     []string       // facets turned off
 	from    map[string]int // starts_from_line, by segment group
-	want    string
-	classes string // "segment:class ...", the colored ones only
+	newLine []string       // segment groups set to starts_new_line
+	// resolved, when set, replaces the defaults and the fields above: the
+	// settings as luma-hud resolves them, such as for a preset by name.
+	resolved *config.Settings
+	view     segment.View // the view in effect, for the meta facet
+	want     string
+	classes  string // "segment:class ...", the colored ones only
 }
 
 // now is the time every variant is drawn at.
@@ -76,7 +83,7 @@ func draw(t *testing.T, v variant) (string, string) {
 		c.Segments[name] = merged
 	}
 	groups := segment.Groups(set)
-	in := segment.Input{Snapshot: v.snap, Values: collect.Values{
+	in := segment.Input{Snapshot: v.snap, View: v.view, Values: collect.Values{
 		Now:            now,
 		Git:            v.git,
 		Compaction:     collect.CompactionOf(v.snap.Context, 0),
@@ -393,12 +400,21 @@ func TestGitVariants(t *testing.T) {
 // preferred line max, and returns its lines.
 func composed(t *testing.T, v variant, columns, most int) []string {
 	t.Helper()
+	if v.resolved != nil {
+		return composeWith(t, v, v.resolved.Segments, v.resolved.Choices, columns, most)
+	}
 	d := config.Defaults()
 	set := d.Segments
 	if v.values != nil {
 		v.values(&set)
 	}
-	c := config.Choices{Segments: map[string]config.Prefs{}, Disabled: map[string]bool{}, StartsFromLine: v.from}
+	c := config.Choices{Segments: map[string]config.Prefs{}, Disabled: map[string]bool{}, StartsFromLine: v.from, StartsNewLine: map[string]bool{}}
+	for g, on := range d.Choices.StartsNewLine {
+		c.StartsNewLine[g] = on
+	}
+	for _, g := range v.newLine {
+		c.StartsNewLine[g] = true
+	}
 	for name, p := range d.Choices.Segments {
 		c.Segments[name] = p
 	}
@@ -418,7 +434,13 @@ func composed(t *testing.T, v variant, columns, most int) []string {
 		}
 		c.Segments[name] = merged
 	}
-	in := segment.Input{Snapshot: v.snap, Values: collect.Values{
+	return composeWith(t, v, set, c, columns, most)
+}
+
+// composeWith draws a variant's session with settings and choices given.
+func composeWith(t *testing.T, v variant, set segment.Settings, c config.Choices, columns, most int) []string {
+	t.Helper()
+	in := segment.Input{Snapshot: v.snap, View: v.view, Values: collect.Values{
 		Now:            now,
 		Git:            v.git,
 		Compaction:     collect.CompactionOf(v.snap.Context, 0),
@@ -624,6 +646,35 @@ func TestStartsFromLine(t *testing.T) {
 	}
 }
 
+// TestStartsNewLine checks a segment group set to starts_new_line always
+// begins a line of its own, after however many lines come before it.
+func TestStartsNewLine(t *testing.T) {
+	t.Parallel()
+	s := session(168_000, 42)
+	s.ProjectDir = "/work/luma-hud"
+	tests := []struct {
+		name    string
+		from    map[string]int
+		newLine []string
+		want    string
+	}{
+		{"one line becomes two", nil, []string{"group.git_overview"}, "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | luma-hud\nmain"},
+		{"after two lines, the third", map[string]int{"group.project_overview": 2}, []string{"group.git_overview"}, "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K\nluma-hud\nmain"},
+		// It places only itself: the project and Git, which backfill, still
+		// move up into the room left on line 1.
+		{"later segment groups still backfill", nil, []string{"group.context_overview"}, "Opus 4.5 (high) | luma-hud main\n▓▓▓░░░░░ 168K/400K"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			v := variant{snap: s, git: repo(collect.Clean, 0, 0), from: tt.from, newLine: tt.newLine}
+			if got := strings.Join(composed(t, v, 200, 1), "\n"); got != tt.want {
+				t.Errorf("got\n%s\nwant\n%s", got, tt.want)
+			}
+		})
+	}
+}
+
 // presetSession is the presets' mockups' session: Opus 4.5 at high effort,
 // a subscription on pace with the week calm, in a folder called luma-hud.
 func presetSession(tokens int, percent, fiveHour, fiveElapsed float64) snapshot.Snapshot {
@@ -635,32 +686,63 @@ func presetSession(tokens int, percent, fiveHour, fiveElapsed float64) snapshot.
 	return s
 }
 
-// minimalPreset is docs/design/presets/minimal/design.md's definition.
-func minimalPreset() variant {
-	return variant{
-		choices: map[string]config.Prefs{
-			"context.gauge":                {Show: segment.Never},
-			"context.percent":              {Show: segment.Always},
-			"context.tokens":               {Show: segment.Never},
-			"usage.five_hour":              {Show: segment.Auto, ShowWhen: []string{"off_pace", "wont_make_it"}},
-			"cost.session":                 {Show: segment.Auto, ShowWhen: []string{"over_warn", "over_critical"}},
-			"project.folder_name":          {Show: segment.Never},
-			"git.detached":                 {Show: segment.Never},
-			"git.commits_behind_indicator": {Show: segment.Never},
-			"git.commits_behind":           {Show: segment.Never},
-			"git.commits_ahead_indicator":  {Show: segment.Never},
-			"git.commits_ahead":            {Show: segment.Never},
-		},
+// TestMetaOverview is docs/design/segment-groups/meta_overview/design.md's
+// variants: the view in effect on a line of its own, turned on.
+func TestMetaOverview(t *testing.T) {
+	t.Parallel()
+	s := presetSession(168_000, 42, 37, 40)
+	on := map[string]config.Prefs{"meta.view": {Show: segment.Always}}
+	auto := map[string]config.Prefs{"meta.view": {Show: segment.Auto, ShowWhen: []string{"unsaved_changes"}}}
+	line1 := "Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | luma-hud main"
+	tests := []struct {
+		name    string
+		choices map[string]config.Prefs
+		view    segment.View
+		want    string
+	}{
+		{"off, the default", nil, segment.View{Name: "reviewing"}, line1},
+		{"standard look", on, segment.View{Name: "reviewing"}, line1 + "\nview: reviewing"},
+		{"unsaved changes", on, segment.View{Name: "reviewing", Unsaved: true}, line1 + "\nview: reviewing*"},
+		{"on a preset", on, segment.View{Name: "balanced"}, line1 + "\nview: balanced"},
+		{"for this session only", on, segment.View{Name: "minimal", Session: true}, line1 + "\nsession: minimal"},
+		{"only when changed, saved", auto, segment.View{Name: "reviewing"}, line1},
+		{"only when changed, changed", auto, segment.View{Name: "reviewing", Unsaved: true}, line1 + "\nview: reviewing*"},
+		{"a long name, cut keeping the start", on, segment.View{Name: "reviewing-the-renderer-and-fitting", Unsaved: true}, line1 + "\nview: reviewing-the-renderer-…*"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			v := variant{snap: s, git: repo(collect.Clean, 0, 0), choices: tt.choices, view: tt.view}
+			if got := strings.Join(composed(t, v, 120, 1), "\n"); got != tt.want {
+				t.Errorf("got\n%s\nwant\n%s", got, tt.want)
+			}
+		})
 	}
 }
 
-// detailedPreset is docs/design/presets/detailed/design.md's definition.
-func detailedPreset() variant {
-	return variant{
-		choices: map[string]config.Prefs{"usage.seven_day": {Show: segment.Always}},
-		values:  func(s *segment.Settings) { s.ProjectTrailingSlash = true },
-		from:    map[string]int{"group.project_overview": 2, "group.git_overview": 2},
+// preset is the settings luma-hud resolves with a preset in effect, by
+// name, as view.active in config.toml sets it: the preset as built, not a
+// copy of its design written here.
+func preset(t *testing.T, name string) variant {
+	t.Helper()
+	dir := t.TempDir()
+	file := filepath.Join(dir, "luma", "luma-hud", "config.toml")
+	if err := os.MkdirAll(filepath.Dir(file), 0o750); err != nil {
+		t.Fatal(err)
 	}
+	if err := os.WriteFile(file, []byte("[view]\nactive = \""+name+"\"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	r := config.ResolveFor(func(k string) string {
+		if k == "XDG_CONFIG_HOME" {
+			return dir
+		}
+		return ""
+	}, "")
+	if r.View.Name != name || !r.View.Preset {
+		t.Fatalf("view in effect %+v, want the preset %s", r.View, name)
+	}
+	return variant{resolved: &r.Settings}
 }
 
 // TestPresetMockups is each preset's mockup, as ADR-0020 asks, at 80
@@ -675,15 +757,15 @@ func TestPresetMockups(t *testing.T) {
 		git  collect.Git
 		want string
 	}{
-		{"balanced, at rest", variant{}, rest, repo(collect.Clean, 0, 0),
+		{"balanced, at rest", preset(t, "balanced"), rest, repo(collect.Clean, 0, 0),
 			"Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | luma-hud main"},
-		{"balanced, with changes, behind and ahead", variant{}, rest, repo(collect.Dirty, 1, 2),
+		{"balanced, with changes, behind and ahead", preset(t, "balanced"), rest, repo(collect.Dirty, 1, 2),
 			"Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | luma-hud main* ⇣1⇡2"},
-		{"minimal, at rest", minimalPreset(), presetSession(120_000, 30, 37, 40), repo(collect.Clean, 0, 0),
+		{"minimal, at rest", preset(t, "minimal"), presetSession(120_000, 30, 37, 40), repo(collect.Clean, 0, 0),
 			"Opus 4.5 (high) 30% | main"},
-		{"minimal, compaction coming, off pace, changes made", minimalPreset(), presetSession(290_000, 72, 52, 46), repo(collect.Dirty, 0, 0),
+		{"minimal, compaction coming, off pace, changes made", preset(t, "minimal"), presetSession(290_000, 72, 52, 46), repo(collect.Dirty, 0, 0),
 			"Opus 4.5 (high) 72% | 5h 52% | main*"},
-		{"detailed, at rest", detailedPreset(), rest, repo(collect.Clean, 0, 0),
+		{"detailed, at rest", preset(t, "detailed"), rest, repo(collect.Clean, 0, 0),
 			"Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% 7d 20%\nluma-hud/ main"},
 	}
 	for _, tt := range tests {

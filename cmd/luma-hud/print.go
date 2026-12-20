@@ -120,10 +120,10 @@ func drawUpdate(e env, w io.Writer, f printFlags, color bool) (drawn, error) {
 		_, _ = fmt.Fprintf(w, "The update cannot be read\n  %s\n", err)
 		return drawn{}, exitError(exitCouldNt)
 	}
-	resolved := config.ResolveFor(e.getenv, snap.SessionID)
 	with, err := keyValues(f.with)
+	var resolved config.Resolved
 	if err == nil {
-		resolved, err = resolved.With(with, f.without)
+		resolved, err = config.ResolveWith(e.getenv, snap.SessionID, with, f.without)
 	}
 	if err != nil {
 		_, _ = fmt.Fprintf(w, "%s\n\nSee every setting with:\n  luma-hud settings\n", err)
@@ -145,7 +145,7 @@ func drawUpdate(e env, w io.Writer, f printFlags, color bool) (drawn, error) {
 	if f.columns > 0 {
 		columns = f.columns
 	}
-	in := segment.Input{Snapshot: snap, Values: values}
+	in := segment.Input{Snapshot: snap, Values: values, View: viewOf(resolved.View)}
 	lines, _ := render.ComposeLines(groups, settings.Choices, in, render.Options{
 		Separator:        settings.Separator,
 		Color:            color && settings.Scheme != "none",

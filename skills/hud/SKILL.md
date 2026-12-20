@@ -43,6 +43,11 @@ files with your file reading tool.
 | Change it everywhere | `luma-hud set key value` |
 | Put one back | `luma-hud unset key`, with `--session` for this session's own |
 | See every setting | `luma-hud settings --session ${CLAUDE_SESSION_ID}`, `--filter facet=…` |
+| List their views and the presets | `luma-hud view list --session ${CLAUDE_SESSION_ID}`; `--all` adds a preset a view of theirs has taken the place of |
+| See a view before loading it | `luma-hud print --session ${CLAUDE_SESSION_ID} --with view.active=minimal` |
+| Load a view everywhere, or for now | `luma-hud view load minimal`; for now, with `--session ${CLAUDE_SESSION_ID}` |
+| Save the settings in effect as a view | `luma-hud view save reviewing`; `--overwrite` once they have said to save over a view or take a preset's place |
+| Delete a view | `luma-hud view delete reviewing` |
 | Check the setup | `luma-hud doctor` |
 
 Run each `luma-hud` command as a command of its own, with the session id
@@ -138,8 +143,39 @@ HUD works unless they ask.
 - **Claude Code's own commands,** such as `/context`: suggest they type
   them; you cannot run them.
 
-## Coming in v0.6
+## Views and presets
 
-Views, a person's settings saved under a name to come back to, and presets,
-ready-made looks such as minimal, balanced and detailed. When asked, say
-they are coming, and make the change with settings for now.
+A view is a person's settings saved under a name, to come back to. A
+preset is a view built into Luma HUD: minimal, balanced and detailed, with
+balanced in effect until another is loaded. A view never changes a global
+setting, such as the separator or the color scheme: those stay whatever
+view is loaded. Loading follows the same rule as any change: for now, this
+session; everywhere, every session; neither, this session, then ask.
+
+- **After a change they like,** offer to save it as a view. The first
+  time, say what a view is: their settings, saved under a name they can
+  come back to. With a view in effect, ask whether to save it to that
+  view or as a new one, and show the view that would be saved over with
+  `print --with view.active=<name>`.
+- **Saving over a preset:** `view save` refuses without `--overwrite`. Ask
+  first: take the preset's place with their own `balanced`, which then
+  stays as they saved it while the preset keeps getting Luma HUD's
+  improvements as `preset:balanced`; or save under another name.
+- **"Make it the preset again":** `view delete <name>`, then
+  `view load preset:<name>`, two commands for one request.
+- **Showing what they can load:** list views and presets together, and
+  draw each with `print --with view.active=<name>` when they want to see
+  them, changing nothing.
+- **Loading loses unsaved changes,** and `view load` lists what it lost.
+  The first time it happens, say so, how to put them back with `set`, and
+  that `luma-hud set view.unsaved_changes ask` makes loading ask first.
+- **The two line maxes** are hard to see, so when one matters, explain
+  them: everywhere, `layout.preferred_line_max`, what they usually like;
+  and a view's own, `layout.line_max`, optional, used instead while that
+  view is in effect. Past the everywhere max, check in once: change the
+  everywhere max, make the line smaller, or keep it, which sets the view's
+  own max with `set layout.line_max <n>` and `view save`, so you stop
+  asking about that view.
+- **Seeing the view on the line:** `luma-hud set meta.view.show always`
+  shows `view: reviewing`, on a line of its own, with `*` once it has
+  unsaved changes, and `session: minimal` for a view loaded for now.

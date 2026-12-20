@@ -13,11 +13,14 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/lumaworkshop/luma-hud/internal/config"
 	"github.com/lumaworkshop/luma-hud/internal/segment"
 )
 
 func main() {
-	warnings, errs := check("docs/design/segment-groups", segment.Groups(segment.Settings{}))
+	warnings, errs := check("docs/design/segment-groups", designs(segment.Groups(segment.Settings{})))
+	w, e := check("docs/design/presets", presets())
+	warnings, errs = append(warnings, w...), append(errs, e...)
 	for _, w := range warnings {
 		fmt.Println("warning: " + w)
 	}
@@ -28,25 +31,49 @@ func main() {
 		os.Exit(1)
 	}
 	if len(warnings) == 0 {
-		fmt.Println("every segment group's code draws its design")
+		fmt.Println("every segment group's and preset's code draws its design")
 	}
 }
 
-// check compares each segment group with its design.md under dir.
-func check(dir string, groups []segment.Group) (warnings, errs []string) {
+// drawn is something the code draws from a design: its folder's name and
+// the design version it draws.
+type drawn struct {
+	name    string
+	version int
+}
+
+// designs are the segment groups, by their folders' names.
+func designs(groups []segment.Group) []drawn {
+	out := make([]drawn, 0, len(groups))
 	for _, g := range groups {
-		name := strings.TrimPrefix(g.Name, "group.")
-		file := filepath.Join(dir, name, "design.md")
+		out = append(out, drawn{strings.TrimPrefix(g.Name, "group."), g.DesignVersion})
+	}
+	return out
+}
+
+// presets are the presets, by their folders' names.
+func presets() []drawn {
+	var out []drawn
+	for _, p := range config.Presets() {
+		out = append(out, drawn{p.Name, p.DesignVersion})
+	}
+	return out
+}
+
+// check compares each thing drawn with its design.md under dir.
+func check(dir string, all []drawn) (warnings, errs []string) {
+	for _, d := range all {
+		file := filepath.Join(dir, d.name, "design.md")
 		version, err := designVersion(file)
 		if err != nil {
-			errs = append(errs, fmt.Sprintf("%s: %v", name, err))
+			errs = append(errs, fmt.Sprintf("%s: %v", d.name, err))
 			continue
 		}
 		switch {
-		case version > g.DesignVersion:
-			warnings = append(warnings, fmt.Sprintf("%s is designed at v%d, but the code draws v%d: follow docs/design/pipeline.md", name, version, g.DesignVersion))
-		case version < g.DesignVersion:
-			errs = append(errs, fmt.Sprintf("%s: the code says it draws v%d, but its design is at v%d", name, g.DesignVersion, version))
+		case version > d.version:
+			warnings = append(warnings, fmt.Sprintf("%s is designed at v%d, but the code draws v%d: follow docs/design/pipeline.md", d.name, version, d.version))
+		case version < d.version:
+			errs = append(errs, fmt.Sprintf("%s: the code says it draws v%d, but its design is at v%d", d.name, d.version, version))
 		}
 	}
 	return warnings, errs

@@ -63,7 +63,7 @@ func doctor(e env, w io.Writer) error {
 	line, exe := statusLineCheck(e)
 	checks := []checkResult{line, commandCheck(e, exe)}
 	checks = append(checks, settingsChecks(e)...)
-	checks = append(checks, skillCheck(e), lastRenderCheck(e))
+	checks = append(checks, viewCheck(e), skillCheck(e), lastRenderCheck(e))
 
 	problems, warnings := 0, 0
 	for _, c := range checks {
@@ -112,6 +112,24 @@ func plural(n int, noun string) string {
 		return "1 " + noun
 	}
 	return strconv.Itoa(n) + " " + noun + "s"
+}
+
+// viewCheck says the view in effect, and warns when view.active names a
+// view that no longer exists, so balanced is drawn in its place.
+func viewCheck(e env) checkResult {
+	c := checkResult{name: "view"}
+	v := config.Resolve(e.getenv).View
+	if v.Missing != "" {
+		c.status = checkWarning
+		c.detail = fmt.Sprintf("view.active is %s, which doesn't exist; using %s", v.Missing, v.Name)
+		c.fix = "luma-hud view load " + config.DefaultView
+		return c
+	}
+	c.status, c.detail = checkOK, v.Name
+	if v.Preset {
+		c.detail += " (preset)"
+	}
+	return c
 }
 
 // skillCheck finds the hud skill, the person's or the project's, and warns

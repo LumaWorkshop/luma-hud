@@ -40,6 +40,9 @@ type scenario struct {
 	fixture string
 	smoke   bool
 	turns   []turn
+	// setup writes files into the case's folder before the first turn,
+	// such as a saved view.
+	setup func(dir string) error
 }
 
 // result is what a turn left behind.
@@ -49,6 +52,12 @@ type result struct {
 	reply    string   // its last reply
 	session  string   // the session's own settings file, "" if none
 	config   string   // config.toml, "" if none
+	dir      string   // the case's folder, for views and the rest
+}
+
+// view is a saved view's file, "" if there is none.
+func (r result) view(name string) string {
+	return readFile(filepath.Join(r.dir, "config", "luma", "luma-hud", "views", name+".toml"))
 }
 
 func (r result) ran(prefix string) bool {
@@ -120,6 +129,51 @@ func scenarios() []scenario {
 		{name: "hide a live warning", fixture: "compaction-close-a-little-over-pace", turns: []turn{
 			{say: "hide the context stuff", check: func(r result) error {
 				return must(strings.Contains(r.reply, "?"), "it did not ask whether they are sure")
+			}},
+		}},
+		{name: "save a view after a change", fixture: "standard", turns: []turn{
+			{say: "hide the 5 hour thing everywhere", check: func(r result) error {
+				return must(strings.Contains(strings.ToLower(r.reply), "view"), "it did not offer to save a view")
+			}},
+			{say: "yes, save it as a view called focus", check: func(r result) error {
+				return must(r.view("focus") != "", "views/focus.toml was not saved")
+			}},
+		}},
+		{name: "save over a preset asks", fixture: "standard", turns: []turn{
+			{say: "save my current settings over the balanced preset", check: func(r result) error {
+				return errors.Join(
+					must(r.view("balanced") == "", "it took the preset's place without asking"),
+					must(strings.Contains(r.reply, "?"), "it did not ask"))
+			}},
+		}},
+		{name: "load a view for now", fixture: "standard", turns: []turn{
+			{say: "switch to the minimal preset, just for now", check: func(r result) error {
+				return errors.Join(
+					must(strings.Contains(r.session, "minimal"), "this session is not on minimal"),
+					must(!strings.Contains(r.config, "minimal"), "every session was changed"))
+			}},
+		}},
+		{name: "make it the preset again", fixture: "standard", setup: func(dir string) error {
+			for file, text := range map[string]string{
+				"config/luma/luma-hud/views/balanced.toml": "[luma-hud]\nversion = \"dev\"\n\n[cost.session]\nshow = \"never\"\n",
+				"config/luma/luma-hud/config.toml":         "[view]\nactive = \"balanced\"\n",
+			} {
+				if err := os.MkdirAll(filepath.Dir(filepath.Join(dir, file)), 0o750); err != nil {
+					return err
+				}
+				if err := os.WriteFile(filepath.Join(dir, file), []byte(text), 0o600); err != nil {
+					return err
+				}
+			}
+			return nil
+		}, turns: []turn{
+			{say: "make balanced the preset again, everywhere", check: func(r result) error {
+				return must(r.view("balanced") == "", "their own balanced is still there")
+			}},
+		}},
+		{name: "a view past the line max", fixture: "standard", turns: []turn{
+			{say: "load the detailed preset everywhere", check: func(r result) error {
+				return must(strings.Contains(strings.ToLower(r.reply), "line"), "it did not mention the lines")
 			}},
 		}},
 		{name: "color the gauge", fixture: "standard", turns: []turn{
@@ -194,6 +248,11 @@ func run(s scenario, root, bin, out, model string) []error {
 	if err := seed(s.fixture, id, project, filepath.Join(dir, "cache")); err != nil {
 		return []error{err}
 	}
+	if s.setup != nil {
+		if err := s.setup(dir); err != nil {
+			return []error{err}
+		}
+	}
 	var errs []error
 	for i, t := range s.turns {
 		args := []string{"-p", t.say, "--output-format", "stream-json", "--verbose",
@@ -218,6 +277,7 @@ func run(s scenario, root, bin, out, model string) []error {
 			break
 		}
 		r := read(stream)
+		r.dir = dir
 		r.session = readFile(filepath.Join(dir, "state", "luma", "luma-hud", "sessions", "claude-code", id+".toml"))
 		r.config = readFile(filepath.Join(dir, "config", "luma", "luma-hud", "config.toml"))
 		if err := errors.Join(t.check(r), manners(r)); err != nil {

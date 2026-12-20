@@ -1,6 +1,10 @@
 package render
 
-import "regexp"
+import (
+	"regexp"
+
+	"github.com/lumaworkshop/luma-hud/internal/segment"
+)
 
 // jiraKey finds a Jira-style key, in any case, followed by a separator or
 // the end: a letter, 1 to 9 letters, digits or underscores, a hyphen, and 1
@@ -26,6 +30,16 @@ func cut(text string, width int, keepKey bool) string {
 		return cutKeepingKey(r, width)
 	}
 	return tail(r, width)
+}
+
+// cutAs cuts text to width as a segment's Shrink says: keeping the start,
+// or as cut does.
+func cutAs(text string, width int, sh *segment.Shrink) string {
+	r := []rune(text)
+	if sh.KeepStart && width > 1 && len(r) > width {
+		return string(r[:width-1]) + ellipsis
+	}
+	return cut(text, width, sh.KeepKey)
 }
 
 // tail keeps the end, after an ellipsis.

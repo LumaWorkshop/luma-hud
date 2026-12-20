@@ -166,7 +166,31 @@ Right now: 340K used, compaction at about 367K. Amber starts 100K before
 that, red 40K before.
 ```
 
-## Menus (from v0.6)
+## Views and presets
 
-Views and presets listed together, each drawn as it would look. Until
-then, say they are coming.
+Listed together, presets marked, the one in effect marked, each drawn as
+it would look when the person wants to see them, by `print --with
+view.active=<name>`.
+
+```
+Your views, and the presets:
+
+  1  reviewing   ← in effect
+     Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% 7d 20% | luma-hud main
+  2  balanced (preset)
+     Opus 4.5 (high) ▓▓▓░░░░░ 168K/400K | 5h 37% | luma-hud main
+  3  minimal (preset)
+     Opus 4.5 (high) 42% | main
+
+Say a number to load one, for now or everywhere.
+```
+
+## Saving a view
+
+```
+Want to keep this as a view? A view is your settings saved under a name, so
+you can come back to them. You're on reviewing:
+
+  1  save it to reviewing
+  2  save it as a new view: give me a name
+```

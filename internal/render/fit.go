@@ -110,6 +110,20 @@ func ComposeLines(groups []segment.Group, c config.Choices, in segment.Input, op
 			lines[0].add(g, full, opt.Separator)
 			continue
 		}
+		// A segment group that starts a new line begins one of its own after
+		// every line before it, whatever their count (starts_new_line).
+		if c.StartsNewLine[g.Name] {
+			l := &line{}
+			lines = append(lines, l)
+			if w <= room {
+				l.add(g, full, opt.Separator)
+			} else if d := drawGroup(g, shown, opt.Color, room); d.text != "" {
+				l.add(g, d, opt.Separator)
+			} else {
+				l.add(g, full, opt.Separator)
+			}
+			continue
+		}
 		// A segment group never sits above the line it starts from, and
 		// backfills only from there down; lines above it are made, empty, if
 		// it is the first to need them.

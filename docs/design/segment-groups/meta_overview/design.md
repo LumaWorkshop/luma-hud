@@ -106,16 +106,17 @@ saved view nothing shows, holding no line; once a change is made,
 **A long name**
 
 ```
-view: reviewing-the-render…
+view: reviewing-the-renderer-…
 ```
 
-A name of 40 columns, cut to `meta.view.max_length`, 24, keeping the
-start, where a person's name for a view says most.
+`reviewing-the-renderer-and-fitting`, 34 columns, cut to
+`meta.view.max_length`, 24, keeping the start, where a person's name for
+a view says most.
 
 **Longest likely**
 
 ```
-view: reviewing-the-render…*
+view: reviewing-the-renderer-…*
 ```
 
 At the cap, with the mark: 31 columns.

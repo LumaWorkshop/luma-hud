@@ -91,7 +91,7 @@ func drawLine(e env) string {
 	}
 	keepLastUpdate(e, snap.SessionID, update)
 
-	in := segment.Input{Snapshot: snap, Values: values}
+	in := segment.Input{Snapshot: snap, Values: values, View: viewOf(resolved.View)}
 	lines, failures := compose(groups, settings, in, columns, color)
 	if len(failures) > 0 {
 		recordFailure(e, errors.Join(failures...))
@@ -105,6 +105,11 @@ func drawLine(e env) string {
 		logUpdate(e, raw, snap, line, render.Explain(groups, settings.Choices, in), settings.LogMaxSize)
 	}
 	return line
+}
+
+// viewOf is the view in effect, as the meta facet shows it.
+func viewOf(v config.View) segment.View {
+	return segment.View{Name: v.Name, Session: v.Session, Unsaved: len(v.Unsaved) > 0}
 }
 
 // compose draws the composite for one update: what render and print share,

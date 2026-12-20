@@ -24,13 +24,13 @@ func TestCheck(t *testing.T) {
 	design("ahead", "---\nversion: 5\n---\n")
 	design("behind", "---\nversion: 1\n---\n")
 	design("bare", "# no front matter\n")
-	groups := []segment.Group{
+	groups := designs([]segment.Group{
 		{Name: "group.even", DesignVersion: 2},
 		{Name: "group.ahead", DesignVersion: 4},
 		{Name: "group.behind", DesignVersion: 2},
 		{Name: "group.bare", DesignVersion: 1},
 		{Name: "group.missing", DesignVersion: 1},
-	}
+	})
 	warnings, errs := check(dir, groups)
 	if len(warnings) != 1 || !strings.Contains(warnings[0], "ahead is designed at v5, but the code draws v4") {
 		t.Errorf("warnings = %q", warnings)
@@ -47,10 +47,11 @@ func TestCheck(t *testing.T) {
 }
 
 // TestRepository checks this repository's designs: no code ahead of its
-// design, and every segment group with one.
+// design, and every segment group and preset with one.
 func TestRepository(t *testing.T) {
-	_, errs := check("../../docs/design/segment-groups", segment.Groups(segment.Settings{}))
-	for _, e := range errs {
+	_, errs := check("../../docs/design/segment-groups", designs(segment.Groups(segment.Settings{})))
+	_, more := check("../../docs/design/presets", presets())
+	for _, e := range append(errs, more...) {
 		t.Error(e)
 	}
 }

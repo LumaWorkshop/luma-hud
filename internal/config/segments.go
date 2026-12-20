@@ -29,6 +29,9 @@ type Choices struct {
 	// as "group.git_overview": the highest line it may use. Layout, which
 	// can be moved, like a widget on a dashboard (P41).
 	StartsFromLine map[string]int
+	// StartsNewLine holds the segment groups that always begin a line of
+	// their own, by name: starts_new_line, over its design's default.
+	StartsNewLine map[string]bool
 }
 
 // segmentTable is the settings v0.4's segments read: the preferred line
@@ -40,6 +43,8 @@ func segmentTable(groups []segment.Group) []Setting {
 	rows := []Setting{
 		{Key: "layout.preferred_line_max", Kind: KindNumber, Default: "1", Min: 1, Max: 10,
 			Description: "The most lines you would like the composite to take; it guides and never hides anything"},
+		{Key: "layout.line_max", Kind: KindNumber, Default: "0", Min: 0, Max: 10,
+			Description: "A view's own line max, used in place of the preferred line max while it is in effect; 0 for none"},
 	}
 	rows = append(rows, valueRows()...)
 	var facets []string
@@ -59,6 +64,8 @@ func segmentTable(groups []segment.Group) []Setting {
 	for _, g := range groups {
 		rows = append(rows, Setting{Key: g.Name + ".starts_from_line", Kind: KindNumber, Default: "1", Min: 1, Max: 10,
 			Description: "The highest line " + g.Name + " may use: placed on it or lower, and backfilling only from it down"})
+		rows = append(rows, Setting{Key: g.Name + ".starts_new_line", Kind: KindSwitch, Default: strconv.FormatBool(g.StartsNewLine),
+			Description: "Whether " + g.Name + " always begins a line of its own, after the lines before it"})
 	}
 	for _, g := range groups {
 		for _, s := range g.Segments {
@@ -99,6 +106,8 @@ func valueRows() []Setting {
 			Description: "A slash after the project's folder name, luma-hud/, so it reads as a folder"},
 		{Key: "git.label.style", Kind: KindChoice, Default: segment.LabelNerd, Choices: []string{segment.LabelNerd, segment.LabelSymbol, segment.LabelText},
 			Description: "The label before the branch: the Nerd Font branch glyph, the symbol ⎇, or git:"},
+		{Key: "meta.view.max_length", Kind: KindNumber, Default: "24", Min: 8,
+			Description: "The most columns the view's name takes, however wide the terminal"},
 		{Key: "git.branch.max_length", Kind: KindNumber, Default: "50", Min: 8,
 			Description: "The most columns the branch takes, however wide the terminal"},
 		{Key: "git.commits_behind.threshold", Kind: KindNumber, Default: "0", Min: 0,
@@ -134,6 +143,7 @@ func segmentSettings(written map[string]string, get func(string) string, num fun
 		WarnMargin:           num("context.thresholds.warn_margin"),
 		CriticalMargin:       num("context.thresholds.critical_margin"),
 		GaugeCells:           num("context.gauge.cells"),
+		MetaViewMaxLength:    num("meta.view.max_length"),
 		ShownBeforeReset:     minutes(num("usage.five_hour.shown_before_reset")),
 		ShownAfterReset:      minutes(num("usage.five_hour.shown_after_reset")),
 		WarnBeforeReset:      minutes(num("usage.five_hour.warn_before_reset")),
@@ -232,10 +242,13 @@ func list(words []string) string {
 // choices are the settings about what shows and what is colored, from
 // written values.
 func choices(groups []segment.Group, get func(string) string) Choices {
-	c := Choices{Segments: map[string]Prefs{}, Disabled: map[string]bool{}, StartsFromLine: map[string]int{}}
+	c := Choices{Segments: map[string]Prefs{}, Disabled: map[string]bool{}, StartsFromLine: map[string]int{}, StartsNewLine: map[string]bool{}}
 	for _, g := range groups {
 		if n, err := strconv.Atoi(get(g.Name + ".starts_from_line")); err == nil && n > 1 {
 			c.StartsFromLine[g.Name] = n
+		}
+		if get(g.Name+".starts_new_line") == "true" {
+			c.StartsNewLine[g.Name] = true
 		}
 	}
 	for _, row := range segmentTable(groups) {

@@ -117,3 +117,50 @@ luma-hud unset --session ${CLAUDE_SESSION_ID} usage.five_hour.show
 Put the five-hour usage window back, in this session.
   usage.five_hour.show = always   (the default)
 ```
+
+## Saving and loading a view. Shows and asks
+
+> keep this as my reviewing setup
+
+```
+luma-hud view list --session ${CLAUDE_SESSION_ID}
+luma-hud view save reviewing
+```
+
+```
+Saved your settings as a view called reviewing, and it's in effect. A view is
+your settings saved under a name; "load reviewing" brings them back.
+```
+
+> switch to minimal for now
+
+```
+luma-hud view load minimal --session ${CLAUDE_SESSION_ID}
+```
+
+```
+Loaded minimal, a preset, in this session only. Your other sessions stay on
+reviewing.
+```
+
+> save this over balanced
+
+`balanced` is a preset, so ask first: take its place with their own, or
+save under another name. They say take its place:
+
+```
+luma-hud view save balanced --overwrite
+```
+
+```
+Saved as your own balanced. It stays as you saved it; the preset keeps
+getting Luma HUD's improvements, and "make balanced the preset again" brings
+it back.
+```
+
+> make balanced the preset again
+
+```
+luma-hud view delete balanced
+luma-hud view load preset:balanced
+```

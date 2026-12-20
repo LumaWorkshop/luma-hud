@@ -35,7 +35,7 @@ func pieces(shown []Shown) []piece {
 		}
 		full := text
 		if sh := s.Output.Shrink; sh != nil && sh.Max > 0 {
-			text = cut(text, sh.Max, sh.KeepKey)
+			text = cutAs(text, sh.Max, sh)
 		}
 		ps = append(ps, piece{name: s.Segment.Name, text: text, full: full, class: s.Class, emphasis: s.Output.Emphasis, shrink: s.Output.Shrink})
 	}
@@ -66,7 +66,7 @@ func drawGroup(g segment.Group, shown []Shown, color bool, budget int) drawing {
 			if room < ps[i].shrink.Min {
 				return drawing{}
 			}
-			ps[i].text = cut(ps[i].full, room, ps[i].shrink.KeepKey)
+			ps[i].text = cutAs(ps[i].full, room, ps[i].shrink)
 		}
 	}
 	return join(g, ps, color)

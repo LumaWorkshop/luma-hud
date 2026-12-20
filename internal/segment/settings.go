@@ -33,6 +33,9 @@ type Settings struct {
 	GitBehindColorAs, GitAheadColorAs     string
 	// ProjectMaxLength is project.folder_name.max_length, in columns;
 	// ProjectTrailingSlash, project.folder_name.trailing_slash.
-	ProjectMaxLength     int
+	ProjectMaxLength int
+	// MetaViewMaxLength is meta.view.max_length: the most columns the
+	// view's name takes.
+	MetaViewMaxLength    int
 	ProjectTrailingSlash bool
 }

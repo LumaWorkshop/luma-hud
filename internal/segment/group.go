@@ -19,6 +19,10 @@ type Group struct {
 	NoSeparatorAfter []string
 	// Backfill lets it move up to a gap on an earlier line (P30).
 	Backfill bool
+	// StartsNewLine is its design's default for starts_new_line: it always
+	// begins a line of its own, however many lines come before it
+	// (research-lines.md, Segment groups placed lower).
+	StartsNewLine bool
 	// Drops are its segments that drop when it shrinks, first first, before
 	// any segment is cut.
 	Drops []string
@@ -45,5 +49,5 @@ func (g Group) JoinOf(after, before string) string {
 // design, built with the settings about their values. Each joins as its
 // design is built (docs/design/mvp-roadmap.md, phase 5, steps 7 to 9).
 func Groups(set Settings) []Group {
-	return []Group{Model(set), ContextOverview(set), UsageOverview(set), CostOverview(set), ProjectOverview(set), GitOverview(set)}
+	return []Group{Model(set), ContextOverview(set), UsageOverview(set), CostOverview(set), ProjectOverview(set), GitOverview(set), MetaOverview(set)}
 }

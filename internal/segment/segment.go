@@ -72,6 +72,19 @@ type Condition struct {
 type Input struct {
 	Snapshot snapshot.Snapshot
 	Values   collect.Values
+	// View is the view in effect, from the settings: Luma HUD's own data,
+	// for the meta facet.
+	View View
+}
+
+// View is the view in effect, as the meta facet shows it.
+type View struct {
+	// Name is the view's name, or preset:<name> for a preset loaded so.
+	Name string
+	// Session is true when it was loaded for this session only.
+	Session bool
+	// Unsaved is true when it has changes not saved to it.
+	Unsaved bool
 }
 
 // Output is what a segment returns.
@@ -104,6 +117,9 @@ type Shrink struct {
 	// KeepKey cuts the middle but never through the first Jira-style key,
 	// as the branch's.
 	KeepKey bool
+	// KeepStart cuts the end, keeping the start, as a view's name, where a
+	// person's own name says most; otherwise the start goes.
+	KeepStart bool
 }
 
 // Empty reports an output that hides its segment.
