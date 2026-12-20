@@ -145,7 +145,7 @@ collection (ADR-0015), the command line on Cobra (ADR-0016).
 
 1. **v0.6: views and presets,** phase 7. Phase 6 is done: v0.5.0 shipped
    it, by the plan in [agent-interface/plan.md](agent-interface/plan.md);
-   `print --force-color` waits on spike S8.
+   `print --force-color`, built after spike S8, ships in v0.5.1.
 
 Then v0.5 to v0.8, phases 6 to 9, in [release-plan.md](release-plan.md).
 The audit for old terms and concepts is done in the documents, 2026-12-18;

@@ -28,7 +28,7 @@ func isCommand(s string) bool { return regexp.MustCompile(`^luma-hud [a-z]+( |$)
 // skillCommands are the luma-hud commands a skill file names: inline in
 // backticks, and on lines of their own in code blocks, which run.
 func skillCommands(text string) (inline, blocks []string) {
-	for _, m := range regexp.MustCompile("`(luma-hud [^`]+)`").FindAllStringSubmatch(text, -1) {
+	for _, m := range regexp.MustCompile("`(?:! )?(luma-hud [^`]+)`").FindAllStringSubmatch(text, -1) {
 		if isCommand(m[1]) {
 			inline = append(inline, m[1])
 		}
@@ -39,6 +39,8 @@ func skillCommands(text string) (inline, blocks []string) {
 			in = !in
 			continue
 		}
+		// A command for the person to type with ! runs the same.
+		line = strings.TrimPrefix(line, "! ")
 		if in && isCommand(line) {
 			blocks = append(blocks, line)
 		}

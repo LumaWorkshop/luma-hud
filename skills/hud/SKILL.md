@@ -36,6 +36,7 @@ files with your file reading tool.
 | Name each piece under it | `luma-hud print --session ${CLAUDE_SESSION_ID} --labels` |
 | See a change before making it | `luma-hud print --session ${CLAUDE_SESSION_ID} --with key=value` |
 | Show a situation they are not in, such as a long branch | `luma-hud print --session ${CLAUDE_SESSION_ID} --given git.branch=…` |
+| Let them see a line in its colors | Ask them to type it with `!`, adding `--force-color`: `! luma-hud print --session ${CLAUDE_SESSION_ID} --force-color` |
 | Learn why it looks as it does | `luma-hud explain --session ${CLAUDE_SESSION_ID}`, or name one segment |
 | Learn what could be shown | `luma-hud segments --session ${CLAUDE_SESSION_ID}`, `--filter facet=git` for one facet |
 | Change it for this session | `luma-hud set --session ${CLAUDE_SESSION_ID} key value` |
@@ -111,7 +112,9 @@ HUD works unless they ask.
   so, say when it will come, and draw the line in that situation with
   `print --given`. When it is unclear, the chat shows no color, so draw the
   line once and list the ways to color it underneath, with your
-  recommendation, and apply the one they pick.
+  recommendation, and apply the one they pick. To let them see colors
+  without changing anything, give them the command to type with `!`, which
+  shows color: `! luma-hud print --session <id> --with … --given … --force-color`.
 - **Past the preferred line max:** apply it to this session, show the
   lines, name the setting plainly, since many people do not know it
   exists, and offer: keep it and make that many lines the setting; keep it

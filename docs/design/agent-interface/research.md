@@ -330,7 +330,7 @@ Tried on 2026-12-19 with a throwaway project skill, `hud-spike`, through
 | S7 | `transcript_path` on every update, the session's file | Yes | In every logged update, present, existing, named `<session_id>.jsonl`; documented in the status line's input |
 | S3 | Color in what the agent prints | No | In a live session, the agent's reply showed the codes as text, `[31m372K[0m`, not red. The skill draws the line once and lists the ways to color it (AR31), as designed; and `print` draws without color codes when its output is not a terminal, as the command-line policy asks, so the agent never receives them |
 | S2 | `/clear` starts a new session id | Yes | After `/clear`, a new id and a new transcript; the old transcript is kept, so the old session's files stay until Claude Code removes it. One-session changes end at `/clear`, as agreed. Compacting keeps the id |
-| S8 | Color shows in what `!` prints, a command the person types | To see | Decides whether `print --force-color` is built (plan, choice 16) |
+| S8 | Color shows in what `!` prints, a command the person types | Yes | In a live session, red and amber showed in color; so `print --force-color` is built (plan, choice 16), and the skill offers a command to type with `!` to see a line in its colors |
 
 ### The long test (plan, slice 8)
 

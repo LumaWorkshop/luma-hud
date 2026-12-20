@@ -77,7 +77,9 @@ Ways to color it as it fills:
 
 I'd go with 1: the same warning, with less color. Want to try one? I'll
 show it in your status line for this session, and you can keep it or put
-it back.
+it back. Or see 2 in color first, by typing:
+
+! luma-hud print --session ${CLAUDE_SESSION_ID} --with context.gauge.color_when=critical --given context.tokens=360K --force-color
 ```
 
 ## The anatomy

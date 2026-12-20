@@ -44,7 +44,8 @@ day. Slices 2 to 8 built the same day: the last update, one-session changes,
 installing it, and `scripts/skill-test`, not yet run. `scripts/skill-test -all`, the long
 test, run once the maintainer approved: all ten pass after three fixes
 (research.md, *The long test*). Slice 9, the release, v0.5.0, prepared the same day and tagged once the
-maintainer approved. Waiting: spike S8, for `print --force-color`.
+maintainer approved. Spike S8 said yes the same day, so `print --force-color` is built, for
+v0.5.1.
 
 **Loose ends, waiting on the maintainer:**
 

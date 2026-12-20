@@ -33,6 +33,7 @@ type printFlags struct {
 	without []string
 	given   []string
 	labels  bool
+	force   bool
 }
 
 // newPrintCommand is luma-hud print: the composite drawn here, once, as
@@ -58,6 +59,7 @@ func newPrintCommand(e env) *cobra.Command {
 	c.Flags().StringArrayVar(&f.with, "with", nil, "Draw as if key=value were set; repeat for more")
 	c.Flags().StringArrayVar(&f.without, "without", nil, "Draw as if key were back to its default; repeat for more")
 	c.Flags().BoolVar(&f.labels, "labels", false, "Name each piece under the line: its anatomy")
+	c.Flags().BoolVar(&f.force, "force-color", false, "Color the line even when the output is not a terminal, as when typed with ! in Claude Code")
 	return c
 }
 
@@ -83,7 +85,7 @@ type drawn struct {
 
 // printLine draws the update f names and says which session it was.
 func printLine(e env, out, errOut io.Writer, f printFlags) error {
-	d, err := drawUpdate(e, errOut, f, colorOut(e))
+	d, err := drawUpdate(e, errOut, f, colorOut(e) || f.force)
 	if err != nil {
 		return err
 	}

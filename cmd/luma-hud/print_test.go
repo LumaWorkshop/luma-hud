@@ -103,3 +103,18 @@ func TestPrintRefusals(t *testing.T) {
 		t.Errorf("a bad --with: exit %d\n%s", code, out)
 	}
 }
+
+// TestPrintForceColor checks --force-color writes the color codes where
+// print would otherwise leave them out, as in Claude Code's ! (spike S8).
+func TestPrintForceColor(t *testing.T) {
+	t.Parallel()
+	s := newSandbox(t, true)
+	s.fixtureUpdate(s.lastUpdateFile("fixture"), nil)
+	if out, _ := s.run("print", "--given", "context.tokens=150K"); strings.Contains(out, "\x1b[") {
+		t.Errorf("plain print wrote color codes: %q", out)
+	}
+	out, _ := s.run("print", "--given", "context.tokens=150K", "--force-color")
+	if !strings.Contains(out, "\x1b[31m150K\x1b[0m") {
+		t.Errorf("--force-color: %q", out)
+	}
+}
