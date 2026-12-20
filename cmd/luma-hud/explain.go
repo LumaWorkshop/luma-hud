@@ -72,7 +72,9 @@ func explainLine(e env, out, errOut io.Writer, f printFlags, only string, all bo
 		if b.Len() > 0 {
 			b.WriteString("\n")
 		}
-		b.WriteString(groupHeading(told[0].Group) + "\n")
+		// The segment group's name in full, as its settings' keys start:
+		// explain is mostly for the agent, which can then set it.
+		b.WriteString(told[0].Group + "\n")
 		for _, p := range told {
 			b.WriteString(wrap(x.piece(p, cut[p.Segment.Name]), "  ", 76))
 		}
@@ -100,16 +102,6 @@ func explainLine(e env, out, errOut io.Writer, f printFlags, only string, all bo
 	}
 	_, _ = fmt.Fprint(out, b.String())
 	return nil
-}
-
-// groupHeading is a segment group's name in plain words, as people read
-// it: group.context_overview is Context overview.
-func groupHeading(name string) string {
-	words := strings.ReplaceAll(strings.TrimPrefix(name, "group."), "_", " ")
-	if words == "" {
-		return name
-	}
-	return strings.ToUpper(words[:1]) + words[1:]
 }
 
 // notable is what plain explain tells: a piece colored or cut, or one set
